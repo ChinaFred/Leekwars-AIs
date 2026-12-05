@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { MoveCast } from "./Movement.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { AreaOffset, ItemInfo, ShotCandidate, ShotItem, ShotPlan } from "./ShotPlan.js"
@@ -117,6 +117,11 @@ export interface PreparedEnemy {
 	readonly outcomes: Map<number, PairOutcome | null>
 	/** Même chose à PT réduits (`withFewerTp`), par PT retirés puis signature : rempli après la carte, à la demande du livre. */
 	readonly fewer: Map<number, Map<number, PairOutcome | null>>
+	/**
+	 * Majorant d'éclaboussure d'une paire (`SplashHead`, fiche 219), par distance de la case de tir à la case puis signature directe ; null :
+	 * aucun niveau possible. Il ne dépend que des items et des configurations : partagé par les copies de l'option à autres cases de tir.
+	 */
+	readonly heads: Array<Map<number, SplashHead | null> | undefined>
 	/** Indices des items, lasers exceptés, dont le motif de lancer n'est pas CIRCLE : leur coup dépend de (dx, dy), pas seulement de la distance. */
 	readonly shaped: readonly number[]
 	/** Indices des lasers (`isLaser`), quel que soit leur motif : testés paire par paire (`GeometricShotCells.laser`). */
@@ -133,6 +138,13 @@ export interface PreparedEnemy {
 	readonly buckets: number[][]
 	readonly distances: number[]
 }
+
+/**
+ * Majorant d'éclaboussure d'une paire (S, X) à une distance et une signature directe données (`splashSignature`) : dégâts du plan si chaque
+ * item de zone qui ne touche pas X en direct touchait à son meilleur niveau possible (−∞ : aucun plan), et si le tir direct seul les atteint
+ * déjà (lu à la première demande).
+ */
+export interface SplashHead { readonly top: number; directWins?: boolean }
 
 /** Meilleur plan d'une paire (S, X) : il ne dépend que de l'ensemble des items qui touchent depuis S. */
 export interface PairOutcome {

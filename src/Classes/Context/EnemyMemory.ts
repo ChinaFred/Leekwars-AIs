@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 54
+// file version: 58
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -11,7 +11,7 @@ import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from ".
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
-import { EnemyHeal, HealChip, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
+import { EnemyHeal, EnemySteal, HealChip, enemyStealOf, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
 import {
 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
 } from "./HitAttribution.js"
@@ -26,7 +26,7 @@ import { EffectChips, effectChipsOf } from "./StatEffects.js"
  * modules n'importe ce fichier (pas de cycle).
  */
 export { healChipsOf, meanHealOf, packetAt, phaseHealOf } from "./HealModel.js"
-export type { EnemyHeal, HealChip, HealPacket } from "./HealModel.js"
+export type { EnemyHeal, EnemySteal, HealChip, HealPacket } from "./HealModel.js"
 export { CRITICAL_FACTOR, DAMAGE_TOLERANCE } from "./HitAttribution.js"
 export { nextTurnStats } from "./ThreatInputs.js"
 export type { NextTurnStats } from "./ThreatInputs.js"
@@ -66,6 +66,11 @@ export interface ReachableUpdate {
 export interface LossObservation {
 	/** PV perdus depuis la fin de mon tour, sans les ticks de mes poisons d'avant (plancher 0). */
 	readonly lost: number
+	/**
+	 * Soins reçus que mon module lit (fiche 221), rendus à la perte partagée entre les ennemis : celui de mes bulbes sur moi (`afterBulbTurn`) et
+	 * les ticks de mes soins sur la durée posés avant la fin de mon tour, si mes PV ne sont pas pleins. Parts : max(0, perte nette + `healed`).
+	 */
+	readonly healed: number
 	/** Ticks de mes poisons d'avant (posés avant la fin de mon tour), retirés de `lost`. */
 	readonly oldPoison: number
 	/** Ennemis vivants annoncés sur ma case finale : exposition annoncée et part des PV perdus qui leur est rendue. */
@@ -136,6 +141,12 @@ export class EnemyMemory {
 	private readonly nextTp = new Map<number, number>()
 	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
 	private poisonsAtEnd: readonly PoisonMark[] = []
+	/** Soins sur la durée sur moi à la fin de mon dernier tour (`endMyTurn`, fiche 221) : la somme de leurs ticks, rendue par `observeLosses`. */
+	private healTicksAtEnd = 0
+	/** Mes PV à la fin du tour de mon dernier bulbe de la manche `turn` (`afterBulbTurn`, fiche 221) ; null : aucun. */
+	private afterBulbs: { readonly turn: number; readonly life: number } | null = null
+	/** Ennemi dont l'arme tenue explique ma perte de ce tour (`explainLoss`, fiche 157), relu par `suspect` ; null : aucun. */
+	private lossExplainer: { readonly turn: number; readonly id: number } | null = null
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -229,13 +240,17 @@ export class EnemyMemory {
 	 * À appeler à la fin de MON tour : référence de PV pour mesurer ce que l'ennemi m'inflige ensuite, et photographie
 	 * (case, PV) des ennemis vivants donnés pour mesurer ce qu'ils font à leur tour (`recordEnemyTurn`). Annonce de la phase adverse (fiche
 	 * 116, relue par `observeLosses`) : pour chacun, mon exposition à ses coups sur ma case finale, sa part de la carte de danger du tour
-	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; et mes poisons en cours. Mon tour
+	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; mes poisons en cours et mes soins sur la
+	 * durée (fiche 221 : un effet de soin gardé sur moi est périodique, `EffectHeal.applyStartTurn` : un tick de sa valeur au début de mon tour). Mon tour
 	 * le presse (fiche 217) si je finis plus près de lui qu'au début de mon tour (`update`) et sur une case où il a une part de la carte.
 	 */
 	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = []): void {
 		this.lastLife = me.life
 		this.lastLifeTurn = turn
 		this.poisonsAtEnd = poisonsOn(me)
+		let ticks = 0
+		for (const effect of me.effects ?? []) if (effect.type === Effect.HEAL) ticks += effect.value
+		this.healTicksAtEnd = ticks
 		const map = this.threatMap
 		const parts = map !== null && map.turn === turn && map.entityId === me.id ? map.breakdownAt(me.cell) : []
 		const absolute = me.absoluteShield || 0
@@ -276,11 +291,22 @@ export class EnemyMemory {
 	}
 
 	/**
+	 * Fin du tour d'un de mes bulbes (fiche 221, `BulbTurn.playBulbTurn`) : il joue juste après moi, dans mon module (`owner` : moi). Mes PV
+	 * notés si mon tour de la manche `turn` est clos : leur hausse depuis ma fin de tour est le soin de mes bulbes, relu par `observeLosses`.
+	 */
+	afterBulbTurn(owner: Pick<Entity, "life">, turn: number): void {
+		if (this.lastLife !== null && this.lastLifeTurn === turn) this.afterBulbs = { turn, life: owner.life }
+	}
+
+	/**
 	 * Au début de MON tour (fiche 116) : PV perdus pendant la phase adverse, PV de fin de mon tour précédent (`endMyTurn`) moins mes PV, sans
 	 * les ticks de mes poisons d'avant (`oldTicks`), plancher 0 (un soin reçu pendant la phase les réduit). Le jeu ne nomme pas l'auteur d'un
 	 * coup instantané (`attributeDamage`) : ils sont répartis entre les ennemis vivants annoncés sur ma case finale, au prorata de leur
-	 * exposition annoncée. Chacun compte une phase (`lossPhases`) et, si sa part est positive, un tir, avec sa part et son exposition. Annonces
-	 * consommées. Null sans référence de mon tour précédent (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
+	 * exposition annoncée. Répartie : la perte d'avant les soins que mon module lit (fiche 221, `healed`), comptés ailleurs par le score : soin
+	 * de mes bulbes (`afterBulbTurn`), ticks de mes soins sur la durée de fin de tour si mes PV ne sont pas pleins (pleins, le tick a pu être
+	 * plafonné). Le soin d'un poireau allié ne se lit pas (aucune fonction du jeu, aucun message) : il reste net. Chacun ajoute sa part et son
+	 * exposition (`lossTaken`, `lossAnnounced`, fiche 221), part nulle comprise. Annonces consommées. Null sans référence de mon tour précédent
+	 * (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
 	 */
 	observeLosses(me: Me, turn: number, enemies: readonly Entity[]): LossObservation | null {
 		const reference = this.lastLife
@@ -298,16 +324,15 @@ export class EnemyMemory {
 		for (const profile of this.profiles.values()) profile.announced = 0
 		if (reference === null || this.lastLifeTurn !== previous) return null
 		const oldPoison = oldTicks(this.poisonsAtEnd, poisonsOn(me))
-		const lost = Math.max(0, reference - me.life - oldPoison)
+		const net = reference - me.life - oldPoison
+		const bulbs = this.afterBulbs !== null && this.afterBulbs.turn === previous ? Math.max(0, this.afterBulbs.life - reference) : 0
+		const healed = bulbs + (me.life < me.maxLife ? this.healTicksAtEnd : 0)
+		const gross = Math.max(0, net + healed)
 		return {
-			lost, oldPoison, enemies: announced.map(({ enemy, profile, exposure }) => {
-				const share = lost * exposure / total
-				profile.lossPhases++
-				if (share > 0) {
-					profile.lossHits++
-					profile.lossTaken += share
-					profile.lossExposed += exposure
-				}
+			lost: Math.max(0, net), oldPoison, healed, enemies: announced.map(({ enemy, profile, exposure }) => {
+				const share = gross * exposure / total
+				profile.lossTaken += share
+				profile.lossAnnounced += exposure
 				return { id: enemy.id, name: enemy.name, announced: exposure, share }
 			})
 		}
@@ -374,6 +399,15 @@ export class EnemyMemory {
 		const heal = meanHealOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility)
 		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, heal })
 		return heal
+	}
+
+	/**
+	 * Vol de vie de l'ennemi à ses phases adverses (fiche 218, `HealModel.enemyStealOf`) : sa sagesse courante, le passif `CRITICAL_TO_HEAL` de ses armes
+	 * connues (`EnemyProfile.knownWeapons`) ; null pour un ennemi inconnu, sans sagesse ni ce passif.
+	 */
+	stealOf(enemy: Entity): EnemySteal | null {
+		const profile = this.profiles.get(enemy.id)
+		return profile === undefined ? null : enemyStealOf(enemy, profile.knownWeapons)
 	}
 
 	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
@@ -825,6 +859,44 @@ export class EnemyMemory {
 	}
 
 	/**
+	 * Fiche 157, au début de MON tour, avant les `update`. Avec plusieurs ennemis vivants, ma perte non expliquée par les effets sur moi
+	 * (`unexplainedLoss`) l'est-elle par l'arme tenue d'un ennemi (`entity.weapon`, l'item observé du tour qu'il vient de jouer) ? Compatible
+	 * avec la perte (`isCompatible` : force et PT de ce tour, tours écoulés) et à portée (cases de fin de mon tour, sinon actuelles : distance
+	 * ≤ PM + portée max de l'arme ; positions illisibles : non). Le premier trouvé dans `enemies` est retenu : les autres ne deviennent pas
+	 * suspects à ce tour (`suspect`). Archive, J9 à la version 2 : 46 des 105 fausses suspicions de bulbes évitées, 8 des 35 justes perdues
+	 * (bulbes de 3 à 21 PV à côté du coup du poireau). Null : un seul ennemi, aucune perte, ou aucune arme qui l'explique.
+	 */
+	explainLoss(me: Me, turn: number, enemies: readonly Entity[]): { readonly enemy: Entity; readonly weapon: Weapon; readonly loss: number } | null {
+		this.lossExplainer = null
+		const loss = this.unexplainedLoss(me)
+		if (enemies.length <= 1 || !(loss > 0)) return null
+		const elapsed = Math.max(1, turn - this.lastLifeTurn)
+		for (const enemy of enemies) {
+			const weapon = enemy.weapon ?? null
+			if (weapon === null || !isCompatible(weapon, loss, enemy.strength ?? 0, totalTp(enemy), elapsed)) continue
+			const after = this.profiles.get(enemy.id)?.afterMyTurn ?? null
+			const before = after !== null && after.turn < turn ? after : null
+			const from = before?.cell ?? enemy.cell
+			const mine = before?.myCell ?? me.cell
+			const range = infoOf(weapon).maxRange
+			if (!from || !mine || manhattan(from, mine) > totalMp(enemy) + (Number.isFinite(range) ? range : Infinity)) continue
+			this.lossExplainer = { turn, id: enemy.id }
+			return { enemy, weapon, loss }
+		}
+		return null
+	}
+
+	/** Ma perte de PV depuis la fin de mon tour, sans les effets de dégâts et de poison sur moi (tous lanceurs) ; 0 sans référence. */
+	private unexplainedLoss(me: Me): number {
+		if (this.lastLife === null) return 0
+		let unexplained = this.lastLife - me.life
+		for (const effect of me.effects ?? []) {
+			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
+		}
+		return unexplained
+	}
+
+	/**
 	 * Aucune API ne dit qui a porté un coup instantané (doc officielle : `Effect.caster` pour les effets sur la durée seulement, pas
 	 * d'historique des actions). Avec plusieurs ennemis vivants, si ma perte de PV depuis la fin de mon tour n'est pas expliquée par
 	 * les effets de dégâts ou de poison sur moi (tous lanceurs), l'ennemi devient suspect s'il a un item offensif connu (dégâts ou
@@ -832,15 +904,13 @@ export class EnemyMemory {
 	 * max de ces items, sans ligne de vue (règle prudente). PM : ceux du tour qu'il vient de jouer (`totalMp`, sans retrancher un boost
 	 * qui expire : il était actif pendant ce tour). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
 	 * (55082494 « Death Is Coming » dès le tour 17, avant ses 92 PV), 3 faux suspects sur 51 bulbes inoffensifs. Renvoie vrai s'il
-	 * le devient à cet appel.
+	 * le devient à cet appel. Fiche 157 : pas si l'arme tenue d'un AUTRE ennemi explique la perte de ce tour (`explainLoss`).
 	 */
 	private suspect(profile: EnemyProfile, entity: Entity, me: Me, turn: number, aliveEnemies: number): boolean {
 		if (profile.suspectedHit || this.lastLife === null || aliveEnemies <= 1 || aliveEnemies === NEVER_ATTRIBUTE_DAMAGE) return false
-		let unexplained = this.lastLife - me.life
-		for (const effect of me.effects ?? []) {
-			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
-		}
-		if (unexplained <= 0) return false
+		const explainer = this.lossExplainer
+		if (explainer !== null && explainer.turn === turn && explainer.id !== entity.id) return false
+		if (this.unexplainedLoss(me) <= 0) return false
 		let range = -1
 		for (const item of [...profile.knownWeapons, ...profile.knownChips]) {
 			if (featuresOf(item).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {

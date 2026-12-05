@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url"
 import { BUDGETS, check } from "../scripts/check-doc-budget.mjs"
 import { BULB_WEIGHTS, DEFAULT_PLAN_WEIGHTS } from "../dist/Classes/Plannification/BookObjective.js"
 import * as LEVELS from "../dist/Classes/Plannification/WeightLevels.js"
-import { declaredWeights } from "./helpers/declared-profile.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const read = (file) => readFileSync(join(root, file), "utf8")
@@ -65,18 +64,10 @@ function weightTable() {
 	return table
 }
 
+// Les poids de chaque IA de `Main/` sont réglés par l'éleveur (tickets « profil » de HQ) : la table ne donne que les constantes du code.
 test("le tableau des poids correspond au code", () => {
 	const table = weightTable()
-	assert.deepEqual(table.Kassbi, { ...DEFAULT_PLAN_WEIGHTS })
+	assert.deepEqual(Object.keys(table), ["Défaut", "Bulbe"])
+	assert.deepEqual(table.Défaut, { ...DEFAULT_PLAN_WEIGHTS })
 	assert.deepEqual(table.Bulbe, { ...BULB_WEIGHTS })
-	assert.deepEqual(table.Kassbi, declaredWeights("src/Main/Kassbi_Book.ts", LEVELS))
-	assert.deepEqual(table.Poireautecteur, declaredWeights("src/Main/Poireautecteur_Book.ts", LEVELS))
-})
-
-test("les IA des autres poireaux déclarent les poids que dit la stratégie", () => {
-	const table = weightTable()
-	assert.deepEqual(declaredWeights("src/Main/Kassbi_Subordinate.ts", LEVELS), table.Kassbi)
-	assert.deepEqual(declaredWeights("src/Main/GrosPoivreau_Book.ts", LEVELS), table.Kassbi)
-	assert.deepEqual(declaredWeights("src/Main/Alcoleek_Book.ts", LEVELS), table.Poireautecteur)
-	assert.deepEqual(declaredWeights("src/Main/Psykedeleek_Book.ts", LEVELS), { ...table.Kassbi, attack: LEVELS.ATTACK.appoint, allyHeal: LEVELS.ALLY_HEAL.prioritaire, allyBoost: LEVELS.ALLY_BOOST.prioritaire })
 })

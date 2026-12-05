@@ -26,9 +26,9 @@ Lignes que le journal écrit à chaque tour (contexte `OPERATIONS`, sauf mention
 - Plafonds : `src/Classes/Plannification/ExecutionBudget.ts` (`SEARCH_GLOBAL_FRACTION`).
 
 `python LWGarden/src/FightSummary.py --fight <id>` donne les ops par tour ; `--grep "\[Book\] ops"` (ou une autre ligne
-ci-dessus) donne le détail par phase. `LWGarden/Data/resume.md` donne le pic et la médiane par version.
+ci-dessus) donne le détail par phase. `LWGarden/Data/resume.md` (généré sur la copie de HQ, `HqCopy.py`) donne le pic et la médiane par version.
 
-Hors combat : `npm run bench:ops -- --build <commit>` (`scripts/bench/ops.mjs`) rejoue les tours archivés avec une copie
+Hors combat : `npm run bench:ops -- --build <commit>` (`scripts/bench/ops.mjs`) rejoue les tours copiés de HQ avec une copie
 instrumentée du build et donne, par tour et par phase, un coût **modélisé** (coûts officiels des fonctions du jeu + 0,6 par
 nœud d'expression), pas mesuré. Écart mesuré au journal (en tête de l'outil) : le modèle sous-estime d'environ 10 %
 (planification 0,89 du journal, déciles 0,88 à 0,91), de façon stable. Il sert à comparer un avant et un après sur les mêmes

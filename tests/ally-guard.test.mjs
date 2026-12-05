@@ -17,14 +17,20 @@ const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { followerObjective } = await import("../dist/Team/BulbObjectives.js")
+const { TURN_WEIGHTS } = await import("../dist/Classes/Plannification/BeamTypes.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
 const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} != ${expected}`)
 /** Chance mesurée qu'un bulbe meure sur une case de rapport x = borne / PV (fiche 150, `BULB_DEATH`) : 110 sur 100 PV, 0,061. */
 const bulbDeath = (x) => { const odds = Math.pow(x / BULB_DEATH.half, BULB_DEATH.slope); return odds / (1 + odds) }
-/** Valeur d'une protection qui rend sûres les 3 phases simulées d'un bulbe de valeur `value`, mortelles à x : chance × valeur, pesée par sa survie. */
-const safePhases = (value, x) => { const c = bulbDeath(x); return value * c * (1 + (1 - c) + (1 - c) * (1 - c)) }
+/**
+ * Valeur d'une protection qui rend sûres les 3 phases simulées d'un bulbe de valeur `value`, mortelles à x : chance × valeur, pesée par sa survie et
+ * par le poids de chaque phase (`weights` ; au faisceau, celui de son tour, fiche 321 : `TURN_1` pour une protection lancée au tour 1).
+ */
+const safePhases = (value, x, weights = [1, 1, 1]) => { const c = bulbDeath(x); return value * c * (weights[0] + weights[1] * (1 - c) + weights[2] * (1 - c) * (1 - c)) }
+/** Poids des phases d'une protection lancée au tour 1 du faisceau (fiche 321) : celui de leur tour, relatif au tour 1. */
+const TURN_1 = TURN_WEIGHTS.map((weight) => weight / TURN_WEIGHTS[0])
 const KASSBI = objectiveOf(DEFAULT_PLAN_WEIGHTS)
 const NO_STATS = { wisdom: 0, resistance: 0, science: 0, agility: 0 }
 /** Lecture de base d'une protection (`ItemCare.CareBase`). */
@@ -153,16 +159,18 @@ test("GrosPoivreau, rampart: offered on the bulb at contact of a dangerous enemy
 		guardDangerOf(w.context.threat.breakdownAt(w.cells.get("6,7")), undefined), { wisdom: 0, resistance: 30, science: 0, agility: 0 }, objectiveOf(GP.weights), false)
 	near(value, safePhases(facts.death().value, 1.1), "chance x value on each safe phase")
 	assert.ok(value > 0, `its survival value is read: ${value}`)
+	// Au tour 1 du faisceau, chaque phase au poids de son tour (fiche 321).
+	const credited = safePhases(facts.death().value, 1.1, TURN_1)
 	// Un tir vaut la moitié du rempart : sans lui deux tirs, avec lui un seul (5 PT sur 10) ; le rempart est retenu.
-	w = world({ damage: value / 2, chips: [rampart()], ally: myBulb(), hits: lethal })
+	w = world({ damage: credited / 2, chips: [rampart()], ally: myBulb(), hits: lethal })
 	let run = planBeam(w.me, w.context, GP, { depth: 1, everyCandidate: true })
 	const offered = guarded(run, "rampart", 9)
 	assert.ok(offered.length > 0, "rampart on the bulb is a candidate of turn 1")
-	for (const step of offered) near(step.outcome.allyGuard, value, "credited in points, its survival value")
+	for (const step of offered) near(step.outcome.allyGuard, credited, "credited in points, its survival value")
 	assert.equal(run.result.best.steps[0].allyAid?.chip.name, "rampart", run.result.best.steps[0].key)
 	assert.equal(run.result.best.steps[0].allyAid.ally.entity.id, 9)
-	// Un tir qui vaut plus que lui (value + 50) : le rempart reste un candidat, le tir l'emporte.
-	w = world({ damage: value + 50, chips: [rampart()], ally: myBulb(), hits: lethal })
+	// Un tir qui vaut plus que lui (credited + 50) : le rempart reste un candidat, le tir l'emporte.
+	w = world({ damage: credited + 50, chips: [rampart()], ally: myBulb(), hits: lethal })
 	run = planBeam(w.me, w.context, GP, { depth: 1, everyCandidate: true })
 	assert.ok(guarded(run, "rampart", 9).length > 0, "still offered")
 	assert.equal(run.result.best.steps[0].allyAid, null, run.result.best.steps[0].key)
@@ -175,8 +183,8 @@ test("GrosPoivreau, rampart: offered on the bulb at contact of a dangerous enemy
 test("GrosPoivreau, loam: +43-48 max life on the bulb makes its lethal cell safe; it is offered and kept over one shot", () => {
 	let w = world({ chips: [loam()], ally: myBulb(), hits: atAlly({ amount: 55, count: 2 }), wisdom: 30 })
 	assert.deepEqual(catalogFor(w.me).aids.map((aid) => [aid.chip.name, aid.summon.guard.vitality, aid.leek.guard.vitality]), [["loam", 45.5, 15.5]])
-	// 110 < 100 + 45,5 x 1,3 : sûre les 3 phases simulées par la vie gagnée (elle ne tombe pas).
-	const value = safePhases(guardFactsOf(w.ally, w.me, objectiveOf(GP.weights), [w.enemy]).death().value, 1.1)
+	// 110 < 100 + 45,5 x 1,3 : sûre les 3 phases simulées par la vie gagnée (elle ne tombe pas), chacune au poids de son tour (fiche 321).
+	const value = safePhases(guardFactsOf(w.ally, w.me, objectiveOf(GP.weights), [w.enemy]).death().value, 1.1, TURN_1)
 	// Terreau (4 PT) : un tir de moins sur deux ; un tir vaut la moitié du terreau.
 	w = world({ damage: value / 2, chips: [loam()], ally: myBulb(), hits: atAlly({ amount: 55, count: 2 }), wisdom: 30 })
 	const run = planBeam(w.me, w.context, GP, { depth: 1, everyCandidate: true })

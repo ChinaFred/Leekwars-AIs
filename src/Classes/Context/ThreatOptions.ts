@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -404,7 +404,7 @@ export function prepareOptions(
 			enemy, shooter, mpGain, leap: null, pull: null, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false,
 			top: 0, variants: prepared, items, infos, splash, minRange, maxRange,
 			...shotsOf(zone, ring ? (entry) => known.zone.costAt(entry.x, entry.y) === null : null),
-			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
+			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(), heads: [],
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
 		option.top = topOf(option)
@@ -418,7 +418,7 @@ export function prepareOptions(
 			enemy, shooter, mpGain: 0, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: 0,
 			variants: pull === null && splash.length > 0 ? own.map((variant) => withSplash(variant, splash)) : own, items, infos, splash: pull === null ? splash : [],
 			minRange, maxRange, ...shotsOf(zone, keep),
-			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
+			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(), heads: [],
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
 		option.top = topOf(option)
@@ -535,7 +535,7 @@ function bodyOption(
 		...option, killed: body, removed, zone: freed, moved: borders,
 		...(freed === zone ? { shotCells: cells, sx: all.sx, sy: all.sy } : shotsOf(freed)),
 		shooter: { id: enemy.id, x: ox, y: oy, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
-		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(),
+		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(), heads: [],
 		plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
 	killing.top = topOf(killing)

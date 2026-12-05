@@ -73,6 +73,25 @@ test("a turn the bench cannot reproduce is flagged and leaves the comparisons", 
 	assert.deepEqual(unknown[0].causes, ["action 999 non gérée"])
 })
 
+// Fiche 221 : `EffectNovaDamage` écrit `ActionDamage(NOVA, cible, valeur, 0)` puis appelle `removeLife(0, valeur, …)` : la valeur passe en
+// érosion, les PV courants ne bougent pas. Les autres dégâts (101) retirent des PV et leur érosion (4e champ) baisse les PV maximaux.
+test("nova damage (action 107) lowers the maximum life only, other damage lowers the life", () => {
+	const round = 36
+	const withAction = (action) => {
+		const actions = [...fight.data.actions]
+		actions.splice(actions.findIndex((entry) => entry[0] === 6 && entry[1] === round), 0, action)
+		return { ...fight, data: { ...fight.data, actions } }
+	}
+	const kassbiAt = (source) => {
+		const entity = kassbiTurns(source).find((turn) => turn.round === round).state.entities.get(KASSBI)
+		return [entity.life, entity.maxLife]
+	}
+	const [life, maxLife] = kassbiAt(fight)
+	assert.ok(maxLife - life >= 30, "Kassbi is hurt at turn 36: a nova of 30 fits under its maximum life")
+	assert.deepEqual(kassbiAt(withAction([107, KASSBI, 30, 0])), [life, maxLife - 30])
+	assert.deepEqual(kassbiAt(withAction([101, KASSBI, 30, 5])), [life - 30, maxLife - 5])
+})
+
 test("the mocked game API follows the real fight, then plays a diverging turn on a copy", async () => {
 	const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 	const replay = createReplay(fight, tables)

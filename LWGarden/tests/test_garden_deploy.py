@@ -7,11 +7,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from Garden import (
-    confirm_remote_deletions,
     connect_primary,
     deploy_local_ais,
-    get_all_ais,
-    is_yes_confirmation,
     load_config
 )
 
@@ -72,20 +69,6 @@ class FakeApi:
 
 
 class DeployLocalAIsTests(unittest.TestCase):
-    def test_remote_deletions_require_the_exact_confirmation_word(self):
-        with patch("builtins.input") as prompt:
-            self.assertFalse(confirm_remote_deletions([], []))
-            prompt.assert_not_called()
-        with patch("builtins.input", return_value="y"):
-            self.assertFalse(confirm_remote_deletions(["Old/ai.leek"], []))
-        with patch("builtins.input", return_value=" DELETE "):
-            self.assertTrue(confirm_remote_deletions(["Old/ai.leek"], []))
-
-    def test_yes_confirmation_ignores_surrounding_whitespace(self):
-        self.assertTrue(is_yes_confirmation(" y "))
-        self.assertTrue(is_yes_confirmation(" YES "))
-        self.assertFalse(is_yes_confirmation("no"))
-
     def test_config_paths_are_resolved_relative_to_garden_script(self):
         with tempfile.TemporaryDirectory() as root:
             garden_directory = os.path.join(root, "LWGarden", "src")
@@ -101,34 +84,6 @@ class DeployLocalAIsTests(unittest.TestCase):
                 config = load_config()
 
             self.assertEqual(config["AIs_folder"], os.path.abspath(source_directory))
-
-    def test_pull_adds_leek_extension_to_local_files(self):
-        with tempfile.TemporaryDirectory() as root:
-            api = FakeApi(
-                folders=["Main"],
-                ais=[{"path": "Main/Kassbi_Class"}],
-                codes={"Main/Kassbi_Class": "class Kassbi {}"}
-            )
-
-            get_all_ais(api, root)
-
-            local_file = os.path.join(root, "Main", "Kassbi_Class.leek")
-            with open(local_file, "r", encoding="utf-8") as source:
-                self.assertEqual(source.read(), "class Kassbi {}")
-
-    def test_pull_preserves_typescript_extension(self):
-        with tempfile.TemporaryDirectory() as root:
-            api = FakeApi(
-                folders=["Classes"],
-                ais=[{"path": "Classes/IaDeBaseTS.ts"}],
-                codes={"Classes/IaDeBaseTS.ts": "export function turn(): void {}"}
-            )
-
-            get_all_ais(api, root)
-
-            local_file = os.path.join(root, "Classes", "IaDeBaseTS.ts")
-            with open(local_file, "r", encoding="utf-8") as source:
-                self.assertEqual(source.read(), "export function turn(): void {}")
 
     def test_primary_uses_the_api_key_instead_of_password_credentials(self):
         class FakeApi:

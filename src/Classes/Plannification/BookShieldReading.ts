@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 3
+// file version: 5
 import { MODIFIER_ON_CASTER, allyBits, featureReaches, selfBits, selfLaunchFactor } from "../Context/ItemReach.js"
 import { MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, featuresOf, infoOf } from "../Context/ShotPlan.js"
+import { MODIFIER_IRREDUCTIBLE } from "../Context/StatEffects.js"
 import { sideOf } from "../Context/Targets.js"
 import { CRITICAL_FACTOR, criticalChanceOf } from "./BookDamage.js"
 import type { ShieldCast, ShieldEffect, ShieldPart, ShieldReading } from "./BookEnemyModel.js"
@@ -17,9 +18,9 @@ const ABSOLUTE_VULNERABILITY_ID = 27
 
 /**
  * Part de bouclier d'un effet actif (moteur `stats.setStat`) : relatif ou absolu, signe (vulnérabilité : bouclier négatif) ; null pour un
- * autre effet. Bouclier, bouclier brut, bouclier volé (`STEAL_ABSOLUTE_SHIELD`).
+ * autre effet. Bouclier, bouclier brut, bouclier volé (`STEAL_ABSOLUTE_SHIELD`). Lue aussi par les bulbes de soutien (fiche 160).
  */
-function shieldKindOf(type: number): { readonly relative: boolean; readonly sign: number } | null {
+export function shieldKindOf(type: number): { readonly relative: boolean; readonly sign: number } | null {
 	if (type === Effect.ABSOLUTE_SHIELD || type === (Effect.RAW_ABSOLUTE_SHIELD ?? RAW_ABSOLUTE_SHIELD_ID) ||
 		type === (Effect.STEAL_ABSOLUTE_SHIELD ?? STEAL_ABSOLUTE_SHIELD_ID)) return { relative: false, sign: 1 }
 	if (type === Effect.RELATIVE_SHIELD || type === (Effect.RAW_RELATIVE_SHIELD ?? RAW_RELATIVE_SHIELD_ID)) return { relative: true, sign: 1 }
@@ -99,7 +100,7 @@ function shieldCastOf(chip: Chip, caster: Entity, target: Entity, self: boolean,
 	const base = infoOf(chip).cooldown ?? 0
 	return {
 		item: chip.id, ready: Math.max(1, Number.isFinite(left) ? left : 0), every: base < 0 ? Number.POSITIVE_INFINITY : Number.isFinite(base) ? Math.max(1, base) : 1,
-		locked, parts
+		locked, parts, ...(self ? {} : { caster: caster.id })
 	}
 }
 
@@ -121,8 +122,14 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
 		const value = kind.sign * effect.value
 		const item = effect.item as Weapon | Chip | number | null | undefined
 		const id = typeof item === "number" ? item : item?.id
-		read.push({ type: effect.type, relative: kind.relative ? value : 0, absolute: kind.relative ? 0 : value, turns, item: typeof id === "number" ? id : null })
+		const irreducible = ((Number.isInteger(effect.modifiers) ? effect.modifiers : 0) & MODIFIER_IRREDUCTIBLE) !== 0
 		const caster = effect.caster
+		// Lanceur d'un autre que lui (objet ou identifiant) : ses effets tombent à sa mort (fiche 160, `shieldAt`, `gone`).
+		const by = typeof caster === "object" && caster !== null ? caster.id : caster
+		read.push({
+			type: effect.type, relative: kind.relative ? value : 0, absolute: kind.relative ? 0 : value, turns, item: typeof id === "number" ? id : null,
+			...(irreducible ? { irreducible: true } : {}), ...(typeof by === "number" && by !== enemy.id ? { caster: by } : {})
+		})
 		if (kind.sign < 0 || typeof caster !== "object" || caster === null || caster.id === enemy.id || !foes.has(caster.id)) continue
 		if (typeof item !== "object" || item === null || !("cooldown" in item)) continue
 		const side = sideOf(caster)

@@ -2,7 +2,9 @@
 # Déclenché à la main (Actions > Run workflow, sur la branche par défaut) : le workflow pose alors lui-même le tag
 # `leek-AAAAMMJJ-HHMM` sur le commit déployé, publié seulement si le déploiement réussit. Un tag `leek-*` poussé
 # directement le déclenche aussi (impossible depuis une session Claude cloud : elle ne peut pousser que sa branche).
-# Garden écrit aussi DEPLOYED.ts à la racine des IA du site : version, date, origine et ligne Stratégie.
+# Moteur : `npm run deploy` (scripts/deploy/, Node). La case `moteur_python` relance l'ancien `Garden.py push` en secours, le
+# temps de valider le moteur Node. Les deux écrivent DEPLOYED.ts à la racine des IA du site (version, date, origine, Stratégie)
+# et LWGarden/Data/publications.json.
 # Secrets (Settings > Secrets and variables > Actions) : LEEKWARS_LOGIN et LEEKWARS_PASSWORD (connexion par login :
 # crée les IA et dossiers absents du site, et peut mettre à la corbeille ceux absents du dépôt), sinon
 # LEEKWARS_API_KEY seule (écrit dans les IA existantes, ne crée et ne supprime rien).
@@ -17,6 +19,10 @@ on:
     inputs:
       supprimer:
         description: "Mettre à la corbeille les IA du site absentes du dépôt (connexion par login seulement)"
+        type: boolean
+        default: false
+      moteur_python:
+        description: "Secours : déployer avec l'ancien moteur Python (Garden.py push) au lieu de npm run deploy"
         type: boolean
         default: false
 
@@ -71,7 +77,7 @@ jobs:
           mkdir -p "$(dirname "$PUBLICATIONS")"
           git show "origin/$DEFAULT_BRANCH:$PUBLICATIONS" > "$PUBLICATIONS" || rm -f "$PUBLICATIONS"
 
-      # Posé avant le PUSH pour que DEPLOYED.ts cite le tag (`git tag --points-at HEAD`) ; publié après, si tout réussit.
+      # Posé avant le déploiement pour que DEPLOYED.ts cite le tag (`git tag --points-at HEAD`) ; publié après, si tout réussit.
       - name: Préparer le tag de déploiement (lancement manuel)
         if: github.ref_type != 'tag'
         run: |
@@ -81,14 +87,21 @@ jobs:
               tag -a "$TAG" -m "Déploiement : $(git log -1 --format=%s "$GITHUB_SHA")" "$GITHUB_SHA"
           echo "DEPLOY_TAG=$TAG" >> "$GITHUB_ENV"
 
-      - name: PUSH Garden vers Leek Wars
+      - name: Déployer vers Leek Wars
         env:
           LEEKWARS_LOGIN: ${{ secrets.LEEKWARS_LOGIN }}
           LEEKWARS_PASSWORD: ${{ secrets.LEEKWARS_PASSWORD }}
           LEEKWARS_API_KEY: ${{ secrets.LEEKWARS_API_KEY }}
           LEEKWARS_ACCOUNTS: ${{ secrets.LEEKWARS_ACCOUNTS }}
           LEEKWARS_DELETE_REMOTE_ONLY: ${{ inputs.supprimer == true }}
-        run: python LWGarden/src/Garden.py push
+          MOTEUR_PYTHON: ${{ inputs.moteur_python == true }}
+        run: |
+          if [ "$MOTEUR_PYTHON" = "true" ]; then
+            echo "::notice::Moteur de secours : python LWGarden/src/Garden.py push"
+            python LWGarden/src/Garden.py push
+          else
+            npm run deploy
+          fi
 
       # Un tag poussé avec GITHUB_TOKEN ne relance pas ce workflow.
       - name: Publier le tag de déploiement

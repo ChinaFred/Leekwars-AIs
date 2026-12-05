@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 55
+// file version: 56
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -34,6 +34,24 @@ export { GeometricShotCells, MAX_SIGHT_CACHE } from "./GeometricShotCells.js"
 export { ThreatMap } from "./ThreatMapView.js"
 export { targetCount } from "./ThreatOptions.js"
 export { buildTargetZone } from "./TargetZone.js"
+
+/**
+ * Plafond absolu d'une carte : part `fraction` du maximum (`operationsCeiling`, carte de mon tour `OPS_BUDGET.THREAT_MAP`) et, sous la garde de
+ * temps (fiche 147), début de l'exécution + `THREAT_MAP` × garde. Constant pendant une exécution.
+ */
+function threatMapCeiling(fraction: number): number {
+	return Math.min(operationsCeiling(fraction), timeGuardCeiling(OPS_BUDGET.THREAT_MAP))
+}
+
+/**
+ * Carte d'une autre zone de mon tour coupée d'avance (fiche 166) : `buildThreatMap` reprend sans contrôle les cases de la carte du tour (`known` ;
+ * `EnemyMemory.threatMapFor` : zone à PM + gain, zone de saut) et contrôle le plafond (`threatMapCeiling`, constant pendant l'exécution) à chaque
+ * autre case. Si `zone` a plus de cases que `known`, une au moins est nouvelle ; si le compteur a déjà passé le plafond, il l'a encore à cette
+ * case : la carte serait coupée. Vrai seulement dans ce cas (une zone sans case nouvelle n'est jamais dite coupée) ; faux sans carte du tour.
+ */
+export function cutAtFirstNewCell(zone: ReachableCells, known: ThreatMap | null): boolean {
+	return known !== null && zone.size > known.size && overCeiling(threatMapCeiling(OPS_BUDGET.THREAT_MAP))
+}
 
 /**
  * Carte de danger de `me` : pour chaque case que je peux atteindre (`myReachable`, case actuelle incluse),
@@ -77,8 +95,7 @@ export function buildThreatMap(
 	const label = "carte de danger"
 	logPrepareCuts(label, cuts)
 
-	// Plafond absolu : part du maximum (`operationsCeiling`) et, sous la garde de temps (fiche 147), début de l'exécution + `THREAT_MAP` × garde.
-	const ceiling = Math.min(operationsCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP), timeGuardCeiling(OPS_BUDGET.THREAT_MAP))
+	const ceiling = threatMapCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP)
 	const byKey = new Map<number, ThreatCell>()
 	let truncated = false
 	let cause = ""

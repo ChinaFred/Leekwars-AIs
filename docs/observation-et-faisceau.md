@@ -11,8 +11,9 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 `observeTurn` (`src/Brain/TurnObservation.ts`) s'exécute au début du tour, avant toute décision. Ordre des étapes :
 
 1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, s'il recule quand je le presse, son dernier coup et le cumul des dégâts attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
-   mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
-   au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `lossFraction`). **Soin** (149) : paquet attendu annoncé (`healAnnounce`), puces lancées repérées par leur recharge (`observeHeal`) : `healFraction`.
+   mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour joué + portée max ≥ distance ; invocation suspecte : cible), sauf si l'arme tenue d'un autre ennemi à portée explique la perte (157, `explainLoss`). **Perte de la phase adverse** (116) : à ma fin de tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale (`endMyTurn`) ;
+   au début du suivant, les PV perdus (sans les ticks de mes poisons d'avant, avant les soins lus : 221) lui sont rendus au prorata des annonces des vivants : sa part et son exposition s'ajoutent (`observeLosses` ; `lossFraction` : rapport en PV). **Soin** (149) : paquet attendu annoncé (`healAnnounce`), puces lancées repérées par leur recharge (`observeHeal`) : `healFraction`.
+   **Aides reçues** (153, `AidShare.ts`, mon poireau seul) : sous le bouclier d'un autre lanceur, la phase est une fenêtre de garde, touchée si j'ai perdu des PV (`observeAidPhase`) ; ma fin de tour lit ses boosts (partie 3). Part servie (`aidServed`) : garde et dégâts à la forme de `lossFraction` de la fiche 116 (a priori × part apprise / part a priori), PT à celle de `healFraction`.
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
@@ -34,14 +35,13 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    visent ôtent à mes entités amies (zone d'une case visée, ligne du laser), hors du danger ; une entité qui joue entre moi et le tireur n'y est pas comptée.
    Saut et attraction prêts (fiche 144, `Movement.ts`, `ThreatPull.ts`) : une option par saut (cases qu'il ouvre hors de sa zone : marcher, sauter sur une case libre, marcher ; PT payés) et par Grappin (il m'amène sur sa ligne, frappe ma case d'arrivée ; ni collatéral ni corps tué d'abord) ; parts marquées ` leap`, ` pull` (`danger by enemy`).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
-6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
-   cibles (`targetEnemies`), les positions ceux de tous les vivants.
+6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des cibles (`targetEnemies`), les positions ceux de tous les vivants.
 7. **Historique** : ouvre la ligne du tour dans l'historique des actions.
 
-Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les
-caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case
-(`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
-des options ennemies (`PreparedEnemy.sx`, `sy`). Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là.
+Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case (`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
+des options ennemies (`PreparedEnemy.sx`, `sy`). Coût de la carte (fiche 219, résultat identique) : les cases visées d'une éclaboussure autour d'une case de la carte (sur la carte, non obstacle : `cell.obstacle`, 10 opérations, lu une fois par case) sont lues une fois par carte pour toutes les paires de tous les ennemis (`aimedCells`) ;
+le majorant d'éclaboussure d'une paire (chaque item de zone à son meilleur niveau possible) est calculé une fois par option, distance et signature directe (`splashHead`) ; une case visée par un item autre qu'un laser est testée sur place (portée, motif, vue : `canHitAt` déroulé).
+Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là. Carte élargie du livre (zone à PM + gain, `mpZoneFor` ; de saut, `leapZoneFor`) : cases de la carte du tour reprises ; plus grande qu'elle et compteur déjà au plafond, elle serait coupée à sa 1re case nouvelle puis jetée : pas construite (166, `cutAtFirstNewCell`, `COUPURE [boost PM|saut]`). Banc v20 : 8 sur 17 évitées.
 
 ### Ce qui est journalisé et comment
 
@@ -53,8 +53,7 @@ Toute sortie passe par `log(texte, contexte)` (`src/Toolbox/Logger.ts`) :
   exécuté que si le contexte est actif. Tout est actif sauf les trois contextes d'affichage (`new LeekProfile(...)` :
   `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`) ; `.showTeamMessages(false)` coupe `team_message`.
 - La sortie va à `console.log`. Les erreurs sortent en rouge, les messages d'équipe en vert foncé (RVB 0, 100, 0) via
-  `Debug.log(texte, couleur)` ; sans `Color.rgb`, sans couleur. `log` ne lève jamais d'exception. Seul `Logger.ts` appelle `console.log`
-  ou `Debug.log` (test `logging-policy`).
+  `Debug.log(texte, couleur)` ; sans `Color.rgb`, sans couleur. `log` ne lève jamais d'exception. Seul `Logger.ts` appelle `console.log` ou `Debug.log` (test `logging-policy`).
 
 Lignes écrites pendant l'observation :
 
@@ -64,8 +63,9 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
 | `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield), advance <a>, kept <k>/<n> <p>` | memory | comptes par type d'action ; avance nette des 2 derniers tours (`-` : aucun) ; reculs sur mes tours qui l'ont pressé et chance de garder sa distance (fiche 217) |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
-| `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
-| `[EnemyMemory] losses since my turn: <n> HP (old poison <p>); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | perte de la phase adverse (fiche 116) : PV perdus nets, ticks de mes poisons d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise ; rien sans annonce |
+| `[EnemyMemory] <nom> may have hit me (...)` ; `[EnemyMemory] loss <n> explained by <nom> #<id> (<arme>): no other enemy becomes suspect` | memory | devenu suspect : perte non attribuée, item offensif à portée ; ou perte expliquée par l'arme tenue d'un ennemi à portée (fiche 157), lue avant les mises à jour |
+| `[EnemyMemory] losses since my turn: <n> HP (old poison <p>[, healed <h>]); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | perte de la phase adverse (116) : PV perdus nets, ticks de mes poisons d'avant retirés ; `healed` (221) : soins lus (bulbes, soin sur la durée), parts sur max(0, n + h) ; par ennemi annoncé : exposition, part, fraction apprise ; rien sans annonce |
+| `[Team] aid share #<id>: guard <g> (<touchée>/<fenêtres>), damage <d> (<servis>/<tours>), tp <t> (<dépensés>/<donnés>)` | memory | parts servies des aides reçues par mon poireau (fiche 153) et leurs comptes ; rien avant la première aide observée |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | cases atteignables par entité ; `+` après `<n>` : tronquée |
 | `[Threat] N/M cells, danger max, min, safest, ...` | threat | résumé de la carte de danger ; `TRUNCATED` si incomplète ; `[Threat] unavailable` sans carte |
 | `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | coût de l'observation : ennemis et coffres, cases atteignables, carte de danger (l'affichage des zones compte dans `threat`) ; une ligne par tour de poireau, aucune au tour d'un bulbe ; 0 hors jeu |
@@ -92,15 +92,15 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
   si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
-- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte.
+- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, fermé à sa fin et au tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` (`essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` est faux ailleurs.
   Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
+  Sortie du chef (fiche 317, `planning`, après l'exécution, si la case finale jouée la ferme) : `[Bulb] exit: final cell <c> closes the best exit of chief #<id>: <libre> loss <a> -> <sortie> loss <b> (+<b − a> HP); zone <n> cells, <r> final cells read, <o> ops` (`<o>` : ouverture et lectures). Faute d'opérations : `COUPURE [sortie du chef]`.
 - **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
   500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
   taille, le module compte ce qu'il écrit. Part du module : 500 000 / poireaux de mon éleveur (250 000 en combat d'éleveur), bulbes compris.
   Une ligne ordinaire ne sort que si elle laisse la réserve : manches restantes (`Fight.MAX_TURNS`, 64) × la plus grosse manche de lignes
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
-  `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`). Marques de
-  zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
+  `[Book] later aids`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -114,16 +114,16 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 
 ### Préparation
 
-- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé.
-- Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
+- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé. Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
-- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
-  à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
-  invocations ennemies »). Ligne `[Book] summons not targeted`.
+- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et invocations ennemies »), sauf au livre un **bulbe de soutien** (160,
+  `BookSupportBulbs.ts`) : d'invocateur poireau cible, il a lancé sur une cible un bouclier ou un boost de force, magie, PT ou PM encore actif. Sa mort simulée ôte ses effets à leurs porteurs : boucliers lus et relances (`shieldAt`, `goneOf`, dès la suite du tour qui le tue), boosts en entraves (`deathMarksOf`, voie 152 à 100 %), soin (142). Mes coups : PV retirés sans crédit (`blowOf`).
+  **Plafond du livre** (fiche 157, `BookTargetCap.ts`) : au-delà de `TACTICAL_LIMITS.enemies` = 4 cibles, le livre garde les poireaux et leurs invocations les plus dangereuses sur ma case (part de `breakdownAt`) ; les autres invocations d'un poireau cible restent sources de danger et obstacles, jamais visées (elles meurent avec lui : la victoire de l'état reste juste).
+  Ligne `[Book] targets beyond 4: kept <nom> #id, …; danger sources only: <nom> #id <part>, …` (`PLANNING`) ; coupure `enemies bound` seulement si les cibles non écartables (poireaux, invocations d'invocateur inconnu ou hors des cibles) dépassent 4. Un bulbe de soutien est toujours écartable ; la tourelle (`isTurret`, 322) l'est après les invocations.
 - **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
-  bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV. Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
+  bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV (chaque bulbe lu une fois par recherche, fiche 315). Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
-  soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement. Protections (146) : eux et les bulbes de mon camp (`aidTargets`), PV, boucliers et survie d'un bulbe lus (`guardFactsOf`) si une de mes puces les protège. Soigneurs (fiche 136, `BeamEnv.allyHealers`) : puce de soin pur prête un jour et payable, zone de l'observation ; aucun pour un bulbe.
+  soignables s'ils sont blessés, boostables sinon aussi ; à tout tour du faisceau (318). Protections (146) : eux et les bulbes de mon camp (`aidTargets`), PV, boucliers et survie d'un bulbe lus (`guardFactsOf`) si une de mes puces les protège. Soigneurs (fiche 136, `BeamEnv.allyHealers`) : puce de soin pur prête un jour et payable, zone de l'observation ; aucun pour un bulbe.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : elle ne restreint plus le livre d'aucun allié (fiche 302). Un suiveur recopie l'ordre
   du chef sur son tableau ; ses bulbes et lui n'en tirent que l'objectif du tour (fiches 308, 312, `BookOptions.order`). Le livre n'a plus
   d'option de cible imposée (`BookOptions.focus`) ni de soutien imposé (`allyAid`), ni les lignes `[Team] follow leader` et `[Book] team focus`.
@@ -145,13 +145,13 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV ; avec un saut prêt, chaque variante sans PM aussi avec lui, sur les cases qu'il atteint : `ZoneCell.leap`, fiche 144), on lit le combo
-   dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
-   (contre l'ennemi le plus proche).
+   dans la table, une fois par classe de case (distance, ligne de vue, alignement ; coordonnées des ennemis et de la case lues une fois, fiche 161). Sans tir possible, un candidat par case et par variante
+   (contre l'ennemi le plus proche). Tour 1 : une variante « réduction d'effets sur E » (fiche 152, `BeamRelease.ts`) par ennemi à portée qui porte un bouclier ou un boost réductible, sans boost : sa puce, lançable de la case, part avant les tirs ; table de E relue sur ses boucliers réduits ; noté par son étape (poison retiré payé, boosts réduits en entraves) ; jamais sans tir.
    Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
    plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests). Le repli relit
-   le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1 aussi, le candidat « soin » ou
-   « boost » d'un poireau allié, ou « protection » d'un allié, poireau ou bulbe (bouclier, vie max ; fiche 146 : `allyAidsOf`, valeur aux statistiques du tour réel > 0, relue à celles du tour par `stepOf`, `guardValueOf` ; danger de sa case lu une fois par recherche), dans son propre groupe d'actions (valeur : `AllySupport.ts`, `AllyGuard.ts`). **Achever puis entamer** (`FollowUp`, à
-   tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
+   le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). À tout tour aussi (fiche 318, `BeamAllyAids.ts` : allié relu après mes aides des tours d'avant, soin, boucliers, vie max et boosts, `SimState.aidTargets` ; recharges simulées), le candidat « soin » ou « boost » d'un poireau allié, ou « protection » d'un allié,
+   poireau ou bulbe (bouclier, vie max ; 146 : `allyAidsOf` ; 320, `BeamGuard.ts` : chaque phase au danger de la case de l'allié à son tour, ennemis avancés vers ma case finale, lu une fois par (état, tour, case), valeur une fois par leurs cases (164) ; essayée où elle vaut > 0 aux statistiques du tour réel, relue à celles du tour par `stepOf`), dans son propre groupe d'actions
+   (valeur : `AllySupport.ts`, `AllyGuard.ts` ; 321 : chaque phase ou tour couvert d'un boost ou d'une protection au poids de son tour relatif au lancer). **Achever puis entamer** (`FollowUp`, à tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
    un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
    tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
    case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ou dont la zone touche un ami (fiche 128) ajoute ses combos de rechange (`alternativesOf` : ceux qui blessent à moins de PT ; le meilleur sans ces items, à défaut sans tir), notés par leur étape.
@@ -178,7 +178,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    `EnemyMemory.lossFraction`), un coffre à celle de l'objectif ; sans fraction apprise, 0,5 (`DAMAGE_TAKEN_FRACTION`). Ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
-   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
+   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128),
+   plus, au tour réel, la hausse de la perte attendue de son chef s'il lui ferme sa meilleure sortie (fiche 317, `ChiefExit.ts`, poids `allyHeal`).
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
    seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
    la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
@@ -190,42 +191,45 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; un groupe sans candidat noté (lecture de rechange de la somme de zone qui ne lance pas l'éclaboussure, coupure entre une lecture et son candidat ; fiche 154) est ignoré ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
-   restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
-   A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
-   bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
+   restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus). Au tour joué (fiche 158, `BeamRetreatExit.ts`),
+   parmi les `RETREAT_EXITS` = 4 premières cases de cet ordre, celle de moindre perte de la case + 0,6 × perte de sa meilleure sortie au tour suivant (`bestExitOf` :
+   ennemis avancés vers elle, PM du tour suivant, mémoïsée ; fiche 163 : la perte d'une case au tour suivant est lue une fois par contexte, boucliers et cases des ennemis, pour toutes les sorties de la recherche) devient, si c'en est une autre, une **2e étape de repli** du groupe, notée par le score seul ; garde : le
+   groupe est sauté si le reste ne couvre pas la plus chère des lectures faites (`COUPURE [repli]`, une fois). Coût (163, banc, v9 seul) : `retreat` du niveau 1 médiane 239 680 → 180 530 ; zones du tour suivant ~30 %, cases ~60 % (case connue proche par anneaux). On cherche aussi le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
+   A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne ; ce qu'une étape lit sans ses soins et boucliers (`stepReaderOf` : coups, zone, progrès, perte) est lu une fois par combo relu, l'effet d'un soin une fois par état (165 : soutien du niveau 2 -19 %, banc GrosPoivreau).
+   Le bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
    provisoire (modèle de contact) : à chacun de mes tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés
    comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à
    chacun de ses tours (fiche 133), retire d'abord ses PV regagnés. Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
-   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
+   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`) ; à tout niveau, les étapes sur un bulbe de soutien aussi (160, `supportGroupOf`). Au tour joué, un de plus : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
-   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), un
+   gardé, elle quitte le faisceau rendu (au plus 5 plans). Puis chaque 2e repli (158) hors des étapes gardées dont le groupe a un nœud gardé :
+   nœud en plus, développé après l'éclaireur (`carryExits`), même groupe de diversité, retiré sans niveau 2. Au **tour joué** seulement (`betterPlayedStep`), un
    rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
    s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
-   (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
-   grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
+   (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
 
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
 − 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + mon soin, `TurnStep.restored`, puis un tick de mon soin sur la durée, `SimState.healing`, fiche 142), ma vie max (`SimState.maxLife`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
-large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143),
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143), ma réduction d'effets (`SimEnemy.released`, 152 : boucliers lus et poison réduits),
 les entraves des plans ennemis sur ma case finale (× 0,8, `enemyShacklesOn`), la chance qu'un ennemi à antidote prêt retire mon poison (`SimEnemy.cleanse`), la part de mes boucliers sous sa libération prête (`SimState.debuff`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
-(fiche 149, `EnemyMemory.healOf`, `phaseHealOf` : paquet des puces prêtes à la phase, `SimEnemy.ready`, plafonné à ses PV manquants ; vitalité en PV et vie max ; sous ses PT du prochain tour, fiche 211 ; encore blessé, soin de ses bulbes, qui ne se soignent pas : `phaseGains`, 142) ; sa part du danger, son poison à venir et ses coups sous
-mes boucliers (`shieldedExposure`) restent ceux de la carte (fiche 149 : sa fraction de perte apprise les réduit, une fois ; plus de plan
-à PT réduits par son soin) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
-vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
-ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche ; case mortelle si le danger sous leurs boucliers, lus et posés par ma protection, atteint leurs PV : `SimBulb.shields`, 146) : leurs dégâts retirent des PV aux ennemis, leur
+(fiche 149, `EnemyMemory.healOf`, `phaseHealOf` : paquet des puces prêtes à la phase, `SimEnemy.ready`, plafonné à ses PV manquants ; vitalité en PV et vie max ; sous ses PT du prochain tour, fiche 211 ; encore blessé, soin de ses bulbes, qui ne se soignent pas : `phaseGains`, 142) et son vol de vie (fiche 218, `EnemyMemory.stealOf`, `phaseSteals` : sa perte attendue sur moi,
+parts et plafond de mon exposition, × sagesse / 1000, plus ses coups directs × critique × soin du passif `CRITICAL_TO_HEAL` de ses armes connues, plafonné avec son soin ; rien sur mes alliés) ; sa part du danger, son poison à venir et ses coups sous
+mes boucliers (`shieldedExposure`) restent ceux de la carte (fiche 149 : sa fraction de perte apprise les réduit, une fois ; plus de plan à PT réduits par son soin) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
+ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche, coordonnées une fois par tour de bulbe, fiche 161 ; case mortelle si le danger sous leurs boucliers, lus et posés par ma protection, atteint leurs PV : `SimBulb.shields`, 146) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Puis chaque poireau allié
 soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, son soin, `ItemCare.healAt` : sagesse, critique, fiche 142), comme leur soin : PV, `unhealed`, poids `selfHeal`.
 
 **Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d − PM) à d + PM, options de PM comprises, item multiplié à 1 cible ; majorant : ni obstacle, ni chemin, ni vue) ;
 un ennemi resté sur sa case garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). **Entravé** (fiche 143, `SimEnemy.shackled`) : sa part est relue à PM réduits (`withFewerMp` : cases de tir à max(0, PM − n) ; déplacé : `reachOf` à PM − n), à PT réduits (`withFewerTp`), force et magie réduites (coups × (1 + (stat − n)/100) / (1 + stat/100)).
 Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
+**Carte coupée** (fiche 159, `BookCutMap.ts`) : chaque case non lue de ma zone entre dans les cases connues avec le danger, les parts et la carte de la case lue la plus dangereuse de l'anneau (lues voisines d'une non lue), ou de sa case lue la plus proche si elle l'est plus ; une case au-delà lit la non lue la plus proche. Relectures sans les corps et collatéral : rien sur une case non lue.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − P (`SimState.alive`, fiche 132) : le tour réel compte plus que
 les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
@@ -242,25 +246,25 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 - Le niveau 1 est toujours complet. Les niveaux 2 et 3 sont toujours tentés ; seul le budget les borne (garde par parent, ci-dessous).
   Un niveau dont tous les nœuds à développer ont le même tour 1 (un seul nœud compris) n'est pas ouvert (`skipped level N: unanimous
   turn 1`) : plan et score journalisé viennent du niveau précédent. Si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche
-  s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que
-  si le contrôle du laser écarte le plan.
+  s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que si le contrôle du laser écarte le plan.
+- **Fin du combat** (fiche 156, `BeamEnd.ts`) : moteur leek-wars-generator, chaque entité joue la manche `Fight.MAX_TURNS` (64, repli `MAX_TURNS_FALLBACK`), puis le combat s'arrête, nul si deux camps vivent (PV ignorés). Si l'horizon l'atteint (`fightEndOf`), profondeur = min(`BEAM_DEPTH`, tours restants) ; la phase adverse qui suit mon dernier tour ne lit que les ennemis de rang
+  `turnOrder` plus grand que le mien (`endedEnv` : danger, parts, poison, fraction, corps ; rang illisible : après moi). L'étape de ce tour vaut l'issue (`endScore`) : victoire × chance de tuer ses cibles (`killChance`, mesurée : x = dégâts / PV, 0 sous 1, ½ à 1,04) × poids `kill`, moins ma mort (`chanceOf`, sans duel) ; le reste : 0, sans crédit après (`beyond`, `next summon`, fuite, attente).
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour, sans
-  dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 4 M (question 29), 2,3 M à la première d'un contexte, moins la même marge) ;
+  dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 8 M (5 décembre), 50 % de la garde à la première d'un contexte, moins la même marge) ;
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
-  (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
+  (× `NODE_COST_MARGIN`, 1,0 ; au niveau 1, sans les lectures de sortie des cases de repli, fiche 158 : un nœud du niveau 2 ne les paie pas). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
-  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé construit les retenus
-  de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
+  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé (lecture ou regroupement des
+  candidats, fiche 158) construit les retenus de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
 
 ### Choix du meilleur plan
 
 - Les nœuds sont classés (`selectNodes`, `BeamRank.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
   puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
-- Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
-- Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
+- Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel. Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
   puces, protections, boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
   (`chipAims`, null : sur la cible) ; avec une suite, `followUp` (cible B, puces et leurs cases visées, segments d'arme, dégâts prévus) ;
@@ -274,25 +278,22 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 Lignes de journal (contexte `planning`, sauf mention) :
 
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
-- `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
+- `[Book] fight end: turn <t>/<max>, <n> simulated turn(s), played before me: <nom> #id, …|none; last turn win chance <p>` (156) : seulement si l'horizon atteint le dernier tour, essentielle hors tour d'un bulbe (159) ; p : chance de victoire de l'étape du dernier tour de l'enchaînement retenu (`not reached` : coupé avant).
+- `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon. `[Book] enemy bulbs: support <nom> #id (death: <porteur> #id shield <a>/<r> <boost>, heal <h>), …; not targeted <nom> #id, …` (160).
 - `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
+- `[Book] enemy life steal: <nom> #id wisdom <s> rate <f>[ crit <soin> x <chance>]: <PV> > <PV>` (218) : PV que chaque ennemi qui vole regagne par ses coups à chaque phase simulée de l'enchaînement retenu, avant plafond (sagesse, fraction de perte, soin et chance d'un critique) ; `none` : aucun ennemi de l'état ne vole ; absente sans vol lu.
 - `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.
 - `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
-- `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
-  tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
-  tronquées : lignes rouges `COUPURE` (en clair) puis `SEARCH CUT`.
+- `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM, tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données coupées (zone, données de la carte, carte sans case lue) : lignes rouges `COUPURE` (en clair) puis `SEARCH CUT`.
+- `[Book] cut threat map: <lues>/<zone> cells read; <n> unread read at the ring max <d> (<k> ring cells)[, <m> of them at their nearest read cell (up to <d>)]` (159) : carte coupée, le livre joue ; dangers sans coffre.
 - `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...), tables 3` :
-  opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les
-  parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par
-  la garde par parent. `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; gardé sur ses parents complets (N − 1) s'ils sont
-  au moins 2 (la profondeur de `[Book] profile` le dit), sinon jeté. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du
-  niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),
-  soin et bouclier (`support`), `summon` (avec une puce d'invocation équipée : case d'invocation et valeur moyenne), puis `rest`
-  (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
+  opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par
+  la garde par parent. `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; gardé sur ses parents complets (N − 1) s'ils sont au moins 2 (la profondeur de `[Book] profile` le dit), sinon jeté. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du
+  niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés et la lecture des sorties, 158),
+  soin et bouclier (`support`), `summon` (avec une puce d'invocation équipée : case d'invocation et valeur moyenne), puis `rest` (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
   `runBeam` ; sur un niveau coupé, le raffinement inachevé aussi). `selectNodes`, en fin de niveau, n'est compté dans aucun niveau. Enfin
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
-- `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
-  tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
+- `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
 - `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score[ won][ lethal <p>][ keep #<id> <p>:<b>]][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>][ ally heal <PV>]` : les 5
   suites gardées. ` lethal <p>` : étape mortelle, chance mesurée d'y mourir (150), coût déjà dans s. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
@@ -301,16 +302,17 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (`death chance`, limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon. `[Book] scout: [<étape>] progress <p> exposed <e>; chain total <t> (chosen <c>)` ou `dropped at level <n>`; `turn-2 shot [<étape>] healed <regagné> exposed <e>` ou `none` (149) : l'éclaireur, son sort, son meilleur tir du tour 2 ; rien n'en dépend.
+- `[Book] retreat exit: chosen <case> danger <d> exit loss <e>; retreat <case> danger <d> exit loss <e|not read>; <g> groups, <n> exits read, <ops> ops` (158, `PLANNING`) : le tour joué est un 2e repli ; sa lecture, celle de la case de repli du groupe et le coût des lectures de la recherche. Aucune ligne sinon.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la
-  cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
-  `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
-  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
-  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
+  cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ; `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
+  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
+  `ally <heal|boost|protect>:<puce>>#<allié> <valeur>[ x<part>][ phases <d1>><d2>]` : aide d'allié et son crédit ; ` x` (153) : part servie appliquée (boost : PT et dégâts, ` x<PT>/<dégâts>` s'il porte les deux ; bouclier sur un poireau ; rien pour un soin, la vie max seule ni sur un bulbe) ; ` phases` (320) : danger de la case de l'allié à chaque phase que couvre la protection, s'ils diffèrent.
+  `[Book] later aids: T+<k> <aide>` (318) : ses aides aux tours simulés, valeur de l'étape (même forme). ` release:<puce>>#<id> a/r>a'/r'` (152) : réduction d'effets avant les tirs, boucliers de E avant > après ; ` poison -p` : mon poison qu'elle retire.
+  `[Book] release kept|rejected: [<étape>] gain <g> (best step without it s <s>)` : sa meilleure étape, son score moins le meilleur sans elle (replis compris).
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
   (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
-  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2
-  simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
+  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2 simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
   comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
   ligne à `none` compare des grandeurs de même nature. `actual unknown (cell not on this turn's map | no threat map of this turn)` : pas de
   valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`) ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
@@ -330,7 +332,7 @@ Ordre des actions :
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
 4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
-6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
+6. puces offensives (la réduction d'effets d'abord, fiche 152 ; sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ; puis la **suite**
    (`plan.followUp`) : sa 1re arme (si `canUseWeapon(cible, arme)` l'accepte), ses puces, ses segments. Cible tuée : la suite vise le
@@ -348,8 +350,7 @@ Garde-fous :
 - Avant chaque action le jeu est interrogé (puce prête, PT suffisants, cible à portée, ligne de vue). Un refus annule
   cette action, journalise `execution: ...`, et le reste du plan continue, sauf si le boost de PM ou le déplacement vers la case de tir
   échoue : le plan s'arrête alors. Aucun second plan n'est cherché après une dépense de PT.
-- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé (un ennemi mort pendant mes
-  actions n'est pas compté comme ayant bougé).
+- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé (un ennemi mort pendant mes actions n'est pas compté comme ayant bougé).
 - L'exécution s'arrête quand il reste moins de 1 % des opérations plus deux fois le plus gros segment déjà observé ; la recherche (livre,
   plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (`searchGlobalCap()`), le livre à
   90 % à 1 M et 91,67 % dès 1,2 M (`bookSearchCap()`), pour toute entité (la réserve des plans d'alliés est supprimée, fiche 305).
@@ -369,7 +370,7 @@ tableau (`receiveOrders`, une lecture `Network.getMessages`) ; juste avant le li
 (`designatedOf`, `followerOrder`, fiche 312 ; environ 17 000 opérations modélisées, médiane) ; livre à chaque tour, l'objectif combiné.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
-fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. Ensuite, si je suis le chef :
+fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, aides reçues observées (`observeAidTurn`, 153 : PT d'un boost d'un autre dépensés, dégâts infligés sous un boost de force ou d'agilité d'un autre), paroles. Ensuite, si je suis le chef :
 ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ; tableau du module et, s'il reste un
 autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (plans d'alliés,
 message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis les lignes `Operations` et `RAM`.
@@ -378,9 +379,8 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
-(fiche 308, `followerOrder`), livre avec le profil des bulbes, sans filtre de cible (fiche 302), exécution comme ci-dessus (plan vide :
-immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles,
-`[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
+(fiche 308, `followerOrder`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
+(fiche 302), exécution comme ci-dessus (plan vide : immobile) ; plan B ; ligne `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 

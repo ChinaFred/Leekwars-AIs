@@ -1,8 +1,7 @@
 // @version:5.8
-// file version: 21
-import type { GuardFacts } from "./AllyGuard.js"
-import type { CareBase } from "../Context/ItemCare.js"
-import type { EnemyHeal } from "../Context/HealModel.js"
+// file version: 28
+import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
+import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
@@ -17,6 +16,9 @@ import type { CombatTable, Combo } from "./CombatBook.js"
 import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
 import type { ZoneSum } from "./BookZoneSum.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
+import type { ReleaseCast, ReleaseFacts, Released } from "./BeamRelease.js"
+import type { FightEnd } from "./BeamEnd.js"
+import type { SupportBulb } from "./BookSupportBulbs.js"
 
 /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
 
@@ -26,6 +28,17 @@ export const BEAM_WIDTH = 5
 export const BEAM_DEPTH = 3
 /** Poids du tour t dans le score d'un enchaînement : décroissant, le tour 2 vaut moins que le tour 1. Non calibré. */
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]
+
+/**
+ * Poids de mon j-ième tour suivant (j ≥ 0) relatif à celui du tour `k` du faisceau (`TURN_WEIGHTS`, le dernier pour tout tour au-delà) : ce qu'un
+ * effet lancé au tour `k` rapporte à ce tour-là compte à ce poids dans l'étape du tour `k`, déjà pesée par `TURN_WEIGHTS[k]`. Invocation
+ * (`BeamSummon.summonOf`), protection et boost d'un allié (fiche 321, `BeamGuard.ts`, `BeamVariants.ts`) : un même tour couvert pèse pareil, lancé
+ * maintenant ou plus tard.
+ */
+export function laterWeight(k: number, j: number): number {
+	const last = TURN_WEIGHTS.length - 1
+	return (TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1)
+}
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
 /**
@@ -36,12 +49,10 @@ export const REFINE_KEEP = 12
  */
 export const HIT_LOSS_FRACTION = 0.8
 /**
- * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que
- * si le reste le couvre (`remaining ops < node cost`). Chaque parent suivant est gardé par le coût mesuré du plus cher déjà développé
- * dans ce niveau (garde par parent, `runBeam`). 0,55 → 1,0 avec cette garde : rapport niveau 3 / niveau 2 par nœud mesuré sur Kassbi
- * (51a215f à c7da0ca) de médiane 0,91, 9e décile 1,41, maximum 3,37. À 0,55 la marge fixait d'avance le nombre de parents, et un
- * niveau plus cher était coupé puis jeté (combat 55085491 tour 1 : 1,64 M ops perdues ; 5 nœuds ouverts à 0,55 comme à 1,0). Jamais
- * au-delà du plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
+ * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que si le
+ * reste le couvre ; chaque parent suivant, par le coût mesuré du plus cher déjà développé (`runBeam`). 0,55 → 1,0 : rapport niveau 3 / niveau 2
+ * par nœud sur Kassbi (51a215f à c7da0ca), médiane 0,91, 9e décile 1,41, maximum 3,37 ; à 0,55, un niveau plus cher était coupé puis jeté
+ * (combat 55085491 tour 1 : 1,64 M ops perdues). Plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95).
  */
 export const NODE_COST_MARGIN = 1.0
 /**
@@ -53,9 +64,8 @@ export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
  * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (s'éloigne à vol d'oiseau de l'ennemi visé,
  * `TurnStep.retreat`) et ne lance ni soin ou bouclier, ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure
- * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
- * tour 8 : recul de 5 cases + protein (0 dégât) retenu à 158,4 contre un tir non létal de 93,9 dégâts écarté à 77,2 (danger
- * exposé 0,5 × 185,76). Valeur non calibrée.
+ * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419
+ * tour 8 : recul + protein retenu à 158,4 contre un tir de 93,9 dégâts à 77,2. Valeur non calibrée.
  */
 export const FLEE_NO_SHOT_WEIGHT = 1.0
 
@@ -100,6 +110,10 @@ export interface SimEnemy {
 	 * simulées d'avant. Absente : celle lue au tour réel (`EnemyHeal.ready`).
 	 */
 	readonly ready?: readonly number[]
+	/** Réduction d'effets que je lui ai lancée (fiche 152, `BeamRelease.ts`) : ses boucliers lus valent moins tant qu'ils durent (`targetOf`). */
+	readonly released?: Released
+	/** Bulbe de soutien ennemi (fiche 160, `BookSupportBulbs.ts`) : mes coups ne valent que les PV retirés (`blowOf`), sa mort retire ses effets. */
+	readonly support?: true
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -158,6 +172,8 @@ export interface SimState {
 	 * seulement (`[Book] beam … ally heal`). Absent : 0.
 	 */
 	readonly aided?: number
+	/** Cibles de mes soutiens d'allié lues à cet état (fiche 318, `BeamAllyAids.aidTargetsAfter`). Absent : celles du tour réel. */
+	readonly aidTargets?: readonly AllyTarget[]
 	/**
 	 * Part de mes boucliers (et de mes vulnérabilités) qui reste, en espérance, pendant la phase adverse qui suit ce tour (fiche 143) : réduction
 	 * d'effets d'un ennemi vivant prête à cette phase (`BeamEnv.debuffers`, `debuffKeepOf`). Absent : 1.
@@ -203,6 +219,8 @@ export interface BeamTrace {
 	retreat: boolean
 	candidates: TurnStep[]
 	groups: Map<string, { stay: TurnStep; retreat: TurnStep | null; reachedMp: number }>
+	/** Le tour joué a lu une réduction d'effets (fiche 152) : ligne `[Book] release` du journal, tirée de `candidates`. */
+	release?: true
 }
 
 /**
@@ -221,37 +239,8 @@ export interface BeamMeter {
 	lineOfSight: number
 }
 
-/**
- * Poireau allié vivant (`BeamEnv.allies`) ou bulbe de mon camp : sa case et ses PV manquants (0 : indemne, ou soin interdit par le profil), lus
- * au début du tour. `guard` (fiche 146) : ce qu'une protection lit de lui (PV, boucliers, valeur de survie d'un bulbe), lu seulement si une de
- * mes puces protège ; `guardOnly` : bulbe d'un autre invocateur, il ne reçoit que des protections.
- */
-export interface AllyTarget {
-	readonly entity: Entity
-	readonly cell: Cell
-	readonly missing: number
-	readonly guard?: GuardFacts
-	readonly guardOnly?: true
-	/** Facteur de la valeur d'une protection lancée sur lui (le chef élu d'un profil qui le favorise, `LeekProfile.leaderGuardFactor`) ; absent : 1. */
-	readonly guardFactor?: number
-}
-
-/**
- * Soutien d'un allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
- * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants), boost (`boost` : gain de dégâts estimé de
- * l'allié sur la durée du boost, `AllySupport.ts`) ou protection (fiche 146 ; `care` : boucliers et vie max de BASE ; `guard` : sa valeur aux
- * statistiques du tour réel, relue à celles du tour par `stepOf`, et ses règles de relance).
- */
-export interface AllyAid {
-	readonly chip: Chip
-	readonly cost: number
-	readonly ally: AllyTarget
-	readonly kind: "heal" | "boost" | "protect"
-	readonly heal: number
-	readonly care: CareBase
-	readonly boost: number
-	readonly guard?: { readonly value: number; readonly stacks: boolean; readonly locked: boolean }
-}
+/** Cible et soutien d'allié d'un tour du faisceau : `BeamAllyAids.ts` (fiche 318). */
+export type { AllyAid, AllyTarget }
 
 export interface BeamEnv {
 	readonly me: Me
@@ -350,9 +339,13 @@ export interface BeamEnv {
 	/**
 	 * Boucliers de l'ennemi `enemy` à mon tour simulé `k` (fiche 118, `BookEnemyModel.shieldAt` : effets lus qui tombent, puces de bouclier
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes
-	 * du terrain à ce tour (`sceneOf`). Absente : la valeur lue sur l'entité, à tous les tours.
+	 * du terrain à ce tour (`sceneOf`). `gone` : lanceurs morts dans l'état (fiche 160). Absente : la valeur lue sur l'entité, à tous les tours.
 	 */
-	shieldAt?(enemy: Entity, k: number): Shield
+	shieldAt?(enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield
+	/** Bulbes de soutien ennemis de l'état, par identifiant (fiche 160, `BookSupportBulbs.ts`). Absent : aucun. */
+	readonly supports?: ReadonlyMap<number, SupportBulb>
+	/** Mes réductions d'effets et ce qu'elles trouvent sur chaque ennemi (fiche 152, `BeamRelease.ts`). Absent : aucune à lancer. */
+	readonly release?: ReleaseFacts
 	/**
 	 * Soin des ennemis de l'état à leurs phases adverses simulées (fiche 149, `BookOptions.healOf`, `HealModel.phaseHealOf`), par identifiant. Absent
 	 * (ou ennemi absent) : aucun soin.
@@ -360,10 +353,12 @@ export interface BeamEnv {
 	readonly heals?: ReadonlyMap<number, EnemyHeal>
 	/**
 	 * Bulbes ennemis vivants qui soignent leur invocateur (`BookOptions.ownerHealOf`, fiche 142), par invocateur : identifiant et soin par tour. À
-	 * une phase adverse simulée où tous deux vivent (un bulbe hors de l'état n'est jamais tué) et où l'invocateur est encore blessé après son propre
+	 * une phase adverse simulée où tous deux vivent (hors de l'état, il n'est jamais tué) et où l'invocateur est encore blessé après son propre
 	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
 	 */
 	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
+	/** Vol de vie des ennemis aux phases simulées et fraction de perte, par identifiant (fiche 218, `BeamSteal.ts`). */
+	readonly steals?: ReadonlyMap<number, EnemySteal & { readonly rate: number }>
 	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
 	readonly cleansers?: ReadonlyMap<number, number>
 	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */
@@ -376,12 +371,12 @@ export interface BeamEnv {
 	 */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
 	/**
-	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
-	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
+	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger, lus au tour réel (aux tours simulés, fiche 318 : seulement par mes aides et
+	 * la durée, `SimState.aidTargets`) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis les bulbes vivants de mon camp à PV manquants 0 (aucun soin de bulbe) : les
+	 * Cibles des soutiens d'allié au tour réel (fiche 141) : `allies`, puis les bulbes vivants de mon camp à PV manquants 0 (aucun soin de bulbe) : les
 	 * miens reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22) ; tous, les protections qui les
 	 * atteignent (fiche 146). Absent : `allies`.
 	 */
@@ -422,8 +417,7 @@ export interface BeamEnv {
 	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly zone?: { readonly ally: AllyTarget; readonly chip: Chip } }
 	/**
 	 * Invocateur connu de chaque ennemi de l'état (identifiant → identifiant, `Entity.summoner`) : le moteur tue les invocations d'une
-	 * entité qui meurt (`Entity.die`, « Kill summons »), donc avec elle au faisceau (`StateFacts.summons`). Absent, ou ennemi sans entrée
-	 * (invocateur inconnu) : l'ennemi ne meurt qu'à ses propres PV.
+	 * entité qui meurt (`Entity.die`), le faisceau aussi (`StateFacts.summons`). Sans entrée : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
 	/** Retraite après tir permise (`allowHiding`). */
@@ -434,6 +428,8 @@ export interface BeamEnv {
 	readonly duel: DuelState | null
 	/** Impose (true) ou interdit (false) le niveau 2 ; indéfini : règle de `worthDeepening`. */
 	readonly deepen?: boolean
+	/** Fin du combat dans l'horizon (fiche 156, `BeamEnd.ts`) : mon dernier tour simulé, sa feuille vaut l'issue. Absente : loin de la fin. */
+	readonly end?: FightEnd
 	readonly trace?: BeamTrace
 	/**
 	 * Tour joué : chaque candidat construit en étape et gardé dans `trace.candidates` (tests, diagnostic complet). Absent : seuls les candidats
@@ -626,6 +622,11 @@ export interface TurnStep {
 	 * distance et le score de l'étape dans ce monde (attendre s'il vaut plus, `keptFor`) ; l'enchaînement la compte pour `keptScore`. Absent : un seul monde.
 	 */
 	readonly keep?: readonly KeptWorld[]
+	/**
+	 * Protection d'allié de l'étape (fiche 320, `BeamGuard.guardReadOf`) : danger de la case de l'allié à chaque phase lue qu'elle couvre, la 1re
+	 * puis les suivantes, quand ils diffèrent (journal). Absent : une seule phase lue, ou le même danger à chacune.
+	 */
+	readonly guardPhases?: readonly number[]
 }
 
 /** Monde « il garde sa distance » d'une étape (`TurnStep.keep`) : l'ennemi, sa chance de le faire, le score de l'étape dans ce monde. */
@@ -696,6 +697,8 @@ export interface Variant {
 	 * (`ZoneCell.leap`). Absent : aucun.
 	 */
 	readonly leap?: LeapItem
+	/** Réduction d'effets lancée avant les tirs sur la cible (fiche 152, `BeamRelease.ts`) : son coût est dans `cost`. Absente : aucune. */
+	readonly release?: ReleaseCast
 }
 
 /**

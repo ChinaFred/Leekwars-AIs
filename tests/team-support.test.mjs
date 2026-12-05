@@ -13,6 +13,8 @@ const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { BULB_BEHAVIOR, BULB_SURVIVAL } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const { DAMAGE_SHARE, FULL_SERVICE } = await import("../dist/Classes/Context/AidShare.js")
+const { TURN_WEIGHTS } = await import("../dist/Classes/Plannification/BeamTypes.js")
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
@@ -225,6 +227,26 @@ test("ally boost value, planned damage: each covered turn is worth its planned d
 	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 2 * contact, "a plan of another turn is not read")
 })
 
+// Fiche 321. Au faisceau (`weighted`), le tour couvert t d'un boost lancé à mon tour simulé k compte au poids de son tour relatif au lancer,
+// TURN_WEIGHTS[min(k + t − 1, 2)] / TURN_WEIGHTS[k] (la règle de l'invocation et de la protection) : un même tour couvert pèse pareil, le boost
+// lancé maintenant ou à mon tour suivant. Sans tir prévu à son 1er tour couvert, le lancer au tour suivant vaut plus. Avant : chaque tour à 1, le
+// boost posé en avance valait plus. Objectif d'un suiveur (sans `weighted`) : chaque tour à 1.
+test("fiche 321: at the beam, the covered turn t of a boost cast at my simulated turn k weighs TURN_WEIGHTS[min(k + t - 1, 2)] / TURN_WEIGHTS[k]", () => {
+	const { ally } = boostScene()
+	// Aucun tir prévu à son prochain tour, 200 aux deux suivants : +80 de force y gagne 80 par tour.
+	const planned = [{ damage: 0, strength: 100 }, { damage: 200, strength: 100 }, { damage: 200, strength: 100 }]
+	near(support.allyBoostGain(ally, strengthBoost(2), LEEK_CASTER, planned, true), 80, "without weight (follower objective): each covered turn at 1")
+	const now = support.allyBoostGain(ally, strengthBoost(2), LEEK_CASTER, planned, true, FULL_SERVICE, 0, true)
+	near(now, TURN_WEIGHTS[1] / TURN_WEIGHTS[0] * 80, "cast now: its 2nd covered turn at 0.6")
+	const next = support.allyBoostGain(ally, strengthBoost(2), LEEK_CASTER, planned, true, FULL_SERVICE, 1, true)
+	near(next, 80 + TURN_WEIGHTS[2] / TURN_WEIGHTS[1] * 80, "cast at my next turn: its turns 2 and 3")
+	// Dans l'enchaînement (étape du tour k pesée par TURN_WEIGHTS[k]) : son 2e tour pèse pareil, lancé maintenant ou au tour suivant.
+	near(TURN_WEIGHTS[0] * now, TURN_WEIGHTS[1] * 80, "the same covered turn")
+	assert.ok(TURN_WEIGHTS[1] * next > TURN_WEIGHTS[0] * now, `deferred ${TURN_WEIGHTS[1] * next} > now ${TURN_WEIGHTS[0] * now}`)
+	near(support.allyBoostGain(ally, strengthBoost(2), BULB_CASTER, planned, true, FULL_SERVICE, 0, true), BULB_SURVIVAL[2] * TURN_WEIGHTS[1] * 80,
+		"a bulb caster: its survival, times the weight")
+})
+
 // Fiche 311. Un tour où l'allié comptait se lancer lui-même un boost de la caractéristique que le mien donne (`PlannedTurn.cast`) : le mien bloque
 // le sien (`bestReadyBoost`) et lui épargne son coût, au prix moyen d'un PT de ce tour (dégâts prévus ÷ ses PT × coût de SA puce). Avant (fiche
 // 308) : 0. Pas de tir prévu : 0. Une seule règle pour force, PT et agilité ; une autre caractéristique lancée n'épargne rien.
@@ -263,7 +285,9 @@ function giveBoost(world, chip = strengthChip()) {
 }
 
 // Fiche 109 (réécrit) : 160 avant (gain d'un tour à tous ses PT x (durée 3 - 1)) ; Sub est au contact et son plan n'est pas connu de ce
-// module : modèle de contact, 3 tours couverts x 0,33 x 80 = 79,2.
+// module : modèle de contact, 3 tours couverts x 0,33 x 80 = 79,2. Fiche 153 (réécrit) : à la part servie des boosts de dégâts de Sub, que ce
+// module n'observe pas : l'a priori mesuré, 79,2 x 0,587 = 46,5. Fiche 321 (réécrit) : au faisceau, chaque tour couvert au poids de son tour
+// relatif au lancer (1 ; 0,6 ; 0,4) : 2 x 0,33 x 80 x 0,587 = 31,0, toujours plus qu'un tir.
 test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra damage worth a shot; never with allyBoost 0", () => {
 	for (const [allyBoost, boosted] of [[0, false], [2, true]]) {
 		orders.resetTeamOrders()
@@ -275,7 +299,8 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 		assert.ok(world.actions.includes("shoot"))
 		if (boosted) {
 			assert.equal(world.actions[0], "boost:4", "cast before the shots")
-			assert.match(chosenLine(lines), /ally boost:protein>#4 79\.2/)
+			const covered = (TURN_WEIGHTS[0] + TURN_WEIGHTS[1] + TURN_WEIGHTS[2]) / TURN_WEIGHTS[0]
+			assert.match(chosenLine(lines), new RegExp(`ally boost:protein>#4 ${(covered * BULB_BEHAVIOR.boost * 80 * DAMAGE_SHARE).toFixed(1).replace(".", "\\.")}`))
 		}
 	}
 })
@@ -283,9 +308,10 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 // Fiche 130. Le poireau allié annonce avec son profil les dégâts prévus de sa chaîne retenue (`TeamProfiles.ts`, [dégâts, force] de chacun
 // de ses tours simulés suivants) : un boost sur lui vaut le gain lu sur ce plan, et rien au-delà de ses tours (le modèle de contact ne sert
 // que sans annonce). Avant : 79,2 x 2 par le modèle de contact, que l'allié tire ou non (J5.1 : 31 boosts sur Poireautecteur, 1 suivi d'un
-// de ses dégâts). Protéine de 3 tours : aucun dégât prévu à ses 2 tours suivants, rien ; 200 prévus au premier à 100 de force, 200 x 80 / 200.
+// de ses dégâts). Protéine de 3 tours : aucun dégât prévu à ses 2 tours suivants, rien ; 200 prévus au premier à 100 de force, 200 x 80 / 200,
+// à la part servie mesurée de ses boosts de dégâts (fiche 153, réécrit : 80,0 avant) : 80 x 0,587 = 47,0.
 test("leader: a boost on an allied leek is worth the damage it announced: none planned, no boost; 200 planned, the boost", () => {
-	for (const [planned, value] of [[[0, 100, 0, 100], null], [[200, 100, 0, 100], "80.0"]]) {
+	for (const [planned, value] of [[[0, 100, 0, 100], null], [[200, 100, 0, 100], (80 * DAMAGE_SHARE).toFixed(1)]]) {
 		orders.resetTeamOrders()
 		support.resetAllyTp()
 		support.resetPlannedDamage()
@@ -302,13 +328,21 @@ test("leader: a boost on an allied leek is worth the damage it announced: none p
 	}
 })
 
-test("bulb: the kamikaze profile boosts an allied leek rather than firing its second shot", () => {
-	orders.resetTeamOrders()
-	support.resetAllyTp()
-	const world = bulbWorld({ ally: armedLeek(0, "Kassbi") })
-	giveBoost(world)
-	bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
-	assert.deepEqual(world.actions, ["boost:0", "shoot"])
+// Fiche 153 (réécrit) : le boost d'un allié vaut son gain de dégâts à la part servie de ses boosts de dégâts (a priori mesuré 0,587). Kassbi
+// à 2 tirs de 50 : sa protéine ne vaut plus que celle du bulbe sur ses propres tirs, il la garde (avant : `boost:0`). Kassbi à 2 tirs de 150 :
+// son gain l'emporte encore, le bulbe le booste plutôt que de tirer une 2e fois (intention d'origine). Fiche 321 (réécrit ; avant : 2 tirs de
+// 100) : au faisceau, chaque tour couvert du boost d'un allié au poids de son tour (1 ; 0,6 ; 0,4), comme ceux du sien ; à 2 tirs de 100, le
+// bulbe garde sa protéine (bascule entre 110 et 120, mesurée).
+test("bulb: the kamikaze profile boosts an allied leek rather than firing its second shot, when the ally's served gain outweighs it", () => {
+	const strongGun = { ...bigGun, features: [{ type: 1, minValue: 150, maxValue: 150 }] }
+	for (const [weapon, expected] of [[bigGun, ["boost:9", "shoot"]], [strongGun, ["boost:0", "shoot"]]]) {
+		orders.resetTeamOrders()
+		support.resetAllyTp()
+		const world = bulbWorld({ ally: { ...armedLeek(0, "Kassbi"), weapons: [weapon], weapon } })
+		giveBoost(world)
+		bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
+		assert.deepEqual(world.actions, expected, weapon.name)
+	}
 })
 
 /**

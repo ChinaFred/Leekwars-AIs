@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 5
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -86,13 +86,14 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): 
 
 /**
  * Plan du tour 1 d'un enchaînement. `enemies` : tous les ennemis de l'état (`state`, contrôle de l'exécution) ; cible d'un plan sans tir :
- * l'ennemi le plus proche.
+ * l'ennemi le plus proche, un bulbe de soutien (fiche 160) après les autres.
  */
 export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
 	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
-	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
+	const supports = new Set(step.plan.state.enemies.filter((enemy) => enemy.support === true).map((enemy) => enemy.enemy.id))
+	const nearest = [...enemies].sort((a, b) => Number(supports.has(a.id)) - Number(supports.has(b.id)) || me.distance(a) - me.distance(b))[0]!
 	// Puce de zone visée sur une autre case que la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie) et les
 	// autres ennemis vivants de l'état (fiche 145 : la plus riche en ennemis touchés).
 	const chipsOn = (combo: TurnStep["combo"], target: SimEnemy): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
@@ -105,13 +106,17 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		: chipsOn(step.combo, step.target)
 	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
 	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo) }
+	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
+	const release = step.plan.variant.release
+	const releaseTarget = release === undefined ? undefined : step.plan.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)?.enemy
 	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	return {
-		target: step.target?.enemy ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
+		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
-		chips: own.chips, chipAims: own.aims,
+		chips: release === undefined ? own.chips : [release.item.chip, ...own.chips],
+		chipAims: release === undefined || own.aims === undefined ? own.aims : [null, ...own.aims],
 		followUp: step.follow === null || follow === null ? undefined : {
 			target: step.follow.target.enemy, chips: follow.chips, chipAims: follow.aims, weaponSegments: follow.segments, usefulDamage: step.follow.damage
 		},

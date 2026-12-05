@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
 
 /**
- * Valeur MOYENNE d'un bulbe que j'invoque (candidat « invoquer » du faisceau, `BookBeam.ts` `summonOf`) : `N_eff × V̄`, points de score
+ * Valeur MOYENNE d'un bulbe que j'invoque (candidat « invoquer » du faisceau, `BeamSummon.summonOf`) : `N_eff × V̄`, points de score
  * avec MES poids, calculée sans jouer le tour du bulbe (avant, `playSimBulb` sur chaque case d'invocation : 50 à 87 % des opérations d'un
  * niveau puce prête, et une valeur sur 1 à 3 tours simulés seulement, qui perdait toujours contre 6 PT de tirs). Elle ne dépend ni de la
  * profondeur ni du tour simulé : mêmes entrées, même valeur (le poids du tour, `TURN_WEIGHTS`, s'applique ensuite comme à toute étape).

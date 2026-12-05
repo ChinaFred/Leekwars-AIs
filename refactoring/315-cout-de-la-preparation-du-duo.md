@@ -10,7 +10,7 @@ depend_de: [128, 136, 140, 147, 308]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 315 · Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique
 

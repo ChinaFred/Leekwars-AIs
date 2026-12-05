@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 13
-import type { ShieldBuff } from "./BookCatalog.js"
+// file version: 22
+import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { type BookItem, selfGainOf } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
 import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
-import { type CareStats, careAt, healAt } from "../Context/ItemCare.js"
+import { type Care, type CareStats, careAt, healAt } from "../Context/ItemCare.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
@@ -17,10 +17,12 @@ import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
 	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
-import { guardValueOf } from "./BeamVariants.js"
+import { guardReadOf } from "./BeamGuard.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
+import { releaseCost } from "./BeamRelease.js"
+import { endScore } from "./BeamEnd.js"
 
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
@@ -51,6 +53,21 @@ function hurtOf(env: BeamEnv, p: Plan, life: number, absolute: number, relative:
 export function hurtsMe(env: BeamEnv, combo: Combo): boolean {
 	const book = env.catalog.book
 	return book.hurtsMe && combo.items.some((index) => book.items[index]!.onMe !== undefined)
+}
+
+/** Ce que chaque soutien apporte (`careAt`), par statistiques du tour (`careStatsOf` : une par état et variante) puis par soutien. */
+const supportCares = new WeakMap<CareStats, Map<SupportItem, Care>>()
+
+/**
+ * Soin, vie et boucliers du soutien `support` aux statistiques `stats` (`ItemCare.careAt`), lus une fois par (statistiques, soutien) : chaque
+ * ensemble d'aides du raffinement relisait ceux de ses soutiens (fiche 165).
+ */
+function supportCareOf(support: SupportItem, stats: CareStats): Care {
+	let bySupport = supportCares.get(stats)
+	if (bySupport === undefined) supportCares.set(stats, bySupport = new Map())
+	let care = bySupport.get(support)
+	if (care === undefined) bySupport.set(support, care = careAt(support, stats))
+	return care
 }
 
 const NO_BODIES: readonly FriendBody[] = []
@@ -174,7 +191,8 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 		for (const shot of shots) taken += zone.hurtOn(shot, enemy.cell, enemy.enemy.summoned === true, shield, stats)
 		taken = Math.min(Math.max(0, enemy.life), taken)
 		if (!(taken > 0)) return
-		damage += taken
+		// Bulbe de soutien (fiche 160) : ses PV retirés, sans crédit.
+		if (enemy.support !== true) damage += taken
 		;(hurts ??= new Array<number>(enemies.length).fill(0))[i] = taken
 	})
 	return hurts === null ? null : { damage, hurts }
@@ -193,7 +211,14 @@ export interface CellView {
 	readonly prefix: string
 }
 
-export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
+/**
+ * Lecture de l'étape du plan `p` sans ses soins et boucliers sur moi (`Plan.supports`) ni son invocation (`Plan.summon`) : ennemis de la phase
+ * adverse (entraves), danger de ma case finale sans les cibles tuées, coups (dégâts, mise à mort, victoire, vol de vie), aide d'allié, coups sur
+ * mes amis et sur les autres ennemis de la zone, progrès, fraction de perte et jet minimal. Elle rend la fonction qui finit l'étape d'un plan
+ * `q` : `p`, ou une copie de `p` qui n'en diffère que par ses soins et boucliers et son invocation. Les ensembles d'aides d'un même combo relu
+ * la partagent (fiche 165, `BeamRefine.sharedReader`) ; `stepOf` la finit sur `p`.
+ */
+export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): (q: Plan) => TurnStep {
 	const { state, variant } = p
 	// Entraves que les lancers du plan posent (fiche 143) : la phase adverse qui suit se lit sur les ennemis qui les portent (`phaseEnemiesOf`) :
 	// danger, coups sous mes boucliers, fraction de perte et soin des soigneurs.
@@ -219,88 +244,40 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
 		danger = withFreed(env, facts, danger, p.finalCell, p.k, fallen)
 	}
-	let heal = 0
 	let allyHeal = 0
 	let allyBoost = 0
 	let allyGuard = 0
-	let absolute: number
-	let relative: number
-	let supportCost = 0
-	let supportMask = 0
-	let cast: ShieldBuff[] | null = null
-	// Boucliers actifs encore là après mes relances (`state.shields` sans ceux qu'une relance non cumulable remplace).
-	let active: readonly ShieldBuff[] = state.shields
-	// Gains de vie max de mes soutiens (PV compris pour `BOOST_MAX_LIFE`) et soin sur la durée, aux statistiques du tour (`ItemCare.careAt`).
-	let vitality = 0
-	let lifted = 0
-	let ticks: number[] | null = null
+	let guardPhases: readonly number[] | undefined
+	let aidCost = 0
+	let aidMask = 0
 	if (p.allyAid !== undefined) {
 		const aid = p.allyAid
 		if (aid.kind === "heal") {
 			// Sagesse et critique du tour comme pour mon soin.
 			allyHeal = Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant)))
 		} else if (aid.kind === "boost") allyBoost = aid.boost
-		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points.
-		else allyGuard = guardValueOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant))
-		supportCost += aid.cost
-		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
-	}
-	if (p.supports.length === 0) {
-		// Sans soin ni bouclier lancé : seuls les boucliers actifs comptent (somme déjà faite pour l'état).
-		absolute = facts.absolute
-		relative = Math.min(100, facts.relative)
-	} else {
-		absolute = 0
-		relative = 0
-		cast = []
-		// Résistance, sagesse et agilité du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
-		const stats: CareStats = careStatsOf(env, state, variant)
-		// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
-		// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
-		active = state.shields
-		for (const support of p.supports) {
-			const care = careAt(support, stats)
-			heal += care.heal
-			vitality += care.vitality
-			lifted += care.vitality + care.nova
-			if (care.ticks.length > 0) addTicks(ticks ??= [], care.ticks)
-			if (support.shields) {
-				const id = support.chip.id
-				const posed = active.some((shield) => shield.item === id)
-				if (!(support.locked && posed)) {
-					if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
-					absolute += care.absolute
-					relative += care.relative
-					cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id })
-				}
-			}
-			supportCost += support.cost
-			supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
+		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; chaque phase au
+		// danger de son tour, ma case finale lue (fiche 320, `BeamGuard.ts`).
+		else {
+			const read = guardReadOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k, p.finalCell)
+			allyGuard = read.value * (aid.ally.guardFactor ?? 1)
+			guardPhases = read.phases
 		}
-		heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
-		for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
-		// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
-		if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
-		relative = Math.min(100, relative)
+		aidCost += aid.cost
+		aidMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
 	}
-	// Effets de mes tirs sur moi (`BookItem.onMe`, après mon soin et sous mes boucliers du tour) : dégâts sûrs (`TurnOutcome.self`) et
-	// vulnérabilité posée sur moi, qui me couvre pendant la phase adverse (moteur : bouclier négatif).
-	const hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(maxLifeOf(env, state) + lifted, state.life + heal + vitality), absolute, relative) : null
-	const self = hurt === null ? 0 : hurt.damage
 	// Mes coups de zone sur mes entités amies (fiche 128) : une perte sûre, à leur prix (`FriendBody.price`).
 	const friends = env.friends
 	const friendly = friends === undefined || p.target === null || (state.bulbs.length === 0 && friends.bodies.length === 0) ? null : friendlyOf(env, p)
-	// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
+	// Vol de vie de mes coups directs ; plafonné plus bas avec mon soin à mes PV manquants.
+	let steal = 0
 	if (blow !== null) {
 		const wisdom = wisdomOf(env, state, variant)
 		// Soin de mes coups critiques (fiche 145, `critHealOf`) : à la chance de critique du tour, comme la lecture de la table.
 		const critical = env.criticalHeal === undefined ? 0 : criticalChanceOf(agilityOf(env, state, variant))
-		const steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
+		steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
 			critHealOf(env, p.combo, critical) + critHealOf(env, follow?.combo, critical)
-		if (steal > 0) heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal)
 	}
-	// PV de mon tour : soin et vol de vie (au plus mes PV manquants), plus les PV de mes gains de vie max, qui ne rendent aucun PV manquant.
-	const restored = heal + vitality
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
 	const first = blow === null ? 0 : blow.damage
@@ -318,27 +295,6 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
 		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target
 			? (order.kind === "heal" ? allyHeal : order.kind === "boost" ? allyBoost : allyGuard) : 0
-	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
-	// carte n'optimise pas le plan ennemi sous mon bouclier.
-	const bounded = Math.min(danger, absolute + danger * relative / 100)
-	let bound = won ? 0 : danger - bounded
-	const felt = won || (absolute === 0 && relative === 0) ? null
-		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
-	let exposed = felt ?? bound
-	const credit = felt === null ? bounded : danger - felt
-	// Ma vulnérabilité (`hurt`) relève l'exposition, coup par coup, et la borne létale (au moins l'exposition) ; le crédit de mes boucliers reste.
-	if (!won && hurt !== null && (hurt.absolute !== 0 || hurt.relative !== 0)) {
-		const weakAbsolute = absolute - hurt.absolute
-		const weakRelative = relative - hurt.relative
-		const weakBound = boundExposure(danger, weakAbsolute, weakRelative)
-		exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative) ?? weakBound
-		bound = Math.max(weakBound, exposed)
-	}
-	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières ; ma
-	// vulnérabilité y entre en bouclier négatif, pour sa durée.
-	const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
-	const shields: readonly ShieldBuff[] = hurt === null ? kept
-		: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
 	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), p.finalCell) : view.progress
 	// Étape qui tire puis se déplace (fiche 138) : le score compte le progrès de la case de tir à la case finale (`TurnOutcome.shotProgress`) ;
 	// un tour gagné n'en compte pas, comme il n'expose rien (le combat s'arrête).
@@ -349,70 +305,167 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.
 	const rate = won || env.lossRateAt === undefined ? undefined
 		: env.lossRateAt(p.finalCell, p.k, facts.enemies, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen])
-	// Perte attendue (fiche 131) : au plus mes PV à la fin de mon tour (`standing`), le reste est la mort (`TurnOutcome.lossCap`).
-	const standing = Math.max(0, state.life + restored - self)
-	const loss = env.objective.expectedLoss(exposed, rate)
-	const capped = loss > standing
-	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
-	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
-	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal - self,
-		follow === undefined ? 0 : Math.max(0, follow.target.life - second), capped ? standing : loss)
-	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
-	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus. Mes tirs qui me blessent
-	// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
-	const duel = facts.duel
-	const limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
-	const lethal = won ? self > 0 && self >= state.life + restored
-		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
-	// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
-	const chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
-	// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130), soin sur la durée compris (crédité
-	// au lancer, comme mon poison ; il rend ses PV aux tours suivants, `nextState`) ; `heal` reste ce que l'état regagne. Les PV d'un gain de vie
-	// max comptent en entier, comme un soin : ils me gardent face au danger sans rendre de PV manquant.
-	let pending = 0
-	if (ticks !== null) for (const tick of ticks) pending += tick
-	let outcome: TurnOutcome = {
-		damage, heal: Math.min(heal + pending, unhealedOf(env, state)) + vitality, shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
-		...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
-		progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
-		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
-		...(regained > 0 ? {
-			regained, ...(kills || followKills ? {
-				killed: (kills ? first - (p.target!.regained ?? 0) : 0) + (followKills ? second - (follow!.target.regained ?? 0) : 0)
-			} : {})
-		} : {})
-	}
-	if (self > 0) outcome = { ...outcome, self }
-	if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
-	// Somme de zone (fiche 145) : la prime de mise à mort reste sur les cibles tuées, pas sur les PV retirés aux autres ennemis.
-	if (zone !== null && outcome.kills && outcome.killed === undefined) outcome = { ...outcome, killed: first }
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
-	const judged = duel !== null && duel.riskScale !== 1
-		? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
-	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit, chance) : 0) + (summon?.value.total ?? 0)
-	if (self > 0) score -= env.objective.sureLoss(self)
-	if (friendly !== null) score -= friendly.loss
-	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
-	if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
-	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
-	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
-		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
-		(follow === undefined ? "" : `>${follow.target.enemy.id}:${signatureOf(follow.combo)}`)
-	const group = summon === null ? actions : `${actions}:S${p.summon!.option.chipIdx}`
-	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
-	return {
-		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
-		...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }),
-		retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit, score, fleePenalty: 0,
-		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
-		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
-		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
-		...(zone === null ? {} : { zone: zone.hurts })
+	// Ses soins et boucliers sur moi (`q.supports`, aux statistiques du tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes
+	// boucliers, son invocation (`q.summon`), la létalité et le score.
+	return (q: Plan): TurnStep => {
+		let heal = 0
+		let absolute: number
+		let relative: number
+		let supportCost = aidCost
+		let supportMask = aidMask
+		let cast: ShieldBuff[] | null = null
+		// Boucliers actifs encore là après mes relances (`state.shields` sans ceux qu'une relance non cumulable remplace).
+		let active: readonly ShieldBuff[] = state.shields
+		// Gains de vie max de mes soutiens (PV compris pour `BOOST_MAX_LIFE`) et soin sur la durée, aux statistiques du tour (`ItemCare.careAt`).
+		let vitality = 0
+		let lifted = 0
+		let ticks: number[] | null = null
+		if (q.supports.length === 0) {
+			// Sans soin ni bouclier lancé : seuls les boucliers actifs comptent (somme déjà faite pour l'état).
+			absolute = facts.absolute
+			relative = Math.min(100, facts.relative)
+		} else {
+			absolute = 0
+			relative = 0
+			cast = []
+			// Résistance, sagesse et agilité du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
+			const stats: CareStats = careStatsOf(env, state, variant)
+			// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
+			// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
+			active = state.shields
+			for (const support of q.supports) {
+				const care = supportCareOf(support, stats)
+				heal += care.heal
+				vitality += care.vitality
+				lifted += care.vitality + care.nova
+				if (care.ticks.length > 0) addTicks(ticks ??= [], care.ticks)
+				if (support.shields) {
+					const id = support.chip.id
+					const posed = active.some((shield) => shield.item === id)
+					if (!(support.locked && posed)) {
+						if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
+						absolute += care.absolute
+						relative += care.relative
+						cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id })
+					}
+				}
+				supportCost += support.cost
+				supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
+			}
+			heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
+			for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
+			// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
+			if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
+			relative = Math.min(100, relative)
+		}
+		// Effets de mes tirs sur moi (`BookItem.onMe`, après mon soin et sous mes boucliers du tour) : dégâts sûrs (`TurnOutcome.self`) et
+		// vulnérabilité posée sur moi, qui me couvre pendant la phase adverse (moteur : bouclier négatif).
+		const hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(maxLifeOf(env, state) + lifted, state.life + heal + vitality), absolute, relative) : null
+		const self = hurt === null ? 0 : hurt.damage
+		// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
+		if (steal > 0) heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal)
+		// PV de mon tour : soin et vol de vie (au plus mes PV manquants), plus les PV de mes gains de vie max, qui ne rendent aucun PV manquant.
+		const restored = heal + vitality
+		// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
+		// carte n'optimise pas le plan ennemi sous mon bouclier.
+		const bounded = Math.min(danger, absolute + danger * relative / 100)
+		let bound = won ? 0 : danger - bounded
+		const felt = won || (absolute === 0 && relative === 0) ? null
+			: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
+		let exposed = felt ?? bound
+		const credit = felt === null ? bounded : danger - felt
+		// Ma vulnérabilité (`hurt`) relève l'exposition, coup par coup, et la borne létale (au moins l'exposition) ; le crédit de mes boucliers reste.
+		if (!won && hurt !== null && (hurt.absolute !== 0 || hurt.relative !== 0)) {
+			const weakAbsolute = absolute - hurt.absolute
+			const weakRelative = relative - hurt.relative
+			const weakBound = boundExposure(danger, weakAbsolute, weakRelative)
+			exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative) ?? weakBound
+			bound = Math.max(weakBound, exposed)
+		}
+		// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières ; ma
+		// vulnérabilité y entre en bouclier négatif, pour sa durée.
+		const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
+		const shields: readonly ShieldBuff[] = hurt === null ? kept
+			: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
+		// Perte attendue (fiche 131) : au plus mes PV à la fin de mon tour (`standing`), le reste est la mort (`TurnOutcome.lossCap`).
+		const standing = Math.max(0, state.life + restored - self)
+		const loss = env.objective.expectedLoss(exposed, rate)
+		const capped = loss > standing
+		// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
+		// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
+		const summon = q.summon === undefined || won ? null : summonOf(env, q, p.target === null ? 0 : Math.max(0, p.target.life - first), heal - self,
+			follow === undefined ? 0 : Math.max(0, follow.target.life - second), capped ? standing : loss)
+		const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
+		// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus. Mes tirs qui me blessent
+		// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
+		const duel = facts.duel
+		const limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
+		const lethal = won ? self > 0 && self >= state.life + restored
+			: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
+		// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
+		const chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
+		// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130), soin sur la durée compris (crédité
+		// au lancer, comme mon poison ; il rend ses PV aux tours suivants, `nextState`) ; `heal` reste ce que l'état regagne. Les PV d'un gain de vie
+		// max comptent en entier, comme un soin : ils me gardent face au danger sans rendre de PV manquant.
+		let pending = 0
+		if (ticks !== null) for (const tick of ticks) pending += tick
+		let outcome: TurnOutcome = {
+			damage, heal: Math.min(heal + pending, unhealedOf(env, state)) + vitality, shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
+			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
+			progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
+			...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
+			...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
+			...(regained > 0 ? {
+				regained, ...(kills || followKills ? {
+					killed: (kills ? first - (p.target!.regained ?? 0) : 0) + (followKills ? second - (follow!.target.regained ?? 0) : 0)
+				} : {})
+			} : {})
+		}
+		if (self > 0) outcome = { ...outcome, self }
+		if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
+		// Somme de zone (fiche 145) : la prime de mise à mort reste sur les cibles tuées, pas sur les PV retirés aux autres ennemis.
+		if (zone !== null && outcome.kills && outcome.killed === undefined) outcome = { ...outcome, killed: first }
+		const judged = duel !== null && duel.riskScale !== 1
+			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
+		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
+		let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit, chance) : 0) + (summon?.value.total ?? 0)
+		if (self > 0) score -= env.objective.sureLoss(self)
+		if (friendly !== null) score -= friendly.loss
+		// Réduction d'effets lancée (fiche 152) : le poison qu'elle retire à sa cible, au prix de mes dégâts.
+		if (variant.release !== undefined) score -= releaseCost(env, variant.release.lost)
+		// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
+		if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
+		// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
+		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts) ; rien d'autre.
+		if (env.end !== undefined && p.k === env.end.last) {
+			const standing = state.life + restored - self
+			const dying = self >= state.life + restored ? 1 : chanceOf(env, bound / standing)
+			score = endScore(env, facts, p) - (dying > 0 ? deathOf(env, state, Math.max(0, bound - standing), dying) : 0)
+		}
+		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
+		const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
+			(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
+			(follow === undefined ? "" : `>${follow.target.enemy.id}:${signatureOf(follow.combo)}`)
+		const group = summon === null ? actions : `${actions}:S${q.summon!.option.chipIdx}`
+		const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
+		return {
+			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
+			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
+			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }),
+			retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit, score, fleePenalty: 0,
+			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
+			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,
+			follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
+			...(zone === null ? {} : { zone: zone.hurts }), ...(guardPhases === undefined ? {} : { guardPhases })
+		}
 	}
+}
+
+/** Étape du plan `p` : sa lecture sans soins, boucliers ni invocation (`stepReaderOf`), finie sur `p` lui-même. */
+export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
+	return stepReaderOf(env, p, view, groupName)(p)
 }
 
 /**

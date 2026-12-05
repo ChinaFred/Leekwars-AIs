@@ -1,12 +1,49 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 3 décembre 2026, après le bilan de tout ce qui est ouvert (question 35).
+Dernière mise à jour : 5 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 9 déployée (`38834d2`, tag `leek-20261204-1714` : version 8 + 318, aides d'allié aux tours simulés) ; version 10 déployée par le ticket automatique #92 (`0f8a8f1`, profil de Kassbi) ; version 11 déployée (`c2ff850`, tag `leek-20261204-2253` : version 10 + 162 et 163, question 45) ; version 12 déployée (`23bfaa1`, tag `leek-20261205-0059` : version 11 + 320 et 321) ; version 13 déployée (`c0e64c8`, tag `leek-20261205-0135` : version 12 + 219, coût de la carte -10 à -15 %, aucune décision changée) ; version 14 déployée (`7f0608b`, tag `leek-20261205-0144` : garde de temps 4 M -> 8 M, décision de l'éleveur ; coupures du jeu à surveiller) ; version 15 déployée (`8806e96`, tag `leek-20261205-0159` : garde du 1er tour 2,3 M -> 4 M) ; version 16 déployée (`3dae9c9`, publiée sous `875fb24`, tag `leek-20261205-0908` : version 15 + garde du 1er tour en part de la garde (50 %, même comportement) + 164, protection d'allié lue une fois ; 1er essai refusé en Node 24 par l'empreinte de la 164, corrigée)  ; version 17 déployée (`eed9b24`, publiée sous `f51c993`, tag `leek-20261205-1033` : version 16 + 165, partie commune des ensembles d'aides, mêmes décisions, GrosPoivreau niveau 2 -6,5 % + 221, perte attendue apprise avant les soins, équipe n^-0,4, rapport en PV, subi / prévu 1,19 → 1,015 hors ligne, 11 tours changés sur 514, aucun plus offensif ; à suivre : équipe sous 200 d'exposition 0,67 ; 1er essai refusé en Node 24 par l'empreinte de la 165, corrigée) ; correctif des tickets (`156e399`) et textes `@simple` du profil pour HQ (`993017e`) sur Master ; fiche 10 intégrée (`22822e0`, question 46) : `python LWGarden/src/HqCopy.py [--since|--ids] [--to]` copie les combats de HQ (non suivis), `KASSBI_FIGHTS=<dossier>` pour le banc et Garden ; l'archive Git reste le défaut, son arrêt est à décider par l'éleveur ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J9.3 est déployé** (`5b353d5`, tag `leek-20261203-2117`, deux comptes) ; aucun
-combat archivé sur J9.3 au 3 décembre au soir. La prochaine publication sera la « version 1 » (numérotation de Garden, question 33).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** (`1a77a01` : version 2 + 156, 157 ; tag
+`leek-20261204-1053`, deux comptes ; numérotation de Garden, question 33). Versions 2 et 3 jouées et analysées.
+155 remplacée par la 158 (intégrée) et la 317 ; patch `refactoring/outils/patches/155-repli-sortie.patch`.
+- **Retour de la 158 et de la 316 (4 décembre, tranché par la règle du score)** : 158 intégrée (`139592e`, banc dans le commit). Questions de
+  l'agent : 55154104 T10 (recul 58 -> 75, tour 11 plus mortel) accepté ; N = 4, plus petite valeur qui corrige 55324908 T52 ; garde par
+  parent sans les lectures de sortie gardée ; 55324915 T13 reste au coin, conforme au score (cases ouvertes à 412,8 de danger). 316 close
+  (caduque) : les casques sur soi viennent de la 150 (tours vides) et ne sont pas surévalués (3 morts évitées pour 1,55 prévues, 252
+  casques) ; gardés. Seul coût vu : la recharge (aide sur un allié notée au tour 1 seulement ; 20 casques du chef bloqués sur 124 tours de
+  recharge au banc) : fiche 318 à écrire, après la 317. La 317 part de l'état intégré quand la 218 finit (deux agents à la fois).
+- **Retour de la 218 (4 décembre)** : intégrée (`bba642a`, banc dans le commit) ; avec la 158, mêmes décisions aux tours tests, valeurs
+  attendues mises à jour. Mesuré : le vol de vie fait 9,1 % des PV regagnés par les ennemis (J9 à version 3) ; 25 des 134 mises à mort
+  prévues échouées l'ont été contre un ennemi qui volait. Questions de l'agent, tranchées : a priori du soin 0,55 gardé dans le même commit
+  (c'est le retrait du double compte que la fiche demandait) ; vol de vie sur mes alliés : le faisceau ne simule aucun coup ennemi sur eux,
+  limite plus large que le vol (à reprendre avec le soin ennemi partagé en duo) ; autres passifs ennemis : aucun vu, pas de fiche.
+  `BookPlanner.ts` à 49 890 octets.
+- **Retour de la 159 (4 décembre)** : intégrée (`fa8e3c7`) ; `healPhasesText` passé dans `HealModel.ts` (`BookPlanner.ts` 50 455 -> 49 659
+  octets) ; ChangeLog condensé (4 paires de lignes fusionnées). Questions de l'agent, tranchées par la règle du score : 55360525 T2, recul
+  sur une case lue et sûre sans dépenser de PT accepté (forcer la dépense serait un seuil) ; `[Book] fight end` non essentielle au tour d'un
+  bulbe (journal réduit de la 309) ; coût de la carte de Poireautecteur (arrêt vers 0,60 M) chiffré seulement, à reprendre si les coupures
+  du livre suivent en combat.
+- **Retour de la 317 (4 décembre)** : intégrée (`2e088d5`). Questions de l'agent, tranchées par la mesure : prix de la sortie fermée au
+  poids allyHeal plein, sans la part servie du casque (la perte de sortie est déjà une perte attendue ; au rejeu, le chef perd en vrai 115 PV
+  après une fermeture contre 26,7, soit plus que les +47 prévus) ; queue de coût (+500 000 opérations au pire, reste d'au moins 1,5 M à
+  chaque ouverture) acceptée, fiche de performance seulement si `COUPURE [sortie du chef]` sort en combat.
+- **Retour de la 160 (4 décembre)** : intégrée (`77462ca`, banc dans le commit ; déployée en version 6). Questions de l'agent, tranchées par la
+  règle du score : tests de la 157 (55352224 T24 : frappe sur le bulbe de soutien #3, enchaînement 114,8 contre 88,9) et de la 159 (au moins
+  un tour de bulbe rejoué) réécrits, intention gardée ; groupe de diversité des étapes sur un bulbe de soutien gardé (diversité du faisceau,
+  pas un seuil : même solution que la 152) ; valeur de mort d'un bulbe en unité du score pour ordonner le plafond : pas maintenant (6 tours
+  sur 1 020 au-delà de 4 cibles). Ouvert (question à l'éleveur) : bulbes qui ne font que soigner, soins par tour et poisons d'un bulbe
+  (mesuré : 26,2 % des soins reçus par les poireaux ennemis viennent de leurs bulbes, 93 combats). Coût : tours à bulbe de soutien +23,6 %.
+- **Retour de la 161 (4 décembre)** : intégrée (`9d48101`). Mesure hors du jeu (Node) : dans les modules chauds, le temps suit les
+  opérations ; le travail non compté pèse au plus 13 % du temps ; les gains sont des appels au jeu retirés (coordonnées lues une fois),
+  presque gratuits dans Node, donc aucun gain de temps par opération mesurable et garde laissée à 4 M. c2 (vie max lue une fois par
+  recherche, -0,6 % d'opérations au poireau) abandonné : gain de temps non constant, et il aurait fallu réécrire le compteur d'étapes
+  de book-beam-equivalence. Relever la garde demanderait de chronométrer des combats de test.
+- **Retour de la 318 (4 décembre)** : intégrée (`38834d2`, non déployée). Questions de l'agent : coût des bulbes +12,7 % accepté sans
+  garde à part (la garde de temps coupe en clair, comme pour la 160) ; ligne `[Book] later aids` gardée essentielle au tour d'un bulbe le
+  temps de vérifier en combat que le casque reporté est bien posé au tour suivant, puis à réduire. Ouvert : `guardCredit` évalue les deux
+  phases d'une protection au danger du tour de lancer (report du casque du chef au tour suivant) : fiche à écrire si l'éleveur l'accepte.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -29,6 +66,10 @@ combat archivé sur J9.3 au 3 décembre au soir. La prochaine publication sera l
 | J9.1 | `8cac5dc` | J9 + profil de Psykedeleek (`307c08c`, éleveur) + 147 (garde de temps : 3 M d'opérations par exécution, 2,3 M à la 1re d'un contexte ; visée de zone moins coûteuse) | **Déployé le 3 décembre** (`leek-20261203-1634`, deux comptes) ; banc : 0 tour changé à budget égal ; profondeur 3 : GrosPoivreau 78 % → 24 %, Kassbi 76 % → 47 % (modèle) ; combats à jouer |
 | J9.2 | `d4edf84` | J9.1 + garde de temps à 4 M (question 29) + toute coupure en rouge et en clair (`COUPURE [origine] : …`, tour coupé par le jeu : `COUPURE [jeu]`), demandes de l'éleveur | **Déployé le 3 décembre** (`leek-20261203-1651`, deux comptes) ; combats à jouer |
 | J9.3 | `5b353d5` | J9.2 + 149 étapes 2, 3, 5 (soin ennemi par paquet, recharge en cours, vitalité ; part de soin apprise par ennemi ; ligne `[Book] scout`) ; étape 4 non gardée | **Déployé le 3 décembre** (`leek-20261203-2117`, deux comptes) ; banc J9.2 : 24 des 287 états changés ; combats à jouer |
+| — | `710f262` | Version 1 + 315 (préparation du duo : chaque bulbe lu une fois, Poireautecteur à 8 bulbes 348 000 -> 48 000 opérations modélisées) | Intégrée, validée ; banc J9.2 depuis la version 1 : 0 tour changé sur 288 à budget égal (vérifié) ; non déployée |
+| **Version 3** | `1a77a01` | Version 2 + 156 (fin au tour 64 : rien simulé après, dernier tour noté sur l'issue) + 157 (suspicion expliquée par l'arme tenue ; au-delà de 4 cibles, les invocations les moins dangereuses écartées au lieu du plan B) | **Déployée le 4 décembre** (`leek-20261204-1053`, deux comptes, 2 IA créées et 9 mises à jour par compte) ; banc sur les combats de la version 2 : 3 des 440 tours changés (tours 64), coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus ; combats à jouer |
+| **Version 2** | `4dde5ee` | Version 1 + 315 + 153 (aides apprises : part servie des casques et boosts donnés) + 152 (libération candidate, un seul groupe de diversité, 6e place au tour 1) | **Déployée le 4 décembre** (`leek-20261204-0057`, deux comptes, 2 IA créées et 25 mises à jour par compte) ; banc J9.2 depuis la version 1 : 43 des 288 états changés (31 d'actions) ; opérations modélisées de Kassbi +3,7 % en médiane, pic 3,72 M ; combats à jouer |
+| **Version 1** | `2313b85` | J9.3 + 150 + 154 (groupe sans candidat : 13 tours de J9 à J9.2 joués par le repli) ; puis la ligne suivante | **Déployée le 3 décembre** (`leek-20261203-2311`, deux comptes, 24 IA mises à jour par compte) ; combats à jouer |
 | — | `dc641f8` | J9.3 + 150 (coût de mort = chance mesurée × valeur de la vie ; danger d'un soigneur réduit une fois) ; test de taille 50 Ko | Intégré, validé (1 421 tests) ; banc J9.2 sur 5b353d5 : 33 des 288 états changés (vérifié) ; J9 : 63 sur 1 000 (agent) ; opérations −5,5 % (agent) ; non déployé |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
@@ -112,6 +153,77 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Combats de la version 15 (5 décembre, orchestrateur)
+
+10 combats seuls (55393479 à 55393488) : 7 victoires, 3 défaites (Carlson, talent 711 contre 630 ; PoyPoyLeek, 3 042 soignés sur 3 392 reçus ;
+FitzChevalerie, niveau 134). Garde à 8 M : aucune coupure du jeu, tour le plus cher 7,17 M ; Kassbi seul, v11 puis v14-15 : tours coupés 52 % puis
+15 %, profondeur 3 52 % puis 69 %, dégâts par tour 58 puis 76 ; GrosPoivreau seul 35 % puis 33 % (niveau 2 médian 0,92 M puis 2,31 M) : fiche 164.
+Perte subie / prévue aux tours exposés à 200 et plus : Kassbi 1,17 à 1,48, AIcoleek 1,80, GrosPoivreau 0,87 à 1,04 (mesure grossière) : fiche 220.
+Écartés : mode duel (55393481 T14, mort après une exposition de 983 pour 771 PV ; 4 morts sur 54 cas dans l'archive), double_gun sous bouclier
+absolu (le poison passe : 188 réels pour 180 prévus contre Carlson).
+
+## Combats de la version 11 (5 décembre, orchestrateur)
+
+Archive du 5 décembre (41 combats). Coupures du livre par poireau, v11 (v9) : Kassbi seul 50 % (57 %), 3e tour 52 % (44 %) ; PsyKeDiLeek 28 %
+(32 %) ; GrosPoivreau en équipe 89 % (85 %) ; AIcoleek 90 % (95 %), 1er niveau coupé 28/197 (53/320). Pas une régression : en équipe la carte de
+danger prend 0,7 à 1,3 M (médiane) des 4 M de la garde de temps avant la recherche : fiche 219 (question 47). Saut équipé par l'éleveur : 10 sauts
+en 267 tours de Kassbi seul. Poireautecteur (niveau 32) plafonné à 1 M par le jeu.
+
+## Analyse des combats de la version 9 (4 décembre, orchestrateur et agent `stratege`)
+
+25 combats (`38834d2`) : fermier 13 victoires, 5 défaites, 2 nuls ; Kassbi seul 1 sur 5 (LeekBaume, KrazyKlick, Stefane, NangaParbat : 0 sur 12,
+2 sur 14, 0 sur 4 avant). Kassbi : écart de puissance d'abord (0 puce de bouclier ni de soin ; boucliers ennemis 45 à 115 au début de ses tours ;
+il manquait 187 à 320 PV contre trois d'entre eux). Ticket #91 (`progress` presse) hors de cause : banc 0 tour changé sur 29 validés.
+- **318** : casques sur soi fermier 3,5 % (v2 7,9 %), Kassbi 5,5 % (v3 8,0 %) ; sur un allié 23,1 % (16,9 %). Défaut : 27 séries de 2 tours
+  vides ou plus à reporter un casque (55375835, bulbe #7) ; cause supposée : `guardCredit` lit le danger du tour du lancer : fiche 320.
+- **158** : lecture des sorties ×9 au niveau 1 (55375826 T3 50 849 -> 476 646, bench:ops, 4 builds) ; 3e tour simulé 48 % des tours de Kassbi
+  (v3 66 %) : fiche 163. Tours de bulbe en fermier médiane 3,0 M (v2 1,5 M), 36 % coupés (6 %) : cause non isolée.
+- **Stratège** : F1 fuite sans tir pénalisée quand le tir valait moins (55375825 T3, 55375828 T4 : 250 PV) : fiche 162 ; F2 relance des
+  boucliers ennemis non prévue (`shieldCastOf`, 14 chutes démenties sur 19) ; F3 danger du tour 2 sous-estimé de 40 % (`advanceSteps`). F2 et
+  F3 : à proposer après les trois fiches.
+- Répliques d'Alcoleek (#90) : récit dit dans l'ordre, lignes 25 à 30 jamais atteintes (176 lignes dites, aucune au-delà de la 24e).
+- HQ archive toutes les 2 h (comptes de l'administrateur) ; arrêt d'archive-leek.yml : décision de l'éleveur, après un chemin qui range les
+  combats de HQ dans `LWGarden/Data/`.
+- **Retour des trois fiches** (intégrées, `8532514`) : 162 voie (a), banc v9 2 tours changés sur 37, les deux visés (danger 151 et 104 -> 0),
+  v3 1/326, v2 1/444 ; 163 exacte, 0 tour changé, repli du niveau 1 -24 % et 3e tour simulé 62 -> 68 % (Kassbi seul, modélisé), garde non posée
+  (question : en équipe, attendre les combats) ; 320 cause (a) confirmée (13 des 34 tours à puce prête), séries de tours vides 8 -> 4, mais
+  phases couvertes sans escompte (`TURN_WEIGHTS`, alors que l'invocation escompte les siennes, `BeamSummon.ts` l. 158) : protections posées tôt
+  à 1re phase 0 (17 des 21 tours fidèles changés au banc poireaux ; 55283243:1 perd une invocation).
+
+## Analyse des combats de la version 3 (4 décembre, agent `stratege`)
+
+28 combats distincts (`1a77a01` ; le résumé en compte 31 : 3 combats Kassbi contre AIcoleek archivés une fois par compte, exclus de l'Elo).
+Écart corrigé par le talent : Kassbi seul +0,10 par combat (18 ; version 2 −0,09, J9.2 +0,02) ; duo −0,32 (5 ; 1 victoire) ; tous +0,04 (25).
+Rien de significatif. Verdict : la version 3 reste en ligne. Kassbi : niveau 79 -> 81, sinon caractéristiques inchangées (mesuré).
+- **156** : 3 combats au tour 55, 3 nuls sans victoire possible (« win chance 0.0 ») ; 0 défaite après T55 ; T64 : 0 PT sur 10, voulu.
+  `[Book] fight end` absente de 55360495 : ligne ordinaire coupée par le quota du journal dès T60 (à rendre essentielle sur les 3 derniers tours).
+- **157** : 63 pertes expliquées par une arme ; 0 coupure « enemies bound », 0 tour de plan B pour trop d'ennemis (version 2 : 10).
+- **F1 (nouvelle, ~1,08 point)** : la carte de danger de Poireautecteur (1 M d'opérations) est coupée (`OPS_BUDGET.THREAT_MAP` 0,60) ; `planBeam`
+  rend null sur `threat.truncated` (BookPlanner l. 184 à 188) et le plan B avance à l'aveugle : 295 PV perdus à la phase suivante contre 47
+  après un tour du livre ; morts T4, T6, T9 en duo. Alternative : le livre joue sur la carte coupée, case non lue au danger le plus fort de
+  l'anneau lu (`nearestKnown`). Test : 55360525 T2.
+- **F2 (supposée, 0,3 à 1,8 point)** : les bulbes qui soignent ou protègent l'ennemi ne sont jamais des cibles (`Targets.targetEnemies`,
+  « never hit me » : 91 %) ; contre WaffleWrath ils portent la moitié de son bouclier par coup. Alternative : un bulbe de soutien d'un ennemi
+  visé entre dans l'état comme cible, sa mort retire soin et boucliers ; touche la valeur des bulbes ennemis. Test : 55360495 T60.
+- Références des fiches en cours : casques de bulbe sur eux-mêmes 123 (85 % sans coup ; version 2 : 179, 91 %) ; replis en coin 8/226 ;
+  Kassbi enfermé par ses bulbes 10 tours ; libération : bouclier remis 3 fois sur 10 (aucun combat contre Radio).
+
+## Analyse des combats de la version 2 (4 décembre, agent `stratege`)
+
+38 combats (`4dde5ee`), 58 % de victoires. Écart corrigé par le talent (Elo) : +0,08 par combat (37) ; sans Torseur +0,144 (33), comme J9.2
+(+0,146, 93). Torseur : 0 point pour 1,62 attendus (4 défaites, 13 % de chance par hasard). Verdict : la version 2 reste en ligne. Mesuré :
+libération 7 lancers (0 avant), +219 PV réels pour 35 PT ; coups absorbés par Radio 53 % -> 51 % (26 % sous libération) ; motivation de Kassbi
+à un allié 10 -> 0 ; `Cannot read property` 7 -> 0 ; Poireautecteur en duo au plafond d'opérations 49/173 -> 8/112 ; replis en coin 14/418 ->
+3/166 ; casques de bulbe sur eux-mêmes 56 -> 179 (93 % sans coup : effet de bord de la 153, la part de garde ne vaut que sur un poireau).
+- **F1** : le livre ignore la fin au tour 64 (`Fight.MAX_TURNS` lu seulement pour le journal, vérifié) : nul 55352226 (Bulbiwan fini à 7 PV,
+  Kassbi à 0 PT sur 12 en T62) ; engagement perdu 55352272 T56. Alternative : horizon borné au tour 64, feuille notée sur l'issue (victoire,
+  nul, mort) avec les poids existants ; ensuite, crédit des dégâts × chance de finir l'ennemi dans les tours restants (à mesurer).
+- **F2** : une fausse suspicion (`EnemyMemory.suspect`, tout bulbe à portée) porte les cibles à 6 > 4 (`BookPlanner.planBeam` rend null,
+  vérifié) : plan B 10 tours, 55352224 (482 PV mis sur des bulbes). Alternative : garder les 4 ennemis les plus dangereux comme cibles, les
+  autres en danger ; suspicion réservée à l'ennemi dont l'item observé explique la perte (`isCompatible`).
+- **F3** : la libération crédite au tour suivant des boucliers que Radio remet à chaque tour (3 coups à 0 dans 55352219). Alternative :
+  crédit des tours k ≥ 1 × fréquence de relance apprise par ennemi.
 
 ## Bilan de tout ce qui est ouvert (3 décembre, question 35 ; trois agents en lecture seule)
 
@@ -410,6 +522,41 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+43. ~~Écrire maintenant la fiche des bulbes de soutien ennemis (F2 de la version 3, reprise de la 120), lancée après la version 4 ?~~
+    **Réponse : « Oui »** (4 décembre) : fiche 160 (FSC), qui remplace la 120, lancée sur la version 4 intégrée. Même message : versions 1 à 3
+    confirmées déployées ; la session Kass'leek HQ sait où lire le numéro (`publications.json` champ `number`, ligne `Version : N (commit)`
+    du journal, `DEPLOYED.ts`).
+42. ~~Écrire la fiche « le livre joue sur une carte de danger coupée » (F1 de la version 3), avec la ligne de fin de combat sous quota ?~~
+    **Réponse : « OK pr ce que tu proposes mais dans le book tient on compte du vol de vie passif ? Si pas il faut l'intégrer »** (4 décembre).
+    Fiche 159 écrite, lancée après la 158 (même fichier). Vol de vie : le mien est compté (121, `stealOf` ; passif `CRITICAL_TO_HEAL`, 145),
+    celui de l'ennemi ne l'est pas (phase adverse de `BeamNext.ts` : soin appris et vitalité seulement) : fiche 218 (ENN), lancée tout de suite.
+41. ~~Répondre à la session « Kass'leek HQ » (méthode de revue des combats) ?~~ **Réponse : « Oui »**, puis « donne lui aussi » la construction
+    des correctifs et le niveau de modèle par tâche (4 décembre) : deux messages envoyés, méthode seulement.
+40. ~~Pendant les combats de la version 3 : reprendre la 155 autrement (meilleure sortie en 2e case de repli, le bulbe paie la sortie qu'il
+    ferme) et corriger les casques que les bulbes se posent sur eux-mêmes ?~~ **Réponse : « oui pour les deux »** (4 décembre) : fiches 158
+    (FSC, repli à deux candidats), 316 (EQP, casques des bulbes) puis 317 (EQP, le bulbe paie la sortie), lancées sur la version 3 ; banc
+    présenté avant une version 4. F3 (libération contre Radio) après l'analyse des combats de la version 3.
+39. **Délégation de l'éleveur (4 décembre)** : « Combien de temps ? deploie quand fini ». Appliqué comme la question 37 : chaque fiche (155, 156, 157) intégrée seulement si son banc est bon (tests verts, indicateurs en progrès, coût sous la garde) ; un seul déploiement,
+    la « version 3 », avec les fiches retenues. Décisions : **156 et 157 intégrées** (`7cdb711`, `90f1214`) ; **155 non intégrée** (mesuré par
+    l'agent : 55324915 T13 reste au coin ; la carte réelle ne règle pas T52 ; remplacer la case de repli du groupe retire la chaîne préférée
+    de 55154104 T9, 219,5 contre 183,3 ; +84 recherches coupées à N = 4). Piste : la meilleure case de sortie en 2e candidat de repli au lieu
+    de remplacer. Bogue latent noté : `BeamExpand.expandTurn`, `budget.tick` hors du `try` (corrigé dans le patch). **Version 3 déployée**
+    (`1a77a01`, `leek-20261204-1053`). Questions ouvertes : 156 (au tour 64, compter les dégâts des alliés qui jouent après moi ?),
+    157 (6 cibles : le score préfère les bulbes à WaffleWrath, valeur d'un bulbe ; plafond gardé à 4 : 5 cibles +12 %, 6 +20 %).
+38. ~~Écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
+    casques de bulbe ensuite.~~ **Réponse : « Oui vas-y »** (4 décembre) : fiches 156 (fin au tour 64) et 157 (trop d'ennemis) écrites,
+    lancées avec la 155 sur la version 2 (`26adf15`), banc présenté avant une version 3.
+37. **Délégation de l'éleveur (4 décembre, nuit)** : « OK je jouerai demain prends les bonnes décisions et déploie ». Appliqué ainsi : 151,
+  152 et 153 en parallèle ; chaque fiche intégrée seulement si son banc est bon (tests de non-régression verts, indicateurs mesurés en
+  progrès, coût sous la garde) ; un seul déploiement (« version 2 ») avec la 315 et les fiches retenues, avant ses combats du 4 décembre.
+  Décisions : **153 intégrée** (`8e07dd1` ; banc J9.2 28/288 tours changés dont 16 d'actions, J9 50/1 011 ; part servie mesurée : casque
+  0,386, force 0,587, PT 0,338 ; +630 opérations par tour, modélisé). **151 non intégrée** (`17fdbdd` : T52 et T13 inchangés, coins 0 → 0,
+  +3,6 % ; suite : fiche 155, le repli de chaque groupe regarde sa sortie au niveau 1, et la partie bulbe). **152 en correction** (`e9e9398` :
+  12 et 28 libérations au banc, mais ses groupes prennent des places de diversité du niveau 1 et chassent le meilleur enchaînement dans
+  13 tours de J9, dont 2 à mémoire fidèle) : intégrée seulement si la correction ramène ces tours à la base.
+  Correction `5c6001f` : un seul groupe de diversité pour la libération et une 6e place au tour 1 quand elle est lue ; banc : 0 tour fidèle
+  changé sans libération (J9 : 3 sur 358, tous pour la libération ; J9.2 : 1 sur 22). **152 intégrée** (`2f17efc`). **Version 2 déployée**
+  (`4dde5ee`, `leek-20261204-0057`).
 36. ~~Déployer la 150 seule ou avec la 154 ?~~ **Réponse : « Comme tu recommandés »** (3 décembre) : 150 et 154 ensemble, déployées
   dès que la 154 est validée, sans redemander ; ce sera la « version 1 ». La 315 n'en fait pas partie.
 35. ~~Proposition après analyse de tout ce qui est ouvert ?~~ **Réponse : « Oui vas-y »** (3 décembre) : 154 et 315 lancées en parallèle de

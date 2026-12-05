@@ -337,13 +337,6 @@ class LWApi:
             data={"token": self.__token}
         ).json()
 
-    def get_registers(self, leek_id):
-        return self.__request_with_rate_limit_retry(
-            self.__session.get,
-            self.__root_url + Uri.get_registers,
-            data={"token": self.__token, "leek_id": leek_id}
-        ).json()
-
     def delete_register(self, leek_id, register_key):
         return self.__request_with_rate_limit_retry(
             self.__session.post,
@@ -362,16 +355,4 @@ class LWApi:
             self.__session.post,
             self.__root_url + uri,
             data={"token": self.__token}
-        ).json()
-
-    def get_farmer_trophies(self, farmer_id):
-        uri = (
-            Uri.get_farmer_trophies
-            .replace("farmer_id", str(farmer_id))
-            .replace("lang", "fr")
-        )
-        return self.__request_with_rate_limit_retry(
-            self.__session.get,
-            self.__root_url + uri,
-            data={"token": self.__token, "farmer_id": farmer_id, "lang": "fr"}
         ).json()

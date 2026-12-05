@@ -1012,3 +1012,171 @@ _apres("314", id="315", slug="cout-de-la-preparation-du-duo", couloir="EQP", pri
 	titre="Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique",
 	par="Oui : en parallèle de la 150 et de la 154.", dep=["128", "136", "140", "147", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("150")["etat"] = "fait (intégrée, non déployée : banc présenté à l'éleveur)"
+_fiche("150")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
+_fiche("154")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
+_fiche("315")["etat"] = "fait (intégrée, non déployée ; 0 tour changé à budget égal sur la version 1)"
+# ---------------------------------------------------------------- Question 35, suite : 151 (sorties), après la version 1
+_apres("154", id="151", slug="les-sorties-comptent", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
+	par="Non : part de la version 1 avec la 315.", dep=["116", "150", "154", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 37 : « prends les bonnes décisions et déploie » : 152, 153
+_apres("151", id="152", slug="puces-sans-degats-candidates", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger",
+	par="Oui : en parallèle de la 151.", dep=["118", "143", "150"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("315", id="153", slug="aides-apprises", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment",
+	par="Oui : en parallèle de la 151 et de la 152.", dep=["116", "146", "308", "312"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 37, suite : bancs de 151, 152, 153 ; version 2
+_fiche("151")["etat"] = "en cours : terme du dernier niveau fait (17fdbdd), non intégré (tours cibles inchangés, +3,6 %) ; suite : 155"
+_fiche("153")["etat"] = "fait (intégrée pour la version 2 : 28/288 et 50/1 011 tours changés, coût +630 opérations par tour)"
+_fiche("152")["etat"] = "fait (e9e9398) ; déplacement du faisceau par la libération en correction avant intégration"
+_apres("151", id="155", slug="repli-qui-regarde-sa-sortie", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
+	par="Non : reprend la branche de la 151 sur la version 2.", dep=["151", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("152")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f)"
+_fiche("153")["etat"] = "fait (déployée : version 2, leek-20261204-0057)"
+_fiche("315")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; aucun changement de comportement)"
+# ---------------------------------------------------------------- Question 38 : analyse de la version 2 : 155, 156, 157
+_apres("155", id="156", slug="fin-du-combat-au-tour-64", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Fin du combat au tour 64 : le faisceau s'arrête au dernier tour et note la feuille sur l'issue (victoire, nul, mort)",
+	par="Oui : en parallèle de la 155 et de la 157.", dep=["150", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("156", id="157", slug="trop-d-ennemis", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte",
+	par="Oui : en parallèle de la 155 et de la 156.", dep=["147", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 39 : version 3 (156, 157) ; 155 mise de côté
+_fiche("156")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
+_fiche("157")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
+_fiche("155")["etat"] = "en cours, mise de côté : sa mesure contredit la fiche (patch 155-repli-sortie.patch) ; piste : 2e candidat de repli"
+# ---------------------------------------------------------------- Question 40 : « oui pour les deux » : 158, 316, 317
+_fiche("155")["etat"] = "en cours, reprise par la 158 (repli) et la 317 (bulbe) ; patch 155-repli-sortie.patch"
+_apres("157", id="158", slug="repli-a-deux-candidats", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Repli à deux candidats : au tour joué, chaque groupe d'actions garde sa case de repli et gagne la case de meilleure sortie ; le score choisit",
+	par="Oui : en parallèle de la 316 et de la 317.", dep=["152", "155", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("315", id="316", slug="casques-des-bulbes", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Casques des bulbes : la part servie d'une protection vaut pour toute entité protégée, bulbe compris, et non plus pour un poireau seulement",
+	par="Oui : en parallèle de la 158.", dep=["146", "153", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("316", id="317", slug="le-bulbe-paie-la-sortie-qu-il-ferme", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le bulbe paie la sortie qu'il ferme : à son tour réel, une case finale qui retire une sortie à son chef coûte la perte attendue que le chef y gagne",
+	par="Non : part de la branche de la 316.", dep=["155", "316"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 42 : carte coupée (F1 de la version 3) ; vol de vie de l'ennemi
+_apres("158", id="159", slug="carte-coupee-le-livre-joue", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Carte de danger coupée : le livre joue quand même, une case non lue prend le danger le plus fort lu à la limite de la carte",
+	par="Non : part de la version intégrée après la 158.", dep=["147", "154", "156", "158"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("217", id="218", slug="vol-de-vie-de-l-ennemi", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs",
+	par="Oui : en parallèle de la 158, de la 316 et de la 317.", dep=["121", "145", "149", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 158 et de la 316 (4 décembre)
+_fiche("158")["etat"] = "fait (intégrée, 139592e : version 2 22/440 et J9.2 10/594 tours changés, replis en coin 1 -> 0, +3 %, profondeur 3 -4,6 points)"
+_fiche("155")["etat"] = "close : repli repris par la 158 (intégrée), bulbe par la 317 ; patch 155-repli-sortie.patch"
+_fiche("316")["etat"] = "abandonnée : la mesure contredit la fiche (casques sur soi venus de la 150, 3 morts évitées pour 1,55 prévues) ; suite : recharge"
+_fiche("317")["etat"] = "à faire (part de l'état intégré : la 316 n'a changé aucun code)"
+_fiche("159")["etat"] = "en cours (lancée sur 139592e)"
+_fiche("218")["etat"] = "en cours (lancée sur 735ec87)"
+# ---------------------------------------------------------------- Question 43 : bulbes de soutien ennemis (F2 de la version 3)
+_fiche("120")["etat"] = "remplacée par la 160"
+_apres("159", id="160", slug="bulbes-de-soutien-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé",
+	par="Non : part de la version 4 intégrée.", dep=["118", "149", "152", "157", "158", "159", "218"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 218 (4 décembre)
+_fiche("218")["etat"] = "fait (intégrée, bba642a : version 3 8/286, version 2 17/444, J9.2 7/594 tours changés ; +0,14 % ; a priori du soin 0,55)"
+_fiche("317")["etat"] = "en cours (lancée sur bba642a)"
+_fiche("159")["etat"] = "fait (intégrée, fa8e3c7 : 21 refus de J9 à v3 rejoués, 0 plan B, danger final 9 370 -> 3 985 ; carte complète 0 tour changé)"
+_fiche("317")["etat"] = "fait (intégrée, 2e088d5 : cases de bulbe qui ferment la sortie du chef 78 -> 10 sur J9 à v2, 27 -> 7 sur v3 ; +17 600 ops par tour de bulbe)"
+_fiche("160")["etat"] = "en cours (lancée sur 2e088d5, version 4 intégrée)"
+_apres("317", id="318", slug="recharge-d-une-aide", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche",
+	par="Non : part de l'état intégré après la 161.", dep=["146", "150", "153", "317", "160", "161"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Demande de l'éleveur (4 décembre) : plus de niveaux de profil pour HQ
+_fiche("160")["etat"] = "en cours (lancée sur 11e0c58 ; version 4 déployée, 4953b91)"
+_apres("318", id="319", slug="plus-de-niveaux-de-profil", couloir="EQP", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Plus de niveaux nommés pour chaque poids du profil, lisibles par HQ, sans changer aucun profil",
+	par="Oui : un seul fichier de code (WeightLevels.ts), qu'aucune fiche en cours ne touche.", dep=["310"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Décision de l'éleveur (4 décembre) : rester en TypeScript, optimiser le temps réel
+_apres("160", id="161", slug="temps-reel-du-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps",
+	par="Non : part de l'état intégré après la 160.", dep=["147", "160"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 319 (4 décembre)
+_fiche("319")["etat"] = "fait (intégrée, 8be88f5 : 5 à 7 niveaux par poids, lus par HQ ; aucun profil changé ; reste : commentaire de SURVIVAL, risque 0,24 remplacé par BULB_DEATH (150))"
+# ---------------------------------------------------------------- Retour de la 160 (4 décembre)
+_fiche("160")["etat"] = "fait (intégrée, 77462ca : v3 16/286, v2 16/444, d4edf84 44/594 tours changés ; 0 tir sur un bulbe sans effet ; tours à bulbe de soutien +23,6 %)"
+_fiche("161")["etat"] = "en cours (lancée sur l'état intégré après la 160)"
+# ---------------------------------------------------------------- Retour de la 161 (4 décembre)
+_fiche("161")["etat"] = "fait (intégrée, 9d48101 : opérations -2,1 % au poireau, -9 % aux bulbes, 0 tour changé ; temps Node inchangé, garde laissée à 4 M ; c2, vie max lue une fois, abandonné)"
+_fiche("318")["etat"] = "à faire (part de 9d48101)"
+# ---------------------------------------------------------------- Retour de la 318 (4 décembre)
+_fiche("318")["etat"] = "fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases)"
+# ---------------------------------------------------------------- Analyse de la version 9 (4 décembre) ; question 44 : « lance les trois »
+_apres("161", id="162", slug="fuite-sans-tir-jugee-par-le-score", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Fuite sans tir : elle ne paie le tempo perdu que si tirer valait mieux que rester sans tirer",
+	par="Oui : part de la version 9 ; seule fiche qui touche penalizeFleeNoShot.", dep=["139", "158", "160", "318"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("162", id="163", slug="cout-du-repli-a-deux-candidats", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût du repli à deux candidats : la lecture des sorties de la 158 ne mange plus les niveaux 2 et 3",
+	par="Oui : part de la version 9 ; seule fiche qui touche BeamRetreatExit.", dep=["107", "158", "161"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("319", id="320", slug="casque-reporte-de-tour-en-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour",
+	par="Oui : part de la version 9 ; seule fiche qui touche AllyGuard.", dep=["146", "150", "153", "317", "318"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de 162, 163 et 320 (4 décembre)
+_fiche("162")["etat"] = "fait (intégrée, 49790e4 : voie (a) ; banc v9 2/37 tours changés, les deux visés (danger 151 et 104 -> 0), v3 1/326, v2 1/444)"
+_fiche("163")["etat"] = "fait (intégrée, 92f1372 : 0 tour changé à horizon égal ; repli du niveau 1 -24 %, 3e tour simulé 62 -> 68 % pour Kassbi seul, modélisé ; pas de garde)"
+_fiche("320")["etat"] = "fait (intégrée, 8532514 : séries de tours vides avant une protection 8 -> 4 ; reste : phases couvertes sans escompte, protections posées tôt à 1re phase 0, 17 des 21 tours fidèles changés)"
+# ---------------------------------------------------------------- Question 45 : « 162+163, puis 321 » (version 11 = 162 + 163 ; 320 attend la 321)
+_apres("320", id="321", slug="phases-d-une-aide-escomptees-au-poids-de-leur-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert",
+	par="Non : part de la branche qui porte la 320 ; touche AllyGuard et BeamGuard.", dep=["146", "141", "318", "320"], etat="fait",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 46 : lecture des combats depuis HQ, copie temporaire (relais de HQ, 4 décembre)
+_apres("09", id="10", slug="combats-lus-depuis-hq", couloir="PREP", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Combats lus depuis HQ : copie temporaire non suivie, chemin réglable pour le banc et le résumé, combats des tests en fixtures",
+	par="Oui : ne touche pas src/ ; en même temps que la 321.", dep=["04", "05"], etat="en cours (lancée sur 1fd73a7, avec la 321)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("10")["etat"] = "fait (intégrée, c897804 + 22822e0 pagination : HqCopy.py, KASSBI_FIGHTS, 30 combats en fixtures ; banc identique archive/copie sur les 23 combats v9 ; l'archive Git reste le défaut)"
+# ---------------------------------------------------------------- Question 47 : coupures en équipe (combats de la version 11), « oui, en parallèle »
+_apres("218", id="219", slug="cout-de-la-carte-de-danger-en-equipe", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps",
+	par="Oui : touche Threat*.ts ; la 321 touche AllyGuard et BeamGuard.", dep=["216", "147", "161"], etat="fait",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Analyse de la version 15 (5 décembre) : « les deux en parallèle »
+_apres("163", id="164", slug="cout-du-niveau-2-du-livre", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût du niveau 2 du livre : GrosPoivreau atteint la profondeur 3 sous la garde de 8 M",
+	par="Oui : touche la recherche du livre ; la 220 touche EnemyProfile.ts.", dep=["147", "161", "163", "320", "321"], etat="en cours (lancée sur la version 15, avec la 220)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("219", id="220", slug="perte-attendue-remesuree", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Perte attendue remesurée : les a priori de la fiche 116 face aux combats récents",
+	par="Oui : touche EnemyProfile.ts ; la 164 touche la recherche du livre.", dep=["116", "149", "218"], etat="en cours (lancée sur la version 15, avec la 164)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 220 (5 décembre)
+_fiche("220")["etat"] = "fait (intégrée, d1e1f96 : a priori non contredits par la validation croisée, aucun changement de src/ ; Kassbi seul subi / prévu 1,16 à 200-500 d'exposition ; trois questions de modèle : perte brute, partage en équipe, phases pesées par l'exposition)"
+# ---------------------------------------------------------------- Retour de la 164 (5 décembre)
+_fiche("164")["etat"] = "en cours (intégrée en partie, 875fb24 : valeur d'une protection partagée entre cases finales, GrosPoivreau niveau 2 -3,2 %, candidats -7,4 %, 0 tour changé sur 394 ; hausse v11 -> v12 due à la 320, +11,7 % ; suite à décider : stepOf refait par bestSupport, 6 à 8 % estimés)"
+# ---------------------------------------------------------------- Retours de 220 et 164 : « fiche sur les trois » et « fiche 165 exacte » (5 décembre)
+_apres("164", id="165", slug="partie-commune-des-ensembles-d-aides", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Partie commune des ensembles d'aides : une étape lit une fois ce qui ne dépend pas des soins et boucliers essayés",
+	par="Oui : touche BeamStep, BeamRefine et BeamFacts ; la 221 touche EnemyMemory et EnemyProfile.", dep=["164", "146", "318", "320"], etat="en cours (lancée après la 164, avec la 221)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("220", id="221", slug="modele-de-la-perte-attendue", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Modèle de la perte attendue : perte brute, part des tirs en équipe, phases pesées par leur exposition",
+	par="Oui : touche EnemyMemory, EnemyProfile et replay-state ; la 165 touche la recherche du livre.", dep=["116", "220"], etat="en cours (lancée après la 220, avec la 165)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("165")["etat"] = "fait (intégrée, 4f1f83b : partie commune d'une étape lue une fois par combo relu, effet des soins mémoïsé ; GrosPoivreau niveau 2 -6,5 %, soutien -19,5 %, Kassbi +0,2 % ; 0 tour changé sur 514)"
+_fiche("164")["etat"] = "fait (intégrée, 875fb24 puis suite par la 165, 4f1f83b : GrosPoivreau niveau 2 -3,2 % puis -6,5 %, 0 tour changé)"
+_fiche("221")["etat"] = "fait (intégrée, f51c993 : perte apprise avant les soins lus, équipe n^-0,4, rapport en PV a priori pesé 1 000 PV ; erreur par ennemi 96,06 -> 92,38, subi / prévu 1,19 -> 1,015 ; 11 tours changés sur 514, aucun plus offensif ; équipe sous 200 : 0,67, à suivre)"
+# ---------------------------------------------------------------- Analyse de la version 20 (5 décembre) : « les trois en parallèle »
+_apres("221", id="222", slug="fraction-de-perte-selon-l-exposition", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Fraction de perte selon l'exposition : une case très exposée n'est plus payée au taux d'un ennemi qui s'est retenu",
+	par="Oui : touche EnemyProfile, EnemyMemory et rateOfEntry ; la 166 touche la carte élargie, la 322 BookTargetCap.", dep=["116", "220", "221"], etat="en cours (lancée sur la version 17, avec la 166 et la 322)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("165", id="166", slug="carte-elargie-jamais-construite-pour-rien", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Carte élargie jamais construite pour rien : un poireau à 1 M d'opérations ne paie plus une carte de danger que le livre jette",
+	par="Oui : touche mpZoneFor, leapZoneFor et ThreatMap ; la 222 touche le modèle de perte, la 322 BookTargetCap.", dep=["219", "164", "165"], etat="en cours (lancée sur la version 17, avec la 222 et la 322)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("321", id="322", slug="tourelle-ennemie-hors-du-plafond-de-cibles", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Tourelle ennemie hors du plafond de cibles : en équipe, quatre poireaux et leur tourelle ne renvoient plus le livre au plan B",
+	par="Oui : touche BookTargetCap ; la 222 touche le modèle de perte, la 166 la carte élargie.", dep=["157"], etat="en cours (lancée sur la version 17, avec la 222 et la 166)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de 222, 166 et 322 (5 décembre)
+_fiche("222")["etat"] = "fait (intégrée, 668afa2 : aucune variante confirmée par la validation croisée, src/ inchangé ; seul, la fraction réelle ne dépend pas de l'exposition ; question : compter les phases où mon poireau meurt)"
+_fiche("166")["etat"] = "fait (intégrée, 372254e : carte élargie coupée d'avance non construite ; 0 tour changé sur 449 ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc ; reste : 5 à 9 cartes coupées en cours d'évaluation)"
+_fiche("322")["etat"] = "fait (intégrée, 7d5a507 : tourelle écartée après les invocations ; v20 rejeu : 36 tours rendus au livre, GrosPoivreau 54 -> 80 % des PT ; suite à décider : victoire par la tourelle dans le score)"

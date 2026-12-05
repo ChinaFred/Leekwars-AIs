@@ -9,6 +9,11 @@ import FightArchive
 import FightSummary
 
 
+def setUpModule():
+    """Fights are written under <data>/hq-fights: a KASSBI_FIGHTS of the shell must not redirect them."""
+    os.environ.pop("KASSBI_FIGHTS", None)
+
+
 class SummaryTests(unittest.TestCase):
     def test_summary_counts_outcomes_and_operation_peaks_per_version(self):
         with tempfile.TemporaryDirectory() as data:
@@ -20,7 +25,7 @@ class SummaryTests(unittest.TestCase):
             logs = {1: ["Operations: 100/1000 (10.0%)", "Scan - # Operations: 999"],
                     2: [[0, "Operations: 850/1000 (85.0%)"]]}
             for fight_id, winner in ((1, 1), (2, 2)):
-                folder = os.path.join(data, "fights", str(fight_id))
+                folder = os.path.join(data, FightArchive.FIGHTS_FOLDER, str(fight_id))
                 FightArchive._write_json(os.path.join(folder, "fight.json"), {
                     "id": fight_id, "date": 200, "winner": winner, "report": {"duration": 9},
                     "farmers1": {"7": {}}, "farmers2": {"8": {}},
@@ -40,7 +45,7 @@ class SummaryTests(unittest.TestCase):
 
     def _archive_fight(self, data, fight_id, winner, mine, farmer=7, logs=None, leeks_side=1):
         """Archive one fight of `farmer` (side 1) with the names of its leeks in `mine`."""
-        folder = os.path.join(data, "fights", str(fight_id))
+        folder = os.path.join(data, FightArchive.FIGHTS_FOLDER, str(fight_id))
         FightArchive._write_json(os.path.join(folder, "fight.json"), {
             "id": fight_id, "date": 200, "winner": winner, "report": {"duration": 9},
             "farmers1": {str(farmer): {}}, "farmers2": {"8": {}},

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 19
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -13,7 +13,10 @@ import {
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
+import { aidTargetsAfter } from "./BeamAllyAids.js"
+import { phaseSteals } from "./BeamSteal.js"
 import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { carries } from "./BookSupportBulbs.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
 
@@ -82,7 +85,7 @@ function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readon
  * pendant cette phase (fiche 143).
  */
 const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
-function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
+export function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
 	let memo = moved.get(env)
 	if (memo === undefined) moved.set(env, memo = new Map())
 	const mp = Math.max(0, enemy.enemy.mp - less)
@@ -158,6 +161,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Saut de l'étape (fiche 144) : sa recharge part, ses effets sur moi durent comme un boost.
 	const leap = step.plan.variant.leap
 	if (leap !== undefined) used.add(leap.chip)
+	// Réduction d'effets lancée (fiche 152) : sa recharge part ; sa cible garde ses effets réduits (`SimEnemy.released`) et le poison réduit.
+	const release = step.plan.variant.release
+	if (release !== undefined) used.add(release.item.chip)
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
@@ -186,7 +192,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const later: Array<readonly number[] | undefined> = new Array(state.enemies.length)
 	let poisonedDead = false
 	state.enemies.forEach((enemy, i) => {
-		const ticks = mergeTicks(enemy.poisoned, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
+		const reduced = release !== undefined && enemy.enemy.id === release.enemyId ? release.poisoned : enemy.poisoned
+		const ticks = mergeTicks(reduced, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
 		if (ticks === null || !(lives[i]! > 0)) return
 		lives[i] = Math.max(0, lives[i]! - ticks[0]!)
 		if (lives[i] === 0) poisonedDead = true
@@ -208,6 +215,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const bulbs = round.bulbs
+	// Cibles de mes soutiens d'allié à l'état suivant (fiche 318) : ce que mon aide leur a donné, mes bulbes à leur case simulée, la durée.
+	const aidTargets = aidTargetsAfter(env, state, step, bulbs)
 	const allies = aided > 0 ? round.allies + env.objective.score({
 		damage: 0, heal: aided, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : round.allies
@@ -251,16 +260,18 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		return Number.isFinite(base) ? Math.max(lives[i]!, base) : lives[i]!
 	})
 	const gains = phaseGains(env, state.enemies, lives, maxes, step.plan.k)
+	// Vol de vie de ses coups sur moi (fiche 218, `phaseSteals`) : sa perte attendue sur moi × sagesse / 1000, et le soin de ses critiques.
+	const stolen = env.steals === undefined ? null : phaseSteals(env, state, step, lives, during)
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
-		// Phase adverse : un ennemi vivant regagne son paquet de soin, plafonné à ses PV manquants, et sa vitalité (vie max et PV) ; un mort ne se
-		// soigne pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses bulbes
-		// vivants s'il est encore blessé (`phaseGains`, fiche 142).
+		// Phase adverse : un ennemi vivant regagne son paquet de soin et son vol de vie, plafonnés ensemble à ses PV manquants, et sa vitalité (vie
+		// max et PV) ; un mort ne se soigne pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV
+		// regagnés sont gardés à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le
+		// soin de ses bulbes vivants s'il est encore blessé (`phaseGains`, fiche 142).
 		const gain = gains?.[i] ?? null
 		const vitality = gain?.vitality ?? 0
 		const max = maxes[i]! + vitality
-		const life = hurt > 0 ? Math.min(max, hurt + vitality + (gain?.heal ?? 0)) : 0
+		const life = hurt > 0 ? Math.min(max, hurt + vitality + (gain?.heal ?? 0) + (stolen?.[i] ?? 0)) : 0
 		const maxLife = vitality > 0 ? max : novas[i]
 		const ready = gain?.ready ?? enemy.ready
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
@@ -271,15 +282,17 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const shackled = shackledAfter(marks)
 		// Antidote prêt à sa phase suivante (fiche 143, `BeamEnv.cleansers`) : mon poison du tour suivant sur lui vaut moins (`blowOf`).
 		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
+		const released = release !== undefined && enemy.enemy.id === release.enemyId ? release.released : enemy.released
 		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined &&
-			ready === undefined) {
+			ready === undefined && released === undefined && enemy.support === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
 			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
-			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready })
+			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready }), ...(released === undefined ? {} : { released }),
+			...(enemy.support === undefined ? {} : { support: true })
 		}
 	})
 	let held = state.held
@@ -337,7 +350,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
 			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
 			...(debuff === undefined ? {} : { debuff }),
-			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {})
+			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {}), ...(aidTargets === undefined ? {} : { aidTargets })
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}
@@ -378,7 +391,8 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 	// PT du combo lu : ceux de la variante moins les autres actions, moins le combo qui achève la cible avant une suite.
 	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
 	const target = followed ? follow.target : step.target
-	const shield = targetOf(env, state, target, step.plan.k)
+	// Suite après un bulbe de soutien achevé (fiche 160) : sans ses effets, comme la lecture de la suite (`BeamFollow`).
+	const shield = targetOf(env, state, target, step.plan.k, followed && carries(env, step.target, target) ? step.target.enemy.id : undefined)
 	const wisdom = wisdomOf(env, state, variant)
 	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
 	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0

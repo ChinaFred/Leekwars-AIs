@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 98
-import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
+// file version: 109
+import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
@@ -14,6 +14,7 @@ import {
 import { bestReadyBoost } from "./BeamVariants.js"
 import { ALLY_HEAL_CHANCE, allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
+import { logRetreatExit } from "./BeamRetreatExit.js"
 import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
 import { type FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
@@ -22,13 +23,14 @@ import { criticalHealOf, invincibleEnd } from "../Context/RareEffects.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
+import { aidServed } from "../Context/AidShare.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
-import type { EnemyHeal } from "../Context/EnemyMemory.js"
-import { packetAt, readyAfter } from "../Context/HealModel.js"
+import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
+import { healPhasesText } from "../Context/HealModel.js"
 import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
 import {
 	type EnemyMover, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
@@ -38,34 +40,24 @@ import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
 import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
 import type { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
-import { TACTICAL_LIMITS, type TacticalContext, type TacticalPlan } from "./TacticalTypes.js"
+import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
+import { bookEnemiesOf, supportLine } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
-import { checkForecast, dangerByEnemy, describe, noteForecast, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { checkForecast, dangerByEnemy, describe, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
-
-/**
- * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
- * puce dès qu'elle est prête), avant plafond et × la part apprise ; `58.1 > 154.1 > 58.1 x0.60 (0 phases)`, `+v` : vitalité.
- */
-function healPhasesText(heal: EnemyHeal, depth: number): string {
-	const parts: string[] = []
-	const fraction = heal.fraction
-	let ready = heal.ready
-	for (let k = 0; k < depth; k++) {
-		const packet = packetAt(heal, ready, k, true)
-		parts.push(`${(fraction * packet.heal).toFixed(1)}${packet.vitality > 0 ? `+v${(fraction * packet.vitality).toFixed(1)}` : ""}`)
-		ready = readyAfter(heal, ready, k, packet.cast)
-	}
-	return `${parts.join(" > ")} x${fraction.toFixed(2)} (${heal.seen ?? 0} phases)`
-}
+import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
+import { stealLine, stealsOf } from "./BeamSteal.js"
+import { cutMapLine, readCutMap } from "./BookCutMap.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
- * ni n'appelle). Le tour 1 du meilleur enchaînement devient un `TacticalPlan` exécuté par `executeTacticalPlan`
- * (ordre : boost, protection, équipement, puces, tirs, suite, déplacement) ; on replanifie à chaque tour (horizon glissant).
+ * ni n'appelle). Le tour 1 du meilleur enchaînement devient un `TacticalPlan` exécuté par `executeTacticalPlan` (ordre : boost
+ * de PM, bond, approche, boost, protection, aide aux alliés, équipement, puces, tirs, suite, déplacement, invocation en dernier) ;
+ * on replanifie à chaque tour (horizon glissant).
  */
 export interface BookOptions {
 	readonly objective?: BookObjective
@@ -93,6 +85,8 @@ export interface BookOptions {
 	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
 	 */
 	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
+	/** Vol de vie de l'ennemi à ses phases simulées (fiche 218, `EnemyMemory.stealOf`), lu une fois par ennemi de l'état (`BeamEnv.steals`). */
+	readonly stealOf?: (enemy: Entity) => EnemySteal | null
 	/**
 	 * Puces d'effet d'un ennemi face à moi (fiche 143, `EnemyMemory.effectChipsOf`) : antidote (mon poison sur lui vaut moins) et réduction d'effets
 	 * (mes boucliers valent moins), avec la première phase où chacune est prête. Défaut : aucune.
@@ -164,24 +158,18 @@ export interface BeamRun {
 	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
 	/** Objectif de la recherche (perte attendue de la case finale retenue : journal). */
 	readonly objective: BookObjective
+	/** Ennemis de l'état : les cibles, sous le plafond (fiche 157, `capTargets`). */
+	readonly targets: Entity[]
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, eligible: enemies } = bookTargets(context)
-	if (enemies.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
-			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
-	}
-	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Ennemis visés au tour
-	// réel : tous ceux de l'état.
-	if (enemies.length > TACTICAL_LIMITS.enemies) {
-		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
-		return null
-	}
-	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+	const { living, eligible } = bookTargets(context)
+	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Carte coupée après une case
+	// lue au moins : le livre joue (fiche 159, `BookCutMap.ts`).
+	if (eligible.length > 0 && (reachable?.truncated || threat?.inputsTruncated || threat?.size === 0)) {
+		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.inputsTruncated ? "données de la carte de danger" : "carte de danger"})`,
 			`${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
@@ -191,7 +179,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] no beam: ${cause}`, LOG_CONTEXT.PLANNING)
 		return null
 	}
-	if (enemies.length === 0) return refuse("no enemy to target")
+	if (eligible.length === 0) return refuse("no enemy to target")
 	if (!reachable) return refuse("reachable zone missing")
 	if (!threat) return refuse("threat map missing")
 	if (!reachable.isUpToDate(me.id, me.cell, me.mp, Fight.turn)) return refuse("reachable zone out of date (start cell, MP or turn changed)")
@@ -199,6 +187,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (threat.turn !== Fight.turn) return refuse("threat map of another turn")
 	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
+	// Fiche 157 : ennemis de l'état, les cibles sous le plafond (`BookTargetCap.ts`) ; null : ligne rouge `enemies bound`, le livre ne peut pas jouer.
+	// Fiche 160 : et les bulbes de soutien ennemis (`BookSupportBulbs.ts`) ; `foes` : sans eux, pour les valeurs de mes bulbes et alliés.
+	const stateEnemies = bookEnemiesOf(living, eligible, me, threat)
+	if (stateEnemies === null) return null
+	const { enemies, foes, supports, effectsOf } = stateEnemies
 
 	const order = options.order
 	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
@@ -237,7 +230,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
 		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
-		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, enemies, living.filter((_, j) => j !== i)) }))
+		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -248,12 +241,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const chestDanger = chestDangerOf(chests, me.maxLife)
 	const chestZone = chestZoneOf(chests)
 	const known = new Map<number, KnownDanger>()
+	const unread: Cell[] = []
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
+		if (danger === null && threat.truncated) { unread.push(entry.cell); continue }
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
 		const cell = entry.cell
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
+	if (unread.length > 0) { const cut = readCutMap(known, unread); log(() => cutMapLine(cut), LOG_CONTEXT.PLANNING) }
 	// Effets de chaque ennemi lus une fois (`getEffects`, 25 opérations) : son poison posé et ses boucliers des tours simulés (fiche 118 :
 	// `shieldReadingOf`, relancés par lui ou par un autre ennemi vivant).
 	const foeIds = new Set(living.map((enemy) => enemy.id))
@@ -275,12 +271,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const invincibleUntil = new Map<number, number>()
 	// Moi invincible (fiche 145) : la phase adverse qui suit mon tour simulé k < fin ne me retire rien (`entryAt`, `dangerAt`).
 	const meInvincible = invincibleEnd(me)
+	// Fiche 152 : ce que mes réductions d'effets trouveraient sur chaque ennemi (boucliers, boosts, poisons), lu sur les mêmes effets.
+	const releaseItems = releaseItemsOf(catalog)
+	const releasables = new Map<number, Releasable>()
 	const rootEnemies = enemies.map((enemy) => {
-		const effects = enemy.effects ?? []
-		shieldReadings.set(enemy.id, shieldReadingOf(enemy, effects, foeIds))
+		const effects = effectsOf(enemy)
+		const reading = shieldReadingOf(enemy, effects, foeIds)
+		shieldReadings.set(enemy.id, reading)
+		if (releaseItems.length > 0) releasables.set(enemy.id, releasableOf(enemy, effects, reading))
 		const end = invincibleEnd(enemy, effects)
 		if (end > 0) invincibleUntil.set(enemy.id, end)
-		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life }, effects)
+		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life, ...(supports.has(enemy.id) ? { support: true as const } : {}) }, effects)
 		return cleansers.get(enemy.id) === 0 ? { ...read, cleanse: ANTIDOTE_CAST_CHANCE } : read
 	})
 	const rootDebuff = debuffAt(debuffers, rootEnemies, 0)
@@ -290,9 +291,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs,
 		...(rootDebuff === undefined ? {} : { debuff: rootDebuff })
 	}
-	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue.
+	const release = releaseFactsOf(releaseItems, releasables)
+	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue. Sous ma
+	// réduction d'effets (fiche 152, `released`) : relu, sans mémo.
 	const shieldsByTurn = new Map<number, Shield[]>()
-	const shieldsAt = (enemy: Entity, k: number): Shield => {
+	const shieldsAt = (enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield => {
+		if (released !== undefined || gone !== undefined) {
+			const reading = shieldReadings.get(enemy.id)
+			if (reading === undefined) return shieldsAt(enemy, k)
+			const shield = shieldAt(reading, k, released, gone)
+			return k < (invincibleUntil.get(enemy.id) ?? 0) ? { ...shield, invincible: true } : shield
+		}
 		let byTurn = shieldsByTurn.get(enemy.id)
 		if (byTurn === undefined) shieldsByTurn.set(enemy.id, byTurn = [])
 		let shield = byTurn[k]
@@ -383,8 +392,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Les lectures d'un même état se suivent (`expandTurn`, `nextState`) : son suiveur est gardé jusqu'à l'état suivant.
 	let lastEnemies: readonly SimEnemy[] | null = null
 	let lastFollower: ((cell: Cell) => KnownDanger | null) | null = null
-	// Tour réel sans item qui entrave (fiche 143) : la carte, sans suiveur (les ennemis y sont à leur case, aucun n'est entravé).
-	const shackling = catalog.book.shackling !== 0
+	// Tour réel sans item qui entrave (fiche 143), réduction d'effets (fiche 152) ni boost de bulbe de soutien (fiche 160) : la carte, sans suiveur.
+	const shackling = catalog.book.shackling !== 0 || release !== undefined || stateEnemies.boosted
 	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
 		// Moi invincible pendant la phase adverse qui suit mon tour simulé k (fiche 145) : aucun coup, aucun poison ne me retire rien.
 		if (k < meInvincible) return null
@@ -419,6 +428,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (heal !== null) heals.set(enemy.id, heal)
 		}
 	}
+	const steals = stealsOf(enemies, options.stealOf, (id) => lossRateOf?.(id) ?? objective.expectedLoss(1))
 	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
 	// de la case connue (`ThreatMap.withoutBodies`) aux positions du tour réel (le moteur les y bloque) ; mémoïsé par (case connue, morts).
 	const bodyAt = new Map<number, BodyRef>()
@@ -510,16 +520,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 				return cell
 			}
 		},
-		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact.
+		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact. Boosts
+		// sur moi ou un allié : à la part servie de ses aides (fiche 153).
 		leaderBoost: (aid: BulbAid) => {
 			let value = leaderBoosts.get(aid.chip)
-			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER)) }
+			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER, null, false, aidServed(me.id))) }
 			return value
 		},
 		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
 			const id = `${ally.entity.id}:${aid.chip.id}`
 			let value = allyBoosts.get(id)
-			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER)) }
+			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER, aidServed(ally.entity.id))) }
 			return value
 		}
 	}
@@ -528,7 +539,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const fire = friendlyFireOf(catalog.book.items)
 	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, catalog, rootBulbs,
 		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), rateOfEntry(known.get(me.cell.id) ?? null, NO_REMOVED, chestDanger(me.cell)),
-		enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
+		foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
 		(force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
 	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
@@ -538,11 +549,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
-	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, enemies,
+	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, foes,
 		options.leaderId == null ? undefined : { id: options.leaderId, factor: profile.leaderGuardFactor })
 	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141), les bulbes de mon camp mes protections (fiche 146) : cibles des
 	// soutiens du tour 1 avec les poireaux alliés.
-	const bulbTargets = bulbAidTargets(me, catalog, objective, enemies, rootBulbs)
+	const bulbTargets = bulbAidTargets(me, catalog, objective, foes, rootBulbs)
 	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
 	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
 	const needy = needyAids(me, catalog, aidTargets, profile.weights)
@@ -554,9 +565,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
-	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, siblingsOf(me)) : undefined
-	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (un bulbe qui n'a pas pu me toucher n'est pas
-	// dans l'état, il vit à chaque phase simulée).
+	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, foes, siblingsOf(me)) : undefined
+	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).
 	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
 	if (options.ownerHealOf !== undefined) {
 		for (const enemy of living) {
@@ -567,7 +577,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			else list.push({ id: enemy.id, heal: nurse.heal })
 		}
 	}
-	const env: BeamEnv = {
+	// Fin du combat dans l'horizon (fiche 156, `BeamEnd.ts`) : aucun tour simulé après mon dernier ; la phase adverse qui le suit, sans les
+	// ennemis qui ont joué avant moi dans la manche ; l'étape de ce dernier tour vaut l'issue.
+	const maxTurns = fightMaxTurns()
+	const end = fightEndOf(me, living, Fight.turn, maxTurns, options.depth ?? BEAM_DEPTH)
+	const depth = end === null ? options.depth ?? BEAM_DEPTH : Math.min(options.depth ?? BEAM_DEPTH, end.last + 1)
+	const env: BeamEnv = endedEnv({
 		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
@@ -586,7 +601,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			}
 			return zone
 		},
-		shieldAt: shieldsAt,
+		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }), ...(supports.size === 0 ? {} : { supports }),
 		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
@@ -601,7 +616,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(criticalHeal > 0 ? { criticalHeal } : {}),
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
 		...(heals.size === 0 ? {} : { heals }),
-		...(nurses.size === 0 ? {} : { nurses }),
+		...(nurses.size === 0 ? {} : { nurses }), ...(steals === null ? {} : { steals }),
 		...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
 		...(shacklers ? { shacklers: true } : {}),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
@@ -612,7 +627,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
 		summoners: summonersOf(enemies)
-	}
+	}, end)
 	if (allyHealers.length > 0) {
 		log(() => `[Book] ally healers (chance ${ALLY_HEAL_CHANCE}): ${allyHealers.map((healer) => `${healer.entity.name} #${healer.entity.id} ` +
 			`${healer.heals.map((heal) => `${heal.chip.name} ${heal.heal.toFixed(1)}${heal.first > 0 ? ` from turn ${heal.first + 1}` : ""}`).join("+")} ` +
@@ -624,13 +639,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	if (heals.size > 0) {
 		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
-			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, depth)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (nurses.size > 0) {
 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
 			LOG_CONTEXT.PLANNING)
 	}
-	const depth = options.depth ?? BEAM_DEPTH
+	if (eligible.length < living.length) log(() => supportLine(living, eligible, supports, nurses), LOG_CONTEXT.PLANNING)
 	// Ennemis protégés à l'un des tours de la recherche : `absolu/relatif` à chacun (fiche 118 ; la ligne se compare au journal des tours suivants).
 	const shielded = root.enemies.filter((enemy) => {
 		const reading = shieldReadings.get(enemy.enemy.id)
@@ -644,6 +659,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, depth)
+	// Fin du combat dans l'horizon : ligne essentielle sous le quota du journal (fiche 159), sauf au tour d'un bulbe (fiche 309).
+	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING, { essential: !isBulbTurnLogging() })
 	log(() => `[Book] profile ${objective.name}: depth ${result.depth}, ${result.beam.length} plans, ${budget.work} work units, ` +
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)
@@ -662,6 +679,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
 			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
+	// Tour 1 retenu sur une case de meilleure sortie (fiche 158) : sa lecture et celle de la case de repli du groupe.
+	logRetreatExit(env, result.best)
+	if (steals !== null && result.best !== null) log(() => stealLine(env, result.best!), LOG_CONTEXT.PLANNING)
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
 	const walked = walkLine(env, root)
@@ -671,13 +691,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (scout !== undefined) log(() => scoutLine(scout, result.beam, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
-		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective
+		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies
 	}
 }
 
 /**
- * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
- * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
+ * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si le contrôle du laser écarte tous ses
+ * plans : l'appelant a un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
  * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
  * par mes bulbes les lit (`AllySupport.ts`). Pour l'entité qui joue (`Fight.me`), la prévision du danger de son tour 2 simulé est relue au
  * tour suivant (`checkForecast`) ; un plan calculé pour une autre entité n'en lit ni n'en garde.
@@ -689,7 +709,8 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const { living, eligible: enemies } = bookTargets(context)
+	const { living } = bookTargets(context)
+	const enemies = run.targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -702,7 +723,9 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
 			{ essential: true })
+		logLaterAids(node.steps)
 		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living, run.objective), LOG_CONTEXT.PLANNING)
+		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
 		return plan

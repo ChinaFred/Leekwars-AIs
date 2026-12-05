@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 10
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -9,8 +9,9 @@ import {
 import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
-import { type CellView, stepOf } from "./BeamStep.js"
-import { betterStep, ceilingOf, insertTop } from "./BeamRank.js"
+import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
+import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
+import { type ExitChoice, RETREAT_EXITS, exitChoiceOf, noteExitStep } from "./BeamRetreatExit.js"
 
 /** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation (`refineGroups`). */
 
@@ -28,13 +29,16 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
  * survivants (`withFreed`, morts de l'état `facts`).
  * Les voisines d'une case sont cherchées à sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
  * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
- * suite (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après
- * le tir, ou null si aucune case de moindre danger que le tir lui-même.
+ * suite (le nom du groupe les contient), donc mêmes dégâts. Rend, pour la case retenue, la source d'origine (rang dans `cells`), la case finale
+ * et les PM après le tir (`retreat`), ou null si c'est une case de tir à son coût d'approche (déjà candidate).
+ * Au tour joué (`played` : l'état et l'étape sur place du groupe ; fiche 158), les `RETREAT_EXITS` cases de moindre danger (puis de moindre coût)
+ * sont lues sur leur sortie au tour suivant (`exitChoiceOf`) : si la case de meilleure sortie diffère de la case retenue, elle est rendue en plus
+ * (`exit`, une case de tir à son coût d'approche comprise), avec sa lecture ; la case retenue ne change pas.
  */
 function bestRetreat(
 	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
-	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
-): { origin: number; finalCell: Cell; afterMp: number } | null {
+	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }, played?: { readonly state: SimState; readonly plan: Plan }
+): { retreat: RetreatCell | null; exit: (RetreatCell & { readonly choice: ExitChoice }) | null } {
 	const count = zone.cells.length
 	const neighbors = zone.neighbors ??= new Array(count)
 	const distance: number[] = new Array(count).fill(Infinity)
@@ -78,6 +82,9 @@ function bestRetreat(
 	let best = -1
 	let bestDanger = Infinity
 	const adjusted = spared.length > 0
+	// Fiche 158 : les cases de moindre danger, dans l'ordre de la règle du danger seul (la première est la retenue).
+	const top: number[] | null = played === undefined ? null : []
+	const topDangers: number[] = []
 	for (let index = 0; index < count; index++) {
 		if (distance[index] === Infinity) continue
 		let danger = dangers[index]!
@@ -87,13 +94,32 @@ function bestRetreat(
 			danger = withFreed(env, facts, danger, cell, k, spared)
 		}
 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
+		if (top !== null) {
+			let at = top.length
+			while (at > 0 && (topDangers[at - 1]! > danger || (topDangers[at - 1] === danger && distance[top[at - 1]!]! > distance[index]!))) at--
+			if (at < RETREAT_EXITS) {
+				top.splice(at, 0, index)
+				topDangers.splice(at, 0, danger)
+				if (top.length > RETREAT_EXITS) { top.pop(); topDangers.pop() }
+			}
+		}
 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
 	}
-	if (best < 0) return null
-	const source = origin[best]!
-	if (distance[best] === costs[source]) return null // la case de tir elle-même : déjà candidate
-	return { origin: source, finalCell: zone.cells[best]!.cell, afterMp: distance[best]! - costs[source]! }
+	if (best < 0) return { retreat: null, exit: null }
+	const cellAt = (index: number): RetreatCell => {
+		const source = origin[index]!
+		return { origin: source, finalCell: zone.cells[index]!.cell, afterMp: distance[index]! - costs[source]! }
+	}
+	const choice = top === null ? null : exitChoiceOf(env, played!.state, played!.plan, facts, zone, top, topDangers, spared)
+	return {
+		// La case de tir elle-même : déjà candidate.
+		retreat: distance[best] === costs[origin[best]!] ? null : cellAt(best),
+		exit: choice === null || choice.at === 0 ? null : { ...cellAt(top![choice.at]!), choice }
+	}
 }
+
+/** Case de repli d'un groupe : source d'origine (rang dans `Group.cells`), case finale, PM après le tir. */
+interface RetreatCell { readonly origin: number; readonly finalCell: Cell; readonly afterMp: number }
 
 /** PT des combos d'un plan : celui de la cible, plus celui de la suite. */
 /**
@@ -106,6 +132,24 @@ function viewDanger(env: BeamEnv, facts: StateFacts, base: TurnStep): number {
 
 function comboTp(plan: Plan): number {
 	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
+}
+
+/** Lectures sans aides (`stepReaderOf`) d'un raffinement, par combo relu. */
+type SharedReaders = Array<{ readonly read: Reread; readonly reader: (q: Plan) => TurnStep }>
+
+/**
+ * Lecture sans soins, boucliers ni invocation (`stepReaderOf`) du plan `p` d'un ensemble d'aides, partagée avec les ensembles qui relisent le
+ * même combo (fiche 165) : même combo, mêmes dégâts nets, même suite (même cible). Le reste de leurs plans (état, variante, cases, aide d'allié)
+ * est celui du groupe, le même pour tous ses ensembles : ils ne diffèrent que par leurs soins et boucliers et leur invocation.
+ */
+function sharedReader(env: BeamEnv, readers: SharedReaders, p: Plan, view: CellView): (q: Plan) => TurnStep {
+	for (const known of readers) {
+		const read = known.read
+		if (read.combo === p.combo && read.net === p.net && read.follow?.combo === p.follow?.combo && read.follow?.net === p.follow?.net) return known.reader
+	}
+	const reader = stepReaderOf(env, p, view)
+	readers.push({ read: p, reader })
+	return reader
 }
 
 /**
@@ -127,6 +171,7 @@ function bestSupport(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
+	const readers: SharedReaders = []
 	for (const subset of supportSubsets(env, state, tp)) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -134,7 +179,8 @@ function bestSupport(
 		let next: Reread = plan
 		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
 		const { combo, net, follow } = next
-		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }, view)
+		const p: Plan = { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
 	return best
@@ -164,6 +210,7 @@ function bestSummon(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
+	const readers: SharedReaders = []
 	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -172,7 +219,8 @@ function bestSummon(
 		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
 		const { combo, net, follow } = next
 		const target = combo.items.length > 0 ? plan.target : null
-		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target, summon: { option } }, view)
+		const p: Plan = { ...plan, combo, net, follow, supports: subset, target, summon: { option } }
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (candidate.summon === null) continue
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
@@ -182,14 +230,19 @@ function bestSummon(
 /**
  * Meilleurs membres (`Group.best`) des `keep` meilleurs groupes (`rankOrder`) : la 1re passe de `selectTop` ne prend qu'un meilleur de groupe.
  * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place, ni un groupe sans membre
- * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat).
+ * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat). `freeing` : le tour lit une
+ * réduction d'effets (fiche 152) ; ses groupes n'en forment qu'un (`releaseGroupOf`), dont seul le meilleur membre compte.
  */
-export function leadersOf(groups: readonly Group[], keep: number): Pending[] {
+export function leadersOf(groups: readonly Group[], keep: number, freeing = false): Pending[] {
 	const leaders: Pending[] = []
+	let freed: Pending | null = null
 	for (const group of groups) {
 		const best = group.best
-		if (best !== null && best.direct !== true) insertTop(leaders, best, keep)
+		if (best === null || best.direct === true) continue
+		if (!freeing || group.pv.variant.release === undefined) insertTop(leaders, best, keep)
+		else if (freed === null || rankOrder(best, freed) < 0) freed = best
 	}
+	if (freed !== null) insertTop(leaders, freed, keep)
 	return leaders
 }
 
@@ -217,13 +270,14 @@ export function retain(
  * classés sur leur potentiel, reçoivent une case finale de repli (`bestRetreat`), un soin/bouclier (`bestSupport`) et une invocation
  * (`bestSummon`). Candidats notés sans étape (`prune`) : ceux que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
  * rang d'arrivée ; `top` porte aussi, au tour joué, les candidats versés d'office et le plus riche en dégâts (journal). `mark` : opérations
- * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`.
+ * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`. `freeing` : le tour lit une réduction d'effets (`leadersOf`).
  */
 export function refineGroups(
 	env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep: number | undefined, prune: boolean, groups: readonly Group[],
 	top: readonly Pending[], zone: Zone, dangers: readonly number[], facts: StateFacts,
 	planOf: (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp) => Plan,
-	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number
+	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number,
+	freeing = false
 ): void {
 	const { budget, meter } = env
 	let supportOps = 0
@@ -258,7 +312,7 @@ export function refineGroups(
 	}
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
 	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
-	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
+	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!, freeing), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
 		budget.tick(4)
 		const stay = prune ? group.best!.step! : group.stay!
@@ -267,15 +321,25 @@ export function refineGroups(
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached)
-			if (found !== null) {
-				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
-				const combo = group.combos[found.origin]!
-				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
-					group.allyAid, group.follows?.[found.origin])
-				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp }, undefined, group.name)
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached,
+				k === 0 ? { state, plan: stay.plan } : undefined)
+			// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
+			const stepAt = (at: RetreatCell): TurnStep => {
+				const combo = group.combos[at.origin]!
+				const plan = planOf(zone.cells[group.cells[at.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
+					group.allyAid, group.follows?.[at.origin])
+				return stepOf(env, { ...plan, finalCell: at.finalCell, afterMp: at.afterMp }, undefined, group.name)
+			}
+			if (found.retreat !== null) {
+				retreat = stepAt(found.retreat)
 				sink.push(retreat)
 				if (betterStep(retreat, best) < 0) best = retreat
+			}
+			// Fiche 158 : la case de meilleure sortie, 2e repli du groupe (même nom de groupe), notée par le score ; ni soin ni invocation n'en partent.
+			if (found.exit !== null) {
+				const exit = stepAt(found.exit)
+				sink.push(exit)
+				noteExitStep(env, exit, found.exit.choice)
 			}
 		}
 		if (env.trace !== undefined && k === 0) env.trace.groups.set(stay.group, { stay, retreat, reachedMp: reached.reachedMp })

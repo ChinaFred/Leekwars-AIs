@@ -1,13 +1,14 @@
 // @version:5.8
-// file version: 6
+// file version: 9
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
+import { posedShields } from "./AllyGuard.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
-import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
-import { careStatsOf, dangerWithout, enemyShieldAt, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, type TurnStep, laterWeight } from "./BeamTypes.js"
+import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
 
@@ -62,10 +63,15 @@ function sceneOf(
 ): BulbScene {
 	const summon = env.summon!
 	// Boucliers de l'ennemi au tour `k` (fiche 118), comme ma table de ce tour ; mes vulnérabilités posées non (`SimEnemy.exposed` : pas mes bulbes).
-	const foes = state.enemies.map((enemy, i): BulbFoe => ({ enemy: enemy.enemy, cell: enemy.cell, life: lives[i]!, shield: enemyShieldAt(env, enemy.enemy, k) }))
+	// Bulbe de soutien ennemi (fiche 160) : à 0 PV pour mes bulbes, qui ne le visent jamais ; sa part du danger reste tant qu'il vit (`lives`) ; mort
+	// dans l'état, ses effets ne protègent plus leurs porteurs (`goneOf`).
+	const foes = state.enemies.map((enemy, i): BulbFoe => ({
+		enemy: enemy.enemy, cell: enemy.cell, life: enemy.support === true ? 0 : lives[i]!,
+		shield: enemyShieldAt(env, enemy.enemy, k, undefined, env.supports === undefined ? undefined : goneOf(env, state, enemy.enemy.id))
+	}))
 	let dead: number[] | null = null
-	for (const foe of foes) if (!(foe.life > 0)) (dead ??= []).push(foe.enemy.id)
-	let focus = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : -1
+	foes.forEach((foe, i) => { if (!(lives[i]! > 0)) (dead ??= []).push(foe.enemy.id) })
+	let focus = targetIdx >= 0 && foes[targetIdx]!.life > 0 ? targetIdx : -1
 	if (focus < 0) {
 		let best = Number.POSITIVE_INFINITY
 		foes.forEach((foe, i) => {
@@ -104,7 +110,7 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
- * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
+ * relativement à ce tour (`laterWeight`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
  * (`bulbContactOf`), net des boucliers de sa cible à chacun de ses tours (fiche 133, `pebblesOf`).
  */
@@ -118,6 +124,8 @@ export function summonOf(
 	const targetIdx = p.target === null ? -1 : state.enemies.indexOf(p.target)
 	const followIdx = p.follow === undefined ? -1 : state.enemies.indexOf(p.follow.target)
 	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : i === followIdx ? followLeft : enemy.life)
+	// Ennemis que mon bulbe vise : sans les bulbes de soutien (fiche 160, `sceneOf`).
+	const aims = state.enemies.some((enemy) => enemy.support === true) ? lives.map((life, i) => state.enemies[i]!.support === true ? 0 : life) : lives
 	const key = `${from.id}|${lives.map((life) => life > 0 ? 1 : 0).join("")}|${option.chipIdx}`
 	let memo = summonCellsMemo.get(state)
 	if (memo === undefined) summonCellsMemo.set(state, memo = new Map())
@@ -132,7 +140,7 @@ export function summonOf(
 		cell = null
 		if (cells.length > 0) {
 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
-			const foes = state.enemies.filter((_, i) => lives[i]! > 0).map((enemy) => enemy.cell)
+			const foes = state.enemies.filter((_, i) => aims[i]! > 0).map((enemy) => enemy.cell)
 			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
 				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
 		}
@@ -144,17 +152,16 @@ export function summonOf(
 	for (const buff of state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
 	let enemyLife = 0
-	for (const life of lives) if (life > 0) enemyLife += life
-	const last = TURN_WEIGHTS.length - 1
+	for (const life of aims) if (life > 0) enemyLife += life
 	const discount: number[] = []
-	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push((TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1))
+	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push(laterWeight(k, j))
 	// Cible du bulbe (`sceneOf` : ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) : ses PV regagnés que mon tour laisse.
-	const aimed = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && lives[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, lives, from)
+	const aimed = targetIdx >= 0 && aims[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && aims[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, aims, from)
 	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)
 	const facts: SummonFacts = {
 		missing: Math.max(0, maxLifeOf(env, state) - Math.min(maxLifeOf(env, state), state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		contact: contactOf(env, state.enemies, lives, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
-		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {}),
+		contact: contactOf(env, state.enemies, aims, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
+		bulbContact: bulbContactOf(option.model, cell, state.enemies, aims, 0), ...(regained > 0 ? { regained } : {}),
 		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, state.enemies[aimed]!.enemy, k) })
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
@@ -309,12 +316,7 @@ function guardedBulb(env: BeamEnv, state: SimState, step: TurnStep, bulb: SimBul
 	const aid = step.allyAid
 	if (aid === null || aid.kind !== "protect" || aid.ally.entity.id !== bulb.id) return bulb
 	const care = careAt(aid.care, careStatsOf(env, state, step.plan.variant))
-	const id = aid.chip.id
-	const kept = bulb.shields ?? []
-	const posed = kept.some((shield) => shield.item === id && shield.turns > 0)
-	const shields = care.turns > 0 && (care.absolute !== 0 || care.relative !== 0) && !(aid.guard!.locked && posed)
-		? [...(posed && !aid.guard!.stacks ? kept.filter((shield) => shield.item !== id) : kept), { absolute: care.absolute, relative: care.relative, turns: care.turns, item: id }]
-		: kept
+	const shields = posedShields(bulb.shields ?? [], care, aid.chip.id, aid.guard!.stacks, aid.guard!.locked)
 	return { ...bulb, life: bulb.life + care.vitality, ...(shields.length === 0 ? {} : { shields }) }
 }
 

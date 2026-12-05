@@ -1,6 +1,6 @@
 ---
 name: analyse-combats
-description: Analyser tour par tour les combats archivés de l'IA Kassbi - PT et PM gaspillés, choix tactiques contestables, cohérence de la chaîne d'actions - comparer deux versions ou expliquer un combat. À utiliser dès qu'il est question de la qualité du jeu de l'IA, de combats perdus ou de régression.
+description: Analyser tour par tour les combats de l'IA Kassbi (archivés par HQ, copiés en local) - PT et PM gaspillés, choix tactiques contestables, cohérence de la chaîne d'actions - comparer deux versions ou expliquer un combat. À utiliser dès qu'il est question de la qualité du jeu de l'IA, de combats perdus ou de régression.
 ---
 
 # Analyser les combats
@@ -8,14 +8,17 @@ description: Analyser tour par tour les combats archivés de l'IA Kassbi - PT et
 L'objet de l'analyse est la décision prise à chaque tour, pas le résultat du combat. Victoire et défaite servent
 à choisir quoi regarder, pas à conclure.
 
-## Données (`LWGarden/Data/`, suivi par Git)
+## Données (`LWGarden/Data/`)
+
+HQ archive les combats ; `python LWGarden/src/HqCopy.py` en fait une copie locale non commitée, dans `hq-fights/`
+(ou le dossier `KASSBI_FIGHTS`), lue par les commandes ci-dessous.
 
 | Fichier | Contenu |
 |---|---|
-| `resume.md` | Par version : résultats, pics d'ops, tours sans action payante, PM inutilisés, combats les plus gaspilleurs |
-| `publications.json` | Une entrée par PUSH : version, commit, message complet |
-| `fights/<id>/fight.json` | Le combat complet (`data.actions`, `data.leeks`, `report`) |
-| `fights/<id>/logs.json` | Les logs de debug de nos poireaux, par action |
+| `resume.md` | Généré, non suivi. Par version : résultats, pics d'ops, tours sans action payante, PM inutilisés, combats les plus gaspilleurs |
+| `publications.json` | Suivi par Git. Une entrée par PUSH : version, commit, message complet |
+| `hq-fights/<id>/fight.json` | Le combat complet (`data.actions`, `data.leeks`, `report`) |
+| `hq-fights/<id>/logs.json` | Les logs de debug de nos poireaux, par action |
 
 `python LWGarden/src/FightSummary.py --fight <id> --turns` donne, pour chaque tour : distance à l'ennemi avant
 et après, mouvement de l'ennemi juste avant (rapproché, éloigné), PM utilisés sur PM disponibles, tirs, puces et
@@ -30,10 +33,10 @@ réellement produit. Pour les combats plus anciens, déduis les PT des logs de p
 
 ## Démarche
 
-1. Mets les données à jour : lance le workflow GitHub « Archive des combats » (`archive-leek.yml`, sur la
-   branche par défaut), attends sa fin, puis récupère la branche par défaut. Si tu ne peux pas le lancer, dis
-   de quand datent les données (`git log -1 -- LWGarden/Data`). S'il n'y a aucun combat, dis-le et arrête.
-2. Lis `resume.md` : la ligne « Ressources » et les combats les plus gaspilleurs disent où regarder.
+1. Mets les données à jour : `python LWGarden/src/HqCopy.py` (seul ce qui manque est copié), puis
+   `python LWGarden/src/FightSummary.py`. Si la copie échoue, dis de quand datent les combats copiés. S'il n'y a
+   aucun combat, dis-le et arrête.
+2. Lis `LWGarden/Data/resume.md` : la ligne « Ressources » et les combats les plus gaspilleurs disent où regarder.
 3. Choisis 6 à 8 combats : les plus gaspilleurs, quelques défaites, et au moins deux victoires.
 4. Déroule chacun avec `--turns` et pose les trois questions à chaque tour.
 5. Regroupe les anomalies par schéma, garde ceux qui reviennent dans au moins deux combats, puis remonte à la

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
 const sides = new Map<number, number>()
@@ -31,6 +31,14 @@ export function aliveEnemies(): Entity[] {
 /** Invocation (bulbe) : classe officielle `Bulb` (arbre des classes, doc JavaScript_and_TypeScript : `enemy instanceof Bulb`). */
 export function isSummon(entity: Entity): boolean {
 	return typeof Bulb !== "undefined" && entity instanceof Bulb
+}
+
+/**
+ * Tourelle d'équipe : classe officielle `Turret` (`leekwars.d.ts` officiel). Ni poireau ni invocation : sa mort fait perdre son camp, mais
+ * tuer tous les poireaux adverses gagne sans elle (encyclopédie « Tourelles » ; moteur `Team.isDead`).
+ */
+export function isTurret(entity: Entity): boolean {
+	return typeof Turret !== "undefined" && entity instanceof Turret
 }
 
 /**

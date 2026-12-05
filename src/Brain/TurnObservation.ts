@@ -1,12 +1,14 @@
 // @version:5.8
-// file version: 30
-import { EnemyHeal, EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+// file version: 36
+import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
+import { cutAtFirstNewCell } from "../Classes/Context/ThreatMap.js"
 import { computeLeapCells, leapOf } from "../Classes/Context/Movement.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
@@ -115,13 +117,20 @@ function observeChests(me: Me): void {
  * Identifie les ennemis vivants nouveaux et met à jour les connus. Une erreur est journalisée
  * mais n'interrompt pas le tour : la collecte de données ne doit jamais empêcher de jouer.
  * Puis la perte de la phase adverse, rendue aux ennemis annoncés sur ma case finale (`observeLosses`, fiche 116) : ligne `[EnemyMemory] losses`
- * (PV perdus, ticks de poison d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise, poireaux de mon camp lus
- * dans `allies` : `teamLeeks`).
+ * (PV perdus nets, ticks de poison d'avant retirés, ` healed` : soins lus rendus à la perte partagée, fiche 221 ; par ennemi annoncé, son
+ * exposition, sa part et sa fraction apprise, poireaux de mon camp lus dans `allies` : `teamLeeks`). Aides reçues (fiche 153) : un bouclier d'un autre lanceur encore sur moi a couvert la phase adverse, servi si
+ * j'ai perdu des PV (`AidShare.observeAidPhase`) ; ligne `[Team] aid share` dès qu'une aide reçue est observée.
+ * Avant les mises à jour (fiche 157) : l'arme tenue d'un ennemi explique-t-elle ma perte (`explainLoss`) ? Alors les autres ne deviennent pas suspects.
  */
 function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 	guarded("observeEnemies", () => {
 		const turnNumber = Fight.turn
 		const enemies = living()
+		const explained = enemyMemory.explainLoss(me, turnNumber, enemies)
+		if (explained !== null) {
+			log(() => `[EnemyMemory] loss ${explained.loss} explained by ${explained.enemy.name} #${explained.enemy.id} (${explained.weapon.name}): ` +
+				"no other enemy becomes suspect", LOG_CONTEXT.MEMORY)
+		}
 		for (const enemy of enemies) {
 			if (!enemyMemory.has(enemy.id)) {
 				const profile = enemyMemory.identify(enemy, turnNumber)
@@ -164,16 +173,22 @@ function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 		if (losses !== null && losses.enemies.length > 0) {
 			log(() => {
 				const leeks = teamLeeks(me, allies())
-				return `[EnemyMemory] losses since my turn: ${losses.lost} HP (old poison ${losses.oldPoison}); ` + losses.enemies.map((enemy) =>
+				return `[EnemyMemory] losses since my turn: ${losses.lost} HP (old poison ${losses.oldPoison}` +
+					`${losses.healed > 0 ? `, healed ${losses.healed}` : ""}); ` + losses.enemies.map((enemy) =>
 					`${enemy.name} #${enemy.id} announced ${enemy.announced.toFixed(1)} share ${enemy.share.toFixed(1)} fraction ` +
 					`${enemyMemory.lossFraction(enemy.id, leeks).toFixed(3)}`).join(", ")
 			}, LOG_CONTEXT.MEMORY)
 		}
+		if (losses !== null) observeAidPhase(me, losses.lost)
+		if (aidRecordOf(me.id) !== null) log(() => aidShareLine(me.id) ?? "", LOG_CONTEXT.MEMORY)
 	})
 }
 
-/** Poireaux vivants de mon camp, moi compris (invocations exclues) : l'ennemi partage ses tirs entre eux (`lossFraction`, fiche 116). */
-export function teamLeeks(me: Me, allies: readonly Entity[]): number {
+/**
+ * Poireaux vivants du camp de `me`, lui compris (invocations exclues) : l'ennemi partage ses tirs entre eux (`lossFraction`, fiche 116). `me` :
+ * mon poireau, ou l'invocateur d'un bulbe (sortie du chef, fiche 317).
+ */
+export function teamLeeks(me: Pick<Entity, "id">, allies: readonly Entity[]): number {
 	let leeks = 1
 	for (const ally of allies) if (ally.id !== me.id && ally.life > 0 && !isAllySummon(ally)) leeks++
 	return leeks
@@ -343,7 +358,8 @@ export function mpBoostCandidate(me: Me): NonNullable<TacticalContext["mpBoost"]
 /**
  * Zone atteignable et carte de danger à mes PM + `gain` pour le livre (`TacticalContext.mpZone`). Lecture seule, à la demande :
  * la carte réutilise les entrées ennemies du tour (`threatMapFor`). Null : zone ou carte tronquée, carte absente, opérations
- * au-delà du plafond de recherche (`hasSearchRoom`) ou erreur journalisée ; le livre ne lance alors pas de boost de PM.
+ * au-delà du plafond de recherche (`hasSearchRoom`) ou erreur journalisée ; le livre ne lance alors pas de boost de PM. Carte coupée d'avance
+ * (`cutAtFirstNewCell`, fiche 166) : null sans la construire, le livre l'aurait jetée.
  */
 export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 	return (gain) => {
@@ -352,6 +368,10 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 			const reachable = computeReachableCells(me, me.mp + gain, Fight.turn)
 			if (reachable.truncated) {
 				logSearchCut("boost PM", `cells bound (${reachable.size}+ with ${me.mp + gain} MP, zone truncated)`, `${cutOperations()} repli=livre sans boost de PM`)
+				return null
+			}
+			if (cutAtFirstNewCell(reachable, enemyMemory.getThreatMap())) {
+				logSearchCut("boost PM", "operations ceiling", `${cutOperations()} repli=livre sans boost de PM, carte élargie non construite`)
 				return null
 			}
 			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
@@ -366,7 +386,8 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 /**
  * Zone atteinte avec le saut `chip` et mes PM (fiche 144, `Movement.computeLeapCells`) et sa carte de danger pour le livre
  * (`TacticalContext.leapZone`). Lecture seule, à la demande ; la carte réutilise les entrées ennemies du tour (`threatMapFor`). Null : pas une
- * puce de saut, zone ou carte tronquée, opérations au-delà du plafond de recherche, ou erreur journalisée : le livre ne saute pas.
+ * puce de saut, zone ou carte tronquée, carte coupée d'avance (non construite, fiche 166), opérations au-delà du plafond de recherche, ou erreur
+ * journalisée : le livre ne saute pas.
  */
 export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
 	return (chip) => {
@@ -376,6 +397,10 @@ export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
 			const reachable = computeLeapCells(me, me.mp, Fight.turn, leap)
 			if (reachable.truncated) {
 				logSearchCut("saut", `cells bound (${reachable.size}+ with ${chip.name}, zone truncated)`, `${cutOperations()} repli=livre sans saut`)
+				return null
+			}
+			if (cutAtFirstNewCell(reachable, enemyMemory.getThreatMap())) {
+				logSearchCut("saut", "operations ceiling", `${cutOperations()} repli=livre sans saut, carte élargie non construite`)
 				return null
 			}
 			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
@@ -404,17 +429,17 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 
 /**
  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour et le tour d'un bulbe : `hitMe` (invocations qui
- * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin à ses phases (fiche 149), soin de ses bulbes sur lui (fiche 142).
+ * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin à ses phases (fiche 149), soin de ses bulbes sur lui (fiche 142), vol de vie (218).
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
 	advanceOf: (id: number) => number | null; healOf: (enemy: Entity) => EnemyHeal | null; ownerHealOf: (id: number) => { readonly owner: number; readonly heal: number } | null
-	effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null
+	effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null; stealOf: (enemy: Entity) => EnemySteal | null
 } {
 	return {
 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (enemy) => enemyMemory.healOf(enemy),
 		ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
-		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me)
+		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me), stealOf: (enemy) => enemyMemory.stealOf(enemy)
 	}
 }
 

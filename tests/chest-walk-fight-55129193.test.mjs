@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { depthsOf, entriesOf } from "../scripts/bench/analysis.mjs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 
 // Combat 55129193 (J4, 8423fa7, Kassbi seul contre Nonoch, nul en 64 tours), rejoué par le banc du dépôt (`scripts/bench/`, état reconstruit de

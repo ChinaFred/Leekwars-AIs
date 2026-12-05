@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { existsSync } from "node:fs"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
@@ -882,14 +881,95 @@ test("nearest known cell: keyed by cell id, same entry as a reference search, co
 	}
 })
 
-test("fallback: no beam on stale or truncated data, so planAct plays", () => {
+// Fiche 163 : case connue la plus proche par anneaux autour de la case. Cases connues : un losange troué autour de (12,5) (ma zone), rangé par
+// distance ; toute case de la grille, puis une case connue ajoutée après les premières lectures : même entrée que la recherche de référence.
+// L'index bâti, une case inconnue ne relit les coordonnées d'aucune case connue (avant : toutes, à chaque case inconnue).
+test("nearest known cell (fiche 163): the ring search gives the reference entry, known coordinates are read once per index", () => {
+	const reads = { count: 0 }
+	const coords = []
+	const entryOf = (x, y) => {
+		coords.push([x, y])
+		return { cell: { id: y * 25 + x, x, y }, get x() { reads.count++; return x }, get y() { reads.count++; return y }, danger: x + 2 * y }
+	}
+	const known = new Map()
+	for (let d = 0; d <= 4; d++) {
+		for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+			if (Math.abs(x - 12) + Math.abs(y - 5) === d && (x * 3 + y) % 7 !== 0) { const entry = entryOf(x, y); known.set(entry.cell.id, entry) }
+		}
+	}
+	// Référence : la plus petite distance de Manhattan, la première insérée à égalité (coordonnées gardées à part, sans lecture comptée).
+	const reference = (x, y) => {
+		let best = -1
+		let bestDistance = Infinity
+		coords.forEach(([kx, ky], rank) => { const distance = Math.abs(kx - x) + Math.abs(ky - y); if (distance < bestDistance) { bestDistance = distance; best = rank } })
+		return [...known.values()][best]
+	}
+	const nearest = nearestKnownOf(known)
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+		const cell = { id: y * 25 + x, x, y }
+		const before = reads.count
+		assert.equal(nearest(cell), reference(x, y), `(${x},${y})`)
+		if (!known.has(cell.id) && before > 0) assert.equal(reads.count, before, `(${x},${y}): no known coordinate read`)
+	}
+	assert.equal(reads.count, 2 * known.size, "each known cell's coordinates read once, by the index")
+	// Une case connue de plus après les lectures : l'index est refait ; les cases déjà lues gardent leur entrée (mémo, comme avant).
+	const late = entryOf(24, 10)
+	known.set(late.cell.id, late)
+	assert.equal(nearest({ id: 11 * 25 + 24, x: 24, y: 11 }), late, "a cell read after the new known cell sees it")
+})
+
+// Fiche 159 : une carte de danger coupée avec des cases lues ne refuse plus le livre (avant : null, plan B) ; données de la carte coupées (zone
+// d'un ennemi, zone d'un item) ou carte coupée avant sa première case : toujours null.
+test("fallback: no beam on stale data, cut map inputs or a map cut before its first cell, so planAct plays; a cut map with read cells plays", () => {
 	const w = world({ chips: [rock()] })
-	assert.ok(planWithBook(w.me, w.context, w.profile, { depth: 1 }) !== null)
-	const truncated = { ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(w.context.threat)), w.context.threat, { truncated: true }) }
-	assert.equal(planWithBook(w.me, truncated, w.profile), null)
+	const complete = planWithBook(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(complete !== null)
+	const copy = (extra) => ({ ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(w.context.threat)), w.context.threat, extra) })
+	const cut = planWithBook(w.me, copy({ truncated: true }), w.profile, { depth: 1 })
+	assert.ok(cut !== null, "cut map, every cell read: the book plays")
+	assert.deepEqual([cut.destination.id, cut.tpUsed, cut.weaponShots], [complete.destination.id, complete.tpUsed, complete.weaponShots], "the same plan")
+	assert.equal(planWithBook(w.me, copy({ inputsTruncated: true }), w.profile), null)
+	assert.equal(planWithBook(w.me, copy({ truncated: true, byKey: new Map() }), w.profile), null, "cut before its first cell")
 	assert.equal(planWithBook(w.me, { reachable: null, threat: null }, w.profile), null)
 	const dead = world({ enemies: [[10, 5, 0]] })
 	assert.equal(planWithBook(dead.me, dead.context, dead.profile), null, "aucun ennemi vivant")
+})
+
+// Fiche 159 : carte coupée après les cases à 1 PM au plus (moi en (6,5), 4 PM, mur en (6,6)). Lues : moi 500, (7,5) 100, (6,4) 20, (5,5) 10 ;
+// anneau (lues voisines d'une non lue) : (7,5), (6,4), (5,5), max 100 ; ma case n'en est pas (ses voisines sont lues ou le mur). Avant la fiche,
+// le livre refusait la carte ; une case simulée hors carte lisait sa case lue la plus proche.
+test("cut threat map: an unread cell reads the most dangerous ring cell, or its nearest read cell if more dangerous; one journal line", async () => {
+	const { LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const read = { "6,5": 500, "7,5": 100, "6,4": 20, "5,5": 10 }
+	const w = world({ mp: 4, walls: [[6, 6]], threats: (cell) => [[2, read[`${cell.x},${cell.y}`] ?? 1000]] })
+	const threat = w.context.threat
+	const kept = new Map([...threat.byKey].filter(([, entry]) => entry.mpCost <= 1))
+	assert.equal(kept.size, 4)
+	const cut = { ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(threat)), threat, { truncated: true, byKey: kept }) }
+	const lines = [], oldLog = console.log
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	console.log = (...args) => { lines.push(args.join(" ")) }
+	let run, whole
+	try {
+		initLeekLogging(planning)
+		run = planBeam(w.me, cut, w.profile, { depth: 1 })
+		lines.push("--")
+		whole = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	} finally {
+		console.log = oldLog
+		initLeekLogging(config)
+	}
+	assert.ok(run !== null && whole !== null)
+	const size = w.context.reachable.size
+	const at = (x, y) => run.partsAt(w.cells.get(`${x},${y}`)).map((part) => part.damage)
+	assert.deepEqual(at(8, 5), [100], "(8,5): ring max, also its nearest read cell")
+	assert.deepEqual(at(4, 5), [100], "(4,5): ring max 100, not its nearest read cell (5,5) at 10")
+	assert.deepEqual(at(6, 7), [500], "(6,7), 4 MP around the wall: its nearest read cell is mine, 500, off the ring")
+	assert.deepEqual(at(1, 5), [100], "(1,5), beyond the zone: the nearest cell is the unread (2,5), at 100, not (5,5) at 10")
+	const cutLines = lines.filter((line) => line.startsWith("[Book] cut threat map"))
+	assert.deepEqual(cutLines, [`[Book] cut threat map: 4/${size} cells read; ${size - 4} unread read at the ring max 100.0 (3 ring cells), ` +
+		"1 of them at their nearest read cell (up to 500.0)"], "one line, for the cut map only")
+	assert.deepEqual(whole.partsAt(w.cells.get("4,5")).map((part) => part.damage), [1000], "complete map: the cell's own reading")
 })
 
 test("budget cut: the best COMPLETE plan is kept, never half a plan", () => {
@@ -972,9 +1052,7 @@ test("idle boost: no credit when a non-lethal shot exists this turn, even a bad 
 	for (const node of beam) assert.equal(node.score, node.steps[0].score + (node.beyond ?? 0), "no idle credit added")
 })
 
-const archived = (id) => existsSync(new URL(`../LWGarden/Data/fights/${id}/fight.json`, import.meta.url))
-
-test("boost durations in the archived fight 55005067: protein lasts 2 turns, motivation 3, removed at the start of my turn that follows", { skip: !archived(55005067) && "archive 55005067 absente" }, async () => {
+test("boost durations in the archived fight 55005067: protein lasts 2 turns, motivation 3, removed at the start of my turn that follows", async () => {
 	const { readFileSync } = await import("node:fs")
 	const f = JSON.parse(readFileSync(new URL("./data/fight-55005067.json", import.meta.url), "utf8"))
 	const added = new Map(), removed = []
@@ -1173,12 +1251,26 @@ test("search cut: the book is refused by the enemy bound or truncated data with 
 		assert.equal(five.lines.length, 1, five.lines.join("\n"))
 		assert.match(five.lines[0], /^SEARCH CUT \[livre\] cause=enemies bound \(5 > 4\) ops=\?\/\? repli=plan conjoint puis plan B$/)
 		assert.deepEqual(five.clear, ["COUPURE [livre] : trop d'ennemis ; ops=?/? repli=plan conjoint puis plan B"])
+		// Fiche 159 : carte coupée avec des cases lues, le livre joue sans ligne rouge ; données de la carte coupées, ou carte coupée avant sa
+		// première case : refus, une ligne rouge (avant la fiche, toute carte coupée était refusée).
 		const truncated = world()
 		truncated.context.threat.truncated = true
-		const result = cuts(truncated)
+		const played = cuts(truncated)
+		assert.ok(played.run !== null)
+		assert.deepEqual(played.lines, [], "cut map with read cells: no red line")
+		const inputs = world()
+		inputs.context.threat.inputsTruncated = true
+		const result = cuts(inputs)
 		assert.equal(result.run, null)
 		assert.equal(result.lines.length, 1, result.lines.join("\n"))
-		assert.match(result.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
+		assert.match(result.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(données de la carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
+		const empty = world()
+		empty.context.threat.truncated = true
+		empty.context.threat.byKey.clear()
+		const none = cuts(empty)
+		assert.equal(none.run, null)
+		assert.equal(none.lines.length, 1, none.lines.join("\n"))
+		assert.match(none.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor
@@ -1251,6 +1343,30 @@ test("flee penalty: only a retreat without damage or protective action at turn 1
 	const lethalOnly = [step({ progress: -3 }, back()), step({ damage: 40 }, { lethal: true })]
 	penalizeFleeNoShot(lethalOnly)
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
+})
+
+// Fiche 162 (combat 55375825, tour 3) : la fuite ne paie le tempo perdu que si le meilleur tir non létal vaut, au score d'étape, au moins la
+// meilleure étape sans tir qui ne recule pas (rester ou avancer, avec ou sans action) : sinon ni la fuite ni cette étape ne tirent, le score
+// seul les départage. Plancher seul (aucun tir non létal construit, score inconnu) ou aucune étape sans tir qui ne recule pas : pénalité due.
+test("flee penalty (fiche 162): due only when the best non-lethal shot is worth at least the best step that stays without shooting", () => {
+	const step = (score, damage, extra = {}) => ({ outcome: { damage, heal: 0, shield: 0, progress: 0 }, retreat: false, lethal: false, score,
+		fleePenalty: 0, supports: [], allyAid: null, summon: null, ...extra })
+	const penalties = (sink, floor) => { penalizeFleeNoShot(sink, floor); return sink.map((s) => s.fleePenalty) }
+	// 55375825 T3 : tir 81,1 dégâts à −114,0, approche sans tir à −70,1, recul à l'abri à −8,0.
+	const fight = [step(-114, 81.1), step(-70.1, 0), step(-8, 0, { retreat: true })]
+	assert.deepEqual(penalties(fight), [0, 0, 0], "le tir vaut moins que l'approche sans tir : le recul n'est pas pénalisé")
+	assert.equal(fight[2].score, -8)
+	assert.deepEqual(penalties([step(-70.1, 81.1), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 81.1], "tir au moins égal : pénalité due")
+	// Le meilleur tir au score, pas le plus riche en dégâts ; le montant reste les dégâts du plus riche.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-60, 20), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 81.1])
+	// Une étape qui ne recule pas avec une action (soin) compte ; un recul avec action, exempté, ne compte pas.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-50, 0, { supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 0])
+	assert.deepEqual(penalties([step(-114, 81.1), step(50, 0, { retreat: true, supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 81.1],
+		"aucune étape sans tir qui ne recule pas : pénalité due")
+	// Un tir létal n'est pas le tir de référence.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-20, 90, { lethal: true }), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 0])
+	// Plancher seul (fiche 139 : candidat non létal non construit) : la règle d'avant, pénalité due.
+	assert.deepEqual(penalties([step(-70.1, 0), step(-8, 0, { retreat: true })], 50), [0, 50])
 })
 
 // Reste de bouclier actif : il ne lève pas la pénalité de fuite, le tir reste retenu comme sans bouclier (aux profondeurs 1 et 3).
@@ -2154,7 +2270,8 @@ test("healer hit under my absolute shield (fusion 149 + 121): its map part keeps
 
 // Repli (`bestRetreat`) : le danger de chaque case de la zone est celui que la boucle des candidats vient de calculer. Un appel à
 // `dangerAt` par case de la zone, plus un par étape de repli construite (`stepOf` relit sa case finale) ; avant, chaque groupe raffiné
-// le relisait pour chaque case atteinte.
+// le relisait pour chaque case atteinte. Fiche 158 : au tour joué, la lecture de la meilleure sortie lit le tour SUIVANT (k + 1 : sa zone et son danger), hors de
+// ce compte ; un groupe peut verser deux étapes de repli (sa case de repli et sa case de meilleure sortie) : le compte est celui des étapes.
 test("retreat: the danger of a zone cell is read once per expandTurn, not once per refined group", () => {
 	// A (#2) menace de 100 et B (#3) de 20 ou 30 les cases de x >= 7 : un groupe tire de x >= 8 et recule vers x <= 6 (danger y).
 	const parts = (cell) => ({ 2: cell.x >= 7 ? 100 : 0, 3: cell.x >= 7 ? (cell.y >= 6 ? 30 : 20) : cell.y })
@@ -2170,12 +2287,12 @@ test("retreat: the danger of a zone cell is read once per expandTurn, not once p
 		const env = {
 			me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat: true, summon: null, duel: null,
 			meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
-			zone: (state, k, mp) => {
-				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]
-				zoneSize = cells.length
+			zone: (state, at, mp) => {
+				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + at).entries()]
+				if (at === k) zoneSize = cells.length
 				return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
 			},
-			dangerAt: (cell) => { calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
+			dangerAt: (cell, at) => { if (at === k) calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
 			partAt: (cell, id) => parts(cell)[id] ?? 0,
 			lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
 		}
@@ -2185,10 +2302,12 @@ test("retreat: the danger of a zone cell is read once per expandTurn, not once p
 		}
 		const sink = []
 		expandTurn(env, state, k, sink, keep)
-		// Étapes de repli : une par groupe raffiné au plus, la seule source d'étapes qui quittent la case de tir sans soutien.
-		const retreats = new Set(sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0).map((step) => step.group)).size
+		// Étapes de repli : deux par groupe raffiné au plus (fiche 158), la seule source d'étapes qui quittent la case de tir sans soutien.
+		const moved = sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0)
+		const groups = new Set(moved.map((step) => step.group)).size
+		const retreats = moved.length
 		const label = `k ${k}, keep ${keep}`
-		assert.ok(retreats > 1, `${label}: several refined groups retreat (${retreats})`)
+		assert.ok(groups > 1, `${label}: several refined groups retreat (${groups})`)
 		assert.ok(calls <= zoneSize + retreats, `${label}: ${calls} calls for ${zoneSize} zone cells and ${retreats} retreat steps`)
 	}
 })

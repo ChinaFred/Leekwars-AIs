@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 104
+// file version: 109
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -11,9 +11,12 @@ import {
 import { NO_DEAD, eatenOf } from "./BeamFacts.js"
 import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
 import { betterPlayedStep, betterStep, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
+import { releaseGroupOf } from "./BeamRelease.js"
+import { supportGroupOf } from "./BookSupportBulbs.js"
 import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
 import { keptFor, keptScore } from "./BeamKeep.js"
+import { carriedExits, carryExits, exitReadOps } from "./BeamRetreatExit.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
@@ -41,19 +44,33 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul (`retreat`), qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
+ * dégâts, en recul (`retreat`), qui ne tue rien (fiche 160 : la mort d'un bulbe de soutien, sans dégâts crédités, est une action) et ne lance
+ * ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
  * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
  * rien n'est changé. `floor` : dégâts du meilleur candidat non létal que le puits ne garde pas en étape (fiche 139, `expandTurn`).
+ * Fiche 162 : la fuite ne paie le tempo perdu que si tirer valait mieux que rester sans tirer, c'est-à-dire si le meilleur score d'étape
+ * d'un tir non létal du puits atteint celui de la meilleure étape sans tir qui ne recule pas (combat 55375825, tour 3 : tir à −114,0,
+ * approche sans tir à −70,1, recul à l'abri à −8,0 pénalisé de 81,1 : l'approche, qui ne tire pas non plus, était jouée). Le plancher seul
+ * (aucun tir non létal construit : score inconnu) ou aucune étape sans tir qui ne recule pas : la pénalité reste due.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
 	let lost = floor
-	for (const step of sink) if (!step.lethal && step.outcome.damage > lost) lost = step.outcome.damage
+	// Meilleurs scores d'étape du puits : tir non létal, et étape sans tir qui ne recule pas (aucune : -Infinity).
+	let shot = -Infinity
+	let stay = -Infinity
+	for (const step of sink) {
+		const damage = step.outcome.damage
+		if (!step.lethal && damage > 0) {
+			if (damage > lost) lost = damage
+			if (step.score > shot) shot = step.score
+		} else if (damage === 0 && !step.outcome.kills && !step.retreat && step.score > stay) stay = step.score
+	}
 	const penalty = FLEE_NO_SHOT_WEIGHT * lost
-	if (penalty <= 0) return
+	if (penalty <= 0 || (shot > -Infinity && shot < stay)) return
 	for (let i = 0; i < sink.length; i++) {
 		const step = sink[i]!
-		if (step.outcome.damage === 0 && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+		if (step.outcome.damage === 0 && !step.outcome.kills && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
 			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}
@@ -64,20 +81,22 @@ export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
  * les mondes où un ennemi que le tour joué a pressé garde sa distance (`keptScore`, fiche 217). Le crédit au-delà du
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
  * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiche 132) : ce tour est pesé par ma chance d'être encore en vie à son
- * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant.
+ * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant. Mon dernier tour du combat (fiche 156, `BeamEnv.end`) : l'étape
+ * seule (son issue), sans mes bulbes, crédit au-delà, correction d'invocation ni prochaine invocation : le combat s'arrête.
  */
 function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later: readonly number[]): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
-	const beyond = after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
+	const leaf = env.end?.last === k
+	const beyond = !leaf && after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
-	const summoned = summonCredit(env, node, step, k)
+	const summoned = leaf ? { delta: 0, ...(node.summoned === undefined ? {} : { credit: node.summoned }) } : summonCredit(env, node, step, k)
 	const steps = [...node.steps, step]
-	const nextSummon = nextSummonCredit(env, after.state, steps, later)
+	const nextSummon = leaf ? 0 : nextSummonCredit(env, after.state, steps, later)
 	return {
 		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
-		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + after.allies) + beyond +
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + (leaf ? 0 : after.allies)) + beyond +
 			summoned.delta + nextSummon,
 		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
 		...(nextSummon !== 0 ? { nextSummon } : {})
@@ -95,7 +114,8 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const summon = env.summon
 	if (summon === null || summon.slots <= 0) return []
-	const lives = root.enemies.map((enemy) => enemy.life)
+	// Bulbe de soutien ennemi (fiche 160) : jamais visé par mes bulbes, hors de leurs valeurs.
+	const lives = root.enemies.map((enemy) => enemy.support === true ? 0 : enemy.life)
 	let enemyLife = 0
 	for (const life of lives) if (life > 0) enemyLife += life
 	const force = env.catalog.base.strength
@@ -174,6 +194,11 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
 	return Math.max(0, credited(read({ strength: gain, agility: 0, tp: 0 }).damage) - credited(read(NO_DELTA).damage))
 }
 
+/** Groupe de diversité d'une étape du tour joué : réductions d'effets (fiche 152), puis bulbes de soutien (fiche 160), un groupe chacun. */
+function playedGroupOf(step: TurnStep): string {
+	return step.plan.variant.release === undefined ? supportGroupOf(step) : releaseGroupOf(step)
+}
+
 /**
  * Lance le faisceau : `depth` tours au plus. Le tour 1 est complet avant tout autre niveau ; un niveau de plus n'est ouvert
  * que s'il en vaut la peine (`worthDeepening`), que ses nœuds n'ont pas tous le même tour 1 (il ne changerait pas le tour joué) et
@@ -181,7 +206,10 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
  * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé
  * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
  * moins 2 ; sinon le niveau précédent reste. Au tour 1, l'éclaireur (`scoutOf`) s'ajoute aux `width` nœuds, en dernier : dernier parent
- * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu.
+ * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu. Un tour 1
+ * qui lit une réduction d'effets (fiche 152) garde `width` + 1 nœuds avant lui. Fiche 158 : une case de meilleure sortie (`BeamRetreatExit.ts`)
+ * que le tri du tour 1 laisse dehors alors que son groupe d'actions y est entre en plus, après l'éclaireur (parents développés en dernier) ;
+ * sans niveau 2 gardé, elle quitte aussi le faisceau rendu.
  */
 export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth = BEAM_DEPTH): BeamResult {
 	let beam: BeamNode[] = [{ state: root, score: 0, steps: [], key: "", group: "" }]
@@ -190,6 +218,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let later: readonly number[] | null = null
 	let reached = 0
 	let scout: BeamNode | null = null
+	// Fiche 158 : nœuds des cases de meilleure sortie portés en plus au tour 1 (`carryExits`).
+	const extra: BeamNode[] = []
+	const carried = new Set<BeamNode>()
 	// Journal de l'éclaireur (fiche 149) : son étape du tour 2 qui inflige le plus, et le premier niveau dont le faisceau ne garde aucun de ses nœuds.
 	let scoutShot: TurnStep | null = null
 	let scoutDropped: number | null = null
@@ -199,6 +230,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let cut: string | null = null
 	let skipped: string | null = null
 	let nodeOps = 0
+	// Le tour joué est mon dernier (fiche 156, `BeamEnd.ts`) : ni tempo perdu par une fuite, ni boost posé pour un tour suivant.
+	const ending = env.end?.last === 0
 	const levels: BeamLevel[] = []
 	const meter = env.meter
 	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau. `rest` : le niveau moins les quatre
@@ -246,6 +279,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let penalized = false
 		let chosen: TurnStep[] | null = null
 		const flee = { lost: 0 }
+		// Places du niveau : une de plus au tour 1 s'il lit une réduction d'effets (fiche 152, `expandTurn`), dont toutes les variantes ne forment
+		// qu'un groupe de diversité (`releaseGroupOf`) : elle ne chasse pas l'étape qu'il gardait sans elle. De même à chaque niveau, les étapes
+		// qui visent d'abord un bulbe de soutien (fiche 160, `supportGroupOf`).
+		let places = width
 		try {
 			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
@@ -255,15 +292,16 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				if (!node.state.enemies.some((enemy) => enemy.life > 0)) next.push(node)
 				else {
 					sink = []
-					expandTurn(env, node.state, k, sink, width, flee)
+					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
 					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
-					if (k === 0) { penalizeFleeNoShot(sink, flee.lost); penalized = true }
-					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
+					if (k === 0) { if (!ending) penalizeFleeNoShot(sink, flee.lost); penalized = true }
+					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, playedGroupOf) : selectTop(sink, width, betterStep, supportGroupOf)
 					if (k === 0) chosen = kept
 					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
 					for (const step of keptFor(env, node, kept, k)) next.push(childOf(env, node, step, k, later))
 					const lead = k === 0 ? scoutOf(sink, kept) : null
 					if (lead !== null) scout = childOf(env, node, lead, 0, later)
+					if (k === 0) for (const step of carriedExits(env, kept)) extra.push(childOf(env, node, step, 0, later))
 				}
 				dearest = Math.max(dearest, env.budget.ops() - before)
 				complete++
@@ -281,13 +319,13 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// déjà faites ne sont pas refaites, et les enfants déjà construits sont retirés (sinon la même étape deux fois au faisceau).
 			// Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
 			if (k === 0) {
-				if (!penalized) penalizeFleeNoShot(sink, flee.lost)
+				if (!penalized && !ending) penalizeFleeNoShot(sink, flee.lost)
 				next.length = 0
-				for (const step of chosen ?? selectTop(sink, width, betterPlayedStep)) {
+				for (const step of chosen ?? selectTop(sink, places, betterPlayedStep, playedGroupOf)) {
 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 				}
 			}
-			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
+			if (next.length > 0 && k === 0) { beam = selectNodes(next, places); reached = 1 }
 			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1; scoutKept(k) }
 			break
 		}
@@ -296,19 +334,22 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break
-		beam = selectNodes(next, width)
-		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2) ; les niveaux suivants gardent `width` nœuds.
+		beam = selectNodes(next, places)
+		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2, 7 avec une réduction d'effets) ; les niveaux suivants gardent `width` nœuds.
 		if (k === 0 && scout !== null) beam.push(scout)
+		if (k === 0) for (const node of carryExits(beam, extra)) { beam.push(node); carried.add(node) }
 		if (k > 0) scoutKept(k)
 		reached = k + 1
-		nodeOps = (env.budget.ops() - startOps) / complete
+		// Fiche 158 : la lecture des sorties du tour joué n'est pas un coût de nœud ; un nœud du niveau 2 ne la paie pas.
+		nodeOps = (env.budget.ops() - startOps - (k === 0 ? exitReadOps(env) : 0)) / complete
 	}
 	// Niveau 2 non ouvert, arrêté ou jeté : l'éclaireur n'a pas de tour 2 qui le juge, il quitte le faisceau rendu (au plus `width` plans).
 	if (reached === 1 && scout !== null) { beam = beam.filter((node) => node !== scout); scoutDropped ??= 2 }
+	if (reached === 1 && carried.size > 0) beam = beam.filter((node) => !carried.has(node))
 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).
 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
-	if (reached === 1 && !shootable) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
+	if (reached === 1 && !shootable && !ending) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
 	return {
 		best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels,
 		...(scout === null ? {} : { scout: { step: scout.steps[0]!, shot: scoutShot, dropped: scoutDropped } })

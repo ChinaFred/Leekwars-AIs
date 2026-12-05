@@ -1,0 +1,205 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+// Fiche 219 : coût de la carte de danger. Les réductions de coût de `buildThreatMap` sont exactes : sur des mondes aléatoires (graines
+// fixes : obstacles, plusieurs ennemis, armes et puces de zone, lasers, motifs de lancer, boosts de force, de PT et de PM, sauts, attractions,
+// corps de mon camp qu'un ennemi peut tuer, entités qui bouchent la vue), chaque carte est la même case par case (danger, coût en PM, parts
+// par ennemi avec tous leurs champs, `truncated`), avec le même nombre de paires examinées et d'appels à `Field.lineOfSight`, et ses
+// relectures aussi (`withoutBodies`, `withFewerMp`, `withFewerTp`, `reachOf`, `collateralAt`). Empreinte relevée sur le code d'avant la
+// fiche (ff73e36) ; une empreinte changée veut dire une carte changée.
+globalThis.Color = { rgb: () => 0 }
+globalThis.Debug = { log() {}, pause() {} }
+// Identifiants officiels (`Effect.java`) ; saut (10) et attraction (46) sont lus par leurs constantes (`Movement.ts`).
+globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13 }
+globalThis.Fight = { turn: 1 }
+
+const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
+const { buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+
+const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
+
+function seeded(seed) {
+	let state = seed >>> 0
+	return () => {
+		state = (state + 0x6d2b79f5) >>> 0
+		let t = state
+		t = Math.imul(t ^ (t >>> 15), t | 1)
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+	}
+}
+
+/**
+ * Grille `width` × `height`. Ligne de vue : le segment échantillonné ne traverse ni obstacle ni entité (hors départ, arrivée, entité #1 qui
+ * appelle et entités `ignored`, comme `Field.lineOfSight(from, to, ids)` du moteur). Chaque lecture de `cell.obstacle` est comptée.
+ */
+function makeGrid(width, height, isObstacle) {
+	const cells = new Map()
+	const blockedAt = new Set()
+	const stats = { lineOfSight: 0, obstacle: 0 }
+	for (let x = 0; x < width; x++) {
+		for (let y = 0; y < height; y++) {
+			const blocked = isObstacle(x, y)
+			const cell = {
+				id: y * width + x, x, y, entity: null,
+				get obstacle() { stats.obstacle++; return blocked },
+				get empty() { return !blocked && this.entity === null }
+			}
+			cells.set(`${x},${y}`, cell)
+			if (blocked) blockedAt.add(cell)
+		}
+	}
+	globalThis.Field = {
+		cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null,
+		lineOfSight(from, to, ignored = []) {
+			stats.lineOfSight++
+			const steps = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y))
+			for (let i = 1; i < steps; i++) {
+				const x = Math.round(from.x + ((to.x - from.x) * i) / steps)
+				const y = Math.round(from.y + ((to.y - from.y) * i) / steps)
+				if ((x === from.x && y === from.y) || (x === to.x && y === to.y)) continue
+				const cell = cells.get(`${x},${y}`)
+				if (cell === undefined) continue
+				if (blockedAt.has(cell) || (cell.entity !== null && cell.entity.id !== 1 && !ignored.includes(cell.entity.id))) return false
+			}
+			return true
+		}
+	}
+	return { cells, stats, free: () => [...cells.values()].filter((cell) => !blockedAt.has(cell) && cell.entity === null) }
+}
+
+let nextId = 1000
+const AREAS = [1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+const damage = (r, low, high) => ({ type: 1, minValue: low + Math.floor(r() * 20), maxValue: high + Math.floor(r() * 40), turns: 0, targets: 31, modifiers: 0 })
+const item = (r, chip) => {
+	const minRange = chip ? Math.floor(r() * 3) : 1 + Math.floor(r() * 3)
+	return {
+		id: nextId++, name: chip ? "c" : "w", cost: 1 + Math.floor(r() * 6), minRange, maxRange: minRange + Math.floor(r() * 8),
+		needsLos: r() < 0.6, launchType: r() < 0.5 ? 7 : 1 + Math.floor(r() * 7), area: AREAS[Math.floor(r() * AREAS.length)],
+		maxUses: r() < 0.3 ? 1 + Math.floor(r() * 3) : -1, ...(chip ? { cooldown: 0 } : {}), features: [damage(r, 10, 40)]
+	}
+}
+const boost = (type, cost, gain) => ({
+	id: nextId++, name: "b", cost, minRange: 0, maxRange: 0, needsLos: false, cooldown: 0, launchType: 7, area: 1, maxUses: -1,
+	features: [{ type, minValue: gain, maxValue: gain, turns: 2, targets: 31, modifiers: 0 }]
+})
+const jump = () => ({ id: nextId++, name: "jump", cost: 4, cooldown: 3, minRange: 1, maxRange: 3, launchType: 7, needsLos: false, area: 1, maxUses: -1,
+	features: [{ type: 10, minValue: 0, maxValue: 0, turns: 0, targets: 31, modifiers: 0 }] })
+const grapple = () => ({ id: nextId++, name: "grapple", cost: 3, cooldown: 0, minRange: 1, maxRange: 8, launchType: 1, needsLos: true, area: 13, maxUses: 4,
+	features: [{ type: 46, minValue: 0, maxValue: 0, turns: 0, targets: 31, modifiers: 0 }] })
+
+/** Monde de la graine : ma case et mes PM, 1 à 3 ennemis armés, 0 à 2 corps de mon camp. `simple` : sans boost de PM, saut ni attraction. */
+function scenario(seed, { simple = false } = {}) {
+	const r = seeded(seed)
+	nextId = 1000 + 100 * seed
+	const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1))
+	const width = int(12, 18)
+	const height = int(12, 18)
+	const density = r() * 0.2
+	const grid = makeGrid(width, height, () => r() < density)
+	const free = grid.free()
+	const place = (entity) => {
+		const cell = free.splice(int(0, free.length - 1), 1)[0]
+		cell.entity = entity
+		entity.cell = cell
+		return entity
+	}
+	const me = place({ id: 1, name: "me", summoned: false })
+	const bodies = Array.from({ length: int(0, 3) }, (_, i) => {
+		const body = place({ id: 10 + i })
+		return { id: body.id, x: body.cell.x, y: body.cell.y, cell: body.cell, life: int(5, 150), summoned: r() < 0.5,
+			absoluteShield: r() < 0.3 ? int(5, 40) : 0, relativeShield: r() < 0.3 ? int(5, 40) : 0 }
+	})
+	const enemies = Array.from({ length: int(1, 3) }, (_, i) => {
+		const entity = place({ id: 2 + i })
+		const weapons = Array.from({ length: int(0, 3) }, () => item(r, false))
+		const boosts = []
+		if (r() < 0.4) boosts.push(boost(3, int(1, 4), int(20, 120)))
+		if (r() < 0.3) boosts.push(boost(8, int(1, 3), int(1, 3)))
+		if (!simple && r() < 0.35) boosts.push(boost(7, int(1, 3), int(1, 3)))
+		return {
+			entity, mp: r() < 0.15 ? 0 : int(1, 5),
+			input: {
+				id: entity.id, name: `e${entity.id}`, strength: r() < 0.3 ? 0 : int(0, 250), tp: int(4, 16), weapon: weapons[0] ?? null,
+				otherWeapons: weapons.slice(1), chips: Array.from({ length: int(0, 5) }, () => item(r, true)), boosts,
+				...(!simple && r() < 0.3 ? { leaps: [jump()] } : {}), ...(!simple && r() < 0.2 ? { pulls: [grapple()] } : {}),
+				science: 0, magic: 0, power: 0, wisdom: 0, life: int(100, 900), summoned: false
+			}
+		}
+	})
+	const inputs = enemies.map(({ entity, mp, input }) => ({ ...input, reachable: computeReachableCells(entity, mp, 1, { ignoreEntityId: me.id }) }))
+	return { grid, me, myReach: computeReachableCells(me, int(0, 4), 1), inputs, bodies }
+}
+
+/** Texte stable d'une valeur de la carte : une case par ses coordonnées, un item par son id, nombres à pleine précision. */
+function stable(value) {
+	return JSON.stringify(value, (key, field) => {
+		if (field !== null && typeof field === "object" && "features" in field) return `item#${field.id}`
+		if (field !== null && typeof field === "object" && "entity" in field && "x" in field) return `cell(${field.x},${field.y})`
+		if (field instanceof Map) return [...field]
+		return field
+	})
+}
+
+/** FNV-1a 32 bits. */
+function fnv(text) {
+	let hash = 0x811c9dc5
+	for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0
+	return hash.toString(16).padStart(8, "0")
+}
+
+/** Carte de la graine et ses relectures, en texte stable ; compteurs de variété du jeu d'essai. */
+function footprint(seed, counts) {
+	const { grid, me, myReach, inputs, bodies } = scenario(seed)
+	const map = buildThreatMap(me, myReach, inputs, 1, { bodies })
+	const cells = [...map.entries()]
+	const rows = cells.map((entry) => [entry.cell, entry.mpCost, entry.danger, entry.breakdown])
+	const rereads = cells.slice(0, 4).map((entry) => [
+		map.withoutBodies(entry.cell, inputs.slice(0, 1).map((input) => ({ id: input.id, x: input.reachable.startCell.x, y: input.reachable.startCell.y }))),
+		inputs.map((input) => map.withFewerMp(entry.cell, input.id, 1)),
+		entry.breakdown.map((part) => map.withFewerTp(part, 2)),
+		map.collateralAt(entry.cell)
+	])
+	const reach = inputs.map((input) => [1, 3, 6, 9].map((distance) => map.reachOf(input.id)?.(distance, 1) ?? null))
+	counts.cells += cells.length
+	for (const entry of cells) {
+		if (entry.danger > 0) counts.threatened++
+		for (const part of entry.breakdown) {
+			if (part.killed !== undefined) counts.killed++
+			if (part.mpGain !== undefined) counts.mpGain++
+			if (part.leap !== undefined) counts.leap++
+			if (part.pull !== undefined) counts.pull++
+		}
+	}
+	counts.lineOfSight += grid.stats.lineOfSight
+	return stable([map.truncated, map.pairsEvaluated, map.lineOfSightCalls, rows, rereads, reach])
+}
+
+test("fiche 219: on random worlds the danger map and its rereads are identical case by case to the map before the cost reductions", () => {
+	const counts = { cells: 0, threatened: 0, killed: 0, mpGain: 0, leap: 0, pull: 0, lineOfSight: 0 }
+	let text = ""
+	for (let seed = 1; seed <= 160; seed++) text += footprint(seed, counts) + "\n"
+	// Le jeu d'essai exerce réellement ce que la carte sait lire (sinon l'égalité ne prouverait rien).
+	assert.ok(counts.cells > 1500 && counts.threatened > 800, JSON.stringify(counts))
+	assert.ok(counts.killed > 10 && counts.mpGain > 100 && counts.leap > 100 && counts.pull > 5 && counts.lineOfSight > 5000, JSON.stringify(counts))
+	assert.equal(fnv(text), "a1010b04", JSON.stringify(counts))
+})
+
+// En combat, `cell.obstacle` est un accesseur facturé (10 opérations, `isObstacle`). La recherche des cases visées par l'éclaboussure le lisait
+// pour chaque case visée de chaque paire (case de tir, case de la carte) ; mondes sans boost de PM, saut, attraction ni corps (aucune zone
+// refaite pendant la carte) : chaque case n'est plus lue qu'une fois par carte.
+test("fiche 219: building a danger map reads each cell's obstacle flag at most once", () => {
+	let reads = 0
+	let worst = 0
+	for (let seed = 1; seed <= 60; seed++) {
+		const { grid, me, myReach, inputs } = scenario(seed, { simple: true })
+		const before = grid.stats.obstacle
+		buildThreatMap(me, myReach, inputs, 1)
+		const used = grid.stats.obstacle - before
+		reads += used
+		worst = Math.max(worst, used / grid.cells.size)
+	}
+	assert.ok(reads > 500, `reads ${reads}`)
+	assert.ok(worst <= 1, `reads ${reads}, worst ${worst.toFixed(2)} per cell`)
+})

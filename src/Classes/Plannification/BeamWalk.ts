@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -335,8 +335,10 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 		if (memo.order === undefined) memo.order = supportField(memo, supportCells(env, grid, order), ids)
 		if (memo.order !== null) { fields.push(memo.order); names.push("order") }
 	} else {
-		// Une zone de tir par ennemi visé vivant (fiche 140), dans l'ordre de l'état.
+		// Une zone de tir par ennemi visé vivant (fiche 140), dans l'ordre de l'état ; aucune vers un bulbe de soutien (fiche 160 : le progrès va
+		// vers les poireaux, sa mort se joue d'où je suis).
 		for (const enemy of alive) {
+			if (enemy.support === true) continue
 			const cell = enemy.cell
 			let cells = memo.fire.get(cell.id)
 			if (cells === undefined) memo.fire.set(cell.id, cells = firingCells(env, grid, cell))

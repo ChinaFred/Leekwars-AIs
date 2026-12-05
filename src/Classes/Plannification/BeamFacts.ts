@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 13
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -8,6 +8,7 @@ import type { Combo } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
+import { type Released, releasedShield } from "./BeamRelease.js"
 import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
 
 /**
@@ -22,14 +23,16 @@ import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./Be
  * posé) : mise à mort, victoire et part du danger retirée se lisent sur lui ; `ticks` : ticks du combo (null sans poison).
  * Soin que le combo rend à sa cible (`Combo.heal`, b_laser, fiche 142 ; moteur `EffectHeal` après les dégâts du même lancer) : `net` l'a déjà
  * retranché en entier ; il ne lui rend que ses PV manquants après les coups (min(soin, PV manquants + dégâts directs)), et rien du dernier
- * lancer qui soigne s'il la tue. Les PV de la cible ne remontent jamais au-dessus de ce qu'elle avait (`now` ≥ 0).
+ * lancer qui soigne s'il la tue. Les PV de la cible ne remontent jamais au-dessus de ce qu'elle avait (`now` ≥ 0). Bulbe de soutien ennemi
+ * (fiche 160, `SimEnemy.support`) : `damage` = 0, ni dégâts crédités ni prime ; ses PV retirés (`now`, `before`) et sa mort comptent.
  */
 interface Blow { readonly damage: number; readonly now: number; readonly before: number; readonly ticks: readonly number[] | null }
 
 export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
 	const pending = enemy.poisoned
 	const heal = combo.heal ?? 0
-	if (combo.poison === undefined && pending === undefined && heal === 0) return { damage: Math.min(enemy.life, net), now: net, before: net, ticks: null }
+	const credit = enemy.support === true ? 0 : 1
+	if (combo.poison === undefined && pending === undefined && heal === 0) return { damage: credit * Math.min(enemy.life, net), now: net, before: net, ticks: null }
 	// Poison du combo à la lecture (`net` / `total` : facteur des boosts), critiques espérés compris comme le reste du combo (table).
 	const scale = combo.total > 0 ? net / combo.total : 0
 	const read = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
@@ -54,7 +57,7 @@ export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
 		now = before >= enemy.life ? before : Math.max(0, gross - Math.min(heal, (Number.isFinite(max) ? Math.max(0, max - enemy.life) : 0) + gross))
 	}
 	const dealt = now + kept
-	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
+	return { damage: credit * Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
 }
 
 /** Sagesse du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant soins, boucliers et tirs). */
@@ -73,15 +76,26 @@ export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): numb
 	return agility
 }
 
+/** Statistiques de soin par état simulé puis par variante (`careStatsOf`) ; un état n'appartient qu'à une recherche, donc à un livre. */
+const careStatsMemo = new WeakMap<SimState, Map<Variant, CareStats>>()
+
 /**
  * Statistiques de mes soins, boucliers et protections d'allié du tour (`ItemCare.careAt`) : base + boosts actifs + boosts lancés CE tour par la
- * variante `variant` (ils partent avant les soins et boucliers) ; sagesse et agilité comme `wisdomOf` et `agilityOf`.
+ * variante `variant` (ils partent avant les soins et boucliers) ; sagesse et agilité comme `wisdomOf` et `agilityOf`. Lues une fois par (état,
+ * variante) : chaque ensemble d'aides du raffinement les relisait (fiche 165) ; l'objet rendu est partagé et sert de clé (`BeamStep`).
  */
 export function careStatsOf(env: BeamEnv, state: SimState, variant: Variant): CareStats {
-	let resistance = env.catalog.base.resistance
-	for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
-	for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
-	return { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
+	let byVariant = careStatsMemo.get(state)
+	if (byVariant === undefined) careStatsMemo.set(state, byVariant = new Map())
+	let stats = byVariant.get(variant)
+	if (stats === undefined) {
+		let resistance = env.catalog.base.resistance
+		for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
+		for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
+		stats = { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
+		byVariant.set(variant, stats)
+	}
+	return stats
 }
 
 /**
@@ -122,12 +136,14 @@ export function withFreed(env: BeamEnv, facts: StateFacts, danger: number, cell:
 	return Math.max(0, danger + freedGain(env, cell, k, [...facts.dead, ...fallen], enemies) - freedGain(env, cell, k, facts.dead, enemies))
 }
 
+/** Ennemi vivant le plus proche de `cell` ; un bulbe de soutien (fiche 160) seulement s'il ne reste que des bulbes de soutien vivants. */
 export function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
 	let best: { enemy: SimEnemy; distance: number } | null = null
 	for (const enemy of enemies) {
 		if (enemy.life <= 0) continue
 		const distance = Math.abs(enemy.cell.x - cell.x) + Math.abs(enemy.cell.y - cell.y)
-		if (best === null || distance < best.distance) best = { enemy, distance }
+		if (best === null || (best.enemy.support === true && enemy.support !== true) ||
+			(distance < best.distance && (enemy.support === true) === (best.enemy.support === true))) best = { enemy, distance }
 	}
 	return best
 }
@@ -391,19 +407,39 @@ export function deathOf(env: BeamEnv, state: SimState, excess: number, chance: n
 		: state.alive === undefined ? deathCost(env.objective, excess, chance, env.death) : 0
 }
 
-/** Boucliers de l'ennemi à mon tour simulé `k` (`BeamEnv.shieldAt` ; absente : lus sur l'entité, la même valeur à tous les tours). */
-export function enemyShieldAt(env: BeamEnv, enemy: Entity, k: number): Shield {
-	return env.shieldAt === undefined ? { relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0 } : env.shieldAt(enemy, k)
+/**
+ * Bulbes de soutien morts dans l'état `state` qui ont lancé des effets sur l'ennemi `carrierId`, plus `extra` (tué par le tour, avant sa suite) :
+ * leurs effets ne sont plus sur lui (`targetOf`). Undefined : aucun.
+ */
+export function goneOf(env: BeamEnv, state: SimState, carrierId: number, extra?: number): readonly number[] | undefined {
+	const supports = env.supports
+	let gone: number[] | undefined = extra === undefined ? undefined : [extra]
+	if (supports === undefined) return gone
+	for (const enemy of state.enemies) {
+		if (enemy.life > 0) continue
+		const support = supports.get(enemy.enemy.id)
+		if (support !== undefined && support.carriers.some((carrier) => carrier.id === carrierId)) (gone ??= []).push(enemy.enemy.id)
+	}
+	return gone
+}
+
+/**
+ * Boucliers de l'ennemi à mon tour simulé `k` (`BeamEnv.shieldAt` ; absente : lus sur l'entité, la même valeur à tous les tours), réduits par ma
+ * réduction d'effets `released` (fiche 152), sans les effets des lanceurs morts `gone` (fiche 160).
+ */
+export function enemyShieldAt(env: BeamEnv, enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield {
+	return env.shieldAt === undefined ? releasedShield({ relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0 }, released)
+		: env.shieldAt(enemy, k, released, gone)
 }
 
 /**
  * La cible `enemy` de l'état `state` au tour simulé `k` vue par la table (`Shield`) : ses boucliers de ce tour (`enemyShieldAt`, fiche 118) ;
  * si le livre distingue les sortes de cible, invocation ou non (`CombatBook.summonItems`) ; si un item du livre est multiplié par le nombre de
- * cibles, ce nombre pour chacun (`countsOf`).
+ * cibles, ce nombre pour chacun (`countsOf`). Sans les effets des bulbes de soutien morts dans l'état, ni de `gone` (tué avant la suite, fiche 160).
  */
-export function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy, k: number): Shield {
+export function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy, k: number, gone?: number): Shield {
 	const book = env.catalog.book
-	let shield: Shield = enemyShieldAt(env, enemy.enemy, k)
+	let shield: Shield = enemyShieldAt(env, enemy.enemy, k, enemy.released, env.supports === undefined ? undefined : goneOf(env, state, enemy.enemy.id, gone))
 	// Vulnérabilités que j'ai posées aux tours simulés d'avant et qui couvrent ce tour (bouclier négatif) ; non cumulables : retenues par item.
 	if (enemy.exposed !== undefined) {
 		let relative = shield.relative

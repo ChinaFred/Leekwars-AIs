@@ -244,6 +244,12 @@ declare const Chest: abstract new (...args: never[]) => Entity
 /** Classe officielle `Bulb`, « a summon » (arbre des classes, doc JavaScript_and_TypeScript) : test par `instanceof`. */
 declare const Bulb: abstract new (...args: never[]) => Entity
 
+/**
+ * Classe officielle `Turret`, « une tourelle d'équipe » (`leekwars.d.ts` officiel : `declare class Turret`) : test par `instanceof`, sans appel
+ * au jeu (pont `objects.js` : `ent()` type l'entité par `getType`, `ENTITY_TURRET` = 3). Encyclopédie « Tourelles » : `isStatic` ou `getType`.
+ */
+declare const Turret: abstract new (...args: never[]) => Entity
+
 declare const Field: FieldApi
 
 declare const Debug: DebugApi

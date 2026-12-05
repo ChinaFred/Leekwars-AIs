@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 9
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -59,7 +59,12 @@ export const SPEECH_POIREAUTECTEUR_LIFE = [
   "Sonnez les trompettes : ce soir, on fait ripaille !",
   "Qui veut une part ? Il en restera pour les vaincus.",
   "Vous êtes tous invités au banquet… après votre défaite.",
-  "Allez, un dernier tour de piste et on passe à table !"
+  "Allez, un dernier tour de piste et on passe à table !",
+  "On m'a nommé Poireautecteur le jour où j'ai défendu un gratin contre trois limaces affamées.",
+  "Mon premier bouclier, c'était un couvercle de marmite emprunté à la cuisine.",
+  "Ma grand-mère poireau disait : protège ton prochain, mais garde-lui une part de flan.",
+  "J'ai passé mon enfance à monter la garde devant le garde-manger.",
+  "Un jour, j'ai sauvé une quiche de la gourmandise du chat ; depuis, on m'appelle le héros du buffet."
 ];
 /** Récit d'Alcoleek : la bibine, la gueule de bois et les coups de boule au comptoir. */
 export const SPEECH_ALCOLEEK_LIFE = [
@@ -86,7 +91,13 @@ export const SPEECH_ALCOLEEK_LIFE = [
   "Allez, approche que je te serve une rasade de torgnoles.",
   "Je cogne comme un ivrogne qui veut rentrer payer sa dette.",
   "Sers-moi un dernier verre ; ce sera ton enterrement.",
-  "Hic ; pardon, c'était ton fût qui est passé devant mon poing."
+  "Hic ; pardon, c'était ton fût qui est passé devant mon poing.",
+  "Je soigne comme je bois : sans compter et sans m'arrêter.",
+  "Tiens, une gorgée de remontant ; ça répare les feuilles et l'honneur.",
+  "Mon pansement sent le schnaps, mais il tient mieux que ta garde.",
+  "Un copain à terre ? Tournée de soins, c'est la maison qui offre.",
+  "Je tremble des racines, mais ma perfusion vise toujours juste.",
+  "Le comptoir est fermé ; l'infirmerie, elle, reste ouverte toute la nuit."
 ];
 
 /** Récit de Psykedeleek : les spores hallucinogènes, le cosmos et la folie furieuse. */

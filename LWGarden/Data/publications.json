@@ -1463,5 +1463,845 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "4dde5ee",
+  "number": 2,
+  "account": "Kassbi",
+  "published_at": 1796345868,
+  "published_at_iso": "2026-12-04T00:57:48Z",
+  "commit": "4dde5ee83ec71829909e2a4c2798d212aaf8535b",
+  "committed_at": 1796345654,
+  "subject": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)",
+  "message": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)\n\nPourquoi : version 2 (question 37 : « prends les bonnes décisions et déploie »). Ce commit, le dernier à toucher src/, décrit tout le\ndelta depuis la publication en ligne (version 1, 2313b85). Changement propre : les commentaires de BookItem, BookSummon et\nBookSummonValue renvoient à BeamStep.minRollOf, BeamNext.nextState et BeamSummon.summonOf au lieu de BookBeam.ts.\nVersion: Les casques et boosts donnés aux alliés comptent pour ce qu'ils servent vraiment, et Kassbi peut lancer la libération pour percer les boucliers ennemis.\nStratégie: depuis la version 1 : crédit d'un bouclier ou d'un boost donné à un allié × part servie, apprise par entité pendant le combat (a priori mesuré sur 190 combats : garde 0,386, dégâts 0,587, PT 0,338 ; casques de bulbe surévalués ≥ ×2,2 avant) (153) ; libération candidate au tour joué, lue sur l'item (réduction 40 %) : lancée avant les tirs, boucliers de la cible × 0,6 tant qu'ils durent, boosts ôtés en entraves, mon poison retiré payé ; ses variantes forment un seul groupe de diversité et le tour 1 garde alors 6 places (152) ; préparation du duo linéaire en bulbes, aucun changement de comportement (315). Banc J9.2 depuis la version 1 avec 315 et 153 : 28 tours changés sur 288, 16 d'actions ; 152 sur sa base : 14 sur 288, J9 37 sur 1 011, aucun tour fidèle changé sans libération ; coût modélisé de Kassbi +5 % (152), pic 3,72 M sous la garde de 4 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; part servie des aides (tests/aid-share), libération candidate et diversité (55265605 T9 garde la décision de la base, 55324925 T3 lance la libération) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4dde5ee",
+  "number": 2,
+  "account": "Kassbinette",
+  "published_at": 1796345897,
+  "published_at_iso": "2026-12-04T00:58:17Z",
+  "commit": "4dde5ee83ec71829909e2a4c2798d212aaf8535b",
+  "committed_at": 1796345654,
+  "subject": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)",
+  "message": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)\n\nPourquoi : version 2 (question 37 : « prends les bonnes décisions et déploie »). Ce commit, le dernier à toucher src/, décrit tout le\ndelta depuis la publication en ligne (version 1, 2313b85). Changement propre : les commentaires de BookItem, BookSummon et\nBookSummonValue renvoient à BeamStep.minRollOf, BeamNext.nextState et BeamSummon.summonOf au lieu de BookBeam.ts.\nVersion: Les casques et boosts donnés aux alliés comptent pour ce qu'ils servent vraiment, et Kassbi peut lancer la libération pour percer les boucliers ennemis.\nStratégie: depuis la version 1 : crédit d'un bouclier ou d'un boost donné à un allié × part servie, apprise par entité pendant le combat (a priori mesuré sur 190 combats : garde 0,386, dégâts 0,587, PT 0,338 ; casques de bulbe surévalués ≥ ×2,2 avant) (153) ; libération candidate au tour joué, lue sur l'item (réduction 40 %) : lancée avant les tirs, boucliers de la cible × 0,6 tant qu'ils durent, boosts ôtés en entraves, mon poison retiré payé ; ses variantes forment un seul groupe de diversité et le tour 1 garde alors 6 places (152) ; préparation du duo linéaire en bulbes, aucun changement de comportement (315). Banc J9.2 depuis la version 1 avec 315 et 153 : 28 tours changés sur 288, 16 d'actions ; 152 sur sa base : 14 sur 288, J9 37 sur 1 011, aucun tour fidèle changé sans libération ; coût modélisé de Kassbi +5 % (152), pic 3,72 M sous la garde de 4 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; part servie des aides (tests/aid-share), libération candidate et diversité (55265605 T9 garde la décision de la base, 55324925 T3 lance la libération) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "1a77a01",
+  "number": 3,
+  "account": "Kassbi",
+  "published_at": 1796381627,
+  "published_at_iso": "2026-12-04T10:53:47Z",
+  "commit": "1a77a017eecf2acc7b702df8efe8a08e29c60702",
+  "committed_at": 1796381449,
+  "subject": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)",
+  "message": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)\n\nPourquoi : version 3 (question 39 : « deploie quand fini »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 2, 4dde5ee). Changement propre : le commentaire d'AllySupport renvoie à BeamVariants.ts (option d'aide du\ntour 1) au lieu de BookBeam.ts. La fiche 155 (repli qui regarde sa sortie) n'en fait pas partie : sa mesure contredit la fiche.\nVersion: Le livre sait que le combat s'arrête au tour 64, ne se laisse plus déborder par une foule de bulbes, et ne soupçonne plus un bulbe quand l'arme d'un poireau explique le coup reçu.\nStratégie: depuis la version 2 : le faisceau ne simule plus rien après le tour 64 (toutes les entités jouent la manche 64, puis nul si deux camps vivent) ; mon dernier tour vaut l'issue : victoire × chance de tuer mesurée (240 combats : 0 sur 1 825 sous 1, 12 sur 20 de 1 à 1,1, 156 sur 160 au-delà) moins ma mort (fiche 150) ; sans victoire possible il ne prend plus de risque pour rien (156) ; avec plusieurs ennemis, l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique et les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins, 8 justes sur 35 perdus) ; au-delà de 4 cibles, le livre écarte les invocations les moins dangereuses d'un poireau ciblé au lieu de passer au plan B (157). Banc sur les combats de la version 2 : 156, 2 tours 64 changés sur 440 ; 157, 1 sur 440 ; coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; fin au tour 64 (55352226 T62 et T64, aucun tour simulé après la fin), suspicion expliquée par l'arme (enemy-memory, 55352224 T24 : le livre tire sur WaffleWrath), plafond des cibles ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "1a77a01",
+  "number": 3,
+  "account": "Kassbinette",
+  "published_at": 1796381654,
+  "published_at_iso": "2026-12-04T10:54:14Z",
+  "commit": "1a77a017eecf2acc7b702df8efe8a08e29c60702",
+  "committed_at": 1796381449,
+  "subject": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)",
+  "message": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)\n\nPourquoi : version 3 (question 39 : « deploie quand fini »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 2, 4dde5ee). Changement propre : le commentaire d'AllySupport renvoie à BeamVariants.ts (option d'aide du\ntour 1) au lieu de BookBeam.ts. La fiche 155 (repli qui regarde sa sortie) n'en fait pas partie : sa mesure contredit la fiche.\nVersion: Le livre sait que le combat s'arrête au tour 64, ne se laisse plus déborder par une foule de bulbes, et ne soupçonne plus un bulbe quand l'arme d'un poireau explique le coup reçu.\nStratégie: depuis la version 2 : le faisceau ne simule plus rien après le tour 64 (toutes les entités jouent la manche 64, puis nul si deux camps vivent) ; mon dernier tour vaut l'issue : victoire × chance de tuer mesurée (240 combats : 0 sur 1 825 sous 1, 12 sur 20 de 1 à 1,1, 156 sur 160 au-delà) moins ma mort (fiche 150) ; sans victoire possible il ne prend plus de risque pour rien (156) ; avec plusieurs ennemis, l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique et les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins, 8 justes sur 35 perdus) ; au-delà de 4 cibles, le livre écarte les invocations les moins dangereuses d'un poireau ciblé au lieu de passer au plan B (157). Banc sur les combats de la version 2 : 156, 2 tours 64 changés sur 440 ; 157, 1 sur 440 ; coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; fin au tour 64 (55352226 T62 et T64, aucun tour simulé après la fin), suspicion expliquée par l'arme (enemy-memory, 55352224 T24 : le livre tire sur WaffleWrath), plafond des cibles ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4953b91",
+  "number": 4,
+  "account": "Kassbi",
+  "published_at": 1796392276,
+  "published_at_iso": "2026-12-04T13:51:16Z",
+  "commit": "4953b9139c0c62b75aaec3e427e3b1fa3ebe8610",
+  "committed_at": 1796392177,
+  "subject": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)",
+  "message": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)\n\nPourquoi : version 4 (« Oui déploie la version 4 »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 3, 1a77a01). Changement propre : l'en-tête de BookPlanner donne l'ordre réel de\nexecuteTacticalPlan (boost de PM, bond, approche, aide aux alliés et invocation en dernier y manquaient).\nVersion: Le repli regarde aussi sa meilleure sortie, l'ennemi simulé regagne son vol de vie, le livre joue même quand la carte du danger est coupée, et un bulbe ne ferme plus la sortie de son chef.\nStratégie: depuis la version 3 : chaque groupe d'actions a une 2e case de repli, la meilleure sortie de ses 4 premières cases lue avec 0,6 × sa perte, et le score choisit (158) ; à chaque phase adverse simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin critique de ses armes, a priori du soin appris 0,6 -> 0,55 (218) ; carte du danger coupée avec au moins une case lue : une case non lue prend le plus fort danger lu sur l'anneau des cases lues et le livre joue au lieu du plan B (159 ; rejeu des 21 refus : 0 plan B, danger de la case finale 9 370 -> 3 985) ; au tour d'un bulbe, chaque case finale paie la hausse de perte de son chef à son prochain tour au poids allyHeal, garde de budget 345 000 opérations (317 ; cases qui ferment la meilleure sortie du chef 27 -> 7 sur la version 3). Banc cumulé sur les combats de la version 3 : 14 tours changés sur 286 reproduits, 2 sur 20 à mémoire fidèle ; coût modélisé +0,5 % en médiane sur les tours reproduits, +2,5 % sur les 719 tours rejoués, pire tour 3,73 -> 3,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; BookPlanner.ts 49 732 octets (sous 50 000).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4953b91",
+  "number": 4,
+  "account": "Kassbinette",
+  "published_at": 1796392307,
+  "published_at_iso": "2026-12-04T13:51:47Z",
+  "commit": "4953b9139c0c62b75aaec3e427e3b1fa3ebe8610",
+  "committed_at": 1796392177,
+  "subject": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)",
+  "message": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)\n\nPourquoi : version 4 (« Oui déploie la version 4 »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 3, 1a77a01). Changement propre : l'en-tête de BookPlanner donne l'ordre réel de\nexecuteTacticalPlan (boost de PM, bond, approche, aide aux alliés et invocation en dernier y manquaient).\nVersion: Le repli regarde aussi sa meilleure sortie, l'ennemi simulé regagne son vol de vie, le livre joue même quand la carte du danger est coupée, et un bulbe ne ferme plus la sortie de son chef.\nStratégie: depuis la version 3 : chaque groupe d'actions a une 2e case de repli, la meilleure sortie de ses 4 premières cases lue avec 0,6 × sa perte, et le score choisit (158) ; à chaque phase adverse simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin critique de ses armes, a priori du soin appris 0,6 -> 0,55 (218) ; carte du danger coupée avec au moins une case lue : une case non lue prend le plus fort danger lu sur l'anneau des cases lues et le livre joue au lieu du plan B (159 ; rejeu des 21 refus : 0 plan B, danger de la case finale 9 370 -> 3 985) ; au tour d'un bulbe, chaque case finale paie la hausse de perte de son chef à son prochain tour au poids allyHeal, garde de budget 345 000 opérations (317 ; cases qui ferment la meilleure sortie du chef 27 -> 7 sur la version 3). Banc cumulé sur les combats de la version 3 : 14 tours changés sur 286 reproduits, 2 sur 20 à mémoire fidèle ; coût modélisé +0,5 % en médiane sur les tours reproduits, +2,5 % sur les 719 tours rejoués, pire tour 3,73 -> 3,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; BookPlanner.ts 49 732 octets (sous 50 000).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "9a4b453",
+  "number": 5,
+  "account": "Kassbi",
+  "published_at": 1796395014,
+  "published_at_iso": "2026-12-04T14:36:54Z",
+  "commit": "9a4b45319e8448bd9e01ddbabb68072426cded44",
+  "committed_at": 1796393525,
+  "subject": "feat(profil): plus de niveaux nommés pour chaque poids",
+  "message": "feat(profil): plus de niveaux nommés pour chaque poids\n\nPourquoi : l'éleveur veut régler ses profils plus finement depuis HQ ; ATTACK n'avait que appoint et principal, SHIELD, PROGRESS, ORDER et LEADER_GUARD un seul niveau.\nVersion: Chaque poids du profil offre de 5 à 7 niveaux nommés et commentés, que HQ propose au choix.\nStratégie: aucun changement de comportement (aucun profil ne change) ; WeightLevels.ts passe de 1-3 à 5-7 niveaux par groupe, triés par valeur croissante, noms et valeurs existants gardés ; sens de 0 relu dans objectiveOf, valueWeights, FriendBody.price et needyAids (ATTACK.nul garde la prime de mise à mort ; ALLY_HEAL.indifferent coupe aussi la protection d'un poireau allié et le prix de mes tirs de zone sur lui ; ORDER.neutre dirige encore la marche).\nTests: profile-levels (groupes triés, au moins 2 niveaux ; lecture par les expressions de parseLevels de HQ identique au module, commentaires non vides) ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "9a4b453",
+  "number": 5,
+  "account": "Kassbinette",
+  "published_at": 1796395040,
+  "published_at_iso": "2026-12-04T14:37:20Z",
+  "commit": "9a4b45319e8448bd9e01ddbabb68072426cded44",
+  "committed_at": 1796393525,
+  "subject": "feat(profil): plus de niveaux nommés pour chaque poids",
+  "message": "feat(profil): plus de niveaux nommés pour chaque poids\n\nPourquoi : l'éleveur veut régler ses profils plus finement depuis HQ ; ATTACK n'avait que appoint et principal, SHIELD, PROGRESS, ORDER et LEADER_GUARD un seul niveau.\nVersion: Chaque poids du profil offre de 5 à 7 niveaux nommés et commentés, que HQ propose au choix.\nStratégie: aucun changement de comportement (aucun profil ne change) ; WeightLevels.ts passe de 1-3 à 5-7 niveaux par groupe, triés par valeur croissante, noms et valeurs existants gardés ; sens de 0 relu dans objectiveOf, valueWeights, FriendBody.price et needyAids (ATTACK.nul garde la prime de mise à mort ; ALLY_HEAL.indifferent coupe aussi la protection d'un poireau allié et le prix de mes tirs de zone sur lui ; ORDER.neutre dirige encore la marche).\nTests: profile-levels (groupes triés, au moins 2 niveaux ; lecture par les expressions de parseLevels de HQ identique au module, commentaires non vides) ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "77462ca",
+  "number": 6,
+  "account": "Kassbi",
+  "published_at": 1796395434,
+  "published_at_iso": "2026-12-04T14:43:54Z",
+  "commit": "77462caa395282b1a03ccd6681350431df11ecf7",
+  "committed_at": 1796395252,
+  "subject": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)",
+  "message": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)\n\nVersion: Le livre peut tuer un bulbe ennemi qui protège ou booste son poireau quand le score y gagne : sa mort retire ses boucliers et ses boosts.\nStratégie: au livre seulement : une invocation écartée (jamais touché Kassbi) entre dans l'état si son invocateur est une cible et qu'elle a lancé sur une cible un bouclier ou un boost (force, magie, PT, PM) encore actif ; sa mort simulée retire ses boucliers, change ses boosts en entraves (chemin de la 152) et arrête son soin sur l'invocateur (142) ; un coup qui ne la tue pas ne vaut que les PV retirés, sans crédit de dégâts ; un bulbe sans effet lancé reste dehors ; les étapes qui visent d'abord un bulbe de soutien forment un groupe de diversité (comme la 152). Mesuré J9 à v3 : 1 020 tours sur 7 017 avec un bulbe de soutien écarté, part médiane du bouclier du porteur venue du bulbe 0,39. Banc : v3 16 tours changés sur 286, v2 16 sur 444, d4edf84 44 sur 594 ; tirs sur un bulbe sans effet 0 ; coupures enemies bound 0 -> 0. Coût modélisé des tours avec un bulbe de soutien +23,6 % (médiane 2,50 -> 3,35 M), autres +0,4 %. Plafond de 4 cibles : ordre par danger gardé (6 tours sur 1 020 au-delà).\nTests: npm run typecheck, npm test (code 0), docs:check et sync-agents --check sur l'état fusionné ; enemy-support-bulbs (8 mondes factices, 6 échouent sans la fiche), 55360498 T3 rejoué ; tests des fiches 157 (55352224 T24 : frappe permise sur le bulbe de soutien nommé) et 159 (au moins un tour de bulbe rejoué) réécrits, intention gardée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "77462ca",
+  "number": 6,
+  "account": "Kassbinette",
+  "published_at": 1796395464,
+  "published_at_iso": "2026-12-04T14:44:24Z",
+  "commit": "77462caa395282b1a03ccd6681350431df11ecf7",
+  "committed_at": 1796395252,
+  "subject": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)",
+  "message": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)\n\nVersion: Le livre peut tuer un bulbe ennemi qui protège ou booste son poireau quand le score y gagne : sa mort retire ses boucliers et ses boosts.\nStratégie: au livre seulement : une invocation écartée (jamais touché Kassbi) entre dans l'état si son invocateur est une cible et qu'elle a lancé sur une cible un bouclier ou un boost (force, magie, PT, PM) encore actif ; sa mort simulée retire ses boucliers, change ses boosts en entraves (chemin de la 152) et arrête son soin sur l'invocateur (142) ; un coup qui ne la tue pas ne vaut que les PV retirés, sans crédit de dégâts ; un bulbe sans effet lancé reste dehors ; les étapes qui visent d'abord un bulbe de soutien forment un groupe de diversité (comme la 152). Mesuré J9 à v3 : 1 020 tours sur 7 017 avec un bulbe de soutien écarté, part médiane du bouclier du porteur venue du bulbe 0,39. Banc : v3 16 tours changés sur 286, v2 16 sur 444, d4edf84 44 sur 594 ; tirs sur un bulbe sans effet 0 ; coupures enemies bound 0 -> 0. Coût modélisé des tours avec un bulbe de soutien +23,6 % (médiane 2,50 -> 3,35 M), autres +0,4 %. Plafond de 4 cibles : ordre par danger gardé (6 tours sur 1 020 au-delà).\nTests: npm run typecheck, npm test (code 0), docs:check et sync-agents --check sur l'état fusionné ; enemy-support-bulbs (8 mondes factices, 6 échouent sans la fiche), 55360498 T3 rejoué ; tests des fiches 157 (55352224 T24 : frappe permise sur le bulbe de soutien nommé) et 159 (au moins un tour de bulbe rejoué) réécrits, intention gardée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "077e903",
+  "number": 7,
+  "account": "Kassbi",
+  "published_at": 1796399853,
+  "published_at_iso": "2026-12-04T15:57:33Z",
+  "commit": "077e903e67f7e71f8d1bc0ac1514c24ac1fc9b4e",
+  "committed_at": 1796399650,
+  "subject": "docs(profil): survie pesée par la chance de mourir, comme la fiche 150",
+  "message": "docs(profil): survie pesée par la chance de mourir, comme la fiche 150\n\nPourquoi : le commentaire du groupe SURVIVAL, affiché par HQ, citait encore le risque fixe de 0,24 d'un bulbe et un tour mortel à « au moins\n1 000 points » pour un poireau ; depuis la fiche 150, le coût de mort est multiplié par la chance d'y mourir (LEEK_DEATH, BULB_DEATH).\nCommit de publication de la version 7 (version 6 + fiche 161).\nVersion: Le livre lit une seule fois les coordonnées des ennemis, des cases et des bulbes : mêmes décisions, environ 2 % d'opérations en moins au poireau et 9 % aux bulbes.\nStratégie: aucun changement de décision (banc de rejeu : 0 tour changé sur 286 en version 3 et sur 444 en version 2) ; opérations à travail égal -2,1 % au poireau, -9 % aux bulbes ; garde de temps inchangée (4 M) ; commentaires de SURVIVAL mis à jour.\nTests: npm run typecheck et npm test passent ; aucun profil ni valeur de niveau changé (profile-levels).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "077e903",
+  "number": 7,
+  "account": "Kassbinette",
+  "published_at": 1796399879,
+  "published_at_iso": "2026-12-04T15:57:59Z",
+  "commit": "077e903e67f7e71f8d1bc0ac1514c24ac1fc9b4e",
+  "committed_at": 1796399650,
+  "subject": "docs(profil): survie pesée par la chance de mourir, comme la fiche 150",
+  "message": "docs(profil): survie pesée par la chance de mourir, comme la fiche 150\n\nPourquoi : le commentaire du groupe SURVIVAL, affiché par HQ, citait encore le risque fixe de 0,24 d'un bulbe et un tour mortel à « au moins\n1 000 points » pour un poireau ; depuis la fiche 150, le coût de mort est multiplié par la chance d'y mourir (LEEK_DEATH, BULB_DEATH).\nCommit de publication de la version 7 (version 6 + fiche 161).\nVersion: Le livre lit une seule fois les coordonnées des ennemis, des cases et des bulbes : mêmes décisions, environ 2 % d'opérations en moins au poireau et 9 % aux bulbes.\nStratégie: aucun changement de décision (banc de rejeu : 0 tour changé sur 286 en version 3 et sur 444 en version 2) ; opérations à travail égal -2,1 % au poireau, -9 % aux bulbes ; garde de temps inchangée (4 M) ; commentaires de SURVIVAL mis à jour.\nTests: npm run typecheck et npm test passent ; aucun profil ni valeur de niveau changé (profile-levels).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "a428f29",
+  "number": 8,
+  "account": "Kassbi",
+  "published_at": 1796400653,
+  "published_at_iso": "2026-12-04T16:10:53Z",
+  "commit": "a428f295cdb26612bd7360d19bb700e60eff5614",
+  "committed_at": 1796400544,
+  "subject": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)",
+  "message": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)\n\nTicket #91 de Kass'leek HQ (« Kassbi — profil : allyBoost indifferent, progress presse »), appliqué par l'orchestrateur avec scripts/tickets/ticket.mjs, avant la mise en service du workflow.\nCommentaire du profil : coût de mort × chance d'y mourir (fiche 150), au lieu de « au moins 1 000 points ».\nVersion: Profil de Kassbi : allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (profils de référence des tests, état final de la série).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "a428f29",
+  "number": 8,
+  "account": "Kassbinette",
+  "published_at": 1796400678,
+  "published_at_iso": "2026-12-04T16:11:18Z",
+  "commit": "a428f295cdb26612bd7360d19bb700e60eff5614",
+  "committed_at": 1796400544,
+  "subject": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)",
+  "message": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)\n\nTicket #91 de Kass'leek HQ (« Kassbi — profil : allyBoost indifferent, progress presse »), appliqué par l'orchestrateur avec scripts/tickets/ticket.mjs, avant la mise en service du workflow.\nCommentaire du profil : coût de mort × chance d'y mourir (fiche 150), au lieu de « au moins 1 000 points ».\nVersion: Profil de Kassbi : allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (profils de référence des tests, état final de la série).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "38834d2",
+  "number": 9,
+  "account": "Kassbi",
+  "published_at": 1796404520,
+  "published_at_iso": "2026-12-04T17:15:20Z",
+  "commit": "38834d238a3164332fec8a8c4960752629a6cfed",
+  "committed_at": 1796404306,
+  "subject": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)",
+  "message": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)\n\nVersion: Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser.\nStratégie: aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.\nTests: ally-aid-recharge (5 tests, rouges sur 441d892 et sans la mémoire) ; npm run typecheck et npm test passent sur la fusion (profils de référence des tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "38834d2",
+  "number": 9,
+  "account": "Kassbinette",
+  "published_at": 1796404549,
+  "published_at_iso": "2026-12-04T17:15:49Z",
+  "commit": "38834d238a3164332fec8a8c4960752629a6cfed",
+  "committed_at": 1796404306,
+  "subject": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)",
+  "message": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)\n\nVersion: Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser.\nStratégie: aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.\nTests: ally-aid-recharge (5 tests, rouges sur 441d892 et sans la mémoire) ; npm run typecheck et npm test passent sur la fusion (profils de référence des tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "0f8a8f1",
+  "number": 10,
+  "account": "Kassbi",
+  "published_at": 1796407102,
+  "published_at_iso": "2026-12-04T17:58:22Z",
+  "commit": "0f8a8f1ebc34d6c142550089a39cf13b8673a9ab",
+  "committed_at": 1796406986,
+  "subject": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)",
+  "message": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)\n\nTicket #92 de Kass'leek HQ (« Kassbi — profil : attack offensif, kill fort, defense prudent »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : attack offensif (1,3), kill fort (1), defense prudent (1,5).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3 ; kill normal 0,5 -> fort 1 ; defense normal 1 -> prudent 1,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "0f8a8f1",
+  "number": 10,
+  "account": "Kassbinette",
+  "published_at": 1796407128,
+  "published_at_iso": "2026-12-04T17:58:48Z",
+  "commit": "0f8a8f1ebc34d6c142550089a39cf13b8673a9ab",
+  "committed_at": 1796406986,
+  "subject": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)",
+  "message": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)\n\nTicket #92 de Kass'leek HQ (« Kassbi — profil : attack offensif, kill fort, defense prudent »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : attack offensif (1,3), kill fort (1), defense prudent (1,5).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3 ; kill normal 0,5 -> fort 1 ; defense normal 1 -> prudent 1,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "c2ff850",
+  "number": 11,
+  "account": "Kassbi",
+  "published_at": 1796424840,
+  "published_at_iso": "2026-12-04T22:54:00Z",
+  "commit": "c2ff850b83f84d64a489be4e1ab6217bad07994c",
+  "committed_at": 1796424697,
+  "subject": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92",
+  "message": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92\n\nVersion: Kassbi ne fuit plus sans tirer quand tirer ne valait rien ; son repli coûte un quart d'opérations de moins, ce qui rend le 3e tour simulé.\nStratégie: fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.\nTests: npm run typecheck ; npm test ; docs:check ; sync-agents --check.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "c2ff850",
+  "number": 11,
+  "account": "Kassbinette",
+  "published_at": 1796424868,
+  "published_at_iso": "2026-12-04T22:54:28Z",
+  "commit": "c2ff850b83f84d64a489be4e1ab6217bad07994c",
+  "committed_at": 1796424697,
+  "subject": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92",
+  "message": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92\n\nVersion: Kassbi ne fuit plus sans tirer quand tirer ne valait rien ; son repli coûte un quart d'opérations de moins, ce qui rend le 3e tour simulé.\nStratégie: fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.\nTests: npm run typecheck ; npm test ; docs:check ; sync-agents --check.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "d774c1c",
+  "number": 12,
+  "account": "Kassbi",
+  "published_at": 1796432392,
+  "published_at_iso": "2026-12-05T00:59:52Z",
+  "commit": "d774c1c0df485f105e459def85aab1817a40c32d",
+  "committed_at": 1796431408,
+  "subject": "fix(livre): phases d'une aide d'allié au poids de leur tour",
+  "message": "fix(livre): phases d'une aide d'allié au poids de leur tour\n\nPourquoi : depuis la 320, une protection d'allié lit chaque phase au danger de son tour, mais compte chaque phase à 1 dans l'étape du lancer. Le même tour couvert pesait 1 avec une protection posée maintenant et 0,6 posée au tour suivant : posée en avance (1re phase sans danger), elle valait plus qu'au tour de la menace. Rejeu des bulbes (v9, v3, v2) : 16 protections à 1re phase 0 ; 55283243:1, GrosPoivreau laissait son invocation pour casque et armure. Le boost d'un allié a le même biais, mesuré avant le changement : 13 boosts de bulbe sur 61 et 43 boosts de poireau sur 156 ont un 1er tour couvert sans gain.\nVersion: Une protection ou un boost d'allié compte chaque tour qu'il couvre au poids de ce tour, comme une invocation : l'aide part au tour de la menace plutôt qu'en avance.\nStratégie: au faisceau, la phase t d'une protection (guardCredit) et le tour t d'un boost (allyBoostGain) lancés au tour k pèsent TURN_WEIGHTS[min(k+t-1, 2)] / TURN_WEIGHTS[k] (laterWeight, la règle de l'invocation) ; la vie max, au poids de la phase qui l'entame. Objectif d'un suiveur et bulbe simulé inchangés (chaque tour à 1). Aucun seuil. Banc des poireaux 1fd73a7 -> 321 : 30 tours 1 changés en actions sur 7889 (fidèles 7) ; 55283243:1 invoque de nouveau, 55318223:1 n'invoque plus. Bulbes (v9, v3, v2, 2354 tours validés) : protections à 1re phase 0 16 -> 5, protections d'allié 259 -> 205, boosts d'allié 60 -> 48, tours vides avec une protection à T+1 232 -> 268, séries de 2 tours ou plus 21 -> 24 (fidèles 2 -> 1). Coût modélisé (v9) : poireaux -0,01 %, bulbes +0,08 %, maximum inchangé.\nTests: tests/guard-phases.test.mjs (3 tests 321 qui échouent sans le changement ; test principal 320 réécrit à 4 coups, sinon quasi-égalité tranchée par la survie du bulbe) ; tests/team-support.test.mjs (boost 321, échoue sans) ; valeurs relues au poids du tour : ally-guard, ally-aid-recharge, bulb-boost-targets, combats 55133601 et 55133582, team-support (Kassbi à 2 tirs de 150 au lieu de 100 pour que le boost d'allié l'emporte encore) ; npm run typecheck ; npm test (1513 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "d774c1c",
+  "number": 12,
+  "account": "Kassbinette",
+  "published_at": 1796432420,
+  "published_at_iso": "2026-12-05T01:00:20Z",
+  "commit": "d774c1c0df485f105e459def85aab1817a40c32d",
+  "committed_at": 1796431408,
+  "subject": "fix(livre): phases d'une aide d'allié au poids de leur tour",
+  "message": "fix(livre): phases d'une aide d'allié au poids de leur tour\n\nPourquoi : depuis la 320, une protection d'allié lit chaque phase au danger de son tour, mais compte chaque phase à 1 dans l'étape du lancer. Le même tour couvert pesait 1 avec une protection posée maintenant et 0,6 posée au tour suivant : posée en avance (1re phase sans danger), elle valait plus qu'au tour de la menace. Rejeu des bulbes (v9, v3, v2) : 16 protections à 1re phase 0 ; 55283243:1, GrosPoivreau laissait son invocation pour casque et armure. Le boost d'un allié a le même biais, mesuré avant le changement : 13 boosts de bulbe sur 61 et 43 boosts de poireau sur 156 ont un 1er tour couvert sans gain.\nVersion: Une protection ou un boost d'allié compte chaque tour qu'il couvre au poids de ce tour, comme une invocation : l'aide part au tour de la menace plutôt qu'en avance.\nStratégie: au faisceau, la phase t d'une protection (guardCredit) et le tour t d'un boost (allyBoostGain) lancés au tour k pèsent TURN_WEIGHTS[min(k+t-1, 2)] / TURN_WEIGHTS[k] (laterWeight, la règle de l'invocation) ; la vie max, au poids de la phase qui l'entame. Objectif d'un suiveur et bulbe simulé inchangés (chaque tour à 1). Aucun seuil. Banc des poireaux 1fd73a7 -> 321 : 30 tours 1 changés en actions sur 7889 (fidèles 7) ; 55283243:1 invoque de nouveau, 55318223:1 n'invoque plus. Bulbes (v9, v3, v2, 2354 tours validés) : protections à 1re phase 0 16 -> 5, protections d'allié 259 -> 205, boosts d'allié 60 -> 48, tours vides avec une protection à T+1 232 -> 268, séries de 2 tours ou plus 21 -> 24 (fidèles 2 -> 1). Coût modélisé (v9) : poireaux -0,01 %, bulbes +0,08 %, maximum inchangé.\nTests: tests/guard-phases.test.mjs (3 tests 321 qui échouent sans le changement ; test principal 320 réécrit à 4 coups, sinon quasi-égalité tranchée par la survie du bulbe) ; tests/team-support.test.mjs (boost 321, échoue sans) ; valeurs relues au poids du tour : ally-guard, ally-aid-recharge, bulb-boost-targets, combats 55133601 et 55133582, team-support (Kassbi à 2 tirs de 150 au lieu de 100 pour que le boost d'allié l'emporte encore) ; npm run typecheck ; npm test (1513 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "61ee624",
+  "number": 13,
+  "account": "Kassbi",
+  "published_at": 1796434546,
+  "published_at_iso": "2026-12-05T01:35:46Z",
+  "commit": "61ee62484779667d802af4673c3ae87141e361ed",
+  "committed_at": 1796432505,
+  "subject": "chore(merge): intègre la fiche 219 (coût de la carte de danger)",
+  "message": "chore(merge): intègre la fiche 219 (coût de la carte de danger)\n\nFiche 219 (cf34a6f, 0bd9402, 670f0b0, d496294), sur la version 12 (320 + 321), intégrée sans être déployée.\nVersion: La carte de danger coûte 10 à 15 % d'opérations de moins à cartes égales : la recherche du livre commence plus tôt, surtout en équipe.\nStratégie: aucun changement de comportement sur une carte complète (cases visées de l'éclaboussure rangées une fois par carte, majorant mémoïsé, test de tir déroulé) ; une carte coupée au plafond lit plus de cases. Banc de coût, médianes v11 en équipe : carte AIcoleek 1,07 -> 0,87 M, GrosPoivreau 0,71 -> 0,60 M, PsyKeDiLeek 0,53 -> 0,50 M ; Kassbi seul 0,39 -> 0,35 M ; 1er niveau coupé AIcoleek 27 -> 19 tours. Banc de décision : 0 tour changé (v11, v9, v3).\nTests: tests/threat-map-cost.test.mjs (empreinte figée de 160 cartes aléatoires ; lectures d'obstacle, échoue sans le 1er changement) ; npm run typecheck, npm test, docs:check et sync-agents --check passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "61ee624",
+  "number": 13,
+  "account": "Kassbinette",
+  "published_at": 1796434573,
+  "published_at_iso": "2026-12-05T01:36:13Z",
+  "commit": "61ee62484779667d802af4673c3ae87141e361ed",
+  "committed_at": 1796432505,
+  "subject": "chore(merge): intègre la fiche 219 (coût de la carte de danger)",
+  "message": "chore(merge): intègre la fiche 219 (coût de la carte de danger)\n\nFiche 219 (cf34a6f, 0bd9402, 670f0b0, d496294), sur la version 12 (320 + 321), intégrée sans être déployée.\nVersion: La carte de danger coûte 10 à 15 % d'opérations de moins à cartes égales : la recherche du livre commence plus tôt, surtout en équipe.\nStratégie: aucun changement de comportement sur une carte complète (cases visées de l'éclaboussure rangées une fois par carte, majorant mémoïsé, test de tir déroulé) ; une carte coupée au plafond lit plus de cases. Banc de coût, médianes v11 en équipe : carte AIcoleek 1,07 -> 0,87 M, GrosPoivreau 0,71 -> 0,60 M, PsyKeDiLeek 0,53 -> 0,50 M ; Kassbi seul 0,39 -> 0,35 M ; 1er niveau coupé AIcoleek 27 -> 19 tours. Banc de décision : 0 tour changé (v11, v9, v3).\nTests: tests/threat-map-cost.test.mjs (empreinte figée de 160 cartes aléatoires ; lectures d'obstacle, échoue sans le 1er changement) ; npm run typecheck, npm test, docs:check et sync-agents --check passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "7f0608b",
+  "number": 14,
+  "account": "Kassbi",
+  "published_at": 1796435088,
+  "published_at_iso": "2026-12-05T01:44:48Z",
+  "commit": "7f0608b926e0c899b281ef4e6b2aa072f5a2beb3",
+  "committed_at": 1796434919,
+  "subject": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA",
+  "message": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA\n\nDécision de l'éleveur (5 décembre) : « garde à 8 M ops pour toutes les IA ». Combat de test 55392951 (copie sans garde, autre session) :\n5 tours de Kassbi jusqu'à 5,1 M, aucun coupé par le jeu.\nVersion: La recherche peut aller jusqu'à 8 millions d'opérations par tour au lieu de 4 : le livre voit plus loin, surtout en équipe et quand le Saut est prêt.\nStratégie: OPS_BUDGET.TIME_GUARD 4 M -> 8 M ; livre arrêté à 7,33 M (garde - garde/12), carte à 4,8 M (0,6 x garde) ; Kassbi (7 M) borné par son maximum (6,42 M) ; 2,3 M au 1er tour d'un contexte inchangé. Risque : au pire rythme de J9 (0,85 µs/op), 8 M font 6,8 s, au-delà des 5 s du jeu (tour coupé, IA neutralisée au 3e) ; lignes COUPURE [jeu] à surveiller, surtout GrosPoivreau et AIcoleek (20 M).\nTests: tests/time-guard.test.mjs (garde 8 M, limites du livre à 7 M et 20 M, carte 4,8 M ; échoue sans le changement) ; tests/logging.test.mjs (ligne [Guard]) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "7f0608b",
+  "number": 14,
+  "account": "Kassbinette",
+  "published_at": 1796435114,
+  "published_at_iso": "2026-12-05T01:45:14Z",
+  "commit": "7f0608b926e0c899b281ef4e6b2aa072f5a2beb3",
+  "committed_at": 1796434919,
+  "subject": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA",
+  "message": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA\n\nDécision de l'éleveur (5 décembre) : « garde à 8 M ops pour toutes les IA ». Combat de test 55392951 (copie sans garde, autre session) :\n5 tours de Kassbi jusqu'à 5,1 M, aucun coupé par le jeu.\nVersion: La recherche peut aller jusqu'à 8 millions d'opérations par tour au lieu de 4 : le livre voit plus loin, surtout en équipe et quand le Saut est prêt.\nStratégie: OPS_BUDGET.TIME_GUARD 4 M -> 8 M ; livre arrêté à 7,33 M (garde - garde/12), carte à 4,8 M (0,6 x garde) ; Kassbi (7 M) borné par son maximum (6,42 M) ; 2,3 M au 1er tour d'un contexte inchangé. Risque : au pire rythme de J9 (0,85 µs/op), 8 M font 6,8 s, au-delà des 5 s du jeu (tour coupé, IA neutralisée au 3e) ; lignes COUPURE [jeu] à surveiller, surtout GrosPoivreau et AIcoleek (20 M).\nTests: tests/time-guard.test.mjs (garde 8 M, limites du livre à 7 M et 20 M, carte 4,8 M ; échoue sans le changement) ; tests/logging.test.mjs (ligne [Guard]) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8806e96",
+  "number": 15,
+  "account": "Kassbi",
+  "published_at": 1796435972,
+  "published_at_iso": "2026-12-05T01:59:32Z",
+  "commit": "8806e96f9db6a37a447085b1fa646240af8de896",
+  "committed_at": 1796435861,
+  "subject": "perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations",
+  "message": "perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations\n\nDécision de l'éleveur (5 décembre, après la version 14 : « la garde n'a pas été levée », ligne du 1er tour limitée à 2,3 M).\nVersion: Le premier tour d'un combat peut aussi chercher plus loin : jusqu'à 4 millions d'opérations au lieu de 2,3.\nStratégie: OPS_BUDGET.TIME_GUARD_COLD 2,3 M -> 4 M (1er tour d'un contexte, ou tour qui recharge le module) ; livre arrêté à 3,67 M, carte à 2,4 M ; garde des autres tours 8 M inchangée. Sous la plus basse coupure du jeu observée au 1er tour en J9 (4,68 M) ; combat de test 55392951 : tour 1 à 3,3 M non coupé. Version 14 (55393313, 55393315) : tours coupés 14 à 21 % contre 80 à 92 % avant, aucune coupure du jeu.\nTests: tests/time-guard.test.mjs (garde froide 4 M, limites du livre à 3 M, 7 M et 20 M, carte 2,4 M, lignes [Guard] ; échoue sans le changement) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8806e96",
+  "number": 15,
+  "account": "Kassbinette",
+  "published_at": 1796435999,
+  "published_at_iso": "2026-12-05T01:59:59Z",
+  "commit": "8806e96f9db6a37a447085b1fa646240af8de896",
+  "committed_at": 1796435861,
+  "subject": "perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations",
+  "message": "perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations\n\nDécision de l'éleveur (5 décembre, après la version 14 : « la garde n'a pas été levée », ligne du 1er tour limitée à 2,3 M).\nVersion: Le premier tour d'un combat peut aussi chercher plus loin : jusqu'à 4 millions d'opérations au lieu de 2,3.\nStratégie: OPS_BUDGET.TIME_GUARD_COLD 2,3 M -> 4 M (1er tour d'un contexte, ou tour qui recharge le module) ; livre arrêté à 3,67 M, carte à 2,4 M ; garde des autres tours 8 M inchangée. Sous la plus basse coupure du jeu observée au 1er tour en J9 (4,68 M) ; combat de test 55392951 : tour 1 à 3,3 M non coupé. Version 14 (55393313, 55393315) : tours coupés 14 à 21 % contre 80 à 92 % avant, aucune coupure du jeu.\nTests: tests/time-guard.test.mjs (garde froide 4 M, limites du livre à 3 M, 7 M et 20 M, carte 2,4 M, lignes [Guard] ; échoue sans le changement) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "875fb24",
+  "number": 16,
+  "account": "Kassbi",
+  "published_at": 1796461739,
+  "published_at_iso": "2026-12-05T09:08:59Z",
+  "commit": "875fb24ea3c506cbe4531ad24e47eef543dae382",
+  "committed_at": 1796438781,
+  "subject": "perf(livre): valeur d'une protection partagée entre cases finales",
+  "message": "perf(livre): valeur d'une protection partagée entre cases finales\n\nFiche 164. Depuis la fiche 320, la valeur d'une protection d'allié (guardCredit) était refaite à chaque case finale. Elle ne dépend de ma case finale que par les cases des ennemis avancés vers elle : deux cases qui les placent pareil ont les mêmes dangers de phase, donc la même valeur. Elle est maintenant lue une fois par (puce, statistiques, tour, case de l'allié, cases des ennemis avancés). Mêmes dangers lus, mêmes unités de travail.\nVersion: Le livre calcule plus vite la valeur d'un casque ou d'une armure posé sur un allié ; aucune décision ne change.\nStratégie: aucun changement de comportement. Banc de décision --from 8806e96 (33 combats des versions 11, 14 et 15) : 0 tour changé sur 394 états validés, écart du meilleur enchaînement 0, unités de travail 17625 -> 17625. Banc de coût (opérations modélisées, mêmes états) : GrosPoivreau niveau 2 -3,2 % apparié (124 tours), candidats -7,4 %, niveau 1 -2,3 %, médiane du niveau 2 1 270 237 -> 1 231 474 ; Kassbi égal (pas de puce de protection).\nTests: tests/guard-value-cost.test.mjs (empreinte de 64 170 lectures sur des mondes aléatoires, relevée sur eecadef, même travail ; une évaluation au plus par clé partagée : échoue sans le changement, 28 402 évaluations pour 16 640 clés) ; npm run typecheck ; npm run test:only sur guard-value-cost, guard-phases, aid-share, book-beam-equivalence : passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "875fb24",
+  "number": 16,
+  "account": "Kassbinette",
+  "published_at": 1796461765,
+  "published_at_iso": "2026-12-05T09:09:25Z",
+  "commit": "875fb24ea3c506cbe4531ad24e47eef543dae382",
+  "committed_at": 1796438781,
+  "subject": "perf(livre): valeur d'une protection partagée entre cases finales",
+  "message": "perf(livre): valeur d'une protection partagée entre cases finales\n\nFiche 164. Depuis la fiche 320, la valeur d'une protection d'allié (guardCredit) était refaite à chaque case finale. Elle ne dépend de ma case finale que par les cases des ennemis avancés vers elle : deux cases qui les placent pareil ont les mêmes dangers de phase, donc la même valeur. Elle est maintenant lue une fois par (puce, statistiques, tour, case de l'allié, cases des ennemis avancés). Mêmes dangers lus, mêmes unités de travail.\nVersion: Le livre calcule plus vite la valeur d'un casque ou d'une armure posé sur un allié ; aucune décision ne change.\nStratégie: aucun changement de comportement. Banc de décision --from 8806e96 (33 combats des versions 11, 14 et 15) : 0 tour changé sur 394 états validés, écart du meilleur enchaînement 0, unités de travail 17625 -> 17625. Banc de coût (opérations modélisées, mêmes états) : GrosPoivreau niveau 2 -3,2 % apparié (124 tours), candidats -7,4 %, niveau 1 -2,3 %, médiane du niveau 2 1 270 237 -> 1 231 474 ; Kassbi égal (pas de puce de protection).\nTests: tests/guard-value-cost.test.mjs (empreinte de 64 170 lectures sur des mondes aléatoires, relevée sur eecadef, même travail ; une évaluation au plus par clé partagée : échoue sans le changement, 28 402 évaluations pour 16 640 clés) ; npm run typecheck ; npm run test:only sur guard-value-cost, guard-phases, aid-share, book-beam-equivalence : passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f51c993",
+  "number": 17,
+  "account": "Kassbi",
+  "published_at": 1796466824,
+  "published_at_iso": "2026-12-05T10:33:44Z",
+  "commit": "f51c993cfcdc84d7eb81183a93498e3f114ed7da",
+  "committed_at": 1796464395,
+  "subject": "chore(merge): fiche 221, modèle de la perte attendue",
+  "message": "chore(merge): fiche 221, modèle de la perte attendue\n\nPerte de la phase adverse apprise avant les soins que mon module lit\n(soin de mes bulbes, ticks de mes soins sur la durée) ; part des tirs d'un\nennemi en équipe 0,503 × n^-0,4 (avant 1/n) ; fraction apprise en rapport de\nPV, (PV pris + 1 000 × a priori) / (exposition annoncée + 1 000). Rejeu : la\nnova (action 107) baisse les PV max, pas les PV.\n\nVersion: Perte attendue mieux estimée : apprise avant les soins, mieux partagée en équipe, pesée en PV.\nStratégie: validation croisée par version (J9 à v15, 3 832 phases) : erreur par ennemi 96,06 → 92,38 PV, subi / prévu 1,19 → 1,015 (Kassbi seul exposé à 200+ : 1,17 → 1,08 ; équipe à 200+ : 1,47 → 1,03 ; équipe sous 200 : 0,94 → 0,67). Banc e99f746 → 683216a : 11 tours changés sur 514 (5 plus prudents, 6 équivalents, aucun plus offensif) ; tours sans action 23,0 % inchangés ; dégâts prévus 78,51 → 77,50.\nTests: npm run typecheck, npm test, docs:check, sync-agents --check sur l'état fusionné (165 et 221).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f51c993",
+  "number": 17,
+  "account": "Kassbinette",
+  "published_at": 1796466853,
+  "published_at_iso": "2026-12-05T10:34:13Z",
+  "commit": "f51c993cfcdc84d7eb81183a93498e3f114ed7da",
+  "committed_at": 1796464395,
+  "subject": "chore(merge): fiche 221, modèle de la perte attendue",
+  "message": "chore(merge): fiche 221, modèle de la perte attendue\n\nPerte de la phase adverse apprise avant les soins que mon module lit\n(soin de mes bulbes, ticks de mes soins sur la durée) ; part des tirs d'un\nennemi en équipe 0,503 × n^-0,4 (avant 1/n) ; fraction apprise en rapport de\nPV, (PV pris + 1 000 × a priori) / (exposition annoncée + 1 000). Rejeu : la\nnova (action 107) baisse les PV max, pas les PV.\n\nVersion: Perte attendue mieux estimée : apprise avant les soins, mieux partagée en équipe, pesée en PV.\nStratégie: validation croisée par version (J9 à v15, 3 832 phases) : erreur par ennemi 96,06 → 92,38 PV, subi / prévu 1,19 → 1,015 (Kassbi seul exposé à 200+ : 1,17 → 1,08 ; équipe à 200+ : 1,47 → 1,03 ; équipe sous 200 : 0,94 → 0,67). Banc e99f746 → 683216a : 11 tours changés sur 514 (5 plus prudents, 6 équivalents, aucun plus offensif) ; tours sans action 23,0 % inchangés ; dégâts prévus 78,51 → 77,50.\nTests: npm run typecheck, npm test, docs:check, sync-agents --check sur l'état fusionné (165 et 221).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8fce615",
+  "number": 18,
+  "account": "Kassbi",
+  "published_at": 1796468426,
+  "published_at_iso": "2026-12-05T11:00:26Z",
+  "commit": "8fce615e35fe3e0d5143af5ef8052364a1e828d6",
+  "committed_at": 1796468314,
+  "subject": "feat(profil): Poireautecteur, attack offensif (#93)",
+  "message": "feat(profil): Poireautecteur, attack offensif (#93)\n\nTicket #93 de Kass'leek HQ (« Poireautecteur — profil : attack offensif »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : attack offensif (1,3).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8fce615",
+  "number": 18,
+  "account": "Kassbinette",
+  "published_at": 1796468451,
+  "published_at_iso": "2026-12-05T11:00:51Z",
+  "commit": "8fce615e35fe3e0d5143af5ef8052364a1e828d6",
+  "committed_at": 1796468314,
+  "subject": "feat(profil): Poireautecteur, attack offensif (#93)",
+  "message": "feat(profil): Poireautecteur, attack offensif (#93)\n\nTicket #93 de Kass'leek HQ (« Poireautecteur — profil : attack offensif »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : attack offensif (1,3).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "64bb1b7",
+  "number": 19,
+  "account": "Kassbi",
+  "published_at": 1796468912,
+  "published_at_iso": "2026-12-05T11:08:32Z",
+  "commit": "64bb1b74c68f050eeb8838e8b81315995521e298",
+  "committed_at": 1796468802,
+  "subject": "feat(profil): Poireautecteur, progress presse (#94)",
+  "message": "feat(profil): Poireautecteur, progress presse (#94)\n\nTicket #94 de Kass'leek HQ (« Poireautecteur — profil : progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : progress presse (2).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "64bb1b7",
+  "number": 19,
+  "account": "Kassbinette",
+  "published_at": 1796468937,
+  "published_at_iso": "2026-12-05T11:08:57Z",
+  "commit": "64bb1b74c68f050eeb8838e8b81315995521e298",
+  "committed_at": 1796468802,
+  "subject": "feat(profil): Poireautecteur, progress presse (#94)",
+  "message": "feat(profil): Poireautecteur, progress presse (#94)\n\nTicket #94 de Kass'leek HQ (« Poireautecteur — profil : progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : progress presse (2).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5dfbcdf",
+  "number": 20,
+  "account": "Kassbi",
+  "published_at": 1796469135,
+  "published_at_iso": "2026-12-05T11:12:15Z",
+  "commit": "5dfbcdfa09715a54d7c6b0cd55781804037cc3da",
+  "committed_at": 1796469020,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)\n\nTicket #95 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+5, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5dfbcdf",
+  "number": 20,
+  "account": "Kassbinette",
+  "published_at": 1796469161,
+  "published_at_iso": "2026-12-05T11:12:41Z",
+  "commit": "5dfbcdfa09715a54d7c6b0cd55781804037cc3da",
+  "committed_at": 1796469020,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)\n\nTicket #95 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+5, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "3ce2d66",
+  "number": 21,
+  "account": "Kassbi",
+  "published_at": 1796472352,
+  "published_at_iso": "2026-12-05T12:05:52Z",
+  "commit": "3ce2d6650d3a15d232bf04ae01d0ecddae81b62d",
+  "committed_at": 1796472253,
+  "subject": "feat(profil): Kassbi, selfHeal normal (#96)",
+  "message": "feat(profil): Kassbi, selfHeal normal (#96)\n\nTicket #96 de Kass'leek HQ (« Kassbi — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : selfHeal normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : selfHeal accessoire 0,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "3ce2d66",
+  "number": 21,
+  "account": "Kassbinette",
+  "published_at": 1796472378,
+  "published_at_iso": "2026-12-05T12:06:18Z",
+  "commit": "3ce2d6650d3a15d232bf04ae01d0ecddae81b62d",
+  "committed_at": 1796472253,
+  "subject": "feat(profil): Kassbi, selfHeal normal (#96)",
+  "message": "feat(profil): Kassbi, selfHeal normal (#96)\n\nTicket #96 de Kass'leek HQ (« Kassbi — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : selfHeal normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : selfHeal accessoire 0,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5a353d5",
+  "number": 22,
+  "account": "Kassbi",
+  "published_at": 1796481954,
+  "published_at_iso": "2026-12-05T14:45:54Z",
+  "commit": "5a353d5fc4b4a53c8dff88848a55b34832a349fd",
+  "committed_at": 1796481826,
+  "subject": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)",
+  "message": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)\n\nVersion: En équipe, la tourelle ennemie n'empêche plus le livre de jouer ; Poireautecteur ne calcule plus une carte de danger élargie qu'il jetterait.\nStratégie: 322 : au-delà de 4 cibles, la tourelle ennemie est écartée après les invocations (tuer tous les poireaux gagne), avant enemies bound (5 > 4) puis plan B ; banc v20 : 36 tours rendus au livre, PT GrosPoivreau 54 -> 80 %, AIcoleek 74 -> 86 %. 166 : carte élargie (bottes, saut) coupée d'avance non construite, mêmes décisions à budget égal ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc. Reprend de Master le ticket #96 (Kassbi selfHeal normal, déjà publié) et le déploiement en Node.\nTests: npm run typecheck, npm test (1 548) et tests Python LWGarden (128) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5a353d5",
+  "number": 22,
+  "account": "Kassbinette",
+  "published_at": 1796481986,
+  "published_at_iso": "2026-12-05T14:46:26Z",
+  "commit": "5a353d5fc4b4a53c8dff88848a55b34832a349fd",
+  "committed_at": 1796481826,
+  "subject": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)",
+  "message": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)\n\nVersion: En équipe, la tourelle ennemie n'empêche plus le livre de jouer ; Poireautecteur ne calcule plus une carte de danger élargie qu'il jetterait.\nStratégie: 322 : au-delà de 4 cibles, la tourelle ennemie est écartée après les invocations (tuer tous les poireaux gagne), avant enemies bound (5 > 4) puis plan B ; banc v20 : 36 tours rendus au livre, PT GrosPoivreau 54 -> 80 %, AIcoleek 74 -> 86 %. 166 : carte élargie (bottes, saut) coupée d'avance non construite, mêmes décisions à budget égal ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc. Reprend de Master le ticket #96 (Kassbi selfHeal normal, déjà publié) et le déploiement en Node.\nTests: npm run typecheck, npm test (1 548) et tests Python LWGarden (128) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

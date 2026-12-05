@@ -1,0 +1,275 @@
+// Déploiement des IA sur Leek Wars (`npm run deploy`), portage de `python LWGarden/src/Garden.py push` : compte principal, puis
+// chaque compte de LEEKWARS_ACCOUNTS, sans aucune question (workflow « Déploiement Leek Wars »).
+//
+// Connexion du principal : LEEKWARS_LOGIN + LEEKWARS_PASSWORD (crée les IA et dossiers absents ; avec LEEKWARS_DELETE_REMOTE_ONLY=true,
+// met à la corbeille ceux absents du dépôt), sinon LEEKWARS_API_KEY (écrit seulement dans les IA existantes, ne supprime rien).
+// Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, jamais de suppression ; un compte
+// en échec n'arrête pas les autres mais le code de sortie est 1. Après chaque déploiement : publication enregistrée dans
+// LWGarden/Data/publications.json (lu par HQ), puis DEPLOYED.ts écrit à la racine des IA du site.
+// Codes : 0 déployé ou déjà à jour, 1 échec, 2 identifiants absents ou refusés ou LEEKWARS_ACCOUNTS invalide, 3 sources modifiées.
+//
+// `--dry-run` : se connecte, lit l'arborescence et le contenu des IA, affiche le plan, n'écrit RIEN (ni sur le site, garde-fou du
+// client, ni publications.json). ESSAIS SEULEMENT : `--proxy-session` (ou LEEKWARS_PROXY_SESSION=1) n'envoie aucun identifiant et
+// laisse le proxy d'une session Claude Code injecter celui du compte ; accepté uniquement avec `--dry-run`.
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { LeekWarsApi } from "./api.mjs"
+import { deployLocalAis, planDeployment } from "./deploy.mjs"
+import { buildPublication, DEFAULT_RETENTION, loadPublications, messageHasStrategySection, readGitState, recordPublication } from "./publications.mjs"
+import { isReleaseFile, publishRelease, releaseOf } from "./release.mjs"
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
+export const DEFAULTS = { sourceFolder: join(root, "src"), dataFolder: join(root, "LWGarden", "Data"), retention: DEFAULT_RETENTION }
+export const USAGE = "Usage: node scripts/deploy/push.mjs [--dry-run [--proxy-session]]"
+
+const errorName = (error) => error?.constructor?.name ?? "Error"
+
+/** (login, password) de LEEKWARS_LOGIN et LEEKWARS_PASSWORD, ou null s'il manque l'un des deux. */
+export function loginCredentials(environ) {
+	const login = String(environ.LEEKWARS_LOGIN ?? "").trim()
+	const password = String(environ.LEEKWARS_PASSWORD ?? "")
+	return login && password ? [login, password] : null
+}
+
+/** Comptes supplémentaires de LEEKWARS_ACCOUNTS ; erreur sans jamais citer le contenu du secret. */
+export function extraAccounts(environ, log = console.log) {
+	const raw = String(environ.LEEKWARS_ACCOUNTS ?? "").trim()
+	if (!raw) return []
+	const shape = 'expected [{"login": "...", "password": "..."}, ...]'
+	let entries
+	try {
+		entries = JSON.parse(raw)
+	} catch {
+		throw new Error(`LEEKWARS_ACCOUNTS is not valid JSON (${shape}); content not shown`)
+	}
+	if (!Array.isArray(entries)) throw new Error(`LEEKWARS_ACCOUNTS must be a JSON list (${shape})`)
+	const accounts = entries.map((entry, index) => {
+		const isEntry = entry !== null && typeof entry === "object" && !Array.isArray(entry)
+		const login = isEntry ? entry.login : undefined
+		const password = isEntry ? entry.password : undefined
+		if (!(typeof login === "string" && login.trim() && typeof password === "string" && password)) {
+			throw new Error(`LEEKWARS_ACCOUNTS entry ${index} needs a non-empty login and password (${shape})`)
+		}
+		return [login.trim(), password]
+	})
+	if (environ.GITHUB_ACTIONS === "true") for (const [, password] of accounts) log(`::add-mask::${password}`)
+	return accounts
+}
+
+/** Enregistre la publication si le compte a changé (portage de `Garden.record_publication`). */
+export function recordAccountPublication(options, account, summary, gitState) {
+	const { log, sourceFolder, dataFolder, retention, now } = options
+	if (!summary || !(summary.created || summary.updated || summary.deleted_files || summary.deleted_folders)) {
+		log(`Publication not recorded: nothing changed on ${account}.`)
+		return null
+	}
+	const state = gitState ?? readGitState(sourceFolder)
+	if (state.dirty) {
+		log("Warning: sources differ from the last commit (or git is unavailable); the recorded commit message may not describe this version.")
+	} else if (!messageHasStrategySection(state.message)) {
+		log("Warning: the commit message has no 'Stratégie:' line; fight analysis will lack the intent of this version.")
+	}
+	let record
+	try {
+		const changes = { created: summary.created, updated: summary.updated, deleted_files: summary.deleted_files, deleted_folders: summary.deleted_folders }
+		record = recordPublication(dataFolder, account, state, summary.source_hash, changes, { retention, ...(now === undefined ? {} : { now }) })
+	} catch (error) {
+		log(`Warning: publication could not be recorded: ${error.message}`)
+		return null
+	}
+	if (record) log(`Publication recorded: version ${record.number} (${record.id}, ${record.subject})`)
+	else log("Publication already recorded for this version.")
+	return record
+}
+
+/** Déploie sur un compte connecté puis enregistre la publication et DEPLOYED.ts. Retourne true si le déploiement a réussi. */
+async function pushAccount(api, login, options, { allowCreate, deleteRemoteOnly }) {
+	const { log } = options
+	let summary
+	try {
+		const confirmDelete = deleteRemoteOnly
+			? (files, folders) => {
+				for (const path of [...files, ...folders]) log(`Remote-only, moved to trash (LEEKWARS_DELETE_REMOTE_ONLY): ${path}`)
+				return true
+			}
+			: null
+		summary = await deployLocalAis(api, options.sourceFolder, { allowCreate, confirmDelete, log })
+	} catch (error) {
+		log(`PUSH failed: ${error.message}`)
+		return false
+	}
+	recordAccountPublication(options, login, summary)
+	await publishRelease(api, options.sourceFolder, { environ: options.environ, now: options.now, dataFolder: options.dataFolder, log })
+	return true
+}
+
+/** Plan d'un compte, sans écriture. */
+async function planAccount(api, login, options, { allowCreate, deleteRemoteOnly }) {
+	const { log } = options
+	let plan
+	try {
+		plan = await planDeployment(api, options.sourceFolder, { log })
+	} catch (error) {
+		log(`Essai : plan impossible sur ${login} : ${error.message}`)
+		return false
+	}
+	const list = (title, paths) => {
+		log(`  ${title} : ${paths.length}`)
+		for (const path of paths) log(`    ${path}`)
+	}
+	log(`\nEssai (aucune écriture) sur ${login} :`)
+	list("dossiers à créer", plan.foldersToCreate)
+	list("IA à créer", plan.create.map(({ path }) => path))
+	list("IA à mettre à jour", plan.update.map(({ path }) => path))
+	log(`  IA inchangées : ${plan.unchanged.length}`)
+	const kept = (plural) => `absent${plural} du dépôt, gardé${plural} (suppression non demandée ou impossible)`
+	list(`IA ${deleteRemoteOnly ? "à mettre à la corbeille" : kept("es")}`, plan.remoteOnlyFiles)
+	list(`dossiers ${deleteRemoteOnly ? "à mettre à la corbeille" : kept("s")}`, plan.remoteOnlyFolders)
+	if (plan.update.some(({ path }) => isReleaseFile(path))) {
+		log("  (DEPLOYED.ts : la valeur locale de src/DEPLOYED.ts est écrite, puis remplacée par le fichier de version, comme avec Garden.)")
+	}
+	if (!allowCreate && plan.missingForApiKey.length) {
+		log(`  ÉCHEC attendu : une clé API ne peut pas créer ${plan.missingForApiKey.length} IA ou dossier(s) ; rien ne serait déployé.`)
+		return false
+	}
+	const changed = plan.create.length + plan.update.length + (deleteRemoteOnly ? plan.remoteOnlyFiles.length + plan.remoteOnlyFolders.length : 0)
+	const state = readGitState(options.sourceFolder)
+	if (!changed) {
+		log(`  Publication : aucune (rien ne changerait sur ${login}).`)
+	} else {
+		const changes = { created: plan.create.length, updated: plan.update.length, deleted_files: 0, deleted_folders: 0 }
+		const record = buildPublication(loadPublications(options.dataFolder), login, state, plan.sourceHash, changes, options.now ?? Date.now() / 1000)
+		log(record ? `  Publication : version ${record.number} (${record.id}, ${record.subject})` : "  Publication : déjà enregistrée pour cette version.")
+	}
+	const release = releaseOf(options.sourceFolder, options.dataFolder, options.environ, options.now)
+	log(`  DEPLOYED.ts : ${/^export const DEPLOYED_VERSION = .*$/m.exec(release.content)?.[0]} (numéro connu après l'enregistrement de la publication)`)
+	return true
+}
+
+/**
+ * Déploiement complet. Retourne le code de sortie.
+ * @param {object} [options]
+ * @param {Record<string, string | undefined>} [options.environ]
+ * @param {boolean} [options.dryRun]
+ * @param {boolean} [options.proxySession]
+ * @param {(opts: object) => LeekWarsApi} [options.apiFactory] une session neuve par compte
+ */
+export async function pushUnattended({
+	environ = process.env, dryRun = false, proxySession = false, apiFactory = (opts) => new LeekWarsApi(opts),
+	sourceFolder = DEFAULTS.sourceFolder, dataFolder = DEFAULTS.dataFolder, retention = DEFAULTS.retention, now, log = console.log,
+} = {}) {
+	const options = { environ, sourceFolder: resolve(sourceFolder), dataFolder: resolve(dataFolder), retention, now, log }
+	const newApi = () => apiFactory({ readOnly: dryRun, log })
+	const run = dryRun ? planAccount : pushAccount
+	if (proxySession && !dryRun) {
+		log("Refused: the proxy session is reserved for read-only trials (--dry-run).")
+		return 2
+	}
+	const gitState = readGitState(options.sourceFolder)
+	if (gitState.dirty) {
+		const detail = gitState.dirty_files.join(", ") || "?"
+		if (!dryRun) {
+			log(`Unattended PUSH refused: sources differ from the last commit (or git is unavailable): ${detail}`)
+			return 3
+		}
+		log(`Essai : un vrai déploiement serait refusé (code 3), sources différentes du dernier commit : ${detail}`)
+	}
+	let extras
+	try {
+		extras = extraAccounts(environ, log)
+	} catch (error) {
+		log(`Unattended PUSH refused: ${error.message}`)
+		return 2
+	}
+
+	const credentials = loginCredentials(environ)
+	const apiKey = String(environ.LEEKWARS_API_KEY ?? "").trim()
+	const api = newApi()
+	let farmer = null
+	let mode = null
+	if (proxySession) {
+		mode = "proxy"
+	} else if (credentials) {
+		mode = "login"
+	} else if (apiKey) {
+		mode = "api_key"
+	}
+	if (mode === null) {
+		log("Unattended mode needs LEEKWARS_LOGIN and LEEKWARS_PASSWORD, or LEEKWARS_API_KEY.")
+	} else {
+		try {
+			const connected = mode === "proxy" ? await api.connectWithProxySession()
+				: mode === "login" ? await api.connect(...credentials) : await api.connectWithApiKey(apiKey)
+			if (connected) farmer = (await api.getFarmerSelf())?.farmer ?? null
+		} catch (error) {
+			log(`Connection error (${errorName(error)}).`)
+		}
+		if (!farmer) log("Cannot authenticate to the primary Leek Wars account.")
+	}
+
+	let code = 0
+	if (!farmer) {
+		code = 2
+		if (!extras.length) return code
+	} else {
+		log(`${dryRun ? "Essai (lecture seule)" : "Unattended PUSH"} of ${(gitState.commit ?? "unknown").slice(0, 12)} (${gitState.subject}) to ${farmer.login}${mode === "proxy" ? " via the session proxy (trial)" : ""}`)
+		const byLogin = mode !== "api_key"
+		const deleteRemoteOnly = byLogin && String(environ.LEEKWARS_DELETE_REMOTE_ONLY ?? "").trim().toLowerCase() === "true"
+		let ok
+		try {
+			ok = await run(api, farmer.login, options, { allowCreate: byLogin, deleteRemoteOnly })
+		} catch (error) {
+			log(`PUSH failed (${errorName(error)}): ${error.message}`)
+			ok = false
+		}
+		code = ok ? 0 : 1
+	}
+
+	const results = []
+	for (const [login, password] of extras) {
+		log(`\nExtra account ${login}`)
+		let ok = false
+		try {
+			const extraApi = newApi()
+			if (!(await extraApi.connect(login, password))) {
+				log(`${login}: login refused`)
+				results.push([login, false])
+				continue
+			}
+			const extraFarmer = (await extraApi.getFarmerSelf())?.farmer
+			if (!extraFarmer?.login) throw new Error("no farmer")
+			ok = await run(extraApi, extraFarmer.login, options, { allowCreate: true, deleteRemoteOnly: false })
+		} catch (error) {
+			log(`${login}: failed (${errorName(error)})`)
+			ok = false
+		}
+		results.push([login, Boolean(ok)])
+	}
+	if (results.length) {
+		log("\nExtra accounts recap:")
+		for (const [login, ok] of results) log(`  ${login}: ${ok ? "OK" : "FAILED"}`)
+	}
+	const failed = results.filter(([, ok]) => !ok).length
+	return code || (failed ? 1 : 0)
+}
+
+export function parseArguments(args, environ = process.env) {
+	const known = new Set(["--dry-run", "--proxy-session"])
+	if (args.some((arg) => !known.has(arg))) return null
+	const proxyEnv = ["1", "true"].includes(String(environ.LEEKWARS_PROXY_SESSION ?? "").trim().toLowerCase())
+	return { dryRun: args.includes("--dry-run"), proxySession: args.includes("--proxy-session") || proxyEnv }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const parsed = parseArguments(process.argv.slice(2))
+	if (!parsed) {
+		console.log(USAGE)
+		process.exitCode = 64
+	} else {
+		if (parsed.proxySession && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
+			console.log("Hint: set NODE_USE_ENV_PROXY=1 so that Node's fetch goes through HTTPS_PROXY.")
+		}
+		process.exitCode = await pushUnattended(parsed)
+	}
+}

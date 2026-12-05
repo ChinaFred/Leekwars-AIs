@@ -1,0 +1,1516 @@
+diff --git a/src/Classes/Plannification/BeamExit.ts b/src/Classes/Plannification/BeamExit.ts
+new file mode 100644
+index 0000000..18c5e01
+--- /dev/null
++++ b/src/Classes/Plannification/BeamExit.ts
+@@ -0,0 +1,170 @@
++// @version:5.8
++// file version: 2
++import { logSearchCut } from "../../Toolbox/Logger.js"
++import { type StateFacts, boundExposure, factsOf, shieldedExposure, stateDanger } from "./BeamFacts.js"
++import { type BeamEnv, type BeamNode, type SimState, TURN_WEIGHTS } from "./BeamTypes.js"
++import { BookCut } from "./BookBudget.js"
++
++/**
++ * Sorties de la case finale (fiche 151). Après le dernier tour simulé d'un enchaînement, rien ne jugeait d'où je repars : une case en coin,
++ * sans danger au dernier tour, se payait au tour d'après (relevé de la fiche, J9.2 : 234 PV subis dans les 3 tours adverses qui suivent un
++ * repli en coin, 69 en terrain ouvert). Mesure (J9 et J9.2, 1 467 tours de Kassbi ; sortie lue sur la carte réelle du tour suivant) : la
++ * perte de la meilleure case atteignable au tour suivant prédit les PV perdus aux 2e et 3e phases adverses mieux que la perte de la case
++ * finale (Spearman 0,47 contre 0,29) et les morts dans les 3 phases (aire 0,92 contre 0,80).
++ * Le terme : la perte attendue de la MEILLEURE SORTIE de la case finale du dernier tour simulé, celle de la case de ma zone (mes PM de
++ * l'état suivant, `BeamEnv.zone`) où elle est la plus basse, lue comme le danger d'un tour simulé (carte du tour réel, ennemis à leur case
++ * simulée de l'état suivant, morts retirés, mes boucliers encore actifs, fraction apprise de la case), au plus mes PV. Retranchée du score au
++ * poids `defense` de l'objectif (même unité que le terme de défense), au poids du tour qui suit le dernier (`TURN_WEIGHTS`, le dernier au-delà)
++ * × ma chance d'être encore en vie. Aucun seuil : une case ouverte a une sortie sans danger, son terme est nul.
++ */
++
++/** Sortie d'un enchaînement : case finale de son dernier tour, case de sa meilleure sortie, perte attendue de celle-ci (PV), terme retranché (points). */
++export interface ExitRead { readonly cell: Cell; readonly best: Cell; readonly loss: number; readonly term: number }
++
++/** Passe des sorties sur les enchaînements du dernier niveau (`exitPass`) : enchaînements lus, opérations mesurées, cause d'un saut (null : faite). */
++export interface ExitPass { readonly nodes: number; readonly ops: number; readonly skipped: string | null }
++
++/**
++ * Perte attendue (PV, sans plafond) sur `cell` au tour simulé `k` d'un danger `danger` de l'état de `facts` : sous mes boucliers (`facts`),
++ * à la fraction apprise de la case ; `removed` : ennemis retirés (morts de l'état, et cibles que le tour lu tue). 0 sans danger.
++ */
++export function lossOn(env: BeamEnv, facts: StateFacts, cell: Cell, k: number, danger: number, removed: readonly number[]): number {
++	if (!(danger > 0)) return 0
++	const absolute = facts.absolute
++	const relative = Math.min(100, facts.relative)
++	const exposed = absolute === 0 && relative === 0 ? danger
++		: shieldedExposure(env, cell, k, facts.enemies, danger, removed, absolute, relative) ?? boundExposure(danger, absolute, relative)
++	return exposed > 0 ? env.objective.expectedLoss(exposed, env.lossRateAt?.(cell, k, facts.enemies, removed)) : 0
++}
++
++/**
++ * Meilleure sortie de l'état `state` (case finale du tour simulé `k` − 1, ennemis après leur phase) : case de ma zone à mes PM du tour `k` où
++ * la perte attendue est la plus basse, et cette perte (PV, sans plafond). S'arrête à la première case sans perte (la case elle-même, lue
++ * avant la zone, est la première).
++ */
++export function bestExitOf(env: BeamEnv, state: SimState, k: number): { readonly best: Cell; readonly loss: number } {
++	const facts = factsOf(env, state)
++	// La case elle-même d'abord (la première de la zone) : sans perte, la zone n'est pas calculée.
++	const here = lossOn(env, facts, state.cell, k, stateDanger(env, facts, state.cell, k), facts.dead)
++	if (!(here > 0)) return { best: state.cell, loss: 0 }
++	let best = state.cell
++	let loss = here
++	for (const entry of env.zone(state, k, state.mp).cells) {
++		const cell = entry.cell
++		if (cell.id === state.cell.id) continue
++		const value = lossOn(env, facts, cell, k, stateDanger(env, facts, cell, k), facts.dead)
++		if (value < loss) {
++			loss = value
++			best = cell
++			if (!(value > 0)) break
++		}
++	}
++	return { best, loss: Number.isFinite(loss) ? loss : 0 }
++}
++
++/**
++ * Clé de mémo d'une sortie : tour, case, PM, boucliers, cases des ennemis vivants (un mort : -1). Null quand un ennemi vivant porte une entrave
++ * ou mon poison (sa part ou sa mort se lisent sur l'état) : pas de mémo.
++ */
++export function exitKey(state: SimState, k: number): string | null {
++	let key = `${k}:${state.cell.id}:${state.mp}:${state.debuff ?? 1}`
++	for (const shield of state.shields) key += `:${shield.absolute}/${shield.relative}`
++	key += "|"
++	for (const enemy of state.enemies) {
++		const alive = enemy.life > 0
++		if (alive && (enemy.shackled !== undefined || enemy.poisoned !== undefined)) return null
++		key += `${alive ? enemy.cell.id : -1},`
++	}
++	return key
++}
++
++/**
++ * Terme de sortie de `node` (points retranchés, ≥ 0) et sa lecture ; null si son dernier tour gagne le combat ou si aucun ennemi ne vit. Le tour
++ * qui suit le dernier de `steps` lit la zone et le danger au rang `steps.length`.
++ */
++function exitOf(env: BeamEnv, node: BeamNode, memo: Map<string, { readonly best: Cell; readonly loss: number }>): ExitRead | null {
++	const state = node.state
++	const last = node.steps[node.steps.length - 1]
++	if (last === undefined || last.outcome.won || !state.enemies.some((enemy) => enemy.life > 0)) return null
++	const k = node.steps.length
++	const key = exitKey(state, k)
++	let exit = key === null ? undefined : memo.get(key)
++	if (exit === undefined) {
++		exit = bestExitOf(env, state, k)
++		if (key !== null) memo.set(key, exit)
++	}
++	if (!(exit.loss > 0)) return { cell: state.cell, best: exit.best, loss: 0, term: 0 }
++	// Au plus mes PV (comme le terme de défense, fiche 131) ; duel : au facteur du risque, comme l'exposition d'une étape.
++	const duel = factsOf(env, state).duel
++	const loss = Math.min(exit.loss, state.life)
++	// Au prix d'un PV perdu (`sureLoss` : `defense` × PV), la fraction est déjà dans la perte attendue.
++	const points = env.objective.sureLoss(loss * (duel === null ? 1 : duel.riskScale))
++	const weight = TURN_WEIGHTS[Math.min(k, TURN_WEIGHTS.length - 1)] ?? 0
++	return { cell: state.cell, best: exit.best, loss: exit.loss, term: Math.max(0, weight * (state.alive ?? 1) * points) }
++}
++
++/**
++ * Passe des sorties (fiche 151) sur `nodes`, les enchaînements du dernier niveau gardé (tous ses enfants, avant la sélection) : chacun perd son
++ * terme de sortie (`exitOf`) et garde sa lecture (`BeamNode.exit`, que les copies du nœud gardent). Garde de budget, comme la garde par
++ * parent du faisceau : avant chaque nœud, le reste doit couvrir le nœud le plus cher déjà lu ; sinon, ou coupée par le budget (`BookCut`), la
++ * passe est sautée en entier (aucun nœud ne paie un terme que les autres n'ont pas), avec une COUPURE en clair et son coût mesuré. Faisceau
++ * coupé par le budget : `runBeam` ne l'appelle pas. Les nœuds de même état final partagent leur lecture (mémo de la passe).
++ */
++export function exitPass(env: BeamEnv, nodes: readonly BeamNode[]): { readonly nodes: readonly BeamNode[]; readonly pass: ExitPass } {
++	// Objectif sans prix du PV perdu (bulbe, `defense` 0) : tout terme serait nul, rien n'est lu.
++	if (!(env.objective.sureLoss(1) > 0)) return { nodes, pass: { nodes: 0, ops: 0, skipped: "no defense weight" } }
++	const start = env.budget.ops()
++	const memo = new Map<string, { readonly best: Cell; readonly loss: number }>()
++	const scored: BeamNode[] = []
++	let dearest = 0
++	let skipped: string | null = null
++	let cause = ""
++	try {
++		for (const node of nodes) {
++			if (scored.length > 0 && env.budget.remainingOps() < dearest) {
++				cause = "remaining ops < exit cost"
++				skipped = `remaining ops ${Math.round(env.budget.remainingOps())} < exit cost ${dearest}`
++				break
++			}
++			const before = env.budget.ops()
++			const read = exitOf(env, node, memo)
++			scored.push(read === null ? node : { ...node, score: node.score - read.term, exit: read })
++			dearest = Math.max(dearest, env.budget.ops() - before)
++		}
++	} catch (error) {
++		if (!(error instanceof BookCut)) throw error
++		cause = skipped = error.message
++	}
++	const ops = env.budget.ops() - start
++	if (skipped !== null) {
++		logSearchCut("sortie", cause, `${skipped} ; passe des sorties sautée après ${scored.length}/${nodes.length} enchaînements, ${ops} opérations`)
++		return { nodes, pass: { nodes: scored.length, ops, skipped } }
++	}
++	return { nodes: scored, pass: { nodes: scored.length, ops, skipped: null } }
++}
++
++/** ` exit -<terme>` d'un nœud du faisceau rendu (ligne `[Book] beam`) ; vide sans terme. */
++export function exitSuffix(node: BeamNode): string {
++	const read = node.exit
++	return read === undefined || read.term === 0 ? "" : ` exit -${read.term.toFixed(1)}`
++}
++
++/**
++ * Ligne `[Book] exit` (contexte PLANNING, une par recherche) : coût de la passe, puis, pour l'enchaînement retenu `best`, sa case finale, sa
++ * meilleure sortie et sa perte attendue (PV) et le terme retranché ; puis la case finale d'un autre enchaînement du faisceau dont la sortie
++ * perd le moins, si elle diffère et perd moins. Lit les lectures déjà faites : aucun calcul.
++ */
++export function exitLine(pass: ExitPass | undefined, best: BeamNode | null, beam: readonly BeamNode[]): string {
++	if (pass === undefined) return "[Book] exit: not read (turn 1 cut)"
++	const head = `[Book] exit: ${pass.nodes} chains, ${pass.ops} ops`
++	if (pass.skipped !== null) return `${head}, skipped: ${pass.skipped}`
++	const chosen = best?.exit
++	if (chosen === undefined) return `${head}; chosen: no exit read (fight won or no enemy)`
++	let other: ExitRead | null = null
++	for (const node of beam) {
++		const read = node.exit
++		if (read !== undefined && read.cell.id !== chosen.cell.id && read.loss < chosen.loss && (other === null || read.loss < other.loss)) other = read
++	}
++	return `${head}; chosen turn ${best!.steps.length} cell ${chosen.cell.id}: best exit ${chosen.best.id} loss ${chosen.loss.toFixed(1)} (-${chosen.term.toFixed(1)})` +
++		(other === null ? "" : `; unchosen cell ${other.cell.id}: best exit ${other.best.id} loss ${other.loss.toFixed(1)}`)
++}
+diff --git a/src/Classes/Plannification/BeamExpand.ts b/src/Classes/Plannification/BeamExpand.ts
+index 39b6e29..afee72d 100644
+--- a/src/Classes/Plannification/BeamExpand.ts
++++ b/src/Classes/Plannification/BeamExpand.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 17
++// file version: 18
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { BookCut } from "./BookBudget.js"
+ import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+@@ -694,6 +694,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 				}
+ 			}
+ 		}
++		// Regroupement et tri des candidats, dans le bloc : une coupure ici garde aussi les retenus lus (avant, le tour 1 élagué n'en gardait aucun).
++		budget.tick(candidates)
+ 	} catch (error) {
+ 		// Tour joué coupé : les candidats retenus de ce qui est lu sont construits et versés au puits (le tour 1 coupé choisit parmi eux) ;
+ 		// une coupure de plus pendant leur construction garde ceux déjà versés.
+@@ -706,7 +708,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 		meter.candidates += now - mark
+ 		mark = now
+ 	}
+-	budget.tick(candidates) // regroupement et tri des candidats
+ 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
+ 	if (env.trace !== undefined && k === 0 && freeing) env.trace.release = true
+ 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top
+diff --git a/src/Classes/Plannification/BeamNext.ts b/src/Classes/Plannification/BeamNext.ts
+index 44cf452..5c12925 100644
+--- a/src/Classes/Plannification/BeamNext.ts
++++ b/src/Classes/Plannification/BeamNext.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 15
++// file version: 16
+ import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
+ import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
+ import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
+@@ -82,7 +82,7 @@ function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readon
+  * pendant cette phase (fiche 143).
+  */
+ const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
+-function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
++export function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
+ 	let memo = moved.get(env)
+ 	if (memo === undefined) moved.set(env, memo = new Map())
+ 	const mp = Math.max(0, enemy.enemy.mp - less)
+diff --git a/src/Classes/Plannification/BeamRefine.ts b/src/Classes/Plannification/BeamRefine.ts
+index c049f1d..dc5bc25 100644
+--- a/src/Classes/Plannification/BeamRefine.ts
++++ b/src/Classes/Plannification/BeamRefine.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 7
++// file version: 8
+ import type { SummonOption } from "./BookSummon.js"
+ import type { Combo } from "./CombatBook.js"
+ import {
+@@ -11,6 +11,7 @@ import { phaseEnemiesOf } from "./BeamShackle.js"
+ import { supportSubsets } from "./BeamVariants.js"
+ import { type CellView, stepOf } from "./BeamStep.js"
+ import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
++import { RETREAT_EXITS, retreatByExit } from "./BeamRetreatExit.js"
+ 
+ /** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation (`refineGroups`). */
+ 
+@@ -29,11 +30,13 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
+  * Les voisines d'une case sont cherchées à sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
+  * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
+  * suite (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après
+- * le tir, ou null si aucune case de moindre danger que le tir lui-même.
++ * le tir, ou null si la case retenue est une case de tir à son coût d'approche (déjà candidate).
++ * Au tour joué (`played` : l'état et l'étape sur place du groupe ; fiche 155), les `RETREAT_EXITS` cases de moindre danger (puis de moindre
++ * coût) concourent aussi sur la perte de leur meilleure sortie au tour suivant (`retreatByExit`).
+  */
+ function bestRetreat(
+ 	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
+-	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
++	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }, played?: { readonly state: SimState; readonly plan: Plan }
+ ): { origin: number; finalCell: Cell; afterMp: number } | null {
+ 	const count = zone.cells.length
+ 	const neighbors = zone.neighbors ??= new Array(count)
+@@ -78,6 +81,9 @@ function bestRetreat(
+ 	let best = -1
+ 	let bestDanger = Infinity
+ 	const adjusted = spared.length > 0
++	// Fiche 155 : les cases de moindre danger, dans l'ordre de la règle du danger seul (la première est la sienne).
++	const top: number[] | null = played === undefined ? null : []
++	const topDangers: number[] = []
+ 	for (let index = 0; index < count; index++) {
+ 		if (distance[index] === Infinity) continue
+ 		let danger = dangers[index]!
+@@ -87,9 +93,19 @@ function bestRetreat(
+ 			danger = withFreed(env, facts, danger, cell, k, spared)
+ 		}
+ 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
++		if (top !== null) {
++			let at = top.length
++			while (at > 0 && (topDangers[at - 1]! > danger || (topDangers[at - 1] === danger && distance[top[at - 1]!]! > distance[index]!))) at--
++			if (at < RETREAT_EXITS) {
++				top.splice(at, 0, index)
++				topDangers.splice(at, 0, danger)
++				if (top.length > RETREAT_EXITS) { top.pop(); topDangers.pop() }
++			}
++		}
+ 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
+ 	}
+ 	if (best < 0) return null
++	if (top !== null) best = retreatByExit(env, played!.state, played!.plan, facts, zone, top, topDangers, spared)
+ 	const source = origin[best]!
+ 	if (distance[best] === costs[source]) return null // la case de tir elle-même : déjà candidate
+ 	return { origin: source, finalCell: zone.cells[best]!.cell, afterMp: distance[best]! - costs[source]! }
+@@ -273,7 +289,8 @@ export function refineGroups(
+ 		const reached = { reachedMp: 0 }
+ 		const mp = state.mp + group.pv.variant.mpGain
+ 		if (env.allowRetreat && stay.target !== null && mp > 0) {
+-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached)
++			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached,
++				k === 0 ? { state, plan: stay.plan } : undefined)
+ 			if (found !== null) {
+ 				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
+ 				const combo = group.combos[found.origin]!
+diff --git a/src/Classes/Plannification/BeamRetreatExit.ts b/src/Classes/Plannification/BeamRetreatExit.ts
+new file mode 100644
+index 0000000..bc36fa7
+--- /dev/null
++++ b/src/Classes/Plannification/BeamRetreatExit.ts
+@@ -0,0 +1,134 @@
++// @version:5.8
++// file version: 1
++import { logSearchCut } from "../../Toolbox/Logger.js"
++import type { StateFacts } from "./BeamFacts.js"
++import { type BeamEnv, type Plan, type SimEnemy, type SimState, TURN_WEIGHTS, type Zone } from "./BeamTypes.js"
++import { bestExitOf, exitKey, lossOn } from "./BeamExit.js"
++import { moveEnemy } from "./BeamNext.js"
++import { debuffAt, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
++
++/**
++ * Le repli regarde sa sortie (fiche 155). Au tour joué (niveau 1 du faisceau), chaque groupe d'actions reçoit UNE case de repli
++ * (`BeamRefine.bestRetreat`) : avant, celle de moindre danger puis de moindre coût, si bien qu'un coin sans danger mais sans issue battait une
++ * case aussi sûre et ouverte (55324908 T52 : coin 0, 12 sorties, contre 229, 50 sorties ; Kassbi mort au tour 55). Le coin choisi au tour 1
++ * dans son groupe, aucun terme des niveaux suivants (ni celui de la fiche 151) ne pouvait le changer.
++ * Ici, parmi les `RETREAT_EXITS` cases de moindre danger que le repli du groupe atteint, la retenue est celle de moindre perte attendue de la
++ * case PLUS `TURN_WEIGHTS[1]` / `TURN_WEIGHTS[0]` × la perte attendue de sa meilleure sortie au tour suivant (même unité : PV perdus en
++ * espérance, au même poids `defense` ; aucun seuil). Sortie lue comme celle de la fiche 151 (`bestExitOf`) : ma zone du tour suivant depuis la
++ * case (mes PM du tour suivant), carte du tour réel, ennemis à la case où ils avancent vers elle (`moveEnemy`, l'hypothèse de `nextState`, PM
++ * réduits par les entraves du groupe), ses cibles qu'il tue retirées, mes boucliers encore actifs. Seul le choix de la case change : l'étape
++ * de repli est notée comme avant (`stepOf`). Aux tours simulés suivants, la règle du danger seul reste.
++ */
++
++/**
++ * Cases de repli d'un groupe dont la sortie est lue : les `RETREAT_EXITS` de moindre danger (puis de moindre coût). Mesure (rejeu de la version 2
++ * et de J9.2, sortie lue pour toutes les cases atteintes, 12 273 groupes, médiane 25 cases) : la case retenue est parmi les 3, 4, 7 premières dans
++ * 91,0, 92,8, 95,1 % des groupes (v2). Coût modélisé sur J9.2 (`bench:ops`, 2 038 recherches) : lecture par recherche, médiane 143 000, 166 000,
++ * 199 000 opérations ; recherches coupées en plus 57, 84, 92. N = 4 : compromis, à revoir au banc de combat.
++ */
++export const RETREAT_EXITS = 4
++
++/** Lecture des sorties de repli d'une recherche : groupes lus, cases lues, opérations, groupes sautés par la garde, choix changés (avant > après). */
++interface RetreatReads { groups: number; cells: number; ops: number; dearest: number; skipped: number; changed: string[] }
++
++const reads = new WeakMap<BeamEnv, RetreatReads>()
++const memos = new WeakMap<BeamEnv, Map<string, { readonly best: Cell; readonly loss: number }>>()
++
++function readsOf(env: BeamEnv): RetreatReads {
++	let found = reads.get(env)
++	if (found === undefined) reads.set(env, found = { groups: 0, cells: 0, ops: 0, dearest: 0, skipped: 0, changed: [] })
++	return found
++}
++
++/**
++ * État du tour suivant vu de la case de repli `cell` (le tour du groupe joué depuis `state`, `plan` : son étape sur place) : ennemis avancés vers
++ * `cell` à leurs PM moins ceux de ses entraves (`phaseEnemiesOf`), entraves qui durent encore, cibles tuées (`spared`) mortes ; mes PM du tour
++ * suivant (base et bonus de PM qui durent, ceux du groupe compris) ; mes boucliers qui durent ; réduction d'effets ennemie de la phase suivante.
++ */
++function nextFrom(env: BeamEnv, state: SimState, plan: Plan, cell: Cell, spared: readonly number[]): SimState {
++	const during = phaseEnemiesOf(env, plan) ?? state.enemies
++	const enemies = state.enemies.map((enemy, i): SimEnemy => {
++		if (!(enemy.life > 0) || spared.includes(enemy.enemy.id)) return { enemy: enemy.enemy, life: 0, cell: enemy.cell }
++		const marks = during[i]!.shackled
++		const at = moveEnemy(env, enemy, cell, marks === undefined ? 0 : weakeningOf(marks).mp)
++		const shackled = shackledAfter(marks)
++		return shackled === undefined ? { enemy: enemy.enemy, life: enemy.life, cell: at } : { enemy: enemy.enemy, life: enemy.life, cell: at, shackled }
++	})
++	let mp = env.catalog.base.mp
++	for (const buff of [...state.buffs, ...plan.variant.buffs]) if (buff.stat === "mp" && buff.turns > 1) mp += buff.value
++	const shields = state.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
++	const debuff = debuffAt(env.debuffers, enemies, 1)
++	return {
++		cell, life: state.life, tp: state.tp, mp: Math.max(0, mp), cooldowns: state.cooldowns, buffs: state.buffs, shields, enemies, held: state.held,
++		bulbs: state.bulbs, ...(debuff === undefined ? {} : { debuff })
++	}
++}
++
++/**
++ * Case de repli d'un groupe au tour joué (fiche 155). `candidates` : indices de zone des cases que le repli atteint, au plus `RETREAT_EXITS`,
++ * dans l'ordre de la règle du danger seul (moindre danger, puis moindre coût) ; `dangers` : leur danger (même ordre, cibles tuées retirées).
++ * Rend l'indice de la case de moindre perte attendue + `TURN_WEIGHTS[1]` / `TURN_WEIGHTS[0]` × perte de sa meilleure sortie ; à égalité, la
++ * première. Rend `candidates[0]` sans prix du PV perdu (bulbe : `defense` 0), avec une seule case, ou quand le reste des opérations ne couvre
++ * pas la lecture la plus chère d'un groupe déjà lu (garde de budget : groupe sauté, ligne rouge `COUPURE [repli]` à la première fois).
++ */
++export function retreatByExit(
++	env: BeamEnv, state: SimState, plan: Plan, facts: StateFacts, zone: Zone, candidates: readonly number[], dangers: readonly number[],
++	spared: readonly number[]
++): number {
++	const first = candidates[0]!
++	if (candidates.length < 2 || !(env.objective.sureLoss(1) > 0)) return first
++	const read = readsOf(env)
++	if (env.budget.remainingOps() < read.dearest) {
++		if (read.skipped++ === 0) {
++			logSearchCut("repli", "remaining ops < retreat exit cost", `reste ${Math.round(env.budget.remainingOps())} < lecture ${read.dearest} ; ` +
++				`case de repli de moindre danger gardée pour ce groupe et les suivants faute d'opérations`)
++		}
++		return first
++	}
++	const before = env.budget.ops()
++	let memo = memos.get(env)
++	if (memo === undefined) memos.set(env, memo = new Map())
++	const removed = spared.length === 0 ? facts.dead : [...facts.dead, ...spared]
++	const later = (TURN_WEIGHTS[1] ?? 0) / (TURN_WEIGHTS[0] ?? 1)
++	// Perte de chaque case d'abord (sans sortie) : une sortie ne se lit que si la case seule peut encore battre la meilleure valeur (une perte
++	// de sortie est ≥ 0). Lues par perte de case croissante ; à valeur égale, la première dans l'ordre du danger seul l'emporte.
++	const own = candidates.map((index, i) => lossOn(env, facts, zone.cells[index]!.cell, 0, dangers[i]!, removed))
++	const order = own.map((_, i) => i).sort((a, b) => own[a]! - own[b]! || a - b)
++	let bestAt = 0
++	let bestValue = Number.POSITIVE_INFINITY
++	for (const i of order) {
++		if (own[i]! > bestValue || (own[i] === bestValue && i > bestAt)) continue
++		const cell = zone.cells[candidates[i]!]!.cell
++		const next = nextFrom(env, state, plan, cell, spared)
++		const key = exitKey(next, 1)
++		let exit = key === null ? undefined : memo.get(key)
++		if (exit === undefined) {
++			exit = bestExitOf(env, next, 1)
++			if (key !== null) memo.set(key, exit)
++			read.cells++
++		}
++		const value = own[i]! + later * exit.loss
++		if (value < bestValue || (value === bestValue && i < bestAt)) { bestAt = i; bestValue = value }
++	}
++	const best = candidates[bestAt]!
++	const ops = env.budget.ops() - before
++	read.groups++
++	read.ops += ops
++	read.dearest = Math.max(read.dearest, ops)
++	if (best !== first) {
++		const change = `${zone.cells[first]!.cell.id}>${zone.cells[best]!.cell.id}`
++		if (!read.changed.includes(change)) read.changed.push(change)
++	}
++	return best
++}
++
++/**
++ * Ligne `[Book] retreat exit` (contexte PLANNING, une par recherche ; null si aucun groupe n'a lu ses sorties ni n'a été sauté) : groupes lus,
++ * sorties lues (hors mémo), opérations, groupes sautés par la garde, et les cases de repli changées (`<moindre danger>><retenue>`).
++ */
++export function retreatExitLine(env: BeamEnv): string | null {
++	const read = reads.get(env)
++	if (read === undefined || (read.groups === 0 && read.skipped === 0)) return null
++	return `[Book] retreat exit: ${read.groups} groups, ${read.cells} exits read, ${read.ops} ops` +
++		(read.skipped > 0 ? `, skipped ${read.skipped} groups` : "") + (read.changed.length > 0 ? `; changed ${read.changed.join(" ")}` : "; changed none")
++}
+diff --git a/src/Classes/Plannification/BeamTypes.ts b/src/Classes/Plannification/BeamTypes.ts
+index 6ca3d28..3f103dd 100644
+--- a/src/Classes/Plannification/BeamTypes.ts
++++ b/src/Classes/Plannification/BeamTypes.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 22
++// file version: 23
+ import type { GuardFacts } from "./AllyGuard.js"
+ import type { CareBase } from "../Context/ItemCare.js"
+ import type { EnemyHeal } from "../Context/HealModel.js"
+@@ -18,6 +18,7 @@ import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
+ import type { ZoneSum } from "./BookZoneSum.js"
+ import type { ShotHit } from "../Context/ShotPlan.js"
+ import type { ReleaseCast, ReleaseFacts, Released } from "./BeamRelease.js"
++import type { ExitPass, ExitRead } from "./BeamExit.js"
+ 
+ /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
+ 
+@@ -655,6 +656,8 @@ export interface BeamNode {
+ 	 * tours suivants simulés (`summonCredit`, fiche 124), comprise dans `score`. Absent : aucun.
+ 	 */
+ 	readonly summoned?: SummonCredit
++	/** Sortie de la case finale du dernier tour (fiche 151, `exitPass`), son terme retranché de `score` ; absente : passe non faite ou sautée. */
++	readonly exit?: ExitRead
+ 	/**
+ 	 * Crédit de la prochaine invocation au-delà du dernier tour de `steps` (`nextSummonCredit`, fiche 124), compris dans `score` : l'enfant le
+ 	 * remplace par le sien (`childOf`). Absent : 0.
+@@ -681,6 +684,8 @@ export interface BeamResult {
+ 	readonly levels: ReadonlyArray<BeamLevel>
+ 	/** Éclaireur du tour 1 (fiche 115, `scoutOf`) et ce qu'il devient, pour le journal `[Book] scout` (fiche 149) ; absent : aucun éclaireur. */
+ 	readonly scout?: ScoutTrace
++	/** Passe des sorties sur le dernier niveau (fiche 151, `BeamExit.ts`) ; absente : tour 1 coupé, aucun niveau. */
++	readonly exit?: ExitPass
+ }
+ 
+ /** Éclaireur (fiche 149) : son étape du tour 1, son étape du tour 2 qui inflige le plus (null : aucune lue), niveau qui l'écarte (null : gardé). */
+diff --git a/src/Classes/Plannification/BookBeam.ts b/src/Classes/Plannification/BookBeam.ts
+index 4011b6b..f7f7dc3 100644
+--- a/src/Classes/Plannification/BookBeam.ts
++++ b/src/Classes/Plannification/BookBeam.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 105
++// file version: 106
+ import { logSearchCut } from "../../Toolbox/Logger.js"
+ import { BookCut } from "./BookBudget.js"
+ import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
+@@ -15,6 +15,7 @@ import { releaseGroupOf } from "./BeamRelease.js"
+ import { expandTurn } from "./BeamExpand.js"
+ import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
+ import { keptFor, keptScore } from "./BeamKeep.js"
++import { type ExitPass, exitPass } from "./BeamExit.js"
+ 
+ /**
+  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
+@@ -192,6 +193,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth
+ 	let later: readonly number[] | null = null
+ 	let reached = 0
+ 	let scout: BeamNode | null = null
++	// Enfants du dernier niveau gardé, d'où `beam` est choisi (fiche 151 : la passe des sorties les relit tous) ; null : tour 1 coupé (états non suivis).
++	let last: BeamNode[] | null = null
++	// Places de ce niveau (fiche 152 : `width` + 1 au tour 1 qui lit une réduction d'effets), reprises quand la passe des sorties le choisit de nouveau.
++	let lastPlaces = width
+ 	// Journal de l'éclaireur (fiche 149) : son étape du tour 2 qui inflige le plus, et le premier niveau dont le faisceau ne garde aucun de ses nœuds.
+ 	let scoutShot: TurnStep | null = null
+ 	let scoutDropped: number | null = null
+@@ -292,8 +297,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth
+ 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
+ 				}
+ 			}
+-			if (next.length > 0 && k === 0) { beam = selectNodes(next, places); reached = 1 }
+-			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1; scoutKept(k) }
++			if (next.length > 0 && k === 0) { beam = selectNodes(next, places); reached = 1; last = null }
++			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1; scoutKept(k); last = next; lastPlaces = width }
+ 			break
+ 		}
+ 		levels.push(levelOf(complete, startOps, startMeter, false))
+@@ -302,12 +307,25 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth
+ 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
+ 		if (next.length === 0 || (stopped && complete < 2)) break
+ 		beam = selectNodes(next, places)
++		last = next
++		lastPlaces = places
+ 		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2, 7 avec une réduction d'effets) ; les niveaux suivants gardent `width` nœuds.
+ 		if (k === 0 && scout !== null) beam.push(scout)
+ 		if (k > 0) scoutKept(k)
+ 		reached = k + 1
+ 		nodeOps = (env.budget.ops() - startOps) / complete
+ 	}
++	// Fiche 151 : la meilleure sortie de la case finale du dernier tour simulé compte, sur tous les enfants du dernier niveau gardé (`exitPass`,
++	// garde de budget comprise) ; ils sont choisis de nouveau. Rien après un tour 1 coupé (ses étapes n'ont pas d'état suivant). Faisceau coupé
++	// par le budget : la passe n'est pas tentée (plus rien ne la paierait ; la coupure du livre est déjà journalisée). Niveau refusé ou
++	// arrêté par la garde par parent : elle est tentée, sa propre garde la saute si le reste ne couvre pas ses lectures.
++	let exit: ExitPass | undefined
++	if (reached > 0 && last !== null && cut !== null) exit = { nodes: 0, ops: 0, skipped: `search cut: ${cut}` }
++	else if (reached > 0 && last !== null) {
++		const read = exitPass(env, last)
++		exit = read.pass
++		if (read.pass.skipped === null) { beam = selectNodes([...read.nodes], lastPlaces); if (reached > 1) scoutKept(reached - 1) }
++	}
+ 	// Niveau 2 non ouvert, arrêté ou jeté : l'éclaireur n'a pas de tour 2 qui le juge, il quitte le faisceau rendu (au plus `width` plans).
+ 	if (reached === 1 && scout !== null) { beam = beam.filter((node) => node !== scout); scoutDropped ??= 2 }
+ 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
+@@ -315,7 +333,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth
+ 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
+ 	if (reached === 1 && !shootable) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
+ 	return {
+-		best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels,
++		best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels, ...(exit === undefined ? {} : { exit }),
+ 		...(scout === null ? {} : { scout: { step: scout.steps[0]!, shot: scoutShot, dropped: scoutDropped } })
+ 	}
+ }
+diff --git a/src/Classes/Plannification/BookPlanner.ts b/src/Classes/Plannification/BookPlanner.ts
+index c7405df..ce888ac 100644
+--- a/src/Classes/Plannification/BookPlanner.ts
++++ b/src/Classes/Plannification/BookPlanner.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 100
++// file version: 102
+ import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
+ import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+ import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
+@@ -14,6 +14,8 @@ import {
+ import { bestReadyBoost } from "./BeamVariants.js"
+ import { ALLY_HEAL_CHANCE, allyHealersOf } from "./BeamAllyHeal.js"
+ import { runBeam } from "./BookBeam.js"
++import { exitLine, exitSuffix } from "./BeamExit.js"
++import { retreatExitLine } from "./BeamRetreatExit.js"
+ import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+ import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
+ import { type FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
+@@ -676,8 +678,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		const bulb = node.summoned !== undefined && node.summoned.planned.length > 0
+ 			? ` bulb now ${node.summoned.value.total.toFixed(1)} (boost ${node.summoned.value.boost.toFixed(1)})` : ""
+ 		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
+-			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
+-	}
++			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}` +
++			exitSuffix(node), LOG_CONTEXT.PLANNING)
++	}
++	// Sortie de la case finale du dernier tour simulé (fiche 151) : coût de la passe, retenue et meilleure non retenue.
++	if (result.depth > 0) log(() => exitLine(result.exit, result.best, result.beam), LOG_CONTEXT.PLANNING)
++	// Sorties lues par le repli des groupes du tour joué (fiche 155) : coût, cases changées.
++	const retreat = retreatExitLine(env)
++	if (retreat !== null) log(retreat, LOG_CONTEXT.PLANNING)
+ 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
+ 	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
+ 	const walked = walkLine(env, root)
+diff --git a/src/Team/ChiefExit.ts b/src/Team/ChiefExit.ts
+new file mode 100644
+index 0000000..2e4203f
+--- /dev/null
++++ b/src/Team/ChiefExit.ts
+@@ -0,0 +1,102 @@
++// @version:5.8
++// file version: 1
++import { type ReachableCell, MOVE_NEIGHBOR_OFFSETS, cellKey, computeReachableCells } from "../Classes/Context/ReachableCells.js"
++import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
++import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
++import type { BookObjective } from "../Classes/Plannification/BookObjective.js"
++
++/**
++ * La sortie qu'un bulbe ferme à son chef (fiche 155). Au tour réel d'un bulbe, sa case finale reste occupée pendant la phase adverse et au
++ * prochain tour de son invocateur : elle peut lui fermer sa seule case sûre (55324909 T8 : le bulbe lance le casque de 395, Kassbi n'atteint
++ * plus qu'une case aux tours 9 et 10, mort au tour 11). Le bulbe paie cette sortie à sa case finale, comme l'écart à ses amis (fiche 308,
++ * `BeamEnv.collateral`, tour joué seulement).
++ * Perte du chef : la perte attendue de la meilleure case de sa zone à son prochain tour (ses PM, à sa case ; le bulbe ignoré : il bouge ; les
++ * autres entités à leur case), lue sur la carte de son tour (`enemyMemory.getThreatMap()` : case connue la plus proche hors de sa carte,
++ * `mapGuardDanger`), à la fraction apprise des ennemis (`rateOf`), sous ses boucliers, au plus ses PV. Prix d'une case `b` : la hausse de cette
++ * perte quand `b` est bloquée, au prix d'un PV d'un poireau allié pour l'objectif du bulbe (`allyHeal`, celui de `BookEntities.friendsOf`).
++ * Aucun seuil. Un parcours de sa zone en tout (`computeReachableCells`), puis un parcours en mémoire par case finale distincte, mémoïsé.
++ */
++export interface ChiefExit {
++	readonly chief: Entity
++	/** Points retranchés au score du bulbe qui finit sur `cell` (≥ 0). */
++	cost(cell: Cell): number
++	/** Ligne `[Bulb] exit` du journal pour la case finale `cell`. */
++	line(cell: Cell): string
++}
++
++/** Sortie du chef `chief` vue par le bulbe `me` ; null sans carte du chef, chef mort ou sans prix du PV d'un allié. */
++export function chiefExitOf(
++	me: Entity, chief: Entity | null | undefined, threat: ThreatMap | null, objective: BookObjective, rateOf: (enemyId: number) => number
++): ChiefExit | null {
++	if (chief === null || chief === undefined || !(chief.life > 0) || threat === null) return null
++	const price = objective.score({ damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0, allyHeal: 1 })
++	if (!(price > 0)) return null
++	const absolute = chief.absoluteShield || 0
++	const relative = Math.min(100, chief.relativeShield || 0)
++	const losses = new Map<number, number>()
++	const lossAt = (cell: Cell): number => {
++		let loss = losses.get(cell.id)
++		if (loss === undefined) {
++			const danger = mapGuardDanger(threat, cell, rateOf)
++			loss = danger === null || !(danger.danger > 0) ? 0 : Math.min(chief.life, objective.expectedLoss(danger.exposure(absolute, relative), danger.rate))
++			losses.set(cell.id, loss)
++		}
++		return loss
++	}
++	const zone = computeReachableCells(chief, chief.mp, Fight.turn + 1, { ignoreEntityId: me.id })
++	const byKey = new Map<number, ReachableCell>()
++	let best = Number.POSITIVE_INFINITY
++	let bestCell = chief.cell
++	for (const entry of zone.entries()) {
++		byKey.set(cellKey(entry.x, entry.y), entry)
++		const loss = lossAt(entry.cell)
++		if (loss < best) { best = loss; bestCell = entry.cell }
++	}
++	if (!Number.isFinite(best)) return null
++	// Meilleure perte de sa zone quand `blocked` est occupée : parcours en largeur dans sa zone sans elle ; arrêt à la première case qui vaut
++	// la meilleure perte libre (rien de fermé).
++	const blockedMemo = new Map<number, { readonly loss: number; readonly cell: Cell }>()
++	const blockedBest = (blocked: Cell): { readonly loss: number; readonly cell: Cell } => {
++		let found = blockedMemo.get(blocked.id)
++		if (found !== undefined) return found
++		found = { loss: best, cell: bestCell }
++		if (byKey.has(cellKey(blocked.x, blocked.y)) && blocked.id !== chief.cell.id) {
++			const start = byKey.get(cellKey(chief.cell.x, chief.cell.y))
++			let loss = Number.POSITIVE_INFINITY
++			let cell = chief.cell
++			if (start !== undefined) {
++				const seen = new Set<number>([cellKey(start.x, start.y)])
++				const queue: Array<{ readonly entry: ReachableCell; readonly cost: number }> = [{ entry: start, cost: 0 }]
++				for (let head = 0; head < queue.length; head++) {
++					const { entry, cost } = queue[head]!
++					const value = lossAt(entry.cell)
++					if (value < loss) { loss = value; cell = entry.cell; if (!(value > best)) break }
++					if (cost >= zone.mp) continue
++					for (const [dx, dy] of MOVE_NEIGHBOR_OFFSETS) {
++						const key = cellKey(entry.x + dx, entry.y + dy)
++						const next = byKey.get(key)
++						if (next === undefined || seen.has(key) || next.cell.id === blocked.id) continue
++						seen.add(key)
++						queue.push({ entry: next, cost: cost + 1 })
++					}
++				}
++			}
++			found = { loss: Number.isFinite(loss) ? loss : best, cell }
++		}
++		blockedMemo.set(blocked.id, found)
++		return found
++	}
++	return {
++		chief,
++		cost(cell) {
++			const closed = blockedBest(cell).loss - best
++			return closed > 0 ? price * closed : 0
++		},
++		line(cell) {
++			const closed = blockedBest(cell)
++			const head = `[Bulb] exit: chief #${chief.id} best exit ${bestCell.id} loss ${best.toFixed(1)}; final cell ${cell.id}`
++			return closed.loss > best ? `${head} closes it: best exit ${closed.cell.id} loss ${closed.loss.toFixed(1)} (-${(price * (closed.loss - best)).toFixed(1)})`
++				: `${head} keeps it`
++		}
++	}
++}
+diff --git a/src/Toolbox/Logger.ts b/src/Toolbox/Logger.ts
+index d60912a..6bef4c9 100644
+--- a/src/Toolbox/Logger.ts
++++ b/src/Toolbox/Logger.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 12
++// file version: 14
+ //
+ // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
+ // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
+@@ -334,6 +334,8 @@ const CUT_REASONS: readonly (readonly [RegExp, string])[] = [
+ 	[/global cap/, "plafond d'opérations du tour atteint"],
+ 	[/book fraction/, "part d'opérations du livre épuisée"],
+ 	[/remaining ops < node cost/, "plus assez d'opérations pour ouvrir le niveau suivant"],
++	[/remaining ops < exit cost/, "plus assez d'opérations pour lire la sortie des cases finales (fiche 151)"],
++	[/remaining ops < retreat exit cost/, "plus assez d'opérations pour lire la sortie des cases de repli (fiche 155)"],
+ 	[/beam nodes bound/, "niveau développé en partie faute d'opérations"],
+ 	[/operations ceiling|allowance/, "plafond d'opérations de cette recherche atteint"],
+ 	[/work limit/, "borne de travail atteinte"],
+diff --git a/tests/beam-exit.test.mjs b/tests/beam-exit.test.mjs
+new file mode 100644
+index 0000000..f194010
+--- /dev/null
++++ b/tests/beam-exit.test.mjs
+@@ -0,0 +1,134 @@
++import assert from "node:assert/strict"
++import test from "node:test"
++
++// Fiche 151 : la meilleure sortie de la case finale compte au dernier tour simulé (`BeamExit.ts`). Mondes ouverts sans mur, ligne de vue
++// partout ; l'ennemi a une arme de 100 à 1-6 cases (carte du tour réel par `buildThreatMap`, capacité par distance aux tours simulés).
++globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
++globalThis.Chest ??= class Chest {}
++const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
++const { exitPass } = await import("../dist/Classes/Plannification/BeamExit.js")
++const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
++const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
++const { buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
++const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
++const { initLeekLogging, getLogConfig, LogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
++const { captureLines } = await import("./helpers/turn-world.mjs")
++
++const quiet = new LogConfig(); quiet.setAll(false); initLeekLogging(quiet)
++
++const feature = (type, min, max) => ({ type, minValue: min, maxValue: max, turns: 0, targets: 31, modifiers: 0 })
++const gun = () => ({ id: 1, name: "gun", cost: 4, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 3, area: 1, features: [feature(1, 20, 20)] })
++const blaster = () => ({ id: 60, name: "blaster", cost: 10, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 100, 100)] })
++
++/** Grille `width` x `height` ; moi en `me` (10 PT, `mp` PM, pistolet de 20) ; un ennemi en `enemy` à `emp` PM, 1 000 PV. */
++function world({ me: at, mp, enemy: from, emp, width = 25, height = 11, life = 300 }) {
++	delete globalThis.System
++	resetBookCache()
++	const cells = new Map()
++	for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, empty: true, obstacle: false, entity: null })
++	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
++	const weapon = gun()
++	const me = { id: 1, name: "me", level: 25, life, maxLife: 300, mp, tp: 10, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
++		absoluteShield: 0, relativeShield: 0, weapon, weapons: [weapon], chips: [], effects: [], launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
++		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
++	me.cell.entity = me
++	const enemy = { id: 2, name: "enemy", life: 1000, maxLife: 1000, mp: emp, tp: 10, weapon: { maxRange: 6 }, weapons: [], chips: [],
++		absoluteShield: 0, relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get(`${from[0]},${from[1]}`) }
++	enemy.cell.entity = enemy
++	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => [enemy], getNearestEnemy: () => enemy, getEnemies: () => [enemy], getAllies: () => [me] }
++	const reachable = computeReachableCells(me, mp, 1)
++	const threat = buildThreatMap(me, reachable, [{ id: enemy.id, name: enemy.name, strength: 0, tp: 10, weapon: blaster(), otherWeapons: [], chips: [], boosts: [],
++		reachable: computeReachableCells(enemy, emp, 1, { ignoreEntityId: me.id }) }], 1)
++	return { me, enemy, cells, context: { reachable, threat }, profile: new LeekProfile() }
++}
++const at = (cell) => `${cell.x},${cell.y}`
++const finals = (node) => node.steps.map((step) => at(step.finalCell))
++
++test("exit (fiche 151): a chain ending in the corner loses to a chain of the same score ending in the open", () => {
++	// Moi en (0,1), 3 PM ; ennemi en (9,2), 2 PM : aucun tir possible en deux tours. Avant : quatre enchaînements à égalité (-0,25), dont trois
++	// finissent au coin (0,0) au tour 2, et le premier l'emporte (1,1 puis 0,0). Au tour d'après, l'ennemi suivi (7,2) couvre tout ce que
++	// mes 3 PM atteignent depuis le coin : sa sortie perd 50 PV. Depuis (0,4), la case (0,6) est hors de portée : sortie sans perte.
++	const w = world({ me: [0, 1], mp: 3, enemy: [9, 2], emp: 2, width: 12, height: 11, life: 196 })
++	const { result } = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true })
++	assert.equal(result.depth, 2)
++	assert.notEqual(at(result.best.steps[1].finalCell), "0,0", "la chaîne retenue ne finit pas au coin")
++	assert.equal(result.best.exit.loss, 0, "sa meilleure sortie est sans perte")
++	assert.equal(result.best.exit.term, 0)
++	// Avant : trois des cinq chaînes du faisceau finissaient au coin.
++	assert.deepEqual(result.beam.filter((node) => at(node.steps[1].finalCell) === "0,0").map(finals), [], "aucune chaîne du faisceau ne finit au coin")
++})
++
++test("exit (fiche 151): an approach that leaves no exit pays it; one step less keeps an open exit", () => {
++	// Moi en (0,2), 3 PM ; ennemi en (8,8), 4 PM : aucun tir. Avant : le plus près possible (3,2), à 11 cases (progrès 3,75). L'ennemi suivi
++	// s'avance de 4 : à 7 cases, il touche jusqu'à 4 + 6 = 10, mes 3 PM n'en sortent pas (perte 50). En (2,2), à 12 cases : sortie à 11.
++	const w = world({ me: [0, 2], mp: 3, enemy: [8, 8], emp: 4, width: 14, height: 9, life: 296 })
++	const { result } = planBeam(w.me, w.context, w.profile, { depth: 1 })
++	assert.equal(result.depth, 1)
++	assert.deepEqual(finals(result.best), ["2,2"])
++	assert.equal(result.best.exit.term, 0)
++	const near = result.beam.filter((node) => w.enemy.cell.x - node.steps[0].finalCell.x + w.enemy.cell.y - node.steps[0].finalCell.y === 11)
++	assert.ok(near.length > 0, "les cases à 11 de l'ennemi restent dans le faisceau")
++	for (const node of near) assert.ok(node.exit.loss > 0 && node.exit.term > 0, `${finals(node)} : sortie fermée`)
++})
++
++test("exit (fiche 151), guard: in open ground every exit is free, the decision and its score do not move", () => {
++	// Moi en (2,5), 3 PM ; ennemi en (18,5), 2 PM ; trois tours simulés. Avant la fiche : 5,5 | 7,5 | 5,5, total 4,25 (journal du build 668540d).
++	const w = world({ me: [2, 5], mp: 3, enemy: [18, 5], emp: 2 })
++	const { result } = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true })
++	assert.equal(result.depth, 3)
++	assert.deepEqual(finals(result.best), ["5,5", "7,5", "5,5"])
++	assert.equal(result.best.score.toFixed(2), "4.25")
++	assert.equal(result.exit.skipped, null)
++	assert.equal(result.best.exit.term, 0)
++})
++
++test("exit (fiche 151), bulb profile (defense 0): no exit is read, the approach keeps its last step", async () => {
++	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
++	// Même monde que l'approche ci-dessus : sans prix du PV perdu, le terme serait nul partout ; la passe ne lit rien.
++	const w = world({ me: [0, 2], mp: 3, enemy: [8, 8], emp: 4, width: 14, height: 9, life: 296 })
++	const { result } = planBeam(w.me, w.context, new LeekProfile(BULB_WEIGHTS), { depth: 1 })
++	assert.deepEqual(result.exit, { nodes: 0, ops: 0, skipped: "no defense weight" })
++	assert.ok(result.beam.every((node) => node.exit === undefined))
++})
++
++test("exit (fiche 151), journal: one [Book] exit line with the chosen final cell, its best exit, and the term on the beam lines", () => {
++	const previous = getLogConfig()
++	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
++	const oldDebug = globalThis.Debug
++	try {
++		initLeekLogging(planning)
++		const w = world({ me: [0, 2], mp: 3, enemy: [8, 8], emp: 4, width: 14, height: 9, life: 296 })
++		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, { depth: 1 }))
++		const exit = lines.filter((line) => line.startsWith("[Book] exit:"))
++		assert.equal(exit.length, 1, lines.join("\n"))
++		const chosen = w.cells.get("2,2").id
++		assert.match(exit[0], new RegExp(`^\\[Book\\] exit: \\d+ chains, \\d+ ops; chosen turn 1 cell ${chosen}: best exit \\d+ loss 0\\.0 \\(-0\\.0\\)$`))
++		assert.ok(lines.some((line) => line.startsWith("[Book] beam ") && / exit -\d+\.\d$/.test(line)), "un enchaînement du faisceau porte son terme")
++	} finally {
++		globalThis.Debug = oldDebug
++		initLeekLogging(previous)
++	}
++})
++
++test("exit (fiche 151), budget guard: too few operations left skip the whole pass, nodes untouched, COUPURE in clear", () => {
++	const previous = getLogConfig()
++	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
++	const oldDebug = globalThis.Debug
++	try {
++		initLeekLogging(errors)
++		let ops = 0
++		// Chaque lecture d'ops avance de 10 : le premier nœud coûte 10, il ne reste que 5.
++		const env = { objective: { sureLoss: (hp) => hp }, budget: { ops: () => (ops += 10), remainingOps: () => 5 } }
++		const won = { outcome: { won: true } }
++		const nodes = [{ state: {}, steps: [won], score: 3 }, { state: {}, steps: [won], score: 2 }]
++		let read
++		const lines = captureLines(() => { read = exitPass(env, nodes) })
++		assert.equal(read.nodes, nodes, "les nœuds rendus sont ceux reçus")
++		assert.equal(read.pass.nodes, 1)
++		assert.match(read.pass.skipped, /^remaining ops 5 < exit cost 10$/)
++		assert.ok(lines.some((line) => line.startsWith("COUPURE [sortie] : plus assez d'opérations pour lire la sortie des cases finales")), lines.join("\n"))
++	} finally {
++		globalThis.Debug = oldDebug
++		initLeekLogging(previous)
++	}
++})
+diff --git a/tests/book-beam-equivalence.test.mjs b/tests/book-beam-equivalence.test.mjs
+index 03da941..ce1a760 100644
+--- a/tests/book-beam-equivalence.test.mjs
++++ b/tests/book-beam-equivalence.test.mjs
+@@ -66,6 +66,12 @@
+ // changés (soin et boucliers × 1,03 à l'agilité 100 des cas). Scores : « support, shield… » + 2,16 aux rangs 1 à 4 (Mur 5 % × 1,03,
+ // bouclier 30 × 1,03), rang 5 nouveau (119,43) ; « active shield… » rangs 2 à 5 + 0,36 à + 0,6, rangs 3 et 4 échangés ; « duel » rangs 2 à 5
+ // + 0,36 à + 0,69 ; « hard: … duel » rangs 2 et 5 + 0,24.
++// Fiche 151 (la meilleure sortie de la case finale du dernier tour simulé est retranchée du score, `BeamExit.ts`) : 12 cas relevés de
++// nouveau. Tour 1 retenu, profondeurs et candidats inchangés partout. Travail : + 260 à + 3 292 unités (la passe lit la zone et le danger du
++// tour suivant de chaque case finale du dernier niveau ; « two weak enemies » inchangé). Scores : − 3,2 aux 5 rangs de « shot in range »,
++// − 2 à ceux de « several boost variants », − 1,4 à ceux de « two enemies, three levels », − 2,4 aux rangs 1 à 3 de « duel » et − 0,34 aux
++// rangs 4 et 5 ; « support, shield… » : tour 2 du meilleur changé (`128:128:2:0x3:0:0` → `128:128:2:0x2:0:2`, 138,97 → 133,40), rangs 2
++// à 5 changés.
+ import assert from "node:assert/strict"
+ import { createHash } from "node:crypto"
+ import test from "node:test"
+@@ -206,36 +212,36 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "shot in range, two levels": {
+   "depth": 2,
+   "cut": null,
+-  "work": 1273,
++  "work": 2029,
+   "best": {
+    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
+-   "score": 72.47,
++   "score": 69.27,
+    "steps": "159bf0414aac00a9"
+   },
+   "beam": [
+    {
+     "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
+-    "score": 72.47,
++    "score": 69.27,
+     "steps": "159bf0414aac00a9"
+    },
+    {
+     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
+-    "score": 60.11000000000001,
++    "score": 56.910000000000004,
+     "steps": "0b8b02b94a510a0c"
+    },
+    {
+     "key": "/128:129:2:0+1:0:0/125:125:-::0:0",
+-    "score": 47.00000000000001,
++    "score": 43.800000000000004,
+     "steps": "9925ff702c6518ca"
+    },
+    {
+     "key": "/128:129:2:0+1:0:0/125:125:-::0:2",
+-    "score": 47.00000000000001,
++    "score": 43.800000000000004,
+     "steps": "465566faeafc70a0"
+    },
+    {
+     "key": "/128:128:-::0:0/128:128:2:0+1:0:0",
+-    "score": -38.77000000000001,
++    "score": -41.97000000000001,
+     "steps": "6a4cce5614a1c654"
+    }
+   ],
+@@ -248,7 +254,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "out of range (distance 23): approach, three levels": {
+   "depth": 3,
+   "cut": null,
+-  "work": 1933,
++  "work": 2633,
+   "best": {
+    "key": "/129:129:-::0:0/132:132:-::1:0/133:133:2:1x3:0:0",
+    "score": 29.731200000000005,
+@@ -290,7 +296,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "out of range (distance 15) with danger gradient": {
+   "depth": 3,
+   "cut": null,
+-  "work": 6264,
++  "work": 7472,
+   "best": {
+    "key": "/131:131:-::1:0/131:133:2:0+1x2:0:0/131:131:2:0+1x2:0:0",
+    "score": 66.6352,
+@@ -332,36 +338,36 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "several boost variants": {
+   "depth": 2,
+   "cut": null,
+-  "work": 2156,
++  "work": 2416,
+   "best": {
+    "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
+-   "score": 190.15800000000002,
++   "score": 188.15800000000002,
+    "steps": "f7c5d555071f09ad"
+   },
+   "beam": [
+    {
+     "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
+-    "score": 190.15800000000002,
++    "score": 188.15800000000002,
+     "steps": "f7c5d555071f09ad"
+    },
+    {
+     "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
+-    "score": 176.97400000000002,
++    "score": 174.97400000000002,
+     "steps": "e7db25c5d415d1cb"
+    },
+    {
+     "key": "/128:129:2:0x2+1:1:0/128:128:2:0x3:1:0",
+-    "score": 175.32600000000002,
++    "score": 173.32600000000002,
+     "steps": "519af566c8d2f790"
+    },
+    {
+     "key": "/128:129:2:0+1:2:0/128:128:2:0x2:1:8",
+-    "score": 165.438,
++    "score": 163.438,
+     "steps": "b94b93837034c895"
+    },
+    {
+     "key": "/128:129:2:0+1:2:0/128:128:2:0x3:0:0",
+-    "score": 163.79,
++    "score": 161.79,
+     "steps": "6eb2b617c69016ef"
+    }
+   ],
+@@ -374,37 +380,37 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "support, shield, resistance and wisdom boosts": {
+   "depth": 2,
+   "cut": null,
+-  "work": 1994,
++  "work": 2254,
+   "best": {
+-   "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
+-   "score": 138.9664,
+-   "steps": "9e85893c9f9173d9"
++   "key": "/128:129:2:1:2:1/128:128:2:0x2:0:2",
++   "score": 133.3996,
++   "steps": "1faddc7791c3d443"
+   },
+   "beam": [
+-   {
+-    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
+-    "score": 138.9664,
+-    "steps": "9e85893c9f9173d9"
+-   },
+    {
+     "key": "/128:129:2:1:2:1/128:128:2:0x2:0:2",
+     "score": 133.3996,
+     "steps": "1faddc7791c3d443"
+    },
+    {
+-    "key": "/128:128:-::2:3/128:128:2:0x2+1:0:0",
+-    "score": 128.7772,
+-    "steps": "0064b00114dde527"
++    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
++    "score": 133.3664,
++    "steps": "9e85893c9f9173d9"
+    },
+    {
+-    "key": "/128:129:2:1:2:1/128:128:2:0x2:1:0",
+-    "score": 124.9996,
+-    "steps": "0820ebc835804209"
++    "key": "/128:128:-::2:3/128:128:2:0x2+1:0:0",
++    "score": 123.1772,
++    "steps": "0064b00114dde527"
+    },
+    {
+     "key": "/128:129:2:1:2:1/128:128:2:0:1:2",
+     "score": 119.4328,
+     "steps": "df49d55678c6a494"
++   },
++   {
++    "key": "/128:129:2:1:2:1/128:128:2:0x2:1:0",
++    "score": 119.3996,
++    "steps": "0820ebc835804209"
+    }
+   ],
+   "candidates": {
+@@ -416,7 +422,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "active shield and boost carried over": {
+   "depth": 3,
+   "cut": null,
+-  "work": 2635,
++  "work": 3191,
+   "best": {
+    "key": "/131:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:1:0",
+    "score": 108.768,
+@@ -458,36 +464,36 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "two enemies, three levels, walls and sight": {
+   "depth": 3,
+   "cut": null,
+-  "work": 4003,
++  "work": 4295,
+   "best": {
+    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
+-   "score": 112.45199999999998,
++   "score": 111.05199999999998,
+    "steps": "c1fc8a2ecd341bf8"
+   },
+   "beam": [
+    {
+     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
+-    "score": 112.45199999999998,
++    "score": 111.05199999999998,
+     "steps": "c1fc8a2ecd341bf8"
+    },
+    {
+     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
+-    "score": 110.41999999999999,
++    "score": 109.01999999999998,
+     "steps": "7cc45f41ff773fde"
+    },
+    {
+     "key": "/82:82:3:1:1:0/80:80:3:0:0:0>2:0/80:80:2:0x2:0:0",
+-    "score": 109.848,
++    "score": 108.448,
+     "steps": "52ec0db4e3f0c884"
+    },
+    {
+     "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:2:0x2:0:0",
+-    "score": 107.95199999999998,
++    "score": 106.55199999999998,
+     "steps": "f9bb08bebcd670a2"
+    },
+    {
+     "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:3:0x2:0:0",
+-    "score": 105.91999999999999,
++    "score": 104.51999999999998,
+     "steps": "bb7a0f640068253d"
+    }
+   ],
+@@ -500,36 +506,36 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "duel (accept 2, risk 0.5)": {
+   "depth": 2,
+   "cut": null,
+-  "work": 1091,
++  "work": 1747,
+   "best": {
+    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
+-   "score": 75.67,
++   "score": 73.27,
+    "steps": "9245e3dc2f786ac6"
+   },
+   "beam": [
+    {
+     "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
+-    "score": 75.67,
++    "score": 73.27,
+     "steps": "9245e3dc2f786ac6"
+    },
+    {
+     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
+-    "score": 75.67,
++    "score": 73.27,
+     "steps": "c294b1628c1efa88"
+    },
+    {
+     "key": "/128:129:2:1:0:2/128:128:2:0x2:0:0",
+-    "score": 75.67,
++    "score": 73.27,
+     "steps": "c3879a8c94f81a14"
+    },
+    {
+     "key": "/128:129:2:1:0:2/128:128:2:0:0:4",
+-    "score": 66.4,
++    "score": 66.06,
+     "steps": "91af1ba002e00530"
+    },
+    {
+     "key": "/128:129:2:0+1:0:0/125:125:-::0:6",
+-    "score": 65.65,
++    "score": 65.31,
+     "steps": "5cf740c57df13dba"
+    }
+   ],
+@@ -542,7 +548,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "wide zone (6 MP), far enemy, flat danger (ties)": {
+   "depth": 3,
+   "cut": null,
+-  "work": 10305,
++  "work": 13597,
+   "best": {
+    "key": "/133:133:-::0:0/139:139:2:0x2+1:3:0/139:139:2:0x3+1:0:0",
+    "score": 114.29040000000002,
+@@ -584,7 +590,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "enemy that fled (net advance -3)": {
+   "depth": 3,
+   "cut": null,
+-  "work": 2473,
++  "work": 3273,
+   "best": {
+    "key": "/130:130:2:1x2:1:0/133:133:2:0+1x2:0:0/130:133:2:0+1x2:0:0",
+    "score": 99.6872,
+@@ -626,7 +632,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
+   "depth": 3,
+   "cut": null,
+-  "work": 52091,
++  "work": 55287,
+   "best": {
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
+    "score": 475.34000000000003,
+@@ -668,7 +674,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
+  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
+   "depth": 3,
+   "cut": null,
+-  "work": 28245,
++  "work": 29497,
+   "best": {
+    "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:0>2:2x3",
+    "score": 350.750151080102,
+@@ -999,12 +1005,15 @@ test("book beam equivalence (fiche 139, played turn pruned): 30 worlds where a p
+ })
+ 
+ // Tour 1 coupé pendant la lecture des candidats (plafond d'unités de travail, le même travail dans les deux modes) : la recherche élaguée
+-// construit les retenus de ce qu'elle a lu et choisit comme la construction complète parmi toutes les étapes lues.
++// construit les retenus de ce qu'elle a lu et choisit comme la construction complète parmi toutes les étapes lues. Fiche 151 : travail du
++// tour 1 sans la passe des sorties qui le suit à profondeur 1 (compteur simulé de 250 opérations par unité, moins celles de la passe).
+ test("played turn pruned (fiche 139): a turn 1 cut while reading its candidates keeps the choice of every step read", () => {
+ 	const makes = { "weak targets": () => [weakTargets(), {}], "two weak enemies": CASES["hard: two weak enemies (kill, then win), 6 MP"] }
+ 	for (const [name, make] of Object.entries(makes)) {
+ 		const [w0, base] = make()
+-		const level1 = planBeam(w0.me, w0.context, w0.profile, { ...base, depth: 1, everyCandidate: true }).work
++		const budget = new class extends BookBudget { ops() { return this.work * 250 } guard() {} }()
++		const one = planBeam(w0.me, w0.context, w0.profile, { ...base, depth: 1, everyCandidate: true, budget })
++		const level1 = one.work - one.result.exit.ops / 250
+ 		for (const fraction of [0.3, 0.6, 0.9]) {
+ 			const workLimit = Math.floor(level1 * fraction)
+ 			const runs = [true, false].map((every) => {
+diff --git a/tests/book-follow-up.test.mjs b/tests/book-follow-up.test.mjs
+index ac94d77..adc8abe 100644
+--- a/tests/book-follow-up.test.mjs
++++ b/tests/book-follow-up.test.mjs
+@@ -114,7 +114,9 @@ test("journal: beam, chosen and plan before execution show the follow-up", () =>
+ 	try {
+ 		const lines = captureLines(() => executeTacticalPlan(w.me, planWithBook(w.me, w.context, w.profile, { depth: 1 })))
+ 		assert.ok(lines.some((line) => line.startsWith("[Book] chosen: [") && line.includes("flame+spark>#2 puis magnum>#3")), lines.join("\n"))
+-		assert.ok(lines.some((line) => line.startsWith("[Book] beam 146.5") && line.includes("flame+spark>#2 puis magnum>#3")))
++		// Fiche 151 : le total retranche la sortie de la case finale (perte 50 × 0,6 du tour suivant) : 146,5 − 30 ; l'étape garde s 146.5.
++		assert.ok(lines.some((line) => line.startsWith("[Book] beam 116.5") && line.includes("flame+spark>#2 puis magnum>#3") && line.includes("s 146.5]") &&
++			line.endsWith(" exit -30.0")), lines.join("\n"))
+ 		const before = lines.find((line) => line.startsWith("[Tactical] plan before execution"))
+ 		const json = JSON.parse(before.slice(before.indexOf("{")))
+ 		assert.deepEqual([json.order.includes("follow-up"), json.followUp.target.id, json.followUp.weaponSegments[0].name, json.tp.planned], [true, 3, "magnum", 12])
+diff --git a/tests/combat-book-beam.test.mjs b/tests/combat-book-beam.test.mjs
+index 7260a90..68b6bc4 100644
+--- a/tests/combat-book-beam.test.mjs
++++ b/tests/combat-book-beam.test.mjs
+@@ -1453,9 +1453,11 @@ test("levels: each level tried reports its nodes and its ops (measure for NODE_C
+ 	const full = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget: budgetOf(Infinity) })
+ 	assert.deepEqual(full.result.levels.map((level) => level.nodes), [1, 5])
+ 	assert.ok(full.result.levels.every((level) => !level.cut && level.ops > 0))
+-	assert.equal(full.result.levels[0].ops + full.result.levels[1].ops, full.ops.beam, "levels add up to the beam ops")
++	// Fiche 151 : la passe des sorties suit le dernier niveau, dans les opérations du faisceau.
++	assert.equal(full.result.levels[0].ops + full.result.levels[1].ops + full.result.exit.ops, full.ops.beam, "levels and the exit pass add up to the beam ops")
+ 	w = world({ chips: [rock(), cure()] })
+-	const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, budget: budgetOf(Infinity) }).work
++	const one = planBeam(w.me, w.context, w.profile, { depth: 1, budget: budgetOf(Infinity) })
++	const level1 = one.work - one.result.exit.ops / 250
+ 	w = world({ chips: [rock(), cure()] })
+ 	const cut = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget: budgetOf(level1 + 5) })
+ 	assert.equal(cut.result.depth, 1, "the cut level is dropped, level 1 stays")
+@@ -1518,8 +1520,10 @@ function parentEnds() {
+ 	assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5])
+ 	assert.equal(ends.length, 1 + 1 + 5 + 5, "one read before the beam, then one group per parent")
+ 	const w2 = levelWorld()
+-	const two = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2 })
+-	assert.equal(two.work, ends[6], "a depth-2 beam stops at the end of the 5th parent of level 2")
++	// Fiche 151 : la passe des sorties suit le niveau 2 ; ses unités (250 opérations simulées chacune) sont retirées.
++	const units = new class extends BookBudget { ops() { return this.work * 250 } guard() {} }()
++	const two = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, budget: units })
++	assert.equal(two.work - two.result.exit.ops / 250, ends[6], "the levels of a depth-2 beam stop at the end of the 5th parent of level 2")
+ 	return { level3: ends.slice(7), level2End: ends[6], two: two.result.beam.map((node) => node.key) }
+ }
+ // `ops` : opérations simulées à `work` unités ; `cap` : plafond, franchi au contrôle du budget (toutes les 64 unités) ; `remaining` :
+@@ -1979,14 +1983,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's
+ // Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290) ; fiche 142 :
+ // soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé. Fiche 150 : sous un danger de 200, chaque tour
+ // mortel paie sa chance d'y mourir × (1 000 + excès) au lieu de 1 000 + excès : total relevé de nouveau (−1 074,4 → −733,9), valeur et
+-// enchaînement inchangés.
++// enchaînement inchangés. Fiche 151 : sous ce danger, la meilleure sortie de la case finale du 3e tour perd 100, plafonnée à mes PV
++// simulés (1) : terme −0,4, total −733,9 → −734,3 ; valeur et enchaînement inchangés.
+ test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
+ 	const at = (options) => {
+ 		const { run, best } = summonBeam(15, options)
+ 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
+ 	}
+ 	assert.deepEqual(at({ life: 200 }), ["30.962615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.846919"])
+-	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-733.947461"])
++	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-734.347461"])
+ })
+ 
+ // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
+@@ -3564,14 +3569,16 @@ test("fire zone per target (fiche 140): a weak enemy near the retreat no longer
+ })
+ 
+ // Fiche 140, garde : un seul ennemi visé, une seule zone de tir (la même qu'avant) : décision, unités de travail et progrès de chaque candidat
+-// inchangés (valeurs relevées avant la fiche, sur le monde de la fiche 138).
++// inchangés (valeurs relevées avant la fiche, sur le monde de la fiche 138). Fiche 151 : unités de la recherche sans la passe des sorties
++// (compteur simulé de 250 opérations par unité ; la passe en ajoute 1 632 à profondeur 1 et 1 240 à profondeur 3, décision inchangée).
+ test("fire zone per target (fiche 140), guard: a single target, decision, work units and progress of every candidate unchanged", () => {
+ 	const frozen = { 1: ["130:130:2:1x3:0:0", 324], 3: ["130:130:2:1x3:0:0", 7945] }
+ 	for (const depth of [1, 3]) {
+ 		const w = outOfSightHealer()
+-		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL })
++		const budget = new class extends BookBudget { ops() { return this.work * 250 } guard() {} }()
++		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL, budget })
+ 		const zone = walkFrom(w, zoneOf(w, w.foes[0].cell, 0, 10))
+ 		for (const step of run.trace.candidates) assert.equal(step.outcome.progress, zone.get(w.me.cell.id) - zone.get(step.finalCell.id), step.key)
+-		assert.deepEqual([run.result.best.steps[0].key, run.work], frozen[depth], `depth ${depth}`)
++		assert.deepEqual([run.result.best.steps[0].key, run.work - run.result.exit.ops / 250], frozen[depth], `depth ${depth}`)
+ 	}
+ })
+diff --git a/tests/combat-book-standoff-fight-55005067.test.mjs b/tests/combat-book-standoff-fight-55005067.test.mjs
+index d796c40..71894b4 100644
+--- a/tests/combat-book-standoff-fight-55005067.test.mjs
++++ b/tests/combat-book-standoff-fight-55005067.test.mjs
+@@ -301,6 +301,15 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () =>
+ 	delete globalThis.System
+ })
+ 
++// Fiche 151 : la passe des sorties suit le dernier niveau, le niveau 1 d'une recherche à profondeur 1. Coût du niveau 1 (préparation
++// comprise), sans elle : compteur simulé de 250 opérations par unité de travail, moins les opérations de la passe.
++async function levelOneOps(w) {
++	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
++	const budget = new class extends BookBudget { ops() { return this.work * 250 } guard() {} }()
++	const run = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6), budget })
++	return { run, ops: run.work * 250 - run.result.exit.ops }
++}
++
+ // Fiche 107 : les parents d'un niveau sont développés un à un tant que le reste couvre le plus cher déjà développé (garde par parent) ;
+ // avant, la marge `NODE_COST_MARGIN` (0,55) fixait leur nombre d'avance. Ici, les parents du niveau 2 coûtent 1 253, 543, 593, 256 et
+ // 436 unités pour 427 au niveau 1 (relevé ; 503 et 293 pour les deux premiers avant la fiche 111, qui rend les boosts aux états simulés
+@@ -316,8 +325,7 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
+ 	// Un monde neuf par appel : le livre mis en cache ne reconstruit pas ses tables, le travail mesuré serait différent.
+ 	const fresh = () => replay(5)
+ 	let w = fresh()
+-	const one = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) })
+-	const level1 = one.work * 250
++	const { run: one, ops: level1 } = await levelOneOps(w)
+ 	w = fresh()
+ 	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 7.5) })
+ 	assert.equal(roomy.result.depth, 2)
+@@ -350,7 +358,7 @@ test("heavy turn: 8.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
+ 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
+ 	try {
+ 		let w = replay(5)
+-		const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) }).work * 250
++		const level1 = (await levelOneOps(w)).ops
+ 		w = replay(5); initLeekLogging(errors); lines.length = 0
+ 		const budget = budgetOf(level1 * 9)
+ 		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
+@@ -378,17 +386,20 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
+ 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
+ 	const run = (options) => { const w = replay(5); initLeekLogging(errors); lines.length = 0; const result = planBeam(w.me, w.context, w.profile, { standoff: duel(6), ...options }); return { result, lines: [...lines] } }
+ 	try {
+-		const level1 = run({ depth: 1 }).result.work * 250
++		const level1 = (await levelOneOps(replay(5))).ops
+ 		const roomy = run({ depth: 2, budget: budgetOf(level1 * 100) })
+ 		assert.equal(roomy.result.result.depth, 2)
+ 		assert.deepEqual(roomy.lines, [])
+ 		// 6,5 fois le niveau 1 restant (avant la fiche 111 : 2,5) : la garde par parent arrête le niveau 2 après 2 parents (voir « step 3 »).
++		// Fiche 151 : après les niveaux, la passe des sorties a sa propre garde ; sautée faute d'opérations, elle écrit sa ligne `[sortie]`.
++		const book = (lines) => lines.filter((line) => !line.startsWith("SEARCH CUT [sortie] cause=remaining ops < exit cost "))
+ 		const narrow = run({ depth: 2, budget: budgetOf(level1 * 7.5) })
+-		assert.equal(narrow.lines.length, 1, narrow.lines.join("\n"))
++		assert.equal(book(narrow.lines).length, 1, narrow.lines.join("\n"))
+ 		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 2\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
+ 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })
+-		assert.equal(poor.lines.length, 1, poor.lines.join("\n"))
++		assert.equal(book(poor.lines).length, 1, poor.lines.join("\n"))
+ 		assert.match(poor.lines[0], /^SEARCH CUT \[livre\] cause=remaining ops < node cost ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
++		assert.equal(poor.lines.length, 2, "level 1 is the last level: its exit pass does not fit the rest")
+ 		// Fiche 107 : plus de règle des 30 % (`deepen fraction`) ; un budget large ouvre le 3e tour simulé sans ligne rouge.
+ 		const deep = run({ depth: 3, budget: budgetOf(level1 * 100) })
+ 		assert.equal(deep.result.result.depth, 3)
+diff --git a/tests/data/items-55324908.json b/tests/data/items-55324908.json
+new file mode 100644
+index 0000000..7aa1431
+--- /dev/null
++++ b/tests/data/items-55324908.json
+@@ -0,0 +1 @@
++{"chips":{"chips":{"3":{"id":3,"name":"bandage","level":3,"min_range":0,"max_range":6,"launch_type":7,"effects":[{"id":2,"value1":23,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":2}],"cost":2,"area":1,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":1,"type":2,"max_uses":-1},"4":{"id":4,"name":"cure","level":20,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":2,"value1":38,"value2":8,"turns":0,"targets":31,"modifiers":0,"type":2}],"cost":4,"area":1,"cooldown":2,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":2,"type":2,"max_uses":-1},"5":{"id":5,"name":"flame","level":29,"min_range":2,"max_range":7,"launch_type":7,"effects":[{"id":1,"value1":29,"value2":2,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":4,"area":1,"cooldown":0,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":10,"type":1,"max_uses":3},"6":{"id":6,"name":"flash","level":24,"min_range":1,"max_range":10,"launch_type":1,"effects":[{"id":1,"value1":32,"value2":3,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":3,"area":3,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":7,"type":1,"max_uses":-1},"8":{"id":8,"name":"protein","level":6,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":38,"value1":80,"value2":20,"turns":2,"targets":30,"modifiers":0,"type":5}],"cost":3,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":24,"type":5,"max_uses":-1},"14":{"id":14,"name":"leather_boots","level":22,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":31,"value1":2,"value2":0,"turns":2,"targets":30,"modifiers":0,"type":5}],"cost":3,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":30,"type":5,"max_uses":-1},"15":{"id":15,"name":"motivation","level":14,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":32,"value1":2,"value2":0,"turns":3,"targets":30,"modifiers":0,"type":5}],"cost":4,"area":1,"cooldown":6,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":33,"type":5,"max_uses":-1},"18":{"id":18,"name":"spark","level":19,"min_range":0,"max_range":10,"launch_type":7,"effects":[{"id":1,"value1":8,"value2":8,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":3,"area":1,"cooldown":0,"los":false,"team_cooldown":false,"initial_cooldown":0,"template":9,"type":1,"max_uses":5},"19":{"id":19,"name":"pebble","level":4,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":1,"value1":2,"value2":32,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":2,"area":1,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":12,"type":1,"max_uses":-1},"20":{"id":20,"name":"shield","level":35,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":6,"value1":20,"value2":0,"turns":3,"targets":30,"modifiers":0,"type":4}],"cost":4,"area":1,"cooldown":4,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":18,"type":4,"max_uses":-1},"21":{"id":21,"name":"helmet","level":10,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":6,"value1":15,"value2":0,"turns":2,"targets":30,"modifiers":0,"type":4}],"cost":3,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":19,"type":4,"max_uses":-1},"23":{"id":23,"name":"wall","level":18,"min_range":0,"max_range":3,"launch_type":7,"effects":[{"id":5,"value1":4,"value2":1,"turns":2,"targets":30,"modifiers":0,"type":4}],"cost":3,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":21,"type":4,"max_uses":-1},"30":{"id":30,"name":"stalactite","level":50,"min_range":2,"max_range":7,"launch_type":7,"effects":[{"id":1,"value1":64,"value2":3,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":6,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":16,"type":1,"max_uses":-1},"34":{"id":34,"name":"liberation","level":60,"min_range":0,"max_range":6,"launch_type":7,"effects":[{"id":9,"value1":40,"value2":0,"turns":0,"targets":31,"modifiers":0,"type":9}],"cost":5,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":36,"type":9,"max_uses":-1},"67":{"id":67,"name":"armoring","level":68,"min_range":0,"max_range":3,"launch_type":7,"effects":[{"id":12,"value1":25,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":2}],"cost":5,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":38,"type":2,"max_uses":-1},"73":{"id":73,"name":"puny_bulb","level":48,"min_range":1,"max_range":3,"launch_type":7,"effects":[{"id":14,"value1":1,"value2":0,"turns":0,"targets":31,"modifiers":0,"type":8}],"cost":6,"area":1,"cooldown":4,"los":true,"team_cooldown":true,"initial_cooldown":0,"template":40,"type":8,"max_uses":-1},"96":{"id":96,"name":"solidification","level":40,"min_range":0,"max_range":3,"launch_type":7,"effects":[{"id":42,"value1":180,"value2":20,"turns":3,"targets":30,"modifiers":0,"type":5}],"cost":6,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":60,"type":5,"max_uses":-1}}},"weapons":{"weapons":{"3":{"id":3,"name":"double_gun","level":45,"min_range":2,"max_range":7,"launch_type":7,"effects":[{"id":1,"value1":18,"value2":7,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":13,"value1":9,"value2":3,"turns":2,"targets":31,"modifiers":1,"type":6}],"cost":4,"area":1,"los":true,"template":3,"passive_effects":[],"forgotten":false,"item":39,"max_uses":3},"15":{"id":15,"name":"broadsword","level":30,"min_range":1,"max_range":1,"launch_type":7,"effects":[{"id":1,"value1":39,"value2":2,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":38,"value1":40,"value2":0,"turns":2,"targets":31,"modifiers":5,"type":5}],"cost":5,"area":1,"los":true,"template":15,"passive_effects":[],"forgotten":false,"item":108,"max_uses":2},"35":{"id":35,"name":"sword","level":75,"min_range":1,"max_range":1,"launch_type":7,"effects":[{"id":1,"value1":50,"value2":10,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":54,"value1":8,"value2":0,"turns":2,"targets":31,"modifiers":5,"type":0}],"cost":6,"area":1,"los":true,"template":35,"passive_effects":[],"forgotten":false,"item":277,"max_uses":2}}},"summons":{"summon_templates":{"1":{"id":1,"name":"puny_bulb","characteristics":{"life":[50,300],"strength":[0,100],"wisdom":[0,100],"agility":[0,100],"resistance":[0,100],"science":[0,100],"magic":[0,0],"tp":[4,7],"mp":[3,5]},"chips":[21,19,3,8],"states":[],"zone":0}}}}
+\ No newline at end of file
+diff --git a/tests/data/items-55324909.json b/tests/data/items-55324909.json
+new file mode 100644
+index 0000000..6691ce1
+--- /dev/null
++++ b/tests/data/items-55324909.json
+@@ -0,0 +1 @@
++{"chips":{"chips":{"3":{"id":3,"name":"bandage","level":3,"min_range":0,"max_range":6,"launch_type":7,"effects":[{"id":2,"value1":23,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":2}],"cost":2,"area":1,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":1,"type":2,"max_uses":-1},"4":{"id":4,"name":"cure","level":20,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":2,"value1":38,"value2":8,"turns":0,"targets":31,"modifiers":0,"type":2}],"cost":4,"area":1,"cooldown":2,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":2,"type":2,"max_uses":-1},"6":{"id":6,"name":"flash","level":24,"min_range":1,"max_range":10,"launch_type":1,"effects":[{"id":1,"value1":32,"value2":3,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":3,"area":3,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":7,"type":1,"max_uses":-1},"8":{"id":8,"name":"protein","level":6,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":38,"value1":80,"value2":20,"turns":2,"targets":30,"modifiers":0,"type":5}],"cost":3,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":24,"type":5,"max_uses":-1},"14":{"id":14,"name":"leather_boots","level":22,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":31,"value1":2,"value2":0,"turns":2,"targets":30,"modifiers":0,"type":5}],"cost":3,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":30,"type":5,"max_uses":-1},"15":{"id":15,"name":"motivation","level":14,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":32,"value1":2,"value2":0,"turns":3,"targets":30,"modifiers":0,"type":5}],"cost":4,"area":1,"cooldown":6,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":33,"type":5,"max_uses":-1},"18":{"id":18,"name":"spark","level":19,"min_range":0,"max_range":10,"launch_type":7,"effects":[{"id":1,"value1":8,"value2":8,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":3,"area":1,"cooldown":0,"los":false,"team_cooldown":false,"initial_cooldown":0,"template":9,"type":1,"max_uses":5},"19":{"id":19,"name":"pebble","level":4,"min_range":0,"max_range":5,"launch_type":7,"effects":[{"id":1,"value1":2,"value2":32,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":2,"area":1,"cooldown":1,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":12,"type":1,"max_uses":-1},"20":{"id":20,"name":"shield","level":35,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":6,"value1":20,"value2":0,"turns":3,"targets":30,"modifiers":0,"type":4}],"cost":4,"area":1,"cooldown":4,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":18,"type":4,"max_uses":-1},"21":{"id":21,"name":"helmet","level":10,"min_range":0,"max_range":4,"launch_type":7,"effects":[{"id":6,"value1":15,"value2":0,"turns":2,"targets":30,"modifiers":0,"type":4}],"cost":3,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":19,"type":4,"max_uses":-1},"30":{"id":30,"name":"stalactite","level":50,"min_range":2,"max_range":7,"launch_type":7,"effects":[{"id":1,"value1":64,"value2":3,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":6,"area":1,"cooldown":3,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":16,"type":1,"max_uses":-1},"34":{"id":34,"name":"liberation","level":60,"min_range":0,"max_range":6,"launch_type":7,"effects":[{"id":9,"value1":40,"value2":0,"turns":0,"targets":31,"modifiers":0,"type":9}],"cost":5,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":36,"type":9,"max_uses":-1},"73":{"id":73,"name":"puny_bulb","level":48,"min_range":1,"max_range":3,"launch_type":7,"effects":[{"id":14,"value1":1,"value2":0,"turns":0,"targets":31,"modifiers":0,"type":8}],"cost":6,"area":1,"cooldown":4,"los":true,"team_cooldown":true,"initial_cooldown":0,"template":40,"type":8,"max_uses":-1},"96":{"id":96,"name":"solidification","level":40,"min_range":0,"max_range":3,"launch_type":7,"effects":[{"id":42,"value1":180,"value2":20,"turns":3,"targets":30,"modifiers":0,"type":5}],"cost":6,"area":1,"cooldown":5,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":60,"type":5,"max_uses":-1},"155":{"id":155,"name":"knowledge","level":32,"min_range":0,"max_range":7,"launch_type":7,"effects":[{"id":44,"value1":250,"value2":20,"turns":2,"targets":31,"modifiers":0,"type":5}],"cost":5,"area":1,"cooldown":4,"los":true,"team_cooldown":false,"initial_cooldown":0,"template":81,"type":5,"max_uses":-1}}},"weapons":{"weapons":{"2":{"id":2,"name":"machine_gun","level":8,"min_range":1,"max_range":6,"launch_type":1,"effects":[{"id":1,"value1":10,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":1,"value1":10,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":1,"value1":10,"value2":5,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":4,"area":1,"los":true,"template":2,"passive_effects":[],"forgotten":false,"item":38,"max_uses":3},"3":{"id":3,"name":"double_gun","level":45,"min_range":2,"max_range":7,"launch_type":7,"effects":[{"id":1,"value1":18,"value2":7,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":13,"value1":9,"value2":3,"turns":2,"targets":31,"modifiers":1,"type":6}],"cost":4,"area":1,"los":true,"template":3,"passive_effects":[],"forgotten":false,"item":39,"max_uses":3},"5":{"id":5,"name":"magnum","level":27,"min_range":1,"max_range":8,"launch_type":7,"effects":[{"id":1,"value1":25,"value2":15,"turns":0,"targets":31,"modifiers":0,"type":1}],"cost":5,"area":1,"los":true,"template":5,"passive_effects":[],"forgotten":false,"item":45,"max_uses":2},"35":{"id":35,"name":"sword","level":75,"min_range":1,"max_range":1,"launch_type":7,"effects":[{"id":1,"value1":50,"value2":10,"turns":0,"targets":31,"modifiers":0,"type":1},{"id":54,"value1":8,"value2":0,"turns":2,"targets":31,"modifiers":5,"type":0}],"cost":6,"area":1,"los":true,"template":35,"passive_effects":[],"forgotten":false,"item":277,"max_uses":2}}},"summons":{"summon_templates":{"1":{"id":1,"name":"puny_bulb","characteristics":{"life":[50,300],"strength":[0,100],"wisdom":[0,100],"agility":[0,100],"resistance":[0,100],"science":[0,100],"magic":[0,0],"tp":[4,7],"mp":[3,5]},"chips":[21,19,3,8],"states":[],"zone":0}}}}
+\ No newline at end of file
+diff --git a/tests/retreat-exit-fights.test.mjs b/tests/retreat-exit-fights.test.mjs
+new file mode 100644
+index 0000000..ba76fcb
+--- /dev/null
++++ b/tests/retreat-exit-fights.test.mjs
+@@ -0,0 +1,59 @@
++import assert from "node:assert/strict"
++import test from "node:test"
++import { readFileSync } from "node:fs"
++import { fileURLToPath, pathToFileURL } from "node:url"
++import { entriesOf } from "../scripts/bench/analysis.mjs"
++import { readFight } from "../scripts/bench/bench.mjs"
++import { tablesFrom } from "../scripts/bench/items.mjs"
++import { causesOf, createReplay, nextTurn } from "../scripts/bench/replay-state.mjs"
++import { installWorld } from "../scripts/bench/world.mjs"
++
++// Fiche 155 : le repli regarde sa sortie. Combats de J9.2 (d4edf84) rejoués par le banc du dépôt (`scripts/bench/` : état reconstruit de
++// `fight.json` archivé, vrai `turn()` de Kassbi et de ses bulbes) avec le build testé (`dist/`). Tables des items : `data/items-<combat>.json`,
++// extraites de la table publique du jeu (`/api/chip/get-all`, `/api/weapon/get-all`, `/api/summon/get-templates`) pour l'équipement des
++// poireaux du combat (`fight.json`, `equipment`), 4 décembre 2026.
++const items = (id) => tablesFrom(JSON.parse(readFileSync(new URL(`./data/items-${id}.json`, import.meta.url), "utf8")))
++
++/** Lignes du tour `round` de l'entité `who` (Kassbi ou un de ses bulbes) dans le combat `id` ; les tours d'avant sont rejoués (mémoire du combat). */
++async function turnOf(id, round, who = (entity, kassbi) => entity === kassbi) {
++	const fight = readFight(id)
++	const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
++	const replay = createReplay(JSON.parse(readFileSync(fight.file, "utf8")), items(id))
++	let lines = []
++	const world = installWorld(replay, (text) => lines.push(text), null)
++	const dist = fileURLToPath(new URL("../dist/", import.meta.url))
++	let turn
++	for (const entry of entriesOf(kassbi.name)) {
++		try { ({ turn } = await import(pathToFileURL(`${dist}Main/${entry}.js`).href)); break }
++		catch (error) { if (error.code !== "ERR_MODULE_NOT_FOUND") throw error }
++	}
++	let played = null
++	for (let now = nextTurn(replay); now !== null && now.round <= round; now = nextTurn(replay)) {
++		const ai = now.entity === kassbi.id ? turn : world.bulbAIs.get(now.entity)
++		if (ai === undefined || replay.state.entities.get(now.entity)?.alive !== true) continue
++		const causes = causesOf(replay.state)
++		lines = []
++		world.play(now.entity, ai)
++		if (now.round === round && played === null && who(now.entity, kassbi.id)) played = { entity: now.entity, causes, lines: [...lines] }
++	}
++	assert.ok(played !== null, `the entity plays turn ${round} of ${id}`)
++	assert.deepEqual(played.causes, [], `turn ${round} of ${id} starts from a certain state`)
++	const real = fight.turns.find((entry) => entry.entity === played.entity && entry.round === round)
++	return { lines: played.lines, real: real?.lines ?? [] }
++}
++
++const chosenOf = (lines) => lines.find((line) => line.startsWith("[Book] chosen")) ?? assert.fail("the book chooses a plan")
++
++test("fight 55324908, turn 52 (Kassbi 415 HP against Radio): the double_gun retreat no longer ends in the corner (fiche 155)", async () => {
++	// Combat : [35>0 double_gun+double_gun … danger 0], case 0 (-17,0) d'où mes 7 PM n'atteignent que 12 cases ; T53 7/7 cases, T54 3/3 cases
++	// (danger min 546,7), mort au tour 55. Mesure (rejeu, sonde de la fiche) : trois cases sans danger sont atteintes par le repli du groupe
++	// double_gun x2 : 0 et 1 (coût 6, 12 sorties) et 229 (-9,5) (coût 7, 50 sorties). Avant : la moindre danger puis le moindre coût, 0. La
++	// meilleure sortie au tour suivant, Radio avancé vers la case : depuis 0 et 1, 168,6 PV (danger 412,8 partout) ; depuis 229, 43,8 PV.
++	const { lines, real } = await turnOf("55324908", 52)
++	assert.ok(real.some((line) => /^\[Book\] chosen: \[35>0 double_gun\+double_gun /.test(line)), "the fight retreated into the corner 0")
++	const chosen = chosenOf(lines)
++	assert.match(chosen, /^\[Book\] chosen: \[\d+>\d+ double_gun\+double_gun /, "same shot")
++	assert.doesNotMatch(chosen, /^\[Book\] chosen: \[\d+>(0|1) /, "the corner cells 0 and 1 are not the final cell")
++	const corner = lines.filter((line) => /^\[Book\] beam -?[\d.]+: \[\d+>(0|1) double_gun\+double_gun/.test(line))
++	assert.deepEqual(corner, [], "no chain of the beam retreats into the corner after the double_gun shots")
++})
+diff --git a/tests/retreat-exit.test.mjs b/tests/retreat-exit.test.mjs
+new file mode 100644
+index 0000000..0d3b0b1
+--- /dev/null
++++ b/tests/retreat-exit.test.mjs
+@@ -0,0 +1,98 @@
++import assert from "node:assert/strict"
++import test from "node:test"
++
++// Fiche 155 : le repli regarde sa sortie (`BeamRetreatExit.ts`). Gardes : terrain ouvert (décision inchangée) et budget (groupe sauté, COUPURE).
++globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
++globalThis.Chest ??= class Chest {}
++const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
++const { retreatByExit, retreatExitLine } = await import("../dist/Classes/Plannification/BeamRetreatExit.js")
++const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
++const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
++const { buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
++const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
++const { initLeekLogging, getLogConfig, LogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
++const { captureLines } = await import("./helpers/turn-world.mjs")
++
++const quiet = new LogConfig(); quiet.setAll(false); initLeekLogging(quiet)
++
++const feature = (type, min, max) => ({ type, minValue: min, maxValue: max, turns: 0, targets: 31, modifiers: 0 })
++const gun = () => ({ id: 1, name: "gun", cost: 4, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 3, area: 1, features: [feature(1, 20, 20)] })
++const blaster = () => ({ id: 60, name: "blaster", cost: 10, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 100, 100)] })
++
++/** Grille 25 x 11 sans mur, ligne de vue partout ; moi en `me` (10 PT, `mp` PM, pistolet de 20) ; un ennemi en `enemy` à `emp` PM (arme de 100 à 1-6). */
++function world({ me: at, mp, enemy: from, emp }) {
++	delete globalThis.System
++	resetBookCache()
++	const cells = new Map()
++	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
++	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
++	const weapon = gun()
++	const me = { id: 1, name: "me", level: 25, life: 300, maxLife: 300, mp, tp: 10, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
++		absoluteShield: 0, relativeShield: 0, weapon, weapons: [weapon], chips: [], effects: [], launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
++		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
++	me.cell.entity = me
++	const enemy = { id: 2, name: "enemy", life: 1000, maxLife: 1000, mp: emp, tp: 10, weapon: { maxRange: 6 }, weapons: [], chips: [],
++		absoluteShield: 0, relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get(`${from[0]},${from[1]}`) }
++	enemy.cell.entity = enemy
++	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => [enemy], getNearestEnemy: () => enemy, getEnemies: () => [enemy], getAllies: () => [me] }
++	const reachable = computeReachableCells(me, mp, 1)
++	const threat = buildThreatMap(me, reachable, [{ id: enemy.id, name: enemy.name, strength: 0, tp: 10, weapon: blaster(), otherWeapons: [], chips: [], boosts: [],
++		reachable: computeReachableCells(enemy, emp, 1, { ignoreEntityId: me.id }) }], 1)
++	return { me, cells, context: { reachable, threat }, profile: new LeekProfile() }
++}
++const at = (cell) => `${cell.x},${cell.y}`
++
++test("retreat exit (fiche 155), guard: in open ground the retreat keeps its cell, decision and score do not move", () => {
++	// Moi en (8,5), 5 PM ; ennemi en (16,5), 2 PM. Je tire deux fois de (10,5) et recule en (7,5), hors de sa portée ; de là, ma sortie au tour
++	// suivant est libre. Avant la fiche (build d3fff8e, même monde) : 7,5 puis 5,5, score 58,000.
++	const previous = getLogConfig()
++	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true).setEnabled(LOG_CONTEXT.ERROR, true)
++	const oldDebug = globalThis.Debug
++	try {
++		initLeekLogging(planning)
++		const w = world({ me: [8, 5], mp: 5, enemy: [16, 5], emp: 2 })
++		const { result } = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true })
++		assert.equal(result.depth, 2)
++		assert.deepEqual(result.best.steps.map((step) => at(step.finalCell)), ["7,5", "5,5"])
++		assert.equal(result.best.score.toFixed(3), "58.000")
++		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, { depth: 2, deepen: true }))
++		const retreat = lines.filter((line) => line.startsWith("[Book] retreat exit:"))
++		assert.equal(retreat.length, 1, lines.join("\n"))
++		assert.match(retreat[0], /^\[Book\] retreat exit: \d+ groups, \d+ exits read, \d+ ops; changed none$/)
++		assert.ok(!lines.some((line) => line.startsWith("COUPURE")), lines.join("\n"))
++	} finally {
++		globalThis.Debug = oldDebug
++		initLeekLogging(previous)
++	}
++})
++
++test("retreat exit (fiche 155), budget guard: a group whose reading the rest no longer covers keeps its least-danger cell, COUPURE in clear", () => {
++	const previous = getLogConfig()
++	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
++	const oldDebug = globalThis.Debug
++	try {
++		initLeekLogging(errors)
++		let ops = 0
++		// Chaque lecture d'ops avance de 10 : la lecture du premier groupe coûte 10, il ne reste que 5 pour le second.
++		const env = {
++			objective: { sureLoss: (hp) => hp, expectedLoss: (hp) => hp }, budget: { ops: () => (ops += 10), remainingOps: () => 5 },
++			catalog: { book: { shackling: 0 }, base: { mp: 3 } }, dangerAt: () => 0, duel: null
++		}
++		const cell = (id) => ({ id, x: id, y: 0 })
++		const zone = { cells: [{ cell: cell(0) }, { cell: cell(1) }] }
++		const state = { cell: cell(5), life: 100, tp: 10, mp: 3, cooldowns: [], buffs: [], shields: [], enemies: [], held: [], bulbs: [] }
++		const plan = { variant: { buffs: [] }, target: null, state }
++		const facts = { enemies: [], absolute: 0, relative: 0, alive: 0, dead: [], summons: new Map(), duel: null, regaining: false }
++		let second
++		const lines = captureLines(() => {
++			assert.equal(retreatByExit(env, state, plan, facts, zone, [1, 0], [0, 0], []), 1, "first group: read, its first cell (no loss anywhere)")
++			second = retreatByExit(env, state, plan, facts, zone, [0, 1], [0, 0], [])
++		})
++		assert.equal(second, 0, "second group: skipped, its least-danger cell")
++		assert.ok(lines.some((line) => line.startsWith("COUPURE [repli] : plus assez d'opérations pour lire la sortie des cases de repli")), lines.join("\n"))
++		assert.equal(retreatExitLine(env), "[Book] retreat exit: 1 groups, 1 exits read, 10 ops, skipped 1 groups; changed none")
++	} finally {
++		globalThis.Debug = oldDebug
++		initLeekLogging(previous)
++	}
++})

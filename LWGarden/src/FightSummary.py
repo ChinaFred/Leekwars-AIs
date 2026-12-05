@@ -1,6 +1,7 @@
-"""Compact, git-tracked summary of the archived fights (Data/resume.md).
+"""Compact summary of the fights copied from HQ (Data/resume.md, generated, not tracked by Git).
 
-Written by Garden after options 7 and 8, or on demand:
+The fights are read in the copy of HqCopy.py (KASSBI_FIGHTS, else Data/hq-fights). Written by `Garden.py export`,
+or on demand:
     python LWGarden/src/FightSummary.py                 rewrite Data/resume.md
     python LWGarden/src/FightSummary.py --fight 123     one fight: result, ops per turn
     python LWGarden/src/FightSummary.py --fight 123 --turns   turn by turn: distance, MP and
@@ -19,6 +20,8 @@ import statistics
 import sys
 
 import FightArchive
+
+COPY_HINT = "lancer `python LWGarden/src/HqCopy.py` (copie des combats de HQ)"
 
 SUMMARY_FILE = "resume.md"
 MAX_LISTED_LOSSES = 15
@@ -350,13 +353,13 @@ def per_leek(fights):
 
 def render(groups):
     lines = [
-        "# Résumé des combats archivés",
+        "# Résumé des combats",
         "",
-        "Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; "
+        "Généré depuis la copie des combats de HQ par `Garden.py export` ou `python LWGarden/src/FightSummary.py` ; "
         "ne pas modifier à la main. Détail d'un combat : `--fight <id>`.",
     ]
     if not groups:
-        lines += ["", "Aucun combat archivé."]
+        lines += ["", "Aucun combat : " + COPY_HINT + "."]
     for key, record, fights in groups:
         counts = {name: sum(1 for f in fights if f["outcome"] == name)
                   for name in ("win", "loss", "draw")}
@@ -419,7 +422,8 @@ def write_summary(data_dir):
 def print_fight(data_dir, fight_id, pattern=None, turns=False):
     metas = [m for m in FightArchive.list_archived_fights(data_dir) if m["fight_id"] == fight_id]
     if not metas:
-        print("Combat {0} absent de l'archive.".format(fight_id))
+        print("Combat {0} absent de {1} : {2}.".format(
+            fight_id, FightArchive.fights_folder(data_dir), COPY_HINT))
         return 1
     for meta in metas:
         fight = describe_fight(data_dir, meta)
@@ -464,7 +468,7 @@ def print_fight(data_dir, fight_id, pattern=None, turns=False):
 def main(arguments=None):
     default_data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Data")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--data", default=default_data, help="dossier de l'archive (LWGarden/Data)")
+    parser.add_argument("--data", default=default_data, help="dossier des données (LWGarden/Data) ; combats : KASSBI_FIGHTS, sinon <data>/hq-fights")
     parser.add_argument("--fight", type=int, help="affiche un combat au lieu de réécrire le résumé")
     parser.add_argument("--grep", help="avec --fight : lignes de log correspondant à cette regex")
     parser.add_argument("--turns", action="store_true",
@@ -474,6 +478,8 @@ def main(arguments=None):
         sys.stdout.reconfigure(encoding="utf-8")
     if options.fight is not None:
         return print_fight(options.data, options.fight, options.grep, options.turns)
+    if not FightArchive.list_archived_fights(options.data):
+        print("Aucun combat dans {0} : {1}.".format(FightArchive.fights_folder(options.data), COPY_HINT))
     print("Résumé écrit : " + write_summary(options.data))
     return 0
 

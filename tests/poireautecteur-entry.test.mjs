@@ -55,7 +55,12 @@ test("Alcoleek, Psykedeleek and GrosPoivreau tell their own stories, whatever th
 	assert.deepEqual(play(kassbi, 11, "Grospoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 2))
 	assert.equal(lifeLinesOf("ALCOLEEK"), SPEECH_ALCOLEEK_LIFE)
 	assert.equal(lifeLinesOf("constructor"), SPEECH_LEEK_LIFE)
-	for (const lines of [SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE]) assert.equal(lines.length, 24)
+	// Longueur libre (tickets « répliques » de HQ) : au moins 24 lignes, toutes distinctes et non vides.
+	for (const lines of [SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE]) {
+		assert.ok(lines.length >= 24, `${lines.length} lignes`)
+		assert.equal(new Set(lines).size, lines.length)
+		for (const line of lines) assert.ok(typeof line === "string" && line.trim().length > 0)
+	}
 })
 
 // Noms réels des poireaux sur le site (combats archivés) : « AIcoleek » et « PsyKeDiLeek », pas Alcoleek / Psykedeleek. Échoue si

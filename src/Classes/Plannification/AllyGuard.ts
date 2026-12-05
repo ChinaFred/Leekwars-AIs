@@ -1,17 +1,18 @@
 // @version:5.8
-// file version: 2
-import { type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
+// file version: 7
+import { type Care, type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
+import type { ThreatCell } from "../Context/ThreatTypes.js"
 import type { ShieldBuff } from "./BookCatalog.js"
 import { BULB_DEATH, type BookObjective, type LifeValue, type TurnOutcome, deathChance, deathCost } from "./BookObjective.js"
 import { BULB_SURVIVAL } from "./BookSummonValue.js"
-import { BEAM_DEPTH } from "./BeamTypes.js"
+import { BEAM_DEPTH, laterWeight } from "./BeamTypes.js"
 
 /**
  * Protection d'un allié (fiche 146, décision de l'éleveur du 1er décembre 2026, question 26) : un bouclier (absolu, relatif, bruts compris) ou
  * un gain de vie max lancé sur un poireau allié ou sur un bulbe de mon camp est une option notée par le score, sans seuil. Une seule règle pour
- * le tour 1 du livre (`BeamVariants.allyAidsOf`) et l'objectif d'un suiveur (`BulbObjectives.ts`) :
+ * les tours du faisceau (`BeamGuard.ts`, fiche 318) et l'objectif d'un suiveur (`BulbObjectives.ts`) :
  * - danger de sa case (`GuardDanger`) : carte de l'entité qui planifie, à la case connue la plus proche de la sienne (hypothèse : la même règle
  *   que le danger d'un bulbe simulé, `BulbScene.danger`), parts des ennemis seules (le danger forfaitaire d'un coffre n'est pas un coup) ;
  * - poireau : la perte attendue qu'elle lui évite (exposition coup par coup sous ses boucliers et les miens, moteur `EffectDamage` : le relatif
@@ -25,8 +26,17 @@ import { BEAM_DEPTH } from "./BeamTypes.js"
  *   tombent à leur durée ; relance (moteur `Effect.createEffect`) : non cumulable, le nouveau bouclier remplace celui de la même puce ; non
  *   remplaçable (`locked`), il n'est pas posé tant que l'ancien dure ; la vie max ne tombe pas ;
  * - lanceur bulbe : ses boucliers tombent à sa mort (`Entity.die`), chaque phase pesée par sa survie (`BULB_SURVIVAL`), comme ses boosts.
- * Hypothèses : l'allié reste sur sa case et le danger reste celui du tour réel à chaque phase couverte ; pas d'escompte des phases (règle du
- * boost d'un allié, `AllySupport.ts`).
+ * - danger de chaque phase (fiche 320) : la 1re au danger du tour du lancer, chacune des suivantes au danger de son propre tour quand l'appelant
+ *   le lit (`later` : faisceau, `BeamGuard.ts`), au-delà de sa dernière lecture le danger de celle-ci ; sans lecture (objectif d'un
+ *   suiveur, carte du tour seule), le danger du lancer à chaque phase.
+ * - poids de chaque phase (fiche 321) : lancée au tour `k` du faisceau, la phase t compte au poids de son tour relatif à celui du lancer
+ *   (`laterWeight(k, t − 1)`, la règle de l'invocation) : un même tour couvert pèse pareil, la protection posée maintenant ou plus tard ; la vie max
+ *   au poids de la phase qui entame ses PV. Avant : chaque phase à 1, poser en avance (1re phase sans danger) valait plus que poser au tour de la
+ *   menace. Objectif d'un suiveur (hors faisceau) : sans poids.
+ * Hypothèse : l'allié reste sur sa case.
+ * Part servie (fiche 153, `GuardFacts.served`) : la perte évitée par les boucliers d'un poireau est multipliée par la part apprise de ses gardes
+ * (`AidShare.aidServed`, a priori mesuré 0,386 : il n'est pas touché à chaque phase couverte) ; la vie max gagnée et la valeur de survie d'un
+ * bulbe ne le sont pas (non mesurées).
  */
 
 /** Ce qu'une protection lit de l'allié au tour réel (une lecture par recherche). */
@@ -39,6 +49,8 @@ export interface GuardFacts {
 	 * mortelle (mémoïsé par l'appelant) ; poireau : absent.
 	 */
 	readonly death?: () => LifeValue
+	/** Poireau : part servie de ses gardes (fiche 153, `AidShare.aidServed`) ; absente : 1. */
+	readonly served?: number
 }
 
 /** Danger de la case de l'allié, lu sur la carte de l'entité qui planifie. */
@@ -55,6 +67,17 @@ export interface GuardDanger {
 export interface GuardItem { readonly chip: Chip; readonly care: CareBase; readonly stacks: boolean; readonly locked: boolean }
 
 const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+
+/**
+ * Boucliers d'un allié après ma protection `care` (lue aux statistiques du lancer) de la puce `item`, posée comme le moteur (`Effect.createEffect`) :
+ * non cumulable (`stacks` faux), elle remplace celle de la même puce ; non remplaçable (`locked`), rien tant que l'ancienne dure ; sans bouclier
+ * ni durée, rien. Bulbe simulé (`BeamSummon.guardedBulb`) et cible d'un tour simulé (fiche 318, `BeamAllyAids.aidTargetsAfter`).
+ */
+export function posedShields(kept: readonly ShieldBuff[], care: Care, item: number, stacks: boolean, locked: boolean): readonly ShieldBuff[] {
+	const posed = kept.some((shield) => shield.item === item && shield.turns > 0)
+	if (!(care.turns > 0 && (care.absolute !== 0 || care.relative !== 0)) || (locked && posed)) return kept
+	return [...(posed && !stacks ? kept.filter((shield) => shield.item !== item) : kept), { absolute: care.absolute, relative: care.relative, turns: care.turns, item }]
+}
 
 /** Borne d'une déduction : le danger moins min(danger, absolu + danger × relatif / 100), sûre tant que le plan ennemi ne change pas sous le bouclier. */
 export function boundExposure(danger: number, absolute: number, relative: number): number {
@@ -110,8 +133,8 @@ export function guardDangerOf(
 }
 
 /**
- * Danger de la case `cell` sur la carte `threat` (fiche 146, objectif d'un suiveur) : sa case connue la plus proche, fraction apprise des ennemis
- * (`rateOf`) pondérée par leur part, comme celle du livre (`BookPlanner.ts`, `rateOfEntry`) ; null si la carte est vide.
+ * Danger de la case `cell` sur la carte `threat` (fiche 146, objectif d'un suiveur) : sa case connue la plus proche, lue par `entryGuardDanger` ;
+ * null si la carte est vide.
  */
 export function mapGuardDanger(threat: ThreatMap, cell: Cell, rateOf?: (enemyId: number) => number): GuardDanger | null {
 	let entry = threat.entryAt(cell)
@@ -124,22 +147,34 @@ export function mapGuardDanger(threat: ThreatMap, cell: Cell, rateOf?: (enemyId:
 			if (distance < best) { best = distance; entry = known }
 		}
 	}
-	if (entry === null) return null
+	return entry === null ? null : entryGuardDanger(entry, rateOf)
+}
+
+/**
+ * Danger d'une case connue de la carte (`entry`) : parts des ennemis, fraction apprise des ennemis (`rateOf`) pondérée par leur part, comme celle
+ * du livre (`BookPlanner.ts`, `rateOfEntry`) ; sans `rateOf`, celle de l'objectif. Lu aussi par la sortie du chef (fiche 317, `ChiefExit.ts`).
+ */
+export function entryGuardDanger(entry: ThreatCell, rateOf?: (enemyId: number) => number): GuardDanger {
 	let total = 0
 	let weighted = 0
 	if (rateOf !== undefined) for (const part of entry.breakdown) { total += part.damage; weighted += part.damage * rateOf(part.enemyId) }
 	return guardDangerOf(entry.breakdown, total > 0 ? weighted / total : undefined)
 }
 
+/** Aucune lecture des phases suivantes : chaque phase au danger du lancer. */
+const NO_LATER: readonly GuardDanger[] = []
+
 /**
- * Valeur, en points de l'objectif du lanceur `objective`, de la protection `item` lancée sur l'allié `facts` dont la case a le danger `danger`,
- * aux statistiques `stats` du lanceur (résistance des boucliers, sagesse de la vie max, critique espéré : `ItemCare.careAt`). Règle : en tête du
- * fichier. 0 sans danger.
+ * Valeur, en points de l'objectif du lanceur `objective`, de la protection `item` lancée sur l'allié `facts` dont la case a le danger `danger` à la
+ * phase qui suit le lancer et `later` aux phases suivantes (`later[0]` : la 2e ; fiche 320), aux statistiques `stats` du lanceur (résistance des
+ * boucliers, sagesse de la vie max, critique espéré : `ItemCare.careAt`). `at` : tour du faisceau du lancer (fiche 321), chaque phase t à son poids
+ * relatif (`laterWeight(at, t − 1)`) ; absent (objectif d'un suiveur) : 1. Règle : en tête du fichier. 0 sans danger à aucune phase.
  */
 export function guardCredit(
-	item: GuardItem, facts: GuardFacts, danger: GuardDanger, stats: CareStats, objective: BookObjective, casterBulb: boolean
+	item: GuardItem, facts: GuardFacts, danger: GuardDanger, stats: CareStats, objective: BookObjective, casterBulb: boolean,
+	later: readonly GuardDanger[] = NO_LATER, at?: number
 ): number {
-	if (!(danger.danger > 0)) return 0
+	if (!(danger.danger > 0) && !later.some((next) => next.danger > 0)) return 0
 	const care = careAt(item.care, stats)
 	const posed = facts.shields.some((shield) => shield.item === item.chip.id && shield.turns > 0)
 	const shields = (care.absolute !== 0 || care.relative !== 0) && !(item.locked && posed) ? care.turns : 0
@@ -149,10 +184,14 @@ export function guardCredit(
 	const death = facts.death
 	let life: LifeValue | null = null
 	let avoided = 0
-	let losses = 0
+	// Vie max : PV gagnés pas encore entamés, et ceux que les phases entament, chacune à son poids (sans escompte : min(gain, pertes des phases)).
+	let unspent = vitality
+	let spent = 0
 	let alive = 1
 	for (let t = 1; t <= phases; t++) {
 		const survival = casterBulb ? BULB_SURVIVAL[Math.min(t - 1, BULB_SURVIVAL.length - 1)]! : 1
+		const weight = at === undefined ? 1 : laterWeight(at, t - 1)
+		const phase = t === 1 || later.length === 0 ? danger : later[Math.min(t - 2, later.length - 1)]!
 		let absolute = 0
 		let relative = 0
 		let same = 0
@@ -167,24 +206,28 @@ export function guardCredit(
 		const guardedAbsolute = covered ? absolute - (replaced ? same : 0) + care.absolute : absolute
 		const guardedRelative = covered ? relative - (replaced ? sameRelative : 0) + care.relative : relative
 		if (death === undefined) {
-			const bare = Math.min(facts.life, objective.expectedLoss(danger.exposure(absolute, Math.min(100, relative)), danger.rate))
-			const kept = covered ? Math.min(facts.life, objective.expectedLoss(danger.exposure(guardedAbsolute, Math.min(100, guardedRelative)), danger.rate)) : bare
-			avoided += survival * (bare - kept)
-			losses += kept
+			const bare = Math.min(facts.life, objective.expectedLoss(phase.exposure(absolute, Math.min(100, relative)), phase.rate))
+			const kept = covered ? Math.min(facts.life, objective.expectedLoss(phase.exposure(guardedAbsolute, Math.min(100, guardedRelative)), phase.rate)) : bare
+			avoided += weight * survival * (bare - kept)
+			if (unspent > 0) {
+				const used = Math.min(unspent, kept)
+				unspent -= used
+				spent += weight * used
+			}
 			continue
 		}
-		const bare = boundExposure(danger.danger, absolute, Math.min(100, relative))
+		const bare = boundExposure(phase.danger, absolute, Math.min(100, relative))
 		if (bare < facts.life) continue
 		// Phase mortelle sans la protection : sûre par la vie gagnée seule (elle ne tombe pas), ou par ses boucliers (tant que le lanceur vit).
 		const byLife = vitality > 0 && bare < facts.life + vitality
-		const byShield = covered && boundExposure(danger.danger, guardedAbsolute, Math.min(100, guardedRelative)) < facts.life + vitality
+		const byShield = covered && boundExposure(phase.danger, guardedAbsolute, Math.min(100, guardedRelative)) < facts.life + vitality
 		life ??= death()
 		// Chance mesurée qu'il en meure (fiche 150), sur sa borne sans la protection.
 		const chance = deathChance(bare / facts.life, BULB_DEATH)
-		avoided += alive * deathCost(objective, 0, chance, life) * (byLife ? 1 : byShield ? survival : 0)
+		avoided += weight * alive * deathCost(objective, 0, chance, life) * (byLife ? 1 : byShield ? survival : 0)
 		alive *= 1 - chance
 	}
 	if (death !== undefined) return avoided
-	const kept = avoided + Math.min(vitality, losses)
+	const kept = avoided * (facts.served ?? 1) + spent
 	return kept > 0 ? objective.score({ ...NOTHING, allyHeal: kept }) : 0
 }

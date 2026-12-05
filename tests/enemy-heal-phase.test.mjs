@@ -64,7 +64,7 @@ test("Radio (55324906 T14): cure in recharge read at 2, the first phase is the b
 	assert.deepEqual(heal.ready, [0, 1], "bandage prêt, cure prête à sa 2e phase")
 	near(packetAt(heal, heal.ready, 0, true).heal, 25.5 * 3.8, "phase 1 : bandage seul")
 	near(packetAt(heal, heal.ready, 1, true).heal, (25.5 + 42) * 3.8, "phase 2 : bandage et cure")
-	// Chaque paquet compte à la part qu'il se rend (a priori 0,6 sans phase observée, étape 3).
+	// Chaque paquet compte à la part qu'il se rend (a priori 0,55 sans phase observée, étape 3 ; fiche 218 : sans son vol de vie).
 	const f = heal.fraction
 	const [first, second] = phases(w)
 	near(first[0], 300 + f * 25.5 * 3.8, "après sa 1re phase (avant : 476,7)")
@@ -85,7 +85,7 @@ test("a packet is capped by the missing HP before the chance it is cast: 300 aga
 })
 
 test("armoring vitality counts as HP and max life, even at full life, then waits for its cooldown", () => {
-	// Sagesse 100 : 27,5 x 2 = 55 de vitalité, à la part qu'il se rend (a priori 0,6, étape 3) ; recharge 5 : une seule fois sur l'horizon.
+	// Sagesse 100 : 27,5 x 2 = 55 de vitalité, à la part qu'il se rend (a priori 0,55, étape 3) ; recharge 5 : une seule fois sur l'horizon.
 	const w = world({ life: 500, maxLife: 500, wisdom: 100, chips: [armoring()] })
 	const gain = w.memory.healOf(w.enemy).fraction * 55
 	const [first, second] = phases(w)
@@ -104,22 +104,23 @@ test("guard: an enemy without heal chip keeps the same beam with or without the 
 	assert.deepEqual(keys(world({ chips: [] }), { healOf: (enemy) => plain.memory.healOf(enemy) }), keys(world({ chips: [] }), {}))
 })
 
-// Fiche 149, étape 3 : part de son paquet qu'un ennemi se rend, apprise sur ses phases (lancers repérés par leur recharge), a priori 0,6 et poids 4.
-test("learned heal share: 5 phases at 0.3 of the expected packet lower the share from 0.6 to 0.43; no observation keeps the prior", async () => {
+// Fiche 149, étape 3 : part de son paquet qu'un ennemi se rend, apprise sur ses phases (lancers repérés par leur recharge), a priori et poids 4.
+// Fiche 218 : a priori 0,6 → 0,55, sans son vol de vie (9,4 % du soin réel mesuré), compté à part à la phase simulée.
+test("learned heal share: 5 phases at 0.3 of the expected packet lower the share from 0.55 to 0.41; no observation keeps the prior", async () => {
 	const { healFraction, HEAL_CAST_SHARE, HEAL_CAST_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
-	assert.deepEqual([HEAL_CAST_SHARE, HEAL_CAST_WEIGHT], [0.6, 4])
-	assert.equal(healFraction(null), 0.6)
-	assert.equal(healFraction({ healPhases: 0, healExpected: 0, healCast: 0 }), 0.6)
-	near(healFraction({ healPhases: 5, healExpected: 500, healCast: 150 }), 0.6 + 5 * (0.3 - 0.6) / 9, "0,3 x R sur 5 phases")
-	near(healFraction({ healPhases: 5, healExpected: 500, healCast: 500 }), 0.6 + 5 * 0.4 / 9, "tout lancé : la part monte")
+	assert.deepEqual([HEAL_CAST_SHARE, HEAL_CAST_WEIGHT], [0.55, 4])
+	assert.equal(healFraction(null), 0.55)
+	assert.equal(healFraction({ healPhases: 0, healExpected: 0, healCast: 0 }), 0.55)
+	near(healFraction({ healPhases: 5, healExpected: 500, healCast: 150 }), 0.55 + 5 * (0.3 - 0.55) / 9, "0,3 x R sur 5 phases")
+	near(healFraction({ healPhases: 5, healExpected: 500, healCast: 500 }), 0.55 + 5 * 0.45 / 9, "tout lancé : la part monte")
 })
 
 test("learned heal share in the fight: one bandage cast in 5 hurt phases, spotted by its cooldown, lowers the simulated heal", () => {
 	let left = 0
 	const chip = { ...bandage(), currentCooldownOf: () => left }
 	const w = world({ chips: [chip] })
-	assert.equal(w.memory.healOf(w.enemy).fraction, 0.6, "a priori")
-	near(phases(w)[0][0], 300 + 0.6 * 25.5, "a priori : 0,6 x bandage")
+	assert.equal(w.memory.healOf(w.enemy).fraction, 0.55, "a priori")
+	near(phases(w)[0][0], 300 + 0.55 * 25.5, "a priori : 0,55 x bandage")
 	for (let turn = 1; turn <= 5; turn++) {
 		w.memory.endMyTurn(w.me, turn, [w.enemy])
 		// Sa phase : un bandage lancé au 3e tour seulement (recharge 1 encore là au début de mon tour suivant).
@@ -129,6 +130,6 @@ test("learned heal share in the fight: one bandage cast in 5 hurt phases, spotte
 	}
 	const heal = w.memory.healOf(w.enemy)
 	assert.equal(heal.seen, 5)
-	near(heal.fraction, 0.6 + 5 * (0.2 - 0.6) / 9, "1 sur 5")
+	near(heal.fraction, 0.55 + 5 * (0.2 - 0.55) / 9, "1 sur 5")
 	near(phases(w)[0][0], 300 + heal.fraction * 25.5, "soin de sa phase : part apprise x bandage")
 })

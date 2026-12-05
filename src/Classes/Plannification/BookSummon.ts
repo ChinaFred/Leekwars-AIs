@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 20
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
@@ -94,7 +94,7 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 
 /**
  * Modèles rendus par `bulbModelOf`, par puce (l'objet : deux puces de même id peuvent différer) puis niveau. Un bulbe invoqué dans
- * l'enchaînement n'est jamais joué (`nextState`, `BookBeam.ts`) : son champ `tables` reste vide, rien n'y dépend des boucliers du tour.
+ * l'enchaînement n'est jamais joué (`BeamNext.nextState`) : son champ `tables` reste vide, rien n'y dépend des boucliers du tour.
  */
 const bulbModels = new Map<Chip, Map<number, BulbModel | null>>()
 
@@ -247,21 +247,21 @@ export interface BulbTurn {
 	readonly lethal: boolean
 }
 
-function distance(a: Cell, b: Cell): number {
-	return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
-}
-
-/** Puce lançable de `from` sur `to` : portée, motif de lancer, ligne de vue si elle l'exige (comme `canCastFrom` du faisceau). */
-function canCast(world: BulbWorld, chip: Chip, from: Cell, to: Cell): boolean {
+/**
+ * Puce lançable de `from` sur `to` (`dx`, `dy` : `to` moins `from`) : portée, motif de lancer, ligne de vue si elle l'exige (comme
+ * `canCastFrom` du faisceau).
+ */
+function canCast(world: BulbWorld, chip: Chip, from: Cell, to: Cell, dx: number, dy: number): boolean {
 	const info = infoOf(chip)
-	return launchAllowed(info, to.x - from.x, to.y - from.y) && (!info.needsLos || world.lineOfSight(from, to))
+	return launchAllowed(info, dx, dy) && (!info.needsLos || world.lineOfSight(from, to))
 }
 
-/** Combo des puces à dégâts prêtes (`mask`) du bulbe sur `foe` depuis `from` avec `tp` PT (portée, motif, ligne de vue : classes de la table). */
-function strike(world: BulbWorld, model: BulbModel, from: Cell, foe: BulbFoe, tp: number, mask: number): Combo {
+/**
+ * Combo des puces à dégâts prêtes (`mask`) du bulbe sur `foe` depuis `from` (`dx`, `dy` : `from` moins la case de `foe`) avec `tp` PT
+ * (portée, motif, ligne de vue : classes de la table).
+ */
+function strike(world: BulbWorld, model: BulbModel, from: Cell, foe: BulbFoe, dx: number, dy: number, tp: number, mask: number): Combo {
 	const book = model.book
-	const dx = from.x - foe.cell.x
-	const dy = from.y - foe.cell.y
 	const range = Math.abs(dx) + Math.abs(dy)
 	if (mask === 0 || tp <= 0 || book.items.length === 0 || range > book.maxDistance) return EMPTY_COMBO
 	const shape = shapeOf(dx, dy)
@@ -311,11 +311,19 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	for (let i = 0; i < model.chips.length; i++) if (bulb.cooldowns[i] === 0) mask |= 1 << i
 	const alive: number[] = []
 	foes.forEach((foe, i) => { if (foe.life > 0) alive.push(i) })
+	// Coordonnées (appels au jeu) lues une fois (fiche 161) : le bulbe, ses cibles, les alliés qu'il peut soutenir, chaque case candidate.
+	const bx = bulb.cell.x, by = bulb.cell.y
 	const focus = scene.focus >= 0 && (foes[scene.focus]?.life ?? 0) > 0 && mask !== 0 &&
-		distance(bulb.cell, foes[scene.focus]!.cell) <= model.mp + model.book.maxDistance ? scene.focus : -1
+		Math.abs(bx - foes[scene.focus]!.cell.x) + Math.abs(by - foes[scene.focus]!.cell.y) <= model.mp + model.book.maxDistance ? scene.focus : -1
 	const targets = focus >= 0 ? [focus] : alive
-	const nearest = (cell: Cell): number => targets.reduce((best, i) => Math.min(best, distance(cell, foes[i]!.cell)), Number.POSITIVE_INFINITY)
-	const start = nearest(bulb.cell)
+	const fx: number[] = [], fy: number[] = []
+	for (const i of targets) { fx[i] = foes[i]!.cell.x; fy[i] = foes[i]!.cell.y }
+	const nearest = (x: number, y: number): number => {
+		let best = Number.POSITIVE_INFINITY
+		for (const i of targets) best = Math.min(best, Math.abs(x - fx[i]!) + Math.abs(y - fy[i]!))
+		return best
+	}
+	const start = nearest(bx, by)
 	const cells: Cell[] = [bulb.cell]
 	const add = (cell: Cell): void => { if (!cells.some((known) => known.id === cell.id)) cells.push(cell) }
 	if (model.mp > 0) {
@@ -331,6 +339,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 			else { const boost = ally.boostValue(aid); if (boost > 0) eligible.push({ ally: a, aid, heal: 0, boost }) }
 		})
 	}
+	const ax = eligible.length === 0 ? [] : scene.allies.map((ally) => ally.cell.x), ay = eligible.length === 0 ? [] : scene.allies.map((ally) => ally.cell.y)
 	// Moins de PT que la moins chère des puces à dégâts prêtes : aucune lecture de la table.
 	let cheapest = Number.POSITIVE_INFINITY
 	model.chips.forEach((chip, i) => { if ((mask & (1 << i)) !== 0) cheapest = Math.min(cheapest, chip.cost) })
@@ -344,9 +353,13 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 		const exposed = bulbExposure(bulb, danger)
 		const lethal = exposed >= bulb.life
 		const death = lethal ? deathCost(world.objective, exposed - bulb.life, deathChance(exposed / bulb.life, BULB_DEATH), bulb.death) : 0
-		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
-		const mp = distance(bulb.cell, cell)
-		const progress = Number.isFinite(start) ? start - nearest(cell) : 0
+		const x = cell.x, y = cell.y
+		const casts = eligible.filter((cast) => {
+			world.tick(1)
+			return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell, ax[cast.ally]! - x, ay[cast.ally]! - y)
+		})
+		const mp = Math.abs(bx - x) + Math.abs(by - y)
+		const progress = Number.isFinite(start) ? start - nearest(x, y) : 0
 		for (const subset of castSubsets(casts, model.tp)) {
 			const spent = subset.reduce((sum, cast) => sum + cast.aid.chip.cost, 0)
 			// Soins d'un même allié plafonnés ensemble à ses PV manquants.
@@ -363,7 +376,8 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 			const strikes = targets.length === 0 ? [-1] : targets
 			for (const target of strikes) {
 				const foe = target >= 0 ? foes[target]! : null
-				const read = foe === null || model.tp - spent < cheapest ? EMPTY_COMBO : strike(world, model, cell, foe, model.tp - spent, mask)
+				const read = foe === null || model.tp - spent < cheapest ? EMPTY_COMBO
+					: strike(world, model, cell, foe, x - fx[target]!, y - fy[target]!, model.tp - spent, mask)
 				const damage = foe === null ? 0 : Math.min(foe.life, read.total)
 				const combo = damage > 0 ? read : EMPTY_COMBO
 				const tp = spent + combo.tp
@@ -398,16 +412,17 @@ export interface SummonOption {
 /**
  * Cases où `chip` peut invoquer depuis `from`, comme le moteur (`State.summonEntity` : `Map.canUseAttack` = portée, motif de lancer ;
  * `Cell.available` = marchable et libre), dans un ordre fixe : dx puis dy croissants. La ligne de vue (`chip.needsLos`) n'est pas
- * vérifiée ici : `chooseSummonCell` ne la demande qu'aux cases classées en tête.
+ * vérifiée ici : `chooseSummonCell` ne la demande qu'aux cases classées en tête. Portées, motif et coordonnées (appels au jeu) lus une
+ * fois (fiche 161).
  */
 export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: number) => Cell | null, free: (cell: Cell) => boolean): Cell[] {
 	const cells: Cell[] = []
-	const reach = chip.maxRange
+	const reach = chip.maxRange, least = chip.minRange, pattern = chip.launchType, x = from.x, y = from.y
 	for (let dx = -reach; dx <= reach; dx++) {
 		for (let dy = -reach; dy <= reach; dy++) {
 			const range = Math.abs(dx) + Math.abs(dy)
-			if (range < chip.minRange || range > reach || !isCellInLaunchPattern(chip.launchType, dx, dy)) continue
-			const cell = cellAt(from.x + dx, from.y + dy)
+			if (range < least || range > reach || !isCellInLaunchPattern(pattern, dx, dy)) continue
+			const cell = cellAt(x + dx, y + dy)
 			if (cell !== null && free(cell)) cells.push(cell)
 		}
 	}
@@ -418,14 +433,18 @@ export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: numbe
  * Case d'invocation, sans simuler le bulbe : une case de `cells` (valides comme le moteur, `summonCells`) NON mortelle pour lui (danger
  * de la case < ses PV) d'abord, puis la plus proche d'un ennemi vivant (`foes` : il frappe plus tôt), puis la première de `cells`.
  * `visible` (ligne de vue de l'invocation) n'est demandée que dans cet ordre, jusqu'à la première case visible : même choix que
- * filtrer d'abord. Null sans case.
+ * filtrer d'abord. Null sans case. Coordonnées des ennemis et de chaque case (appels au jeu) lues une fois (fiche 161).
  */
 export function chooseSummonCell(
 	cells: readonly Cell[], model: BulbModel, foes: readonly Cell[], danger: (cell: Cell) => number, visible: (cell: Cell) => boolean
 ): Cell | null {
-	const ranked = cells.map((cell, order) => ({
-		cell, order, lethal: danger(cell) >= model.life, reach: foes.reduce((best, foe) => Math.min(best, distance(cell, foe)), Number.POSITIVE_INFINITY)
-	}))
+	const fx = foes.map((foe) => foe.x), fy = foes.map((foe) => foe.y)
+	const ranked = cells.map((cell, order) => {
+		const x = cell.x, y = cell.y
+		let reach = Number.POSITIVE_INFINITY
+		for (let i = 0; i < fx.length; i++) reach = Math.min(reach, Math.abs(x - fx[i]!) + Math.abs(y - fy[i]!))
+		return { cell, order, lethal: danger(cell) >= model.life, reach }
+	})
 	ranked.sort((a, b) => Number(a.lethal) - Number(b.lethal) || a.reach - b.reach || a.order - b.order)
 	for (const entry of ranked) if (visible(entry.cell)) return entry.cell
 	return null

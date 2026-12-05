@@ -175,7 +175,9 @@ export function installWorld(replay, onLog, meter = null) {
 	class Leek extends Entity {}
 	class Bulb extends Entity {}
 	class Chest extends Entity {}
-	const CLASSES = { 0: Leek, 1: Bulb, 3: Chest }
+	// Tourelle d'équipe (`fight.json` : type 2 ; pont `objects.js` : classe `Turret`, fiche 322). Son équipement n'est pas dans `fight.json`.
+	class Turret extends Entity {}
+	const CLASSES = { 0: Leek, 1: Bulb, 2: Turret, 3: Chest }
 	const pool = new Map()
 	function entityOf(id) {
 		if (id === null || id === undefined) return null
@@ -414,7 +416,7 @@ export function installWorld(replay, onLog, meter = null) {
 	bill(Debug, { mark: "mark", markText: "markText", show: "show", clearMarks: "clearMarks", pause: "pause" })
 	const Color = { rgb: (r, g, b) => (r << 16) | (g << 8) | b }
 	bill(Color, { rgb: "getColor" })
-	Object.assign(globalThis, { Fight, Chest, Bulb, Effect: EFFECT, Color, Field, Message: { Type: { CUSTOM: 13 } }, Network, Debug })
+	Object.assign(globalThis, { Fight, Chest, Bulb, Turret, Effect: EFFECT, Color, Field, Message: { Type: { CUSTOM: 13 } }, Network, Debug })
 	console.log = (value) => logged(value)
 
 	/**

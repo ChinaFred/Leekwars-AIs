@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 16
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { isBulbTurnLogging, log, LOG_CONTEXT, readableNumber, setCutLimitNote } from "../../Toolbox/Logger.js"
 
@@ -46,7 +46,7 @@ export function bookSearchCap(): number {
 /**
  * Garde de temps par tour (fiche 147) : état du module, donc du contexte du moteur (un tour coupé le ferme, le tour suivant recharge le
  * module). `executions` : exécutions ouvertes dans ce contexte (tours du poireau et de ses bulbes) ; `guardStart` : compteur au début de
- * l'exécution en cours ; `guardOps` : sa garde (`OPS_BUDGET.TIME_GUARD_COLD` à la première, code froid, sinon `OPS_BUDGET.TIME_GUARD`).
+ * l'exécution en cours ; `guardOps` : sa garde (`OPS_BUDGET.TIME_GUARD` × `TIME_GUARD_COLD_SHARE` à la première, code froid, sinon `OPS_BUDGET.TIME_GUARD`).
  * Aucune exécution ouverte (tests d'un module seul) : aucune garde (Infinity). En jeu, chaque tour l'ouvre (`openTurnGuard`).
  */
 let executions = 0
@@ -60,7 +60,7 @@ let guardOps: number = Number.POSITIVE_INFINITY
 export function openTimeGuard(start: number): number {
 	const rank = executions++
 	guardStart = Number.isFinite(start) && start > 0 ? start : 0
-	guardOps = rank === 0 ? OPS_BUDGET.TIME_GUARD_COLD : OPS_BUDGET.TIME_GUARD
+	guardOps = rank === 0 ? OPS_BUDGET.TIME_GUARD * OPS_BUDGET.TIME_GUARD_COLD_SHARE : OPS_BUDGET.TIME_GUARD
 	return rank
 }
 
@@ -74,7 +74,7 @@ export function timeGuardCeiling(share = 1): number {
 
 /**
  * Plafond du livre sous la garde (`BookBudget`) : fin de la garde moins la marge de fin du livre, max(`OPS_BUDGET.BOOK_END_MARGIN` ;
- * garde × `OPS_BUDGET.BOOK_END_SHARE`) (250 000 à 3 M, 191 667 à 2,3 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
+ * garde × `OPS_BUDGET.BOOK_END_SHARE`) (333 333 à 4 M, 666 667 à 8 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
  * exécution ouverte.
  */
 export function timeGuardBookCap(): number {

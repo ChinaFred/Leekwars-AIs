@@ -66,6 +66,14 @@
 // changés (soin et boucliers × 1,03 à l'agilité 100 des cas). Scores : « support, shield… » + 2,16 aux rangs 1 à 4 (Mur 5 % × 1,03,
 // bouclier 30 × 1,03), rang 5 nouveau (119,43) ; « active shield… » rangs 2 à 5 + 0,36 à + 0,6, rangs 3 et 4 échangés ; « duel » rangs 2 à 5
 // + 0,36 à + 0,69 ; « hard: … duel » rangs 2 et 5 + 0,24.
+// Fiche 158 (au tour joué, la sortie au tour suivant des cases de repli de chaque groupe est lue ; 2e candidat quand elle désigne une autre
+// case) : 7 cas relevés de nouveau, travail seul (zones du tour suivant calculées par la lecture : « shot in range », « several boost
+// variants », « support, shield… », « two enemies, three levels », « duel » + 300 ; « hard: … four boosts » 52 091 → 52 799 ; « two weak
+// enemies » 20 396 → 21 272). Meilleur enchaînement, faisceau, profondeurs, candidats et groupes du tour 1 inchangés partout : la lecture
+// ne crée de 2e candidat dans aucun des 13 cas.
+// Fiche 162 (la fuite sans tir ne paie que si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas) : seul « distance
+// 15 » relevé de nouveau, hachage des candidats du tour 1 : tir à −10,45 sous l'attente hors de portée (5,0), ses 68 reculs sans tir ne sont
+// plus pénalisés (meilleur −1,25). Meilleur enchaînement, faisceau, profondeurs, travail, nombres de candidats et groupes inchangés partout.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -206,7 +214,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "shot in range, two levels": {
   "depth": 2,
   "cut": null,
-  "work": 1273,
+  "work": 1573,
   "best": {
    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
    "score": 72.47,
@@ -325,14 +333,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 104,
-   "hash": "4f17f51f08674859"
+   "hash": "921fd709c474c6b9"
   },
   "groups": "dfc8a76d8ab3cd2b"
  },
  "several boost variants": {
   "depth": 2,
   "cut": null,
-  "work": 2156,
+  "work": 2456,
   "best": {
    "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
    "score": 190.15800000000002,
@@ -374,7 +382,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "support, shield, resistance and wisdom boosts": {
   "depth": 2,
   "cut": null,
-  "work": 1994,
+  "work": 2294,
   "best": {
    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
    "score": 138.9664,
@@ -458,7 +466,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "two enemies, three levels, walls and sight": {
   "depth": 3,
   "cut": null,
-  "work": 4003,
+  "work": 4303,
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
    "score": 112.45199999999998,
@@ -500,7 +508,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "duel (accept 2, risk 0.5)": {
   "depth": 2,
   "cut": null,
-  "work": 1091,
+  "work": 1391,
   "best": {
    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
    "score": 75.67,
@@ -626,7 +634,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 52091,
+  "work": 52799,
   "best": {
    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
    "score": 475.34000000000003,
@@ -710,7 +718,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two weak enemies (kill, then win), 6 MP": {
   "depth": 2,
   "cut": null,
-  "work": 20396,
+  "work": 21272,
   "best": {
    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x3:0:0",
    "score": 189,

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 16
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -85,8 +85,8 @@ export interface LogOptions {
 	sink?: "console" | "debug"
 	/**
 	 * Ligne que lit l'analyse, gardée au tour d'un bulbe (`setBulbTurnLogging`) et jusqu'à la dernière manche quand le journal du combat
-	 * approche du quota (`openJournalTurn`) : `[Book] chosen`, `[Bulb] … ops`, `[Team] bulb #…`, `[Team] objective #…`, `[History]`,
-	 * `=== KASSBI BOOK TURN END ===`, `Operations:`.
+	 * approche du quota (`openJournalTurn`) : `[Book] chosen`, `[Book] later aids`, `[Bulb] … ops`, `[Team] bulb #…`, `[Team] objective #…`, `[History]`,
+	 * `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` (3 derniers tours, pas au tour d'un bulbe).
 	 */
 	essential?: boolean
 }
@@ -334,6 +334,8 @@ const CUT_REASONS: readonly (readonly [RegExp, string])[] = [
 	[/global cap/, "plafond d'opérations du tour atteint"],
 	[/book fraction/, "part d'opérations du livre épuisée"],
 	[/remaining ops < node cost/, "plus assez d'opérations pour ouvrir le niveau suivant"],
+	[/remaining ops < retreat exit cost/, "plus assez d'opérations pour lire la sortie d'une case de repli"],
+	[/remaining ops < chief exit cost/, "plus assez d'opérations pour lire la sortie que le bulbe fermerait à son chef"],
 	[/beam nodes bound/, "niveau développé en partie faute d'opérations"],
 	[/operations ceiling|allowance/, "plafond d'opérations de cette recherche atteint"],
 	[/work limit/, "borne de travail atteinte"],

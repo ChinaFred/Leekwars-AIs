@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { depthsOf, entriesOf } from "../scripts/bench/analysis.mjs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 
 // Fiche 130. Combat 55133604 (J5.1, ad5441b, combat d'éleveur : Kassbi et Poireautecteur), rejoué par le banc du dépôt (`scripts/bench/`, état
