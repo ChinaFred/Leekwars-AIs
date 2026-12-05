@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 20
-import type { ShieldBuff } from "./BookCatalog.js"
+// file version: 21
+import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { type BookItem, selfGainOf } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
 import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
-import { type CareStats, careAt, healAt } from "../Context/ItemCare.js"
+import { type Care, type CareStats, careAt, healAt } from "../Context/ItemCare.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
@@ -53,6 +53,21 @@ function hurtOf(env: BeamEnv, p: Plan, life: number, absolute: number, relative:
 export function hurtsMe(env: BeamEnv, combo: Combo): boolean {
 	const book = env.catalog.book
 	return book.hurtsMe && combo.items.some((index) => book.items[index]!.onMe !== undefined)
+}
+
+/** Ce que chaque soutien apporte (`careAt`), par statistiques du tour (`careStatsOf` : une par état et variante) puis par soutien. */
+const supportCares = new WeakMap<CareStats, Map<SupportItem, Care>>()
+
+/**
+ * Soin, vie et boucliers du soutien `support` aux statistiques `stats` (`ItemCare.careAt`), lus une fois par (statistiques, soutien) : chaque
+ * ensemble d'aides du raffinement relisait ceux de ses soutiens (fiche 165).
+ */
+function supportCareOf(support: SupportItem, stats: CareStats): Care {
+	let bySupport = supportCares.get(stats)
+	if (bySupport === undefined) supportCares.set(stats, bySupport = new Map())
+	let care = bySupport.get(support)
+	if (care === undefined) bySupport.set(support, care = careAt(support, stats))
+	return care
 }
 
 const NO_BODIES: readonly FriendBody[] = []
@@ -378,7 +393,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
 		active = state.shields
 		for (const support of p.supports) {
-			const care = careAt(support, stats)
+			const care = supportCareOf(support, stats)
 			heal += care.heal
 			vitality += care.vitality
 			lifted += care.vitality + care.nova
