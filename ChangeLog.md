@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
 - 2026-12-04 — Protection d'allié (320) : chaque phase couverte au danger de son tour ; v9 rejoué : tours vides avant une protection à T+1 58 → 46 ; ops poireaux +0,4 %, bulbes +1,9 %.
 - 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).
 - 2026-12-04 — Fuite sans tir (162) : pénalisée seulement si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas ; 55375825 T3 et 55375828 T4 : abri (danger 0).
@@ -85,8 +86,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : les effets de mes tirs sur moi (dark_katana : 44 dégâts, 15 % de vulnérabilité) ne touchent plus la cible et me coûtent mes PV (fiche 125).
 - 2026-11-30 — Livre : le poison de mes armes mixtes (double_gun : 2 ticks de 10,5 par tir) compte avec leurs dégâts, à la magie, sans bouclier (fiche 125).
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
-- 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
-- 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
+- 2026-11-30 — Carte de danger : coordonnées lues une fois par case (207, mêmes cartes, −21 % d'opérations sur J2) ; dégâts selon les PV du tireur (Punition), × cibles (Plasma), laser min 0 (208).
 - 2026-11-30 — Livre (124) : dégâts du bulbe sur les PV regagnés d'abord ; au-delà des tours simulés, la prochaine invocation compte quand sa puce est prête (invoquer tôt la libère).
 - 2026-11-30 — Livre, bulbe invoqué (fiche 124) : leurre mesuré (5,8 % de ma perte attendue par tour) ; sa protéine vaut mes dégâts prévus quand il la lance (4,5 au lieu de 17,8 à 25 cases).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
