@@ -289,11 +289,13 @@ export function applyAction(state, action, tables) {
 			break
 		}
 		case 101: case 107: case 108: case 109: case 110: case 111: {
-			// Dégâts [type, cible, PV, érosion] (`Entity.removeLife`) : l'érosion baisse les PV maximaux.
+			// Dégâts [type, cible, PV, érosion] (`Entity.removeLife`) : l'érosion baisse les PV maximaux. Nova (107, `EffectNovaDamage`) :
+			// `ActionDamage(NOVA, cible, valeur, 0)` puis `removeLife(0, valeur)` : la valeur baisse les PV maximaux seulement.
 			const entity = state.entities.get(action[1])
 			if (entity === undefined) break
-			entity.life -= Math.min(entity.life, action[2])
-			entity.maxLife = Math.max(1, entity.maxLife - (action[3] ?? 0))
+			const [lost, erosion] = action[0] === 107 ? [0, action[2]] : [action[2], action[3] ?? 0]
+			entity.life -= Math.min(entity.life, lost)
+			entity.maxLife = Math.max(1, entity.maxLife - erosion)
 			break
 		}
 		case 103: case 104: case 112: {

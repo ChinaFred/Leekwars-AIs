@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 58
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -66,6 +66,11 @@ export interface ReachableUpdate {
 export interface LossObservation {
 	/** PV perdus depuis la fin de mon tour, sans les ticks de mes poisons d'avant (plancher 0). */
 	readonly lost: number
+	/**
+	 * Soins reçus que mon module lit (fiche 221), rendus à la perte partagée entre les ennemis : celui de mes bulbes sur moi (`afterBulbTurn`) et
+	 * les ticks de mes soins sur la durée posés avant la fin de mon tour, si mes PV ne sont pas pleins. Parts : max(0, perte nette + `healed`).
+	 */
+	readonly healed: number
 	/** Ticks de mes poisons d'avant (posés avant la fin de mon tour), retirés de `lost`. */
 	readonly oldPoison: number
 	/** Ennemis vivants annoncés sur ma case finale : exposition annoncée et part des PV perdus qui leur est rendue. */
@@ -136,6 +141,10 @@ export class EnemyMemory {
 	private readonly nextTp = new Map<number, number>()
 	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
 	private poisonsAtEnd: readonly PoisonMark[] = []
+	/** Soins sur la durée sur moi à la fin de mon dernier tour (`endMyTurn`, fiche 221) : la somme de leurs ticks, rendue par `observeLosses`. */
+	private healTicksAtEnd = 0
+	/** Mes PV à la fin du tour de mon dernier bulbe de la manche `turn` (`afterBulbTurn`, fiche 221) ; null : aucun. */
+	private afterBulbs: { readonly turn: number; readonly life: number } | null = null
 	/** Ennemi dont l'arme tenue explique ma perte de ce tour (`explainLoss`, fiche 157), relu par `suspect` ; null : aucun. */
 	private lossExplainer: { readonly turn: number; readonly id: number } | null = null
 
@@ -231,13 +240,17 @@ export class EnemyMemory {
 	 * À appeler à la fin de MON tour : référence de PV pour mesurer ce que l'ennemi m'inflige ensuite, et photographie
 	 * (case, PV) des ennemis vivants donnés pour mesurer ce qu'ils font à leur tour (`recordEnemyTurn`). Annonce de la phase adverse (fiche
 	 * 116, relue par `observeLosses`) : pour chacun, mon exposition à ses coups sur ma case finale, sa part de la carte de danger du tour
-	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; et mes poisons en cours. Mon tour
+	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; mes poisons en cours et mes soins sur la
+	 * durée (fiche 221 : un effet de soin gardé sur moi est périodique, `EffectHeal.applyStartTurn` : un tick de sa valeur au début de mon tour). Mon tour
 	 * le presse (fiche 217) si je finis plus près de lui qu'au début de mon tour (`update`) et sur une case où il a une part de la carte.
 	 */
 	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = []): void {
 		this.lastLife = me.life
 		this.lastLifeTurn = turn
 		this.poisonsAtEnd = poisonsOn(me)
+		let ticks = 0
+		for (const effect of me.effects ?? []) if (effect.type === Effect.HEAL) ticks += effect.value
+		this.healTicksAtEnd = ticks
 		const map = this.threatMap
 		const parts = map !== null && map.turn === turn && map.entityId === me.id ? map.breakdownAt(me.cell) : []
 		const absolute = me.absoluteShield || 0
@@ -278,11 +291,22 @@ export class EnemyMemory {
 	}
 
 	/**
+	 * Fin du tour d'un de mes bulbes (fiche 221, `BulbTurn.playBulbTurn`) : il joue juste après moi, dans mon module (`owner` : moi). Mes PV
+	 * notés si mon tour de la manche `turn` est clos : leur hausse depuis ma fin de tour est le soin de mes bulbes, relu par `observeLosses`.
+	 */
+	afterBulbTurn(owner: Pick<Entity, "life">, turn: number): void {
+		if (this.lastLife !== null && this.lastLifeTurn === turn) this.afterBulbs = { turn, life: owner.life }
+	}
+
+	/**
 	 * Au début de MON tour (fiche 116) : PV perdus pendant la phase adverse, PV de fin de mon tour précédent (`endMyTurn`) moins mes PV, sans
 	 * les ticks de mes poisons d'avant (`oldTicks`), plancher 0 (un soin reçu pendant la phase les réduit). Le jeu ne nomme pas l'auteur d'un
 	 * coup instantané (`attributeDamage`) : ils sont répartis entre les ennemis vivants annoncés sur ma case finale, au prorata de leur
-	 * exposition annoncée. Chacun compte une phase (`lossPhases`) et, si sa part est positive, un tir, avec sa part et son exposition. Annonces
-	 * consommées. Null sans référence de mon tour précédent (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
+	 * exposition annoncée. Répartie : la perte d'avant les soins que mon module lit (fiche 221, `healed`), comptés ailleurs par le score : soin
+	 * de mes bulbes (`afterBulbTurn`), ticks de mes soins sur la durée de fin de tour si mes PV ne sont pas pleins (pleins, le tick a pu être
+	 * plafonné). Le soin d'un poireau allié ne se lit pas (aucune fonction du jeu, aucun message) : il reste net. Chacun ajoute sa part et son
+	 * exposition (`lossTaken`, `lossAnnounced`, fiche 221), part nulle comprise. Annonces consommées. Null sans référence de mon tour précédent
+	 * (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
 	 */
 	observeLosses(me: Me, turn: number, enemies: readonly Entity[]): LossObservation | null {
 		const reference = this.lastLife
@@ -300,16 +324,15 @@ export class EnemyMemory {
 		for (const profile of this.profiles.values()) profile.announced = 0
 		if (reference === null || this.lastLifeTurn !== previous) return null
 		const oldPoison = oldTicks(this.poisonsAtEnd, poisonsOn(me))
-		const lost = Math.max(0, reference - me.life - oldPoison)
+		const net = reference - me.life - oldPoison
+		const bulbs = this.afterBulbs !== null && this.afterBulbs.turn === previous ? Math.max(0, this.afterBulbs.life - reference) : 0
+		const healed = bulbs + (me.life < me.maxLife ? this.healTicksAtEnd : 0)
+		const gross = Math.max(0, net + healed)
 		return {
-			lost, oldPoison, enemies: announced.map(({ enemy, profile, exposure }) => {
-				const share = lost * exposure / total
-				profile.lossPhases++
-				if (share > 0) {
-					profile.lossHits++
-					profile.lossTaken += share
-					profile.lossExposed += exposure
-				}
+			lost: Math.max(0, net), oldPoison, healed, enemies: announced.map(({ enemy, profile, exposure }) => {
+				const share = gross * exposure / total
+				profile.lossTaken += share
+				profile.lossAnnounced += exposure
 				return { id: enemy.id, name: enemy.name, announced: exposure, share }
 			})
 		}

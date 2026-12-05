@@ -10,7 +10,7 @@ depend_de: [116, 220]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 221 · Modèle de la perte attendue : perte brute, part des tirs en équipe, phases pesées par leur exposition
 

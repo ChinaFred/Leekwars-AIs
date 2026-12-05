@@ -92,7 +92,8 @@ test("fight 55360525, Poireautecteur: complete map on turn 1, same turn; map cut
 	const far = new Set(unread.filter((cell) => cell.cost === 6).map((cell) => cell.id))
 	assert.ok(far.has(324), "(1,0), the plan B cell of the fight, is an unread cell at 6 MP")
 	const lines = two.lines
-	assert.ok(lines.includes("[Team] objective #1: protect:helmet #0 value 17.7"), "follower of Kassbi, as in the fight")
+	// Fiche 221 (réécrit) : même objectif, valeur 17,7 -> 26,8 : la perte attendue de Kassbi à deux poireaux (a priori 0,252 -> 0,381, n^-0,4).
+	assert.ok(lines.includes("[Team] objective #1: protect:helmet #0 value 26.8"), "follower of Kassbi, as in the fight")
 	assert.ok(!lines.some((line) => line.includes("cause=truncated data")), "avant : SEARCH CUT [livre] cause=truncated data (carte de danger), plan B")
 	assert.ok(!lines.some((line) => line.startsWith("[Reserve] start")), "no plan B")
 	assert.ok(lines.includes("[Book] cut threat map: 43/61 cells read; 18 unread read at the ring max 439.2 (13 ring cells)"),

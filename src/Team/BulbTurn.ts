@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
@@ -79,6 +79,11 @@ export function playBulbTurn(profile: LeekProfile): void {
 			}
 		})
 	} finally {
+		// Mes PV après le tour de mon bulbe (fiche 221) : son soin sur moi, rendu à la perte de la phase adverse que j'apprends (`observeLosses`).
+		guarded(FILE, "afterBulbTurn", () => {
+			const owner = Fight.me.summoner
+			if (owner) enemyMemory.afterBulbTurn(owner, Fight.turn)
+		})
 		logBulbOperations(entry)
 		setBulbTurnLogging(false)
 	}
