@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Coût des ensembles d'aides (165) : partie commune d'une étape et effet des soins lus une fois, mêmes décisions ; GrosPoivreau niveau 2 -6,5 %, Kassbi +0,2 % (banc).
 - 2026-12-05 — Coût du niveau 2 du livre (164) : valeur d'une protection d'allié lue une fois par cases des ennemis avancés, mêmes décisions ; GrosPoivreau niveau 2 -3,2 %, Kassbi égal (banc).
 - 2026-12-05 — Garde de temps de toutes les IA 4 M → 8 M, au 1er tour 2,3 M → 4 M (éleveur) : Kassbi borné par son maximum (7 M) ; 55393313 et 55393315 : tours coupés 14 à 21 % (80 à 92 % avant).
 - 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
@@ -179,8 +180,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Puces de zone : jamais lancées de leur zone (livre, plan B) ; l'Éclair au contact a coûté 481 PV à Kassbi pour 434 infligés (6 combats).
 - 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).
-- 2026-11-29 — Faisceau : table lue par classe de case, candidats des tours simulés notés sans étape (Node, 2 ennemis, 7 PM : étapes 9 405 → 2 076, lectures 8 801 → 3 102) ; même comportement.
-- 2026-11-29 — Mesure du faisceau : ligne `[Book] ops` détaillée par niveau (candidats, repli, soin/bouclier, lignes de vue réelles) ; aucun changement de comportement.
+- 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.

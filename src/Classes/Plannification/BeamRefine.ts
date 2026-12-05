@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -9,7 +9,7 @@ import {
 import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
-import { type CellView, type StepBase, stepBaseOf, stepOf } from "./BeamStep.js"
+import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
 import { type ExitChoice, RETREAT_EXITS, exitChoiceOf, noteExitStep } from "./BeamRetreatExit.js"
 
@@ -134,22 +134,22 @@ function comboTp(plan: Plan): number {
 	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
 }
 
-/** Lectures sans aides (`stepBaseOf`) d'un raffinement, par combo relu. */
-type SharedBases = Array<{ readonly read: Reread; readonly base: StepBase }>
+/** Lectures sans aides (`stepReaderOf`) d'un raffinement, par combo relu. */
+type SharedReaders = Array<{ readonly read: Reread; readonly reader: (q: Plan) => TurnStep }>
 
 /**
- * Lecture sans soins ni boucliers (`stepBaseOf`) du plan `p` d'un ensemble d'aides, partagée avec les ensembles qui relisent le même combo (fiche
- * 165) : même combo, mêmes dégâts nets, même suite (même cible). Le reste de ce qu'elle lit (état, variante, cases, aide d'allié) est celui du
- * groupe, le même pour tous ses ensembles ; elle ne lit ni les soins et boucliers ni l'invocation.
+ * Lecture sans soins, boucliers ni invocation (`stepReaderOf`) du plan `p` d'un ensemble d'aides, partagée avec les ensembles qui relisent le
+ * même combo (fiche 165) : même combo, mêmes dégâts nets, même suite (même cible). Le reste de leurs plans (état, variante, cases, aide d'allié)
+ * est celui du groupe, le même pour tous ses ensembles : ils ne diffèrent que par leurs soins et boucliers et leur invocation.
  */
-function sharedBase(env: BeamEnv, bases: SharedBases, p: Plan, view: CellView): StepBase {
-	for (const known of bases) {
+function sharedReader(env: BeamEnv, readers: SharedReaders, p: Plan, view: CellView): (q: Plan) => TurnStep {
+	for (const known of readers) {
 		const read = known.read
-		if (read.combo === p.combo && read.net === p.net && read.follow?.combo === p.follow?.combo && read.follow?.net === p.follow?.net) return known.base
+		if (read.combo === p.combo && read.net === p.net && read.follow?.combo === p.follow?.combo && read.follow?.net === p.follow?.net) return known.reader
 	}
-	const base = stepBaseOf(env, p, view)
-	bases.push({ read: p, base })
-	return base
+	const reader = stepReaderOf(env, p, view)
+	readers.push({ read: p, reader })
+	return reader
 }
 
 /**
@@ -171,7 +171,7 @@ function bestSupport(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
-	const bases: SharedBases = []
+	const readers: SharedReaders = []
 	for (const subset of supportSubsets(env, state, tp)) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -180,7 +180,7 @@ function bestSupport(
 		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
 		const { combo, net, follow } = next
 		const p: Plan = { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }
-		const candidate = stepOf(env, p, view, undefined, sharedBase(env, bases, p, view))
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
 	return best
@@ -210,7 +210,7 @@ function bestSummon(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
-	const bases: SharedBases = []
+	const readers: SharedReaders = []
 	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -220,7 +220,7 @@ function bestSummon(
 		const { combo, net, follow } = next
 		const target = combo.items.length > 0 ? plan.target : null
 		const p: Plan = { ...plan, combo, net, follow, supports: subset, target, summon: { option } }
-		const candidate = stepOf(env, p, view, undefined, sharedBase(env, bases, p, view))
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (candidate.summon === null) continue
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
