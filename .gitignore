@@ -1,6 +1,5 @@
 node_modules/
 dist/
-ExternalTooling/loadout/.cache/
 __pycache__/
 data/hq-fights/
 data/resume.md
