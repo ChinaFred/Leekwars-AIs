@@ -1207,3 +1207,7 @@ _apres("169", id="170", slug="prix-du-bulbe-ami-et-ma-force-boostee", couloir="F
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("169")["etat"] = "fait (intégrée, 5fe468e : taux 0,29 [0,23 ; 0,34] sur 404 premiers bulbes, 0,33 gardé, src/ inchangé ; soin mesuré 0,59 (0,48), caillou du bulbe chétif 0,02 (0,13) ; questions : définition du gain, remplacer 0,33, taux par lancer d'AllySupport, recalibrer soin et caillou)"
 _fiche("170")["etat"] = "en cours (lancée après la 169)"
+_apres("170", id="171", slug="soin-et-caillou-du-bulbe-mesures", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe",
+	par="Non : suit la 170 et la 169 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["169", "124", "133", "309"], etat="à faire (décision de l'éleveur : ouvrir la fiche ; lancée après la 170)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-126 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+127 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -145,6 +145,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [168](168-proteine-du-bulbe-apres-la-mienne.md) | Protéine du bulbe après la mienne : elle compte les tours que ma protéine ne couvre pas, au lieu de 0 | P1 | Opus | `xhigh` | non | 167, 133 | S | fait (intégrée, a5c8939 : protéine du bulbe après ma force boostée, comptée sur les tours que mon boost ne couvre plus ; banc 0 tour 1 changé, bulbe seul reste devant de 4,4 à 5,7 points ; questions : taux BULB_BEHAVIOR.boost 0,33 sur 10 bulbes, prix d'un bulbe ami dans friendsOf) |
 | [169](169-taux-d-usage-de-la-proteine-du-bulbe.md) | Taux d'usage de la protéine du bulbe : remesuré sur l'archive, et non plus sur 10 bulbes | P1 | Opus | `xhigh` | non | 168, 124, 133 | M | fait (intégrée, 5fe468e : taux 0,29 [0,23 ; 0,34] sur 404 premiers bulbes, 0,33 gardé, src/ inchangé ; soin mesuré 0,59 (0,48), caillou du bulbe chétif 0,02 (0,13) ; questions : définition du gain, remplacer 0,33, taux par lancer d'AllySupport, recalibrer soin et caillou) |
 | [170](170-prix-du-bulbe-ami-et-ma-force-boostee.md) | Prix d'un bulbe ami dans un coup de zone : sa protéine n'est plus retirée quand ma force est boostée | P2 | Opus | `high` | non | 169, 168, 132, 128 | S | en cours (lancée après la 169) |
+| [171](171-soin-et-caillou-du-bulbe-mesures.md) | Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe | P1 | Opus | `xhigh` | non | 169, 124, 133, 309 | M | à faire (décision de l'éleveur : ouvrir la fiche ; lancée après la 170) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
