@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 
 /**
@@ -226,7 +226,7 @@ export class ActionHistory {
 	}
 
 	/**
-	 * Ferme le tour et émet sa ligne `[History]` (contexte COMBAT) : ligne essentielle (PT et PM réellement employés, lus par `FightSummary`),
+	 * Ferme le tour et émet sa ligne `[History]` (contexte COMBAT) : ligne essentielle (PT et PM réellement employés, lus par le résumé des combats, `scripts/fights/summary.mjs`),
 	 * gardée jusqu'à la dernière manche quand le journal du combat approche du quota (fiche 313).
 	 */
 	end(): void {

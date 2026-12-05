@@ -2,7 +2,7 @@
 
 # Dépôt Leek Wars — IA Kassbi
 
-IA de combat en TypeScript (`src/`), déployée par `scripts/deploy/` (Node ; secours : `LWGarden/`, Python). Combats archivés par l'app HQ.
+IA de combat en TypeScript (`src/`), déployée par `scripts/deploy/` (Node). Combats archivés par l'app HQ, copiés par `scripts/fights/`.
 Vue d'ensemble : `README.md`. Stratégie en vigueur : `docs/strategies.md`. Versions : `ChangeLog.md`.
 
 ## Qui fait quoi
@@ -12,7 +12,7 @@ Choisis le plus petit circuit qui couvre la demande.
 | Besoin | Agent | Skill |
 |---|---|---|
 | Écrire ou corriger le code, réduire le coût en opérations | `developpeur` | `profil-ops` |
-| Valider un changement avant commit ou PUSH | `testeur` | `test-minimal` |
+| Valider un changement avant commit ou déploiement | `testeur` | `test-minimal` |
 | Juger les décisions tour par tour (PT/PM perdus, choix, chaîne d'actions), proposer des alternatives | `stratege` | `analyse-combats` |
 | Mettre à jour README, stratégie ou ChangeLog | celui qui fait le changement | `doc-light` |
 
@@ -25,11 +25,10 @@ Choisis le plus petit circuit qui couvre la demande.
 - `npm test` : build puis toute la suite. `npm run test:only -- tests/x.test.mjs` : build puis tests ciblés.
   Les tests importent `dist/` : un `node --test` direct peut tester du code périmé.
 - `npm run typecheck`. `npm run deploy -- --dry-run` : plan du déploiement, sans écriture (essai local : `--proxy-session`).
-- `python -m unittest discover -s LWGarden/tests -p "test*.py"` si `LWGarden/` change.
-- Combats récents : `python LWGarden/src/HqCopy.py` les copie depuis HQ (non commités, `LWGarden/Data/hq-fights/`
-  ou `KASSBI_FIGHTS`), lus par les bancs, le résumé et l'export.
-- `python LWGarden/src/FightSummary.py` : régénère `LWGarden/Data/resume.md` ; `--fight <id> --turns` déroule
-  un combat tour par tour. `python LWGarden/src/Garden.py export` refait export et résumé.
+- Combats récents : `npm run fights:copy` les copie depuis HQ (non commités, `data/hq-fights/` ou `KASSBI_FIGHTS` ;
+  `NODE_USE_ENV_PROXY=1` en session cloud), lus par les bancs et le résumé.
+- `npm run fights:summary` : régénère `data/resume.md` ; `-- --fight <id> --turns` déroule un combat tour par tour,
+  `--grep <regex>` filtre ses logs.
 - `npm run agents:sync` après toute modification de `CLAUDE.md` ou de `.claude/agents/`.
 
 ## Règles du code
@@ -52,11 +51,11 @@ Choisis le plus petit circuit qui couvre la demande.
   `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
   version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
   exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
-- Sous `LWGarden/Data/`, seul `publications.json` est suivi par Git ; copie des combats, `resume.md` et `exports/` non.
+- Sous `data/`, seul `publications.json` est suivi par Git ; copie des combats et `resume.md` non.
 
 ## Sécurité
 
-- N'expose jamais de mot de passe, jeton ou secret. N'ouvre pas `LWGarden/src/config.json`.
+- N'expose jamais de mot de passe, jeton ou secret (identifiants Leek Wars : secrets GitHub du workflow).
 - Commit et push sur n'importe quelle branche : permis dès que `npm run typecheck` et `npm test` passent.
   Fusion dans `Master` et déploiement réel (`npm run deploy` sans `--dry-run`) : seulement sur demande explicite.
 - Déploiement sur Leek Wars : seulement quand l'utilisateur valide une version ou demande « déploie sur leek », par le workflow

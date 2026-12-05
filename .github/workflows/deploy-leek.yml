@@ -2,9 +2,8 @@
 # Déclenché à la main (Actions > Run workflow, sur la branche par défaut) : le workflow pose alors lui-même le tag
 # `leek-AAAAMMJJ-HHMM` sur le commit déployé, publié seulement si le déploiement réussit. Un tag `leek-*` poussé
 # directement le déclenche aussi (impossible depuis une session Claude cloud : elle ne peut pousser que sa branche).
-# Moteur : `npm run deploy` (scripts/deploy/, Node). La case `moteur_python` relance l'ancien `Garden.py push` en secours, le
-# temps de valider le moteur Node. Les deux écrivent DEPLOYED.ts à la racine des IA du site (version, date, origine, Stratégie)
-# et LWGarden/Data/publications.json.
+# Moteur : `npm run deploy` (scripts/deploy/, Node). Il écrit DEPLOYED.ts à la racine des IA du site (version, date, origine,
+# Stratégie) et data/publications.json, enregistré ensuite sur la branche par défaut (lu par HQ).
 # Secrets (Settings > Secrets and variables > Actions) : LEEKWARS_LOGIN et LEEKWARS_PASSWORD (connexion par login :
 # crée les IA et dossiers absents du site, et peut mettre à la corbeille ceux absents du dépôt), sinon
 # LEEKWARS_API_KEY seule (écrit dans les IA existantes, ne crée et ne supprime rien).
@@ -21,10 +20,6 @@ on:
         description: "Mettre à la corbeille les IA du site absentes du dépôt (connexion par login seulement)"
         type: boolean
         default: false
-      moteur_python:
-        description: "Secours : déployer avec l'ancien moteur Python (Garden.py push) au lieu de npm run deploy"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -39,7 +34,7 @@ jobs:
     timeout-minutes: 15
     env:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-      PUBLICATIONS: LWGarden/Data/publications.json
+      PUBLICATIONS: data/publications.json
     steps:
       - uses: actions/checkout@v5
         with:
@@ -59,17 +54,11 @@ jobs:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
       - name: Tests
         run: |
           npm ci
           npm run typecheck
           npm test
-          python -m pip install --quiet -r LWGarden/src/requirements.txt
-          python -m unittest discover -s LWGarden/tests -p "test*.py"
 
       - name: Reprendre l'historique des publications de la branche par défaut
         run: |
@@ -94,14 +83,7 @@ jobs:
           LEEKWARS_API_KEY: ${{ secrets.LEEKWARS_API_KEY }}
           LEEKWARS_ACCOUNTS: ${{ secrets.LEEKWARS_ACCOUNTS }}
           LEEKWARS_DELETE_REMOTE_ONLY: ${{ inputs.supprimer == true }}
-          MOTEUR_PYTHON: ${{ inputs.moteur_python == true }}
-        run: |
-          if [ "$MOTEUR_PYTHON" = "true" ]; then
-            echo "::notice::Moteur de secours : python LWGarden/src/Garden.py push"
-            python LWGarden/src/Garden.py push
-          else
-            npm run deploy
-          fi
+        run: npm run deploy
 
       # Un tag poussé avec GITHUB_TOKEN ne relance pas ce workflow.
       - name: Publier le tag de déploiement

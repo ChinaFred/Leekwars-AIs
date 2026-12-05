@@ -1,12 +1,12 @@
 # LeekWars - Kassbi
 
-Sources de l'IA **Kassbi** pour [Leek Wars](https://leekwars.com) (`src/`, TypeScript), déployées par `scripts/deploy/` (Node),
-et **LWGarden** (Python : copie des combats, ancien déploiement de secours). Les combats sont archivés par l'app Kass'leek HQ.
+Sources de l'IA **Kassbi** pour [Leek Wars](https://leekwars.com) (`src/`, TypeScript), déployées par `scripts/deploy/` (Node).
+Les combats sont archivés par l'app Kass'leek HQ ; `scripts/fights/` les copie en local et les résume.
 
 - Stratégie en vigueur : [docs/strategies.md](docs/strategies.md)
 - Observation du tour, faisceau et exécution : [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md)
 - Versions : [ChangeLog.md](ChangeLog.md)
-- Déploiement et copie des combats : [LWGarden/README.md](LWGarden/README.md)
+- Déploiement et copie des combats : [Versions et combats](#versions-et-combats)
 
 ## Fonctionnement d'un tour
 
@@ -37,9 +37,8 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | `src/Toolbox/` | Journalisation par contexte, marques sur le terrain, constantes, rapports d'erreur et mesure d'opérations, paroles |
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |
-| `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), tickets de HQ, bancs, message de commit, agents |
-| `LWGarden/` | Copie et résumé des combats archivés par HQ, ancien déploiement de secours (Python) |
-| `ExternalTooling/` | Outils hors ligne, hors combat : `loadout/best_loadout.py` cherche la meilleure combinaison armes + puces (Python, sans dépendance ; `--help`) |
+| `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), copie et résumé des combats de HQ (`fights/`), tickets de HQ, bancs, message de commit, agents |
+| `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
 
 Chaque fichier `.ts` commence par `// @version:5.8` (version du langage) puis `// file version: N`, à incrémenter
 à chaque modification. Les `.leek` de `src/_oldLeekScript/` sont des archives ignorées par Git.
@@ -57,40 +56,31 @@ npm run typecheck
 npm run deploy -- --dry-run                   # plan du déploiement (créer, mettre à jour, inchangé, supprimer), sans écriture
 npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats copiés de HQ : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
-python LWGarden/src/HqCopy.py --since <date>  # copie depuis HQ, non commitée (LWGarden/Data/hq-fights/), seulement ce qui manque
-python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
+npm run fights:copy -- --since <date>         # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
+npm run fights:summary                        # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
 ```
 
-Bancs, résumé et export lisent la copie de HQ : `KASSBI_FIGHTS=<dossier>` si posée, sinon `LWGarden/Data/hq-fights`
-(vide : lancer `HqCopy.py`). Les tests lisent leurs combats dans `tests/fixtures/fights/` (`tests/helpers/fixture-fights.mjs`).
-
-Garden n'a plus de menu : le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits plus bas.
-Ses deux commandes (`push`, `export`) ne posent aucune question ; `export` tourne hors ligne sur la copie de HQ :
-
-```powershell
-python -m pip install -r LWGarden\src\requirements.txt
-python LWGarden\src\Garden.py export                # refait l'export et LWGarden/Data/resume.md (non suivis)
-```
-
-Raccourci Windows : [garden.cmd](garden.cmd) (`garden export` dans cmd, `.\garden export` dans PowerShell).
-
-`LWGarden/src/config.json` contient vos identifiants : il est ignoré par Git. Ne commitez jamais de mot de passe
-ni de clé API.
+Bancs et résumé lisent la copie de HQ : `KASSBI_FIGHTS=<dossier>` si posée, sinon `data/hq-fights` (vide : lancer
+`npm run fights:copy`, GET seulement, jeton injecté par le proxy d'une session Claude Code ; Node : `NODE_USE_ENV_PROXY=1`).
+Les tests lisent leurs combats dans `tests/fixtures/fights/` (`tests/helpers/fixture-fights.mjs`).
+Le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits plus bas. Ne commitez jamais de mot de
+passe ni de clé API : les identifiants Leek Wars sont des secrets du dépôt GitHub.
 
 ## Versions et combats
 
-Garden enregistre le message du commit publié comme **version de la stratégie** (`LWGarden/Data/publications.json`, lu par HQ).
+Le déploiement enregistre le message du commit publié comme **version de la stratégie** (`data/publications.json`, lu par HQ).
 Un commit qui modifie `src/**/*.ts` porte donc une ligne `Stratégie:` (effet attendu en combat, valeurs avant et
 après) et une ligne `Tests:` ; le hook `commit-msg` le vérifie (modèle : [.gitmessage](.gitmessage)).
 
 Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement manuel sur la branche par défaut, ou tag
-`leek-*` poussé) lance les tests puis `npm run deploy` (case `moteur_python` : ancien `Garden.py push`, en secours) et pose le
-tag `leek-*` du déploiement ; voir [LWGarden/README.md](LWGarden/README.md#déploiement).
+`leek-*` poussé) lance les tests puis `npm run deploy` (`scripts/deploy/push.mjs` : compte principal puis comptes de `LEEKWARS_ACCOUNTS`,
+`DEPLOYED.ts` à la racine des IA du site) et pose le tag `leek-*` du déploiement ; secrets et options en tête de
+`.github/workflows/deploy-leek.yml`.
 
 Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
 « repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`).
-HQ archive les combats toutes les 2 h ; `python LWGarden/src/HqCopy.py` les copie, non commités, et
-`python LWGarden/src/FightSummary.py` en tire `LWGarden/Data/resume.md` (non suivi) : la matière de l'analyse des défaites.
+HQ archive les combats toutes les 2 h ; `npm run fights:copy` les copie, non commités, et `npm run fights:summary` en tire
+`data/resume.md` (non suivi) : la matière de l'analyse des défaites.
 
 ## Aide au développement
 

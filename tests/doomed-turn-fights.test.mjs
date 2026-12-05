@@ -6,7 +6,7 @@ import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
 import { initLeekLogging, LogConfig, LOG_CONTEXT } from "../dist/Toolbox/Logger.js"
 
-// Tours « condamnés » des combats 54969530, 54969527 et 54969622 (LWGarden/Data/fights/<id>) : le danger atteint mes PV
+// Tours « condamnés » des combats 54969530, 54969527 et 54969622 (ancienne archive des combats/<id>) : le danger atteint mes PV
 // (soin compris) sur toute case atteignable. Carte 18x18, obstacles, positions, PV, cooldowns et bouclier adverse :
 // relevés du combat (fight.json). Carte de danger : celle du COMBAT (marques « Danger zone » de logs.json, arrondies à
 // l'entier ; décimales reprises de la ligne [Threat] et du plan joué quand elles y figurent), pas recalculée. La zone
