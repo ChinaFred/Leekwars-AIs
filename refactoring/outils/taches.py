@@ -1197,3 +1197,7 @@ _apres("167", id="168", slug="proteine-du-bulbe-apres-la-mienne", couloir="FSC",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("168")["etat"] = "fait (intégrée, a5c8939 : protéine du bulbe après ma force boostée, comptée sur les tours que mon boost ne couvre plus ; banc 0 tour 1 changé, bulbe seul reste devant de 4,4 à 5,7 points ; questions : taux BULB_BEHAVIOR.boost 0,33 sur 10 bulbes, prix d'un bulbe ami dans friendsOf)"
 _fiche("223")["etat"] = "fait (intégrée, dc39414 : règle « tous ses PM » gardée ; décisions de l'éleveur : erreur absolue gardée comme critère ; fiche « deux mondes pondérés » attendue des combats de 167 + 168)"
+_apres("168", id="169", slug="taux-d-usage-de-la-proteine-du-bulbe", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Taux d'usage de la protéine du bulbe : remesuré sur l'archive, et non plus sur 10 bulbes",
+	par="Non : suit la 168 (même valeur de l'invocation, mêmes tests).", dep=["168", "124", "133"], etat="en cours (décision de l'éleveur : remesurer sur l'archive)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
