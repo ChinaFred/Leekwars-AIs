@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { featuresOf } from "./ShotPlan.js"
 import { signedValueOf, statEffectOf } from "./StatEffects.js"
 
@@ -50,7 +50,7 @@ export interface AidServed { readonly guard: number; readonly tp: number; readon
 /** Crédit du modèle tel quel (tests, lecture du modèle seul). */
 export const FULL_SERVICE: AidServed = { guard: 1, tp: 1, damage: 1 }
 
-/** Part d'une sorte à événement (forme de `EnemyProfile.lossFraction`) : a priori × part apprise des fenêtres servies / sa valeur a priori. */
+/** Part d'une sorte à événement (forme de `EnemyProfile.lossFraction` de la fiche 116) : a priori × part apprise des fenêtres servies / sa valeur a priori. */
 function eventShare(share: number, rate: number, weight: number, phases: number, served: number): number {
 	return phases > 0 ? share * (rate * weight + served) / (rate * (weight + phases)) : share
 }

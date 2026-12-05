@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -26,41 +26,36 @@ export const LOSS_FIRE_SHARE = 0.706
 export const LOSS_TEAM_EXPONENT = 0.4
 
 /**
- * A priori de la part du danger annoncé que je perds quand cet ennemi me touche (`lossFraction`), même relevé : Σ PV perdus / Σ exposition
- * annoncée sur ses 265 tirs = 0,713. En duel, l'a priori de la fraction vaut 0,706 × 0,713 = 0,503 (avant : 0,5 pour tous,
+ * A priori de la part du danger annoncé que je perds quand cet ennemi me touche, même relevé : Σ PV perdus / Σ exposition annoncée sur ses
+ * 265 tirs = 0,713. En duel, l'a priori de la fraction (`lossFraction`) vaut 0,706 × 0,713 = 0,503 (avant : 0,5 pour tous,
  * `DAMAGE_TAKEN_FRACTION`) ; à deux poireaux, 0,503 × 2^-0,4 = 0,381.
  */
 export const LOSS_HIT_SHARE = 0.713
 
 /**
- * Poids de l'a priori de la part de tirs, en phases observées, et de celui de la part du danger prise quand il touche, en tirs observés.
- * Mesuré sur la même archive, chaque version jugée avec un a priori relevé sur les autres : l'écart quadratique de la perte prévue par
- * ennemi varie de moins de 1 % entre 4 et 8 phases et entre 4 et 20 tirs.
+ * Poids de l'a priori de la fraction, en PV annoncés (fiche 221). Archive de J9 à la version 15 (3 832 phases, 381 combats), chaque version
+ * jugée avec le poids appris sur les autres : 1 000 dans les 11 plis ; erreur quadratique de la perte prévue par ennemi 93,8 -> 92,2 PV
+ * (gain 1,56, intervalle 0,77 à 2,48) contre l'ancienne forme (part des phases où il touche, poids 4 phases, × part du danger pris quand il
+ * touche, poids 10 tirs ; ses poids appris par pli n'y gagnent que 0,24, intervalle -0,36 à 0,76). Erreur plate de 1 000 à 1 200.
  */
-export const LOSS_FIRE_WEIGHT = 4
-export const LOSS_HIT_WEIGHT = 10
+export const LOSS_PRIOR_WEIGHT = 1000
 
-/** Ce qu'un ennemi a fait de ses annonces (`EnemyProfile`) : phases observées, tirs, et sur ses tirs PV perdus et exposition annoncée. */
+/** Ce qu'un ennemi a fait de ses annonces (`EnemyProfile`, fiche 221) : PV qu'il m'a pris (sa part des pertes) et exposition annoncée. */
 export interface LossRecord {
-	readonly lossPhases: number
-	readonly lossHits: number
 	readonly lossTaken: number
-	readonly lossExposed: number
+	readonly lossAnnounced: number
 }
 
 /**
- * Fraction de ma perte attendue sous les coups d'un ennemi (fiche 116, lue par le livre : `BookOptions.lossRateOf`) : part de ses phases où il
- * me touche × part du danger annoncé qu'il prend quand il me touche. Chacune est la moyenne de son a priori (`LOSS_FIRE_SHARE` ×
- * `leeks^-LOSS_TEAM_EXPONENT`, `LOSS_HIT_SHARE`) et de ce qu'il a fait (`record`), pesés par `LOSS_FIRE_WEIGHT` phases et `LOSS_HIT_WEIGHT`
- * tirs ; sans observation (`record` null ou vide), l'a priori exactement. `leeks` : poireaux vivants de mon camp, moi compris (au moins 1).
+ * Fraction de ma perte attendue sous les coups d'un ennemi (fiche 116, lue par le livre : `BookOptions.lossRateOf`) : rapport en PV (fiche
+ * 221), PV qu'il m'a pris sur ses phases annoncées / exposition annoncée, avec son a priori (`LOSS_FIRE_SHARE` × `LOSS_HIT_SHARE` ×
+ * `leeks^-LOSS_TEAM_EXPONENT`) pesé `LOSS_PRIOR_WEIGHT` PV annoncés ; sans observation, l'a priori exactement. `leeks` : poireaux vivants de mon
+ * camp, moi compris (au moins 1).
  */
 export function lossFraction(record: LossRecord | null, leeks: number): number {
-	const fire = LOSS_FIRE_SHARE * (Number.isFinite(leeks) && leeks > 1 ? Math.pow(leeks, -LOSS_TEAM_EXPONENT) : 1)
-	if (record === null) return fire * LOSS_HIT_SHARE
-	const p = fire + (record.lossHits - record.lossPhases * fire) / (LOSS_FIRE_WEIGHT + record.lossPhases)
-	const r = record.lossHits === 0 || !(record.lossExposed > 0) ? LOSS_HIT_SHARE
-		: LOSS_HIT_SHARE + record.lossHits * (record.lossTaken / record.lossExposed - LOSS_HIT_SHARE) / (LOSS_HIT_WEIGHT + record.lossHits)
-	return p * r
+	const prior = LOSS_FIRE_SHARE * LOSS_HIT_SHARE * (Number.isFinite(leeks) && leeks > 1 ? Math.pow(leeks, -LOSS_TEAM_EXPONENT) : 1)
+	if (record === null) return prior
+	return (record.lossTaken + LOSS_PRIOR_WEIGHT * prior) / (record.lossAnnounced + LOSS_PRIOR_WEIGHT)
 }
 
 /**
@@ -160,14 +155,12 @@ export class EnemyProfile extends EntityProfile implements LossRecord, HealRecor
 	/** Historique de ses tours (déplacement, frappe, soin, armure), `MAX_TURN_LOG` au plus ; voir `EnemyBehavior`. */
 	readonly turnLog: EnemyTurnRecord[] = []
 	/**
-	 * Perte attendue apprise pendant le combat (fiche 116, `EnemyMemory.observeLosses`) : mes phases adverses où il était annoncé sur ma case
-	 * finale et vivant au début de mon tour suivant (`lossPhases`) ; celles où il m'a touché (`lossHits`, part positive des PV perdus, répartis
-	 * entre les ennemis annoncés au prorata de leur exposition), avec ces PV et leur exposition annoncée.
+	 * Perte attendue apprise pendant le combat (fiche 116, `EnemyMemory.observeLosses`) : sur mes phases adverses où il était annoncé sur ma
+	 * case finale et vivant au début de mon tour suivant, sa part de ma perte (`lossTaken`, répartie entre les ennemis annoncés au prorata de
+	 * leur exposition) et son exposition annoncée (`lossAnnounced`, fiche 221).
 	 */
-	lossPhases = 0
-	lossHits = 0
 	lossTaken = 0
-	lossExposed = 0
+	lossAnnounced = 0
 	/** Mon exposition annoncée à ses coups sur ma case finale à la fin de mon tour `announcedTurn` (`EnemyMemory.endMyTurn`) ; 0 : aucune. */
 	announced = 0
 	announcedTurn = -1

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 57
+// file version: 58
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -304,9 +304,9 @@ export class EnemyMemory {
 	 * coup instantané (`attributeDamage`) : ils sont répartis entre les ennemis vivants annoncés sur ma case finale, au prorata de leur
 	 * exposition annoncée. Répartie : la perte d'avant les soins que mon module lit (fiche 221, `healed`), comptés ailleurs par le score : soin
 	 * de mes bulbes (`afterBulbTurn`), ticks de mes soins sur la durée de fin de tour si mes PV ne sont pas pleins (pleins, le tick a pu être
-	 * plafonné). Le soin d'un poireau allié ne se lit pas (aucune fonction du jeu, aucun message) : il reste net. Chacun compte une phase
-	 * (`lossPhases`) et, si sa part est positive, un tir, avec sa part et son exposition. Annonces consommées. Null sans référence de mon tour
-	 * précédent (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
+	 * plafonné). Le soin d'un poireau allié ne se lit pas (aucune fonction du jeu, aucun message) : il reste net. Chacun ajoute sa part et son
+	 * exposition (`lossTaken`, `lossAnnounced`, fiche 221), part nulle comprise. Annonces consommées. Null sans référence de mon tour précédent
+	 * (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
 	 */
 	observeLosses(me: Me, turn: number, enemies: readonly Entity[]): LossObservation | null {
 		const reference = this.lastLife
@@ -331,12 +331,8 @@ export class EnemyMemory {
 		return {
 			lost: Math.max(0, net), oldPoison, healed, enemies: announced.map(({ enemy, profile, exposure }) => {
 				const share = gross * exposure / total
-				profile.lossPhases++
-				if (share > 0) {
-					profile.lossHits++
-					profile.lossTaken += share
-					profile.lossExposed += exposure
-				}
+				profile.lossTaken += share
+				profile.lossAnnounced += exposure
 				return { id: enemy.id, name: enemy.name, announced: exposure, share }
 			})
 		}

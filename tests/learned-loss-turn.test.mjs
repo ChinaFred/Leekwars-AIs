@@ -5,11 +5,11 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 installGlobals()
 const { turn } = await import("../dist/Main/Kassbi_Book.js")
 const { enemyMemory } = await import("../dist/Brain/TurnObservation.js")
-const { LOSS_FIRE_SHARE, LOSS_FIRE_WEIGHT, LOSS_HIT_SHARE, LOSS_HIT_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
+const { LOSS_FIRE_SHARE, LOSS_HIT_SHARE, LOSS_PRIOR_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
 
 // Fiche 116, passe 2 : le tour de Kassbi apprend la perte attendue de chaque ennemi pendant le combat. À la fin du tour 1, l'ennemi (pistolet
-// de portée 0 à 6, 1 dégât, 3 PT : 3 coups) annonce 3 PV sur ma case finale ; au début du tour 2, j'en ai perdu 3 : sa phase est comptée, un
-// tir à toute son exposition, et sa fraction quitte l'a priori du duel (0,5). Le livre du tour 2 la lit : la ligne `[Book] danger by enemy`
+// de portée 0 à 6, 1 dégât, 3 PT : 3 coups) annonce 3 PV sur ma case finale ; au début du tour 2, j'en ai perdu 3 : sa phase est comptée
+// à toute son exposition (fiche 221 : rapport en PV), et sa fraction quitte l'a priori du duel (0,503). Le livre du tour 2 la lit : la ligne `[Book] danger by enemy`
 // donne la perte attendue de la case finale à cette fraction.
 test("turn: the loss of the enemy phase is learned at my next turn start and read by the book", () => {
 	const first = makeTurnWorld({ turnNumber: 1 })
@@ -20,8 +20,8 @@ test("turn: the loss of the enemy phase is learned at my next turn start and rea
 	second.me.life = first.me.life - announced
 	const lines = captureLines(turn)
 	const profile = enemyMemory.getProfile(second.enemy.id)
-	assert.deepEqual([profile.lossPhases, profile.lossHits, profile.lossTaken, profile.lossExposed], [1, 1, announced, announced])
-	const fraction = (LOSS_FIRE_SHARE + (1 - LOSS_FIRE_SHARE) / (LOSS_FIRE_WEIGHT + 1)) * (LOSS_HIT_SHARE + (1 - LOSS_HIT_SHARE) / (LOSS_HIT_WEIGHT + 1))
+	assert.deepEqual([profile.lossTaken, profile.lossAnnounced], [announced, announced])
+	const fraction = (announced + LOSS_PRIOR_WEIGHT * LOSS_FIRE_SHARE * LOSS_HIT_SHARE) / (announced + LOSS_PRIOR_WEIGHT)
 	assert.ok(Math.abs(enemyMemory.lossFraction(second.enemy.id, 1) - fraction) < 1e-12)
 	const losses = lines.find((line) => line.startsWith("[EnemyMemory] losses since my turn:"))
 	assert.equal(losses, `[EnemyMemory] losses since my turn: ${announced} HP (old poison 0); enemy #2 announced ${announced.toFixed(1)} share ` +

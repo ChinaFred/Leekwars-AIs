@@ -17,6 +17,8 @@ import { replayLeek } from "../scripts/bench/run-fight.mjs"
 // (danger 193,9) au lieu du repli d'un pas sur 24 du combat, où Kassbi n'a rien pris. La mémoire du rejeu apprend donc 0,516 au tour 10
 // (0,602 avant) : 0,516 × 282,4 = 145,7 PV attendus au tour 11, sous les 148,6 PV simulés, le plafond de la fiche 131 n'y joue plus (il
 // reste vérifié par tests/combat-book-beam.test.mjs, « expected loss capped at my HP »). La décision du tour 10 et la chaîne gagnante sont inchangées.
+// Fiche 221 (réécrit) : la fraction s'apprend en rapport de PV, (382 + 1 000 × 0,503) / (annoncé + 1 000) : 0,587 au tour 10 (0,516 avant) ;
+// pertes de sortie du repli × 1,14 (75 : 55,6 -> 63,2 ; 58 : 144,2 -> 164,0). Même tir, même repli en 75.
 const fight = readFight("55154104")
 const leek = fight.leeks.find((entry) => entry.name === "Kassbi")
 const itemsFile = fileURLToPath(new URL("./data/items-55154104.json", import.meta.url))
@@ -39,18 +41,18 @@ async function replayed(round) {
 test("fight 55154104, turn 10 of Kassbi, learned loss in force: the chain that fires double_gun x3 is kept and chosen (fiche 131)", async () => {
 	const { real, turn: tenth } = await replayed(10)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen: [8>58 double_gun+double_gun+double_gun dmg 329.1 ")), "the fight fired double_gun x3")
-	// La perte apprise est en vigueur : sans elle, le tour ne dirait rien de la fiche 116 (0,516 depuis la fiche 138, voir plus haut).
-	assert.ok(tenth.lines.some((line) => /^\[EnemyMemory\] losses since my turn: 382 HP .*ILOVEYOU #1 announced 426\.4 share 382\.0 fraction 0\.516$/.test(line)),
+	// La perte apprise est en vigueur : sans elle, le tour ne dirait rien de la fiche 116 (0,587 depuis la fiche 221, voir plus haut).
+	assert.ok(tenth.lines.some((line) => /^\[EnemyMemory\] losses since my turn: 382 HP .*ILOVEYOU #1 announced 426\.4 share 382\.0 fraction 0\.587$/.test(line)),
 		tenth.lines.filter((line) => line.startsWith("[EnemyMemory]")).join("\n"))
 	const chosen = tenth.lines.find((line) => line.startsWith("[Book] chosen:"))
 	assert.match(chosen, /^\[Book\] chosen: \[8>\d+ double_gun\+double_gun\+double_gun dmg 329\.1 /, `Kassbi fires double_gun x3: ${chosen}`)
 	// Fiche 150 : le tour 11 mortel ne coûtait plus 1 000 mais sa chance d'y mourir × (1 000 + excès) ; avant la fiche 158, les 5 nœuds du
 	// niveau 2 tiraient tous double_gun x3 de 8 et reculaient en 58, d'où le tour 11 était mortel (40>20, danger 279,4, chance 0,55 : chaîne
 	// -176,8, 3e tour sauté). Fiche 158 (attente changée) : 58 et 75 sont au même danger (193,0) ; la sortie de 75 au tour suivant coûte
-	// 55,6 PV attendus contre 144,2 depuis 58, 75 devient le 2e candidat du groupe et les tours simulés le préfèrent : tour 11 non mortel
+	// 63,2 PV attendus contre 164,0 depuis 58 (fiche 221), 75 devient le 2e candidat du groupe et les tours simulés le préfèrent : tour 11 non mortel
 	// (75>2, danger 107,7), chaîne 245,7. Le tir du tour 10 (double_gun x3 de 8, 329,1) est le même.
 	assert.match(chosen, /^\[Book\] chosen: \[8>75 /, chosen)
-	assert.ok(tenth.lines.some((line) => /^\[Book\] retreat exit: chosen 75 danger 193\.0 exit loss 55\.6; retreat 58 danger 193\.0 exit loss 144\.2;/.test(line)),
+	assert.ok(tenth.lines.some((line) => /^\[Book\] retreat exit: chosen 75 danger 193\.0 exit loss 63\.2; retreat 58 danger 193\.0 exit loss 164\.0;/.test(line)),
 		tenth.lines.filter((line) => line.startsWith("[Book] retreat exit")).join("\n"))
 	const beams = tenth.lines.filter((line) => line.startsWith("[Book] beam "))
 	assert.match(beams[0], /^\[Book\] beam [\d.]+: \[8>75 double_gun\+double_gun\+double_gun [^\]]*\] \[[^\]]*\]/, beams[0])

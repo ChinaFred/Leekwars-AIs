@@ -553,11 +553,12 @@ test("an observed weapon in reach that explains the loss keeps the other enemies
 
 // Fiche 116, perte attendue apprise par ennemi : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte de danger
 // du tour sur ma case finale, sous mes boucliers de fin de tour ; au début du suivant, les PV perdus, sans les ticks de mes poisons d'avant,
-// sont répartis entre les ennemis annoncés vivants au prorata de leur exposition. Sa fraction part de l'a priori de l'archive (0,503 seul,
-// 0,252 à deux poireaux) et se corrige par sa part de phases où il me touche et par la part du danger annoncé qu'il prend quand il touche.
+// sont répartis entre les ennemis annoncés vivants au prorata de leur exposition. Sa fraction part de l'a priori de l'archive (0,503 seul)
+// et se corrige par ce qu'il a fait. Fiche 221 (réécrit) : rapport en PV, (PV pris + 1 000 × a priori) / (exposition annoncée + 1 000), sur
+// toutes ses phases annoncées (avant : part des phases où il touche × part du danger pris quand il touche, poids 4 phases et 10 tirs).
 test("expected loss learned per enemy: announced exposure under my shields, loss of the phase shared among announced enemies, fraction from its prior", async () => {
 	const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
-	const { LOSS_FIRE_SHARE, LOSS_HIT_SHARE, LOSS_FIRE_WEIGHT, LOSS_HIT_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
+	const { LOSS_FIRE_SHARE, LOSS_HIT_SHARE, LOSS_PRIOR_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
 	const memory = new EnemyMemory()
 	// A priori mesuré (J3 à J5.1) : il tire 0,706 de ses phases, prend alors 0,713 du danger annoncé ; ses tirs se partagent entre mes poireaux.
 	assert.deepEqual([LOSS_FIRE_SHARE, LOSS_HIT_SHARE], [0.706, 0.713])
@@ -588,23 +589,21 @@ test("expected loss learned per enemy: announced exposure under my shields, loss
 	assert.equal(observation.oldPoison, 20)
 	assert.deepEqual(observation.enemies.map((enemy) => [enemy.id, enemy.announced, enemy.share]), [[2, 80, 80], [3, 40, 40]])
 	const a = memory.getProfile(2)
-	assert.deepEqual([a.lossPhases, a.lossHits, a.lossTaken, a.lossExposed], [1, 1, 80, 80])
-	assert.deepEqual([3, 4, 5].map((id) => memory.getProfile(id).lossPhases), [1, 0, 0])
-	// A : il m'a touché 1 fois sur 1, et a pris toute son exposition (80 / 80) ; le poids de l'a priori retient la correction.
-	const fire = LOSS_FIRE_SHARE
-	const p = fire + (1 - fire) / (LOSS_FIRE_WEIGHT + 1)
-	const r = LOSS_HIT_SHARE + (1 - LOSS_HIT_SHARE) / (LOSS_HIT_WEIGHT + 1)
-	assert.ok(Math.abs(memory.lossFraction(2, 1) - p * r) < 1e-12)
+	assert.deepEqual([a.lossTaken, a.lossAnnounced], [80, 80])
+	assert.deepEqual([3, 4, 5].map((id) => memory.getProfile(id).lossAnnounced), [40, 0, 0])
+	// A : il a pris toute son exposition (80 / 80) ; le poids de l'a priori (1 000 PV annoncés) retient la correction.
+	const prior = LOSS_FIRE_SHARE * LOSS_HIT_SHARE
+	assert.ok(Math.abs(memory.lossFraction(2, 1) - (80 + LOSS_PRIOR_WEIGHT * prior) / (80 + LOSS_PRIOR_WEIGHT)) < 1e-12)
 	assert.ok(memory.lossFraction(2, 1) > memory.lossFraction(99, 1), "a hit at its full exposure raises the fraction above the prior")
 	// Annonces consommées : sans nouvelle fin de tour, le tour suivant ne compte rien.
 	assert.deepEqual(memory.observeLosses({ ...makeMe(300), cell }, 3, [enemyA, enemyB]), null)
-	// Tour 3 annoncé, aucun PV perdu au tour 4 : une phase de plus sans tir, la fraction de A baisse.
+	// Tour 3 annoncé, aucun PV perdu au tour 4 : son exposition annoncée compte sans perte, la fraction de A baisse.
 	memory.threatMap = new ThreatMap(1, 3, new Map([[cell.x * 4096 + cell.y, { cell, mpCost: 0, danger: 100, breakdown: [breakdown[0]] }]]),
 		{ candidateCells: 1, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 })
 	memory.endMyTurn({ ...makeMe(300), cell, absoluteShield: 10, relativeShield: 0 }, 3, [enemyA])
 	const before = memory.lossFraction(2, 1)
 	assert.equal(memory.observeLosses({ ...makeMe(300), cell }, 4, [enemyA]).lost, 0)
-	assert.deepEqual([a.lossPhases, a.lossHits], [2, 1])
+	assert.deepEqual([a.lossTaken, a.lossAnnounced], [80, 160])
 	assert.ok(memory.lossFraction(2, 1) < before)
 })
 
@@ -647,11 +646,26 @@ test("team share of an enemy's fire: prior x leeks^-0.4, not 1 / leeks (fiche 22
 	assert.ok(Math.abs(lossFraction(null, 1) - prior) < 1e-12)
 	assert.ok(Math.abs(lossFraction(null, 2) - prior * 2 ** -0.4) < 1e-12, `${lossFraction(null, 2)}`)
 	assert.ok(Math.abs(lossFraction(null, 3) - prior * 3 ** -0.4) < 1e-12, `${lossFraction(null, 3)}`)
-	// Apprise : la part de l'a priori qui se partage est celle des tirs.
-	const record = { lossPhases: 2, lossHits: 1, lossTaken: 50, lossExposed: 100 }
-	const fire = 0.706 * 2 ** -0.4
-	const expected = (fire + (1 - 2 * fire) / 6) * (0.713 + (0.5 - 0.713) / 11)
+	// Apprise (forme de la piste 3) : l'a priori partagé pèse 1 000 PV annoncés.
+	const record = { lossTaken: 50, lossAnnounced: 200 }
+	const expected = (50 + 1000 * prior * 2 ** -0.4) / 1200
 	assert.ok(Math.abs(lossFraction(record, 2) - expected) < 1e-12, `${lossFraction(record, 2)}`)
+})
+
+// Fiche 221, piste 3 : un ennemi s'apprend par un rapport en PV, PV qu'il m'a pris sur toutes ses phases annoncées / exposition annoncée,
+// l'a priori pesant 1 000 PV annoncés (appris par pli de version : 1 000 dans les 11 plis ; erreur quadratique par ennemi 93,8 -> 92,2 PV).
+// Avant, phases et tirs comptés : une phase où il touche peu d'une grosse exposition pesait autant qu'une petite exposition prise en entier.
+test("learned loss: a ratio in HP over all announced phases, the prior weighing 1000 announced HP (fiche 221)", async () => {
+	const { LOSS_PRIOR_WEIGHT, lossFraction } = await import("../dist/Classes/Context/EnemyProfile.js")
+	assert.equal(LOSS_PRIOR_WEIGHT, 1000)
+	const prior = 0.706 * 0.713
+	// Deux ennemis aux mêmes phases comptées (2 phases, 1 tir) : A prend 100 de 400 annoncés (et 0 de 20), B 20 de 20 (et 0 de 400).
+	const a = lossFraction({ lossTaken: 100, lossAnnounced: 420 }, 1)
+	const b = lossFraction({ lossTaken: 20, lossAnnounced: 420 }, 1)
+	assert.ok(Math.abs(a - (100 + 1000 * prior) / 1420) < 1e-12, `${a}`)
+	assert.ok(Math.abs(b - (20 + 1000 * prior) / 1420) < 1e-12, `${b}`)
+	assert.ok(a > b, "A took more HP of the same exposure")
+	assert.ok(Math.abs(lossFraction({ lossTaken: 0, lossAnnounced: 0 }, 1) - prior) < 1e-12, "nothing announced yet: the prior")
 })
 
 test("the hit journal is bounded and keeps the most recent entries", () => {
