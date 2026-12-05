@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 
 /**
- * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` et `TIME_GUARD` (des nombres d'opérations) et `TIME_GUARD_COLD_SHARE` (part de
- * `TIME_GUARD`). Politiques, pas des
+ * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_AFTER_CUT` (des nombres d'opérations) et
+ * `TIME_GUARD_COLD_SHARE` (part de la garde en vigueur). Politiques, pas des
  * mesures du moteur, sauf la garde de temps (bornes chiffrées sur les coupures de J9). Les limites de volume (cases, ennemis, unités de
  * travail) et les seuils de stratégie restent dans leurs fichiers.
  */
@@ -63,13 +63,27 @@ export const OPS_BUDGET = {
 	 * 4 M → 8 M (décision de l'éleveur, 5 décembre : « garde à 8 M pour toutes les IA ») ; combat de test 55392951 sans garde : 5 tours de Kassbi
 	 * jusqu'à 5,1 M, aucun coupé par le jeu. Risque connu : au pire rythme de J9 (0,85 µs par opération), 8 M font 6,8 s, au-delà des 5 s du
 	 * jeu ; les lignes rouges `COUPURE [jeu]` le diront. Kassbi (7 M) reste borné par son maximum. Borne de budget, pas une règle tactique.
+	 * 8 M → 20 M, TEMPORAIRE (décision de l'éleveur, 5 décembre : « enlever la limite à 8 M pour la mettre temporairement à 20 M »). Mesure sur
+	 * 475 combats (2 au 5 décembre) : sans garde, 14 tours coupés par le jeu (12 GrosPoivreau, 2 Kassbi), tous entre 16 h 21 et 22 h 23 UTC,
+	 * alors que GrosPoivreau y a fini 47 tours à plus de 8 M (13 à plus de 12 M) ; garde 4 M : 7 042 tours, 0 coupure ; garde 8 M : 1 047 tours
+	 * (seulement entre 01 h 46 et 03 h 23 UTC), 0 coupure. Risque connu : 20 M est le plafond d'opérations des poireaux à 20 M, la garde ne
+	 * les borne donc plus hors premier tour d'un contexte (10 M, alors que les coupures de J9 au premier tour étaient à 4,68 M et 5,12 M).
+	 * Filet : après une coupure du jeu, `TIME_GUARD_AFTER_CUT` jusqu'à la fin du combat.
 	 */
-	TIME_GUARD: 8000000,
+	TIME_GUARD: 20000000,
+	/**
+	 * Garde de repli après une coupure du jeu (décision de l'éleveur, 5 décembre : « elle redescend à 4 M pour le reste du combat ; une garde
+	 * haute ne coûte alors qu'un tour au pire »). Dès qu'une exécution recharge le module après le tour 1 (`openTurnGuard`, `ExecutionBudget.ts`),
+	 * la garde du contexte vaut min(`TIME_GUARD` ; cette valeur) pour cette exécution (× `TIME_GUARD_COLD_SHARE` : code froid) et les suivantes,
+	 * tours du poireau et de ses bulbes. 4 M : garde sous laquelle 7 042 tours de poireau des 3 au 5 décembre n'ont eu aucune coupure du jeu.
+	 */
+	TIME_GUARD_AFTER_CUT: 4000000,
 	/**
 	 * Garde du premier tour d'un contexte (tour 1, ou tour qui recharge le module après une coupure) : code froid. Mesure de J9 : 55223142
 	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M → 4 M (décision de l'éleveur, 5 décembre) :
 	 * sous la plus basse coupure du jeu observée au premier tour (4,68 M), 4,3 s au pire rythme ; combat de test 55392951 : tour 1 à 3,3 M, non coupé.
-	 * Exprimée en part de `TIME_GUARD` (demande de l'éleveur, 5 décembre) : 0,5 × 8 M = 4 M ; elle suit la garde si celle-ci change.
+	 * Exprimée en part de la garde en vigueur (demande de l'éleveur, 5 décembre) : elle suit la garde. 0,5 × 8 M = 4 M alors ; 0,5 × 20 M = 10 M
+	 * depuis le passage temporaire à 20 M (au-dessus des deux coupures ci-dessus : risque connu) ; 0,5 × 4 M = 2 M après une coupure du jeu.
 	 */
 	TIME_GUARD_COLD_SHARE: 0.5,
 	/**

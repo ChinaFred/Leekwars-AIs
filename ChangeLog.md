@@ -6,12 +6,12 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 - 2026-12-05 — Protéine du bulbe après la mienne (168) : comptée sur mes tours que ma force boostée ne couvre plus (avant : 0) ; banc v20, v15, v11 : 0 tour changé, bulbe seul encore devant.
 - 2026-12-05 — Boost de force sans tir (167) : tours couverts moins 1er tir en recharge, chances mesurées (v9 à v20) ; protéine 0,75 → 0,11 × gain ; tour 1 : 8/19 changés, bulbe sans protéine (banc).
+- 2026-12-05 — Garde de temps 4 M → 8 M puis 20 M, temporaire (éleveur) : moitié au 1er tour (10 M) ; après une coupure du jeu, repli à 4 M (2 M au tour qui recharge) jusqu'à la fin du combat.
 - 2026-12-05 — Tourelle ennemie hors du plafond de cibles (322) : écartée après les invocations, tuer les poireaux gagne ; v20 : 36 tours rendus au livre, PT de GrosPoivreau 54 → 80 % (banc).
 - 2026-12-05 — Carte élargie du livre (166) : plus construite quand elle serait coupée au plafond puis jetée, mêmes décisions ; Poireautecteur v20 : 8 cartes jetées sur 17 évitées (banc).
 - 2026-12-05 — Perte attendue (221) : rapport en PV, avant les soins lus (bulbes, sur la durée), tirs en équipe n^-0,4 (1/n) ; erreur par ennemi 96,1 → 92,4 PV (J9 à v15).
 - 2026-12-05 — Coût des ensembles d'aides (165) : partie commune d'une étape et effet des soins lus une fois, mêmes décisions ; GrosPoivreau niveau 2 -6,5 %, Kassbi +0,2 % (banc).
 - 2026-12-05 — Coût du niveau 2 du livre (164) : valeur d'une protection d'allié lue une fois par cases des ennemis avancés, mêmes décisions ; GrosPoivreau niveau 2 -3,2 %, Kassbi égal (banc).
-- 2026-12-05 — Garde de temps de toutes les IA 4 M → 8 M, au 1er tour 2,3 M → 4 M (éleveur) : Kassbi borné par son maximum (7 M) ; 55393313 et 55393315 : tours coupés 14 à 21 % (80 à 92 % avant).
 - 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
 - 2026-12-05 — Aides d'allié (320, 321) : chaque phase d'une protection au danger de son tour, chaque tour d'une protection ou d'un boost au poids de ce tour ; bulbes : protections en avance 16 → 5.
 - 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).
