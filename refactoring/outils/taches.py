@@ -1149,3 +1149,5 @@ _apres("219", id="220", slug="perte-attendue-remesuree", couloir="ENN", prio="P1
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 # ---------------------------------------------------------------- Retour de la 220 (5 décembre)
 _fiche("220")["etat"] = "fait (intégrée, d1e1f96 : a priori non contredits par la validation croisée, aucun changement de src/ ; Kassbi seul subi / prévu 1,16 à 200-500 d'exposition ; trois questions de modèle : perte brute, partage en équipe, phases pesées par l'exposition)"
+# ---------------------------------------------------------------- Retour de la 164 (5 décembre)
+_fiche("164")["etat"] = "en cours (intégrée en partie, 875fb24 : valeur d'une protection partagée entre cases finales, GrosPoivreau niveau 2 -3,2 %, candidats -7,4 %, 0 tour changé sur 394 ; hausse v11 -> v12 due à la 320, +11,7 % ; suite à décider : stepOf refait par bestSupport, 6 à 8 % estimés)"
