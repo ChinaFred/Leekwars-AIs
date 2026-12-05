@@ -2503,5 +2503,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5c9139a",
+  "number": 28,
+  "account": "Kassbi",
+  "published_at": 1796492892,
+  "published_at_iso": "2026-12-05T17:48:12Z",
+  "commit": "5c9139ab8e73985e28889f34a2a8ad1cea7b53eb",
+  "committed_at": 1796492733,
+  "subject": "chore(merge): Master dans la branche (crédit mesuré des boosts sans tir)",
+  "message": "chore(merge): Master dans la branche (crédit mesuré des boosts sans tir)\n\nVersion: Kassbi ne pose plus sa protéine loin de l'ennemi pour rien : un boost sans tir ne compte que les tirs qu'il couvrira vraiment, et la protéine du bulbe garde sa valeur après la sienne.\nStratégie: fiches 167 et 168 sur la garde de temps à 20 M de la version 26 ; crédit d'un boost de force posé sans tir au niveau 1 : 0,75 → 0,11 × gain au contact du tour suivant, négatif au-delà ; protéine du bulbe comptée après la fin de mon boost (avant : 0) ; banc officiel 0 tour changé, banc du niveau 1 : protéines posées 13 → 5, Kassbi invoque le bulbe seul au tour 1. Inclut les dix IA de test du dossier Tests (aucun changement des IA de Main/).\nTests: npm run typecheck, npm test (1585 réussis), Node 24.22.3 sur les tests d'empreinte, docs:check, sync des agents.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5c9139a",
+  "number": 28,
+  "account": "Kassbinette",
+  "published_at": 1796492920,
+  "published_at_iso": "2026-12-05T17:48:40Z",
+  "commit": "5c9139ab8e73985e28889f34a2a8ad1cea7b53eb",
+  "committed_at": 1796492733,
+  "subject": "chore(merge): Master dans la branche (crédit mesuré des boosts sans tir)",
+  "message": "chore(merge): Master dans la branche (crédit mesuré des boosts sans tir)\n\nVersion: Kassbi ne pose plus sa protéine loin de l'ennemi pour rien : un boost sans tir ne compte que les tirs qu'il couvrira vraiment, et la protéine du bulbe garde sa valeur après la sienne.\nStratégie: fiches 167 et 168 sur la garde de temps à 20 M de la version 26 ; crédit d'un boost de force posé sans tir au niveau 1 : 0,75 → 0,11 × gain au contact du tour suivant, négatif au-delà ; protéine du bulbe comptée après la fin de mon boost (avant : 0) ; banc officiel 0 tour changé, banc du niveau 1 : protéines posées 13 → 5, Kassbi invoque le bulbe seul au tour 1. Inclut les dix IA de test du dossier Tests (aucun changement des IA de Main/).\nTests: npm run typecheck, npm test (1585 réussis), Node 24.22.3 sur les tests d'empreinte, docs:check, sync des agents.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
