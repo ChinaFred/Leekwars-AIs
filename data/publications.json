@@ -2303,5 +2303,85 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "0b3e73f",
+  "number": 23,
+  "account": "Kassbi",
+  "published_at": 1796483694,
+  "published_at_iso": "2026-12-05T15:14:54Z",
+  "commit": "0b3e73f72ba2b84542ff8515a9c56be687c5903e",
+  "committed_at": 1796483190,
+  "subject": "docs(src): commentaires citant le résumé des combats Node",
+  "message": "docs(src): commentaires citant le résumé des combats Node\n\nLes commentaires qui citaient FightSummary (Python, retiré) citent\nscripts/fights/summary.mjs. Aucun code modifié.\n\nVersion: Commentaires mis à jour après le retrait de Garden, sans effet en combat\nStratégie: aucun changement de comportement\nTests: npm run typecheck, npm test\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5VdUN3nmi7fv77C4",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "0b3e73f",
+  "number": 23,
+  "account": "Kassbinette",
+  "published_at": 1796483720,
+  "published_at_iso": "2026-12-05T15:15:20Z",
+  "commit": "0b3e73f72ba2b84542ff8515a9c56be687c5903e",
+  "committed_at": 1796483190,
+  "subject": "docs(src): commentaires citant le résumé des combats Node",
+  "message": "docs(src): commentaires citant le résumé des combats Node\n\nLes commentaires qui citaient FightSummary (Python, retiré) citent\nscripts/fights/summary.mjs. Aucun code modifié.\n\nVersion: Commentaires mis à jour après le retrait de Garden, sans effet en combat\nStratégie: aucun changement de comportement\nTests: npm run typecheck, npm test\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5VdUN3nmi7fv77C4",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f0ca325",
+  "number": 24,
+  "account": "Kassbi",
+  "published_at": 1796484040,
+  "published_at_iso": "2026-12-05T15:20:40Z",
+  "commit": "f0ca3259fe06347f90c08dfd4ff921cb667d656a",
+  "committed_at": 1796483933,
+  "subject": "feat(profil): Kassbi, defense normal (#97)",
+  "message": "feat(profil): Kassbi, defense normal (#97)\n\nTicket #97 de Kass'leek HQ (« Kassbi — profil : defense normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : defense normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : defense prudent 1,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f0ca325",
+  "number": 24,
+  "account": "Kassbinette",
+  "published_at": 1796484065,
+  "published_at_iso": "2026-12-05T15:21:05Z",
+  "commit": "f0ca3259fe06347f90c08dfd4ff921cb667d656a",
+  "committed_at": 1796483933,
+  "subject": "feat(profil): Kassbi, defense normal (#97)",
+  "message": "feat(profil): Kassbi, defense normal (#97)\n\nTicket #97 de Kass'leek HQ (« Kassbi — profil : defense normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : defense normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : defense prudent 1,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

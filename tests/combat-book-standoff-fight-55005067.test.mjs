@@ -13,7 +13,7 @@ const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
-// Combat 55005067 (LWGarden/Data/fights/55005067, Kassbi contre Miroboss, nul en 64 tours), tours 5 et 36. Carte 18 x 18 et
+// Combat 55005067 (ancienne archive des combats/55005067, Kassbi contre Miroboss, nul en 64 tours), tours 5 et 36. Carte 18 x 18 et
 // obstacles : fight.json. Positions, PV et cooldowns : actions du combat (PV de début de tour) et journal. Carte de danger :
 // marques « Danger zone » de logs.json (arrondies ; 473,97 et 472,14 de la ligne [Book]). Objets : mêmes définitions que
 // tests/doomed-turn-fights.test.mjs (rock, spark, protein, motivation). Les armes (shotgun, broadsword) sont hors de portée de

@@ -1,4 +1,4 @@
-// Client de l'API Leek Wars pour le déploiement, portage de `LWGarden/src/LWApi.py` (mêmes points d'accès, mêmes reprises) :
+// Client de l'API Leek Wars pour le déploiement, portage de l'ancien `LWApi.py` de Garden (mêmes points d'accès, mêmes reprises) :
 // - requêtes espacées d'au moins 0,21 s ; `rate_limit` : attente de `retry_after` puis jusqu'à 3 reprises ;
 // - GET seulement : jusqu'à 2 reprises après une erreur réseau ou un 5xx (0,5 s puis 1 s) ;
 // - 401 d'une requête authentifiée : nouvelle connexion (login ou clé) puis rejeu, une fois ; connexion refusée : plus de reconnexion
@@ -256,7 +256,7 @@ export class LeekWarsApi {
 		return response
 	}
 
-	// --- Points d'accès (ceux de LWApi.py utilisés par le déploiement) ---
+	// --- Points d'accès (ceux de l'ancien LWApi.py utilisés par le déploiement) ---
 
 	async getFarmerSelf() {
 		return (await this.request("GET", ENDPOINTS.getSelf)).body

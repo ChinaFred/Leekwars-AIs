@@ -72,7 +72,7 @@ Lignes écrites pendant l'observation :
 
 Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tour :
 
-- `=== KASSBI BOOK TURN START ===` et `END` (contexte `system`), puis, au tour 1 seulement, `Version : <numéro> (<commit>) — <ligne Version: du commit, sinon le sujet>` juste après le début (numéro 1, 2, 3… depuis le 3 décembre 2026 ; avant : `<commit> — …`) : la constante `DEPLOYED_VERSION` de `src/DEPLOYED.ts`, que LWGarden réécrit à chaque PUSH (`locale (non déployée)` hors déploiement).
+- `=== KASSBI BOOK TURN START ===` et `END` (contexte `system`), puis, au tour 1 seulement, `Version : <numéro> (<commit>) — <ligne Version: du commit, sinon le sujet>` juste après le début (numéro 1, 2, 3… depuis le 3 décembre 2026 ; avant : `<commit> — …`) : la constante `DEPLOYED_VERSION` de `src/DEPLOYED.ts`, réécrite par `npm run deploy` (`locale (non déployée)` hors déploiement).
 - `[Book] ...` et `[Tactical] ...` (contexte `planning`) : voir les parties 2 et 3.
 - `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>`
   (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
@@ -83,7 +83,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   invocateur : son compteur part du report hôte du poireau et des bulbes précédents de la manche. `E` : compteur à l'entrée (avant son
   observation et son livre, fiche 304 : il cherche à chaque tour) ; `F` : à la fin ; `p` : `F` sur `max`, une décimale ; `X` : compteur lu à la fin du
   tour du poireau de ce module au même tour de combat (`noteLeekTurnEnd`, juste avant `Operations:`), `?` sinon. Début figé jusqu'à
-  `(<p> %)` (lu par `FightSummary`) ; jamais `Operations:` ni `TURN END`, que `FightSummary` attribuerait au tour du poireau.
+  `(<p> %)` (lu par le résumé des combats) ; jamais `Operations:` ni `TURN END`, que le résumé attribuerait au tour du poireau.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - Garde de temps (fiche 147, contexte `operations`, `essential` au tour d'un poireau, rien au tour d'un bulbe) : `[Guard] search at <n> ops, guard ceiling <c>` au début du faisceau, `[Guard] level <k> at <n> ops` après chaque niveau (`cut at` s'il est coupé) ; un tour coupé par le moteur n'écrit pas `[Book] ops`, la dernière de ces lignes situe la coupure.
   `[Guard] context reloaded at turn <t>: …; guard <g>, then <r> until the end of the fight` : première exécution d'un module rechargé après le tour 1 (tour ou tour de bulbe coupé, module reconstruit) ; elle a la part du code froid de la garde de repli `r` (`TIME_GUARD_AFTER_CUT`, 4 M), que gardent ensuite tous les tours du poireau et de ses bulbes.
@@ -104,7 +104,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
-Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --turns`.
+Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`scripts/fights/summary.mjs`).
 
 ## 2. Construction du faisceau et choix du plan
 

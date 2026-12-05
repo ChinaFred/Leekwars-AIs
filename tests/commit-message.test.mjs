@@ -31,7 +31,7 @@ test("la ligne Version est exigée et doit être une vraie phrase", () => {
 
 test("docs, tests et archives LeekScript n'exigent pas de Stratégie", () => {
 	assert.deepEqual(validateCommitMessage("docs: précise les seuils", AI_FILES), [])
-	assert.deepEqual(validateCommitMessage("feat: sync", ["LWGarden/src/Garden.py", "src/_oldLeekScript/a.ts"]), [])
+	assert.deepEqual(validateCommitMessage("feat: sync", ["scripts/fights/copy.mjs", "src/_oldLeekScript/a.ts"]), [])
 })
 
 test("sujet invalide, trop long ou sans ligne vide", () => {

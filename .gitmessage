@@ -5,7 +5,7 @@ Version: une phrase simple, lisible par un humain, sur ce que la version apporte
 Stratégie: effet attendu en combat, seuils/conditions/ordre changés (ou « aucun changement de comportement »).
 Tests: tests ajoutés ou exécutés (npm test, npm run typecheck, tests ciblés).
 
-# Ce message est enregistré par Garden comme version de la stratégie lors du PUSH,
+# Ce message est enregistré par le déploiement (npm run deploy) comme version de la stratégie,
 # puis associé aux combats archivés pour l'analyse. Soyez précis et chiffré.
 # types : feat, fix, perf, refactor (Version:, Stratégie: et Tests: requis si src/*.ts est modifié),
 #         docs, test, chore, build, ci, style.

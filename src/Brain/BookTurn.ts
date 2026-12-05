@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 57
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -146,7 +146,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				publishOrders(orders, source)
 			})
 		}
-		// Ligne essentielle : `FightSummary` tient pour interrompu un tour du poireau qui a des lignes sans elle.
+		// Ligne essentielle : le résumé des combats (`scripts/fights/summary.mjs`) tient pour interrompu un tour du poireau qui a des lignes sans elle.
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM, { essential: true })
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).
 		noteLeekTurnEnd()

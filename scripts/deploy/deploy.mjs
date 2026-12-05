@@ -1,4 +1,4 @@
-// Synchronisation src/ → IA du site, portage de `deploy_local_ais` et `read_remote_tree` (`LWGarden/src/Garden.py`).
+// Synchronisation src/ → IA du site, portage de `deploy_local_ais` et `read_remote_tree` (ancien `Garden.py`, retiré).
 // `planDeployment` lit seulement (arborescence et contenu des IA existantes) ; `deployLocalAis` applique le plan :
 // dossiers créés (les moins profonds d'abord), IA créées puis écrites, IA existantes réécrites seulement si leur contenu change,
 // IA et dossiers absents du dépôt mis à la corbeille seulement si `confirmDelete` l'accepte (fichier de version jamais proposé).
@@ -11,7 +11,7 @@ export async function readRemoteTree(api) {
 	const tree = await api.getAiTree()
 	if (tree === null || typeof tree !== "object" || !Array.isArray(tree.folders) || !Array.isArray(tree.files)) {
 		const error = tree !== null && typeof tree === "object" ? tree.error : null
-		throw new Error(`Could not read the remote AI tree (server error: ${error || "unexpected response"}). The session may have expired: restart Garden.`)
+		throw new Error(`Could not read the remote AI tree (server error: ${error || "unexpected response"}). The session may have expired: run the deployment again.`)
 	}
 	return tree
 }

@@ -12,6 +12,8 @@
     "bench": "node scripts/bench/bench.mjs",
     "bench:ops": "node scripts/bench/ops.mjs",
     "deploy": "node scripts/deploy/push.mjs",
+    "fights:copy": "node scripts/fights/copy.mjs",
+    "fights:summary": "node scripts/fights/summary.mjs",
     "agents:sync": "node scripts/sync-agents.mjs",
     "docs:check": "node scripts/check-doc-budget.mjs",
     "hooks:install": "git config core.hooksPath .githooks && git config commit.template .gitmessage"

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { readInput, repoPath, root, tell } from "./lib.mjs"
 
 // `refactoring/` : plan de bataille demandé par l'éleveur (fiches de tâche pour un réseau d'agents), à supprimer une fois le plan soldé.
-const ALLOWED = /^(README\.md|ChangeLog\.md|CLAUDE\.md|docs\/[^/]+\.md|refactoring\/|LWGarden\/README\.md|LWGarden\/Data\/|\.claude\/|\.github\/|LWGarden\/src\/requirements\.txt$)/
+const ALLOWED = /^(README\.md|ChangeLog\.md|CLAUDE\.md|docs\/[^/]+\.md|refactoring\/|data\/|\.claude\/|\.github\/)/
 
 const path = repoPath(readInput().tool_input?.file_path)
 if (path && /\.(md|txt)$/i.test(path) && !ALLOWED.test(path) && !existsSync(join(root, path))) {

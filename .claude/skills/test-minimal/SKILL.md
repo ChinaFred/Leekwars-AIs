@@ -1,6 +1,6 @@
 ---
 name: test-minimal
-description: Tester un changement de l'IA Kassbi avec le minimum de tests utiles, ou élaguer des tests redondants. À utiliser avant un commit ou un PUSH, pour écrire un test de régression, ou quand la suite devient trop lourde.
+description: Tester un changement de l'IA Kassbi avec le minimum de tests utiles, ou élaguer des tests redondants. À utiliser avant un commit ou un déploiement, pour écrire un test de régression, ou quand la suite devient trop lourde.
 ---
 
 # Tester beaucoup avec peu
@@ -23,7 +23,7 @@ Un test paie sa place s'il échoue quand un comportement utile casse. Tout le re
    ligne à son tableau de cas plutôt qu'un fichier.
 3. Vérifie que le nouveau cas échoue sans le changement (`git stash` du code, ou inverse la condition).
 4. Pendant le travail : `npm run test:only -- tests/<fichier>.test.mjs`. À la fin, une fois : `npm test` et
-   `npm run typecheck`. Si `LWGarden/` change : `python -m unittest discover -s LWGarden/tests -p "test*.py"`.
+   `npm run typecheck`.
 
 ## À ne pas écrire
 

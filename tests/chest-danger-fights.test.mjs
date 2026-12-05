@@ -22,7 +22,7 @@ const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 // Rejeux des tours où le coffre (iron_chest, force 1000, un coup tue Kassbi : 396 PV) a tué Kassbi :
 //  - 55005891, tour 2 : Kassbi finit en 551, à 2 cases du coffre (517) ; tué par un coup de l'entité 2 ;
 //  - 55005881, tour 4 : Kassbi finit en 358, à 7 cases du coffre (478), coffre intact à la décision ; l'ennemi le blesse puis il tue.
-// Carte 18 x 18, obstacles, positions : fight.json (LWGarden/Data/fights/<id>). Zone atteignable et danger du jeu (ennemi seul, le
+// Carte 18 x 18, obstacles, positions : fight.json (ancienne archive des combats/<id>). Zone atteignable et danger du jeu (ennemi seul, le
 // jeu ignorait le coffre) : marques de logs.json ; 86,4 et 82,8 des lignes [Book]. Chip 14 de Kassbi : inconnue, omise.
 const WIDTH = 18, HEIGHT = 18
 const FIGHTS = {

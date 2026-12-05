@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { log, LOG_CONTEXT } from "./Logger.js"
 
 /**
@@ -112,7 +112,7 @@ export function noteLeekTurnEnd(): void {
 
 /**
  * Ligne pure du tour d'un bulbe, ex. `[Bulb] #9 ops: entry 1200000, end 1650000/3000000 (55.0 %), leader ended at 1180000`.
- * Début figé jusqu'à `(<p> %)` (lu par `FightSummary`) ; jamais le texte `Operations:` (attribué au tour du poireau).
+ * Début figé jusqu'à `(<p> %)` (lu par le résumé des combats, `scripts/fights/summary.mjs`) ; jamais le texte `Operations:` (attribué au tour du poireau).
  */
 export function formatBulbOperationsLine(id: number, entry: number, end: number, maxOperations: number, leaderEnd: number | null): string {
 	return `[Bulb] #${id} ops: entry ${entry}, end ${end}/${maxOperations} (${operationsPercentage(end, maxOperations).toFixed(1)} %), ` +

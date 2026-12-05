@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
 /**
- * Valide un message de commit. Garden enregistre ce message comme « version de la stratégie » :
+ * Valide un message de commit. Le déploiement enregistre ce message comme « version de la stratégie » :
  * les combats archivés sont ensuite analysés à travers lui.
  * Les commits qui modifient du code d'IA (src/ en .ts) de type feat, fix, perf ou refactor doivent
  * donc décrire l'effet attendu en combat (« Stratégie: »), les validations faites (« Tests: ») et, en une phrase

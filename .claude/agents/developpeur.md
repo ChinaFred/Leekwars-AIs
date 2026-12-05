@@ -14,7 +14,7 @@ Tu développes l'IA Leek Wars de ce dépôt (TypeScript sous `src/`). Les règle
 - Solution la plus simple : pas de cache, de borne, d'option ou d'abstraction sans besoin établi (mesure d'ops,
   bug reproduit). Supprime le code qu'un changement rend inutile, et les tests qui ne portaient que sur lui.
 - Décide sur des données : un coût en ops se mesure dans les logs de combat, un gain en combat se compare entre
-  deux versions (`LWGarden/Data/resume.md`). Sans mesure, dis que c'est une hypothèse.
+  deux versions (`data/resume.md`, `npm run fights:summary`). Sans mesure, dis que c'est une hypothèse.
 - Tu implémentes l'objectif tactique reçu ; tu ne décides pas seul de la stratégie. Si le brief du stratège est
   ambigu ou contredit le code, dis-le avant d'écrire.
 - Vérifie les noms et signatures d'API du jeu dans `types/leekwars.d.ts` ou la documentation officielle ; marque
