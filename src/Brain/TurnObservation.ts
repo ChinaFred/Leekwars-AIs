@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -8,6 +8,7 @@ import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Tar
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
+import { cutAtFirstNewCell } from "../Classes/Context/ThreatMap.js"
 import { computeLeapCells, leapOf } from "../Classes/Context/Movement.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
@@ -357,7 +358,8 @@ export function mpBoostCandidate(me: Me): NonNullable<TacticalContext["mpBoost"]
 /**
  * Zone atteignable et carte de danger à mes PM + `gain` pour le livre (`TacticalContext.mpZone`). Lecture seule, à la demande :
  * la carte réutilise les entrées ennemies du tour (`threatMapFor`). Null : zone ou carte tronquée, carte absente, opérations
- * au-delà du plafond de recherche (`hasSearchRoom`) ou erreur journalisée ; le livre ne lance alors pas de boost de PM.
+ * au-delà du plafond de recherche (`hasSearchRoom`) ou erreur journalisée ; le livre ne lance alors pas de boost de PM. Carte coupée d'avance
+ * (`cutAtFirstNewCell`, fiche 166) : null sans la construire, le livre l'aurait jetée.
  */
 export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 	return (gain) => {
@@ -366,6 +368,10 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 			const reachable = computeReachableCells(me, me.mp + gain, Fight.turn)
 			if (reachable.truncated) {
 				logSearchCut("boost PM", `cells bound (${reachable.size}+ with ${me.mp + gain} MP, zone truncated)`, `${cutOperations()} repli=livre sans boost de PM`)
+				return null
+			}
+			if (cutAtFirstNewCell(reachable, enemyMemory.getThreatMap())) {
+				logSearchCut("boost PM", "operations ceiling", `${cutOperations()} repli=livre sans boost de PM, carte élargie non construite`)
 				return null
 			}
 			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
@@ -380,7 +386,8 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 /**
  * Zone atteinte avec le saut `chip` et mes PM (fiche 144, `Movement.computeLeapCells`) et sa carte de danger pour le livre
  * (`TacticalContext.leapZone`). Lecture seule, à la demande ; la carte réutilise les entrées ennemies du tour (`threatMapFor`). Null : pas une
- * puce de saut, zone ou carte tronquée, opérations au-delà du plafond de recherche, ou erreur journalisée : le livre ne saute pas.
+ * puce de saut, zone ou carte tronquée, carte coupée d'avance (non construite, fiche 166), opérations au-delà du plafond de recherche, ou erreur
+ * journalisée : le livre ne saute pas.
  */
 export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
 	return (chip) => {
@@ -390,6 +397,10 @@ export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
 			const reachable = computeLeapCells(me, me.mp, Fight.turn, leap)
 			if (reachable.truncated) {
 				logSearchCut("saut", `cells bound (${reachable.size}+ with ${chip.name}, zone truncated)`, `${cutOperations()} repli=livre sans saut`)
+				return null
+			}
+			if (cutAtFirstNewCell(reachable, enemyMemory.getThreatMap())) {
+				logSearchCut("saut", "operations ceiling", `${cutOperations()} repli=livre sans saut, carte élargie non construite`)
 				return null
 			}
 			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
