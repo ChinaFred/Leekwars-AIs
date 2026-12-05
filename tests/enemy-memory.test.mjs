@@ -562,7 +562,8 @@ test("expected loss learned per enemy: announced exposure under my shields, loss
 	// A priori mesuré (J3 à J5.1) : il tire 0,706 de ses phases, prend alors 0,713 du danger annoncé ; ses tirs se partagent entre mes poireaux.
 	assert.deepEqual([LOSS_FIRE_SHARE, LOSS_HIT_SHARE], [0.706, 0.713])
 	assert.ok(Math.abs(memory.lossFraction(99, 1) - 0.503378) < 1e-12)
-	assert.ok(Math.abs(memory.lossFraction(99, 2) - 0.503378 / 2) < 1e-12)
+	// Fiche 221 (réécrit) : à deux poireaux, 0,503 × 2^-0,4 (partage mesuré, test plus bas) ; avant, 0,503 / 2.
+	assert.ok(Math.abs(memory.lossFraction(99, 2) - 0.503378 * 2 ** -0.4) < 1e-12)
 	const cell = { id: 7, x: 3, y: 4 }
 	const enemyA = makeEnemy({ id: 2, name: "A", cell: { x: 6, y: 4 } })
 	const enemyB = makeEnemy({ id: 3, name: "B", cell: { x: 9, y: 4 } })
@@ -635,6 +636,22 @@ test("expected loss learned before the heals my module reads: my bulbs' heal aft
 	memory.afterBulbTurn({ id: 1, life: 490 }, 1)
 	const second = memory.observeLosses({ ...makeMe(500, [regen]), maxLife: 500, cell }, 3, [enemy])
 	assert.deepEqual([second.lost, second.healed, second.enemies[0].share], [0, 0, 0])
+})
+
+// Fiche 221, piste 2 : un ennemi ne partage pas ses tirs à parts égales entre mes poireaux. Sa part de tirs sur moi suit n^-a, a = 0,4
+// appris par pli de version (de J9 à la version 15 : erreur quadratique par ennemi 95,1 -> 93,9 PV ; 1/n : a = 1). Seul : inchangé.
+test("team share of an enemy's fire: prior x leeks^-0.4, not 1 / leeks (fiche 221)", async () => {
+	const { LOSS_TEAM_EXPONENT, lossFraction } = await import("../dist/Classes/Context/EnemyProfile.js")
+	assert.equal(LOSS_TEAM_EXPONENT, 0.4)
+	const prior = 0.706 * 0.713
+	assert.ok(Math.abs(lossFraction(null, 1) - prior) < 1e-12)
+	assert.ok(Math.abs(lossFraction(null, 2) - prior * 2 ** -0.4) < 1e-12, `${lossFraction(null, 2)}`)
+	assert.ok(Math.abs(lossFraction(null, 3) - prior * 3 ** -0.4) < 1e-12, `${lossFraction(null, 3)}`)
+	// Apprise : la part de l'a priori qui se partage est celle des tirs.
+	const record = { lossPhases: 2, lossHits: 1, lossTaken: 50, lossExposed: 100 }
+	const fire = 0.706 * 2 ** -0.4
+	const expected = (fire + (1 - 2 * fire) / 6) * (0.713 + (0.5 - 0.713) / 11)
+	assert.ok(Math.abs(lossFraction(record, 2) - expected) < 1e-12, `${lossFraction(record, 2)}`)
 })
 
 test("the hit journal is bounded and keeps the most recent entries", () => {
