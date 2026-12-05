@@ -1201,3 +1201,7 @@ _apres("168", id="169", slug="taux-d-usage-de-la-proteine-du-bulbe", couloir="FS
 	titre="Taux d'usage de la protéine du bulbe : remesuré sur l'archive, et non plus sur 10 bulbes",
 	par="Non : suit la 168 (même valeur de l'invocation, mêmes tests).", dep=["168", "124", "133"], etat="en cours (décision de l'éleveur : remesurer sur l'archive)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("169", id="170", slug="prix-du-bulbe-ami-et-ma-force-boostee", couloir="FSC", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Prix d'un bulbe ami dans un coup de zone : sa protéine n'est plus retirée quand ma force est boostée",
+	par="Non : suit la 169 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["169", "168", "132", "128"], etat="à faire (décision de l'éleveur : aligner ; lancée après la 169)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
