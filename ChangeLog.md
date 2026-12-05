@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Carte élargie du livre (166) : plus construite quand elle serait coupée au plafond puis jetée, mêmes décisions ; Poireautecteur v20 : 8 cartes jetées sur 17 évitées (banc).
 - 2026-12-05 — Perte attendue (221) : rapport en PV, avant les soins lus (bulbes, sur la durée), tirs en équipe n^-0,4 (1/n) ; erreur par ennemi 96,1 → 92,4 PV (J9 à v15).
 - 2026-12-05 — Coût des ensembles d'aides (165) : partie commune d'une étape et effet des soins lus une fois, mêmes décisions ; GrosPoivreau niveau 2 -6,5 %, Kassbi +0,2 % (banc).
 - 2026-12-05 — Coût du niveau 2 du livre (164) : valeur d'une protection d'allié lue une fois par cases des ennemis avancés, mêmes décisions ; GrosPoivreau niveau 2 -3,2 %, Kassbi égal (banc).
@@ -92,7 +93,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : coordonnées lues une fois par case (207, mêmes cartes, −21 % d'opérations sur J2) ; dégâts selon les PV du tireur (Punition), × cibles (Plasma), laser min 0 (208).
 - 2026-11-30 — Livre (124) : dégâts du bulbe sur les PV regagnés d'abord ; au-delà des tours simulés, la prochaine invocation compte quand sa puce est prête (invoquer tôt la libère).
 - 2026-11-30 — Livre, bulbe invoqué (fiche 124) : leurre mesuré (5,8 % de ma perte attendue par tour) ; sa protéine vaut mes dégâts prévus quand il la lance (4,5 au lieu de 17,8 à 25 cases).
-- 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
+- 2026-11-30 — Livre : boost actif après le dernier tour simulé crédité sur ses tours restants (123) ; 3e tour simulé plus refusé au-delà de 30 % des opérations (budget seul).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
 - 2026-11-30 — Livre : soin ennemi tenu dans ses PT, un soigneur garde de quoi tirer (211) ; un ennemi que mon plan tue ne bouche plus chemin ni vue (210).
 - 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
@@ -126,7 +127,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.
 - 2026-11-30 — Livre : marge absolue de 100 000 opérations sous le maximum (plafond 0,90 à 1 M, 0,95 inchangé à 2 et 3 M) ; le repli gelé garde son plafond.
 - 2026-11-30 — Livre : un tour simulé n'est pas ouvert quand tous ses nœuds ont le même tour 1 (il ne changerait pas le tour joué) ; même tour joué, moins d'opérations.
-- 2026-11-30 — Livre : le 3e tour simulé n'est plus refusé au-delà de 30 % des opérations dépensées ; seul le budget le borne (garde par parent).
 - 2026-11-30 — Livre : garde par parent ; un tour simulé arrêté ou coupé en cours est gardé sur ses parents complets (au moins 2) au lieu d'être jeté ; marge du premier parent 0,55 → 1,0.
 - 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).
 - 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
