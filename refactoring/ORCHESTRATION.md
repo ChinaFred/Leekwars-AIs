@@ -154,6 +154,15 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Combats de la version 15 (5 décembre, orchestrateur)
+
+10 combats seuls (55393479 à 55393488) : 7 victoires, 3 défaites (Carlson, talent 711 contre 630 ; PoyPoyLeek, 3 042 soignés sur 3 392 reçus ;
+FitzChevalerie, niveau 134). Garde à 8 M : aucune coupure du jeu, tour le plus cher 7,17 M ; Kassbi seul, v11 puis v14-15 : tours coupés 52 % puis
+15 %, profondeur 3 52 % puis 69 %, dégâts par tour 58 puis 76 ; GrosPoivreau seul 35 % puis 33 % (niveau 2 médian 0,92 M puis 2,31 M) : fiche 164.
+Perte subie / prévue aux tours exposés à 200 et plus : Kassbi 1,17 à 1,48, AIcoleek 1,80, GrosPoivreau 0,87 à 1,04 (mesure grossière) : fiche 220.
+Écartés : mode duel (55393481 T14, mort après une exposition de 983 pour 771 PV ; 4 morts sur 54 cas dans l'archive), double_gun sous bouclier
+absolu (le poison passe : 188 réels pour 180 prévus contre Carlson).
+
 ## Combats de la version 11 (5 décembre, orchestrateur)
 
 Archive du 5 décembre (41 combats). Coupures du livre par poireau, v11 (v9) : Kassbi seul 50 % (57 %), 3e tour 52 % (44 %) ; PsyKeDiLeek 28 %

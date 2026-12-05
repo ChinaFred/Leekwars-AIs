@@ -1138,3 +1138,12 @@ _apres("218", id="219", slug="cout-de-la-carte-de-danger-en-equipe", couloir="EN
 	titre="Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps",
 	par="Oui : touche Threat*.ts ; la 321 touche AllyGuard et BeamGuard.", dep=["216", "147", "161"], etat="fait",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Analyse de la version 15 (5 décembre) : « les deux en parallèle »
+_apres("163", id="164", slug="cout-du-niveau-2-du-livre", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût du niveau 2 du livre : GrosPoivreau atteint la profondeur 3 sous la garde de 8 M",
+	par="Oui : touche la recherche du livre ; la 220 touche EnemyProfile.ts.", dep=["147", "161", "163", "320", "321"], etat="en cours (lancée sur la version 15, avec la 220)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("219", id="220", slug="perte-attendue-remesuree", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Perte attendue remesurée : les a priori de la fiche 116 face aux combats récents",
+	par="Oui : touche EnemyProfile.ts ; la 164 touche la recherche du livre.", dep=["116", "149", "218"], etat="en cours (lancée sur la version 15, avec la 164)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

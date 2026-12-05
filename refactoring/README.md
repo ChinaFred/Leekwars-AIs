@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-114 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+116 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -138,6 +138,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [161](161-temps-reel-du-tour.md) | Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps | P1 | Opus | `xhigh` | non | 147, 160 | L | fait (intégrée, 9d48101 : opérations -2,1 % au poireau, -9 % aux bulbes, 0 tour changé ; temps Node inchangé, garde laissée à 4 M ; c2, vie max lue une fois, abandonné) |
 | [162](162-fuite-sans-tir-jugee-par-le-score.md) | Fuite sans tir : elle ne paie le tempo perdu que si tirer valait mieux que rester sans tirer | P1 | Opus | `xhigh` | oui | 139, 158, 160, 318 | S | fait (intégrée, 49790e4 : voie (a) ; banc v9 2/37 tours changés, les deux visés (danger 151 et 104 -> 0), v3 1/326, v2 1/444) |
 | [163](163-cout-du-repli-a-deux-candidats.md) | Coût du repli à deux candidats : la lecture des sorties de la 158 ne mange plus les niveaux 2 et 3 | P1 | Opus | `xhigh` | oui | 107, 158, 161 | M | fait (intégrée, 92f1372 : 0 tour changé à horizon égal ; repli du niveau 1 -24 %, 3e tour simulé 62 -> 68 % pour Kassbi seul, modélisé ; pas de garde) |
+| [164](164-cout-du-niveau-2-du-livre.md) | Coût du niveau 2 du livre : GrosPoivreau atteint la profondeur 3 sous la garde de 8 M | P1 | Opus | `xhigh` | oui | 147, 161, 163, 320, 321 | M | en cours (lancée sur la version 15, avec la 220) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
@@ -168,6 +169,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | fait |
 | [218](218-vol-de-vie-de-l-ennemi.md) | Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs | P1 | Opus | `xhigh` | oui | 121, 145, 149, 156, 157 | M | fait (intégrée, bba642a : version 3 8/286, version 2 17/444, J9.2 7/594 tours changés ; +0,14 % ; a priori du soin 0,55) |
 | [219](219-cout-de-la-carte-de-danger-en-equipe.md) | Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps | P1 | Opus | `xhigh` | oui | 216, 147, 161 | M | fait |
+| [220](220-perte-attendue-remesuree.md) | Perte attendue remesurée : les a priori de la fiche 116 face aux combats récents | P1 | Opus | `xhigh` | oui | 116, 149, 218 | M | en cours (lancée sur la version 15, avec la 164) |
 | [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | fait (étapes 2, 3, 5 déployées) ; étape 4 reprise par la 150 |
 | [157](157-trop-d-ennemis.md) | Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte | P1 | Opus | `xhigh` | oui | 147, 152, 153 | M | fait (déployée : version 3, leek-20261204-1053) |
 
