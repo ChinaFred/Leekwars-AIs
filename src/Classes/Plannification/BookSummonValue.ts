@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -211,7 +211,8 @@ export function valueWeights(objective: BookObjective): ValueWeights {
 /**
  * Poids avec lesquels un BULBE chiffre ce qu'il vaut encore (`bulbLifeValue`, fiche 132) : ceux de SON objectif, lus par évaluations
  * unitaires ; son caillou au poids de ses tirs (`attack`), son soin sur son invocateur au poids du soin d'un allié (`allyHeal`), le gain de
- * sa protéine au poids du boost d'un allié (`allyBoost`) ; aucun prix de PV perdu (`defense` absent : pas de leurre).
+ * sa protéine au poids du boost d'un allié (`allyBoost`) ; aucun prix de PV perdu (`defense` absent : pas de leurre). Les mêmes chiffrent, avec
+ * mon objectif, le bulbe d'un allié dans mes coups de zone (`BookEntities.friendsOf`, fiche 172).
  */
 export function lifeWeights(objective: BookObjective): ValueWeights {
 	return {
@@ -235,11 +236,16 @@ export interface SummonFacts {
 	 * Mes tours où ma force est déjà boostée, à compter de celui de l'invocation (fiche 168 ; comme `Buff.turns`, le tour courant compte : bonus
 	 * actif ou boost lancé ce tour, hors bonus d'arme, `BeamSummon.ts`) ; 0 : aucun. Le moteur fait tomber un effet au début du tour de son
 	 * lanceur (`Entity.startTurn`) et le bulbe joue juste après moi (`Order.addSummon`) : un boost de n tours couvre mes tours suivants 1 à n − 1
-	 * et me booste encore aux tours de bulbe 0 à n − 1, où aucune protéine ne s'empile (`proteinLift`). Infini : tous. Un bulbe vivant (sa mort,
-	 * `bulbLifeValue` ; son prix dans mes coups de zone, `friendsOf`, fiche 170) lit 0. Avant : un booléen, protéine à 0 sur tout l'horizon dès
-	 * qu'il était vrai.
+	 * et me booste encore aux tours de bulbe 0 à n − 1, où aucune protéine ne s'empile (`proteinLift`). Infini : tous. Un bulbe vivant (sa mort
+	 * et son prix dans mes coups de zone, `bulbLifeValue`, fiche 172) : les tours restants du bonus de force de son invocateur, même règle. Avant :
+	 * un booléen, protéine à 0 sur tout l'horizon dès qu'il était vrai.
 	 */
 	readonly boosted: number
+	/**
+	 * Bulbe vivant (fiche 172, `bulbLifeValue`) : premier de ses tours où sa puce de boost est prête (`LivingBulb.ready`, 0 : son prochain tour) ;
+	 * sa protéine n'est lancée qu'à partir de lui. Absent : 0 (invocation : prête à son premier tour). Infini : plus jamais.
+	 */
+	readonly ready?: number
 	/** Mes dégâts moyens par tour à PT pleins et à cette force (D̂) : gain de la protéine sur un tour du modèle de contact. */
 	readonly damage: number
 	/**
@@ -302,7 +308,8 @@ export interface SummonValue {
  * Dégâts que la protéine d'un lancer m'ajoute (B̂, en PV, avant mes poids et le plafond par les PV ennemis), lancée au meilleur de ses
  * tours de bulbe t = 0 à `horizon` − 1 (le bulbe la lance quand je vais frapper, `AllySupport.ts`), à sa survie S(t) : Σ sur mes tours
  * t + 1 à t + cover de leur gain (tour simulé : relu ; sinon modèle de contact, u_b × D̂ × γ / (100 + force) à partir du premier tour de
- * tir), chacun à son poids. Un lancer au seul premier tour sous-estimait une invocation précoce : son bulbe la lance au contact. Avec
+ * tir), chacun à son poids ; un bulbe vivant, à partir du tour où sa puce est prête (`SummonFacts.ready`, fiche 172). Un lancer au seul premier
+ * tour sous-estimait une invocation précoce : son bulbe la lance au contact. Avec
  * d'autres bulbes vivants (fiche 133) ou ma force déjà boostée (fiche 168, `SummonFacts.boosted`), `coveredTurns` : un de mes tours que leur
  * protéine ou mon boost couvre déjà ne gagne rien, et il ne la lance pas à un tour où je suis déjà boosté (il joue avant eux, juste après moi ;
  * `AllySupport.ts` : boost nul sur un allié déjà boosté).
@@ -314,7 +321,7 @@ function proteinLift(worth: BulbWorth, facts: SummonFacts, horizon: number): num
 	const bulbs = facts.bulbs ?? []
 	const covered = bulbs.length === 0 && !(facts.boosted > 0) ? null : coveredTurns(bulbs, contact, rounds - 1 + worth.cover, facts.boosted)
 	let best = 0
-	for (let t = 0; t < rounds; t++) {
+	for (let t = Math.max(0, facts.ready ?? 0); t < rounds; t++) {
 		if (covered?.[t] === true) continue
 		let lift = 0
 		for (let j = t + 1; j <= t + worth.cover; j++) {
@@ -390,20 +397,22 @@ export function summonValue(
 	return { turns, perTurn, heal, boost, pebble, decoy, total: turns * perTurn }
 }
 
-/** Ce que la valeur d'un bulbe vivant lit de son invocateur (mêmes champs que `SummonFacts`). */
-export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "bulbs" | "enemyLife">
+/** Ce que la valeur d'un bulbe vivant lit de son invocateur et de sa puce de boost (mêmes champs que `SummonFacts`). */
+export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "boosted" | "ready" | "bulbs" | "enemyLife">
 
 /**
- * Ce que vaut encore un bulbe (fiche 132), en points des poids `weights` (`lifeWeights` : ceux du bulbe) : sa valeur moyenne `N_eff × V̄`
+ * Ce que vaut encore un bulbe vivant (fiches 132 et 172), en points des poids `weights` (`lifeWeights` ; mon bulbe dans mes coups de zone :
+ * mes poids, `valueWeights`) : sa valeur moyenne `N_eff × V̄`
  * (`summonValue`, la règle avec laquelle son invocateur le chiffre en l'invoquant) sur les faits de son invocateur `facts`, sans leurre (aucun
- * prix de PV perdu : mourir sous les coups est ce que le leurre paie). Avec d'autres bulbes vivants (`bulbs`), ce que sa mort retire : le
- * besoin de soin qu'ils laissent et les tours que leur protéine ne couvre pas (fiche 133 ; avant : son caillou seul, une mort presque
- * gratuite). Caillou brut (sa cible n'est pas connue ici). Deux lectures propres à un bulbe déjà vivant : un bonus de force
- * actif sur l'invocateur ne retire rien de la protéine (`boosted` 0 ; V̄ en compte une par cycle de sa recharge : le bonus actif est celle du
- * cycle en cours, ou tombe avant la fin de l'horizon) ; les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur
- * ses PV manquants, minorant ; au tour du bulbe, la carte de danger de l'invocateur n'est pas la sienne).
+ * prix de PV perdu : mourir sous les coups est ce que le leurre paie). La seule lecture d'un bulbe vivant : le coût de sa mort et le prix d'un
+ * de ses PV dans mes coups de zone (cette valeur divisée par ses PV, `BookEntities.friendsOf`). Avec d'autres bulbes vivants (`bulbs`), ce que
+ * sa mort retire : le besoin de soin qu'ils laissent et les tours que leur protéine ne couvre pas (fiche 133 ; avant : son caillou seul, une
+ * mort presque gratuite). Caillou brut (sa cible n'est pas connue ici). Sa protéine (fiche 172) : lancée une fois le bonus de force de son
+ * invocateur tombé (`boosted`, tours restants, règle de la fiche 168) et sa puce prête (`ready`). Avant : `boosted` 0 et puce prête à son prochain
+ * tour, même quand sa propre protéine était en cours. Les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur ses
+ * PV manquants, minorant ; ni ma carte de danger au tour réel ni celle du bulbe ne sont celles de son invocateur).
  */
 export function bulbLifeValue(worth: BulbWorth, weights: ValueWeights, facts: BulbLifeFacts): number {
 	return summonValue(worth, { attack: weights.attack, selfHeal: weights.selfHeal, ...(weights.boost === undefined ? {} : { boost: weights.boost }) },
-		{ ...facts, taken: 0, boosted: 0 }).total
+		{ ...facts, taken: 0 }).total
 }

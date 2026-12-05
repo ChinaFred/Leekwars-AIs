@@ -10,7 +10,7 @@ depend_de: [171, 170, 168, 132, 128]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 172 · Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits
 

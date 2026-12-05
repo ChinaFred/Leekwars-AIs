@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { AreaOffset, areaFactor, areaOffsets, infoOf } from "../Context/ShotPlan.js"
 import { BookItem, bookItemOf } from "./BookItem.js"
 import { Shield, Stats, castsNet } from "./BookDamage.js"
@@ -25,8 +25,8 @@ export interface FriendBody {
 	/** Boucliers lus au tour réel (aucun pour un bulbe invoqué dans l'enchaînement). */
 	readonly shield: Shield
 	/**
-	 * Prix d'un PV perdu, en points de mon score : poids du soin d'un allié du profil pour un poireau (`PlanWeights.allyHeal`), valeur moyenne
-	 * du bulbe (`summonValue`, mes poids) divisée par ses PV pour un bulbe (`BookEntities.ts`, `friendsOf`).
+	 * Prix d'un PV perdu, en points de mon score : poids du soin d'un allié du profil pour un poireau (`PlanWeights.allyHeal`) ; bulbe du terrain,
+	 * ce que vaut sa vie (`bulbLifeValue`, la lecture de sa mort, fiche 172) divisé par ses PV (`BookEntities.ts`, `friendsOf`).
 	 */
 	readonly price: number
 }

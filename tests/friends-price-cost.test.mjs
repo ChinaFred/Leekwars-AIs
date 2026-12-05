@@ -3,23 +3,20 @@ import test from "node:test"
 
 // Fiche 315 : prix des entités amies que mes coups de zone peuvent toucher (`friendsOf`, fiche 128), à résultat identique et à coût réduit.
 // Avant : chaque bulbe refaisait le modèle (`bulbModelOfEntity`, une lecture de `chips`) de chacun des autres bulbes de son invocateur, n² modèles
-// pour n bulbes (combat 55324901 : 348 000 opérations modélisées pour 8 bulbes, sur le million de Poireautecteur), et relisait mes faits du tour
-// réel (`damageAt`) une fois par bulbe. Référence : la règle écrite telle quelle (fiche 133), chaque bulbe lu à chaque usage.
+// pour n bulbes (combat 55324901 : 348 000 opérations modélisées pour 8 bulbes, sur le million de Poireautecteur), et relisait les faits de
+// l'invocateur une fois par bulbe. Référence (fiche 172) : la règle écrite telle quelle, ce que vaut la vie du bulbe (`bulbLifeOf`, la lecture de
+// sa mort) divisé par ses PV, chaque bulbe et chaque invocateur lus à chaque usage (`siblingsOf`, `livingBulbOfEntity`).
 globalThis.Effect = {
 	DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13
 }
-const { friendsOf } = await import("../dist/Classes/Plannification/BookEntities.js")
+const { bulbLifeOf, friendsOf, livingBulbOfEntity, siblingsOf } = await import("../dist/Classes/Plannification/BookEntities.js")
 const { bulbModelOfEntity, simBulbOf } = await import("../dist/Classes/Plannification/BookSummon.js")
-const { bulbWorthOf, livingBulbOf, summonValue, valueWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const { DEFAULT_PLAN_WEIGHTS, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
 const OBJECTIVE = objectiveOf(DEFAULT_PLAN_WEIGHTS)
-const CATALOG = { base: { strength: 120 }, buffs: [] }
-const DANGER = 180
-const RATE = 0.6
 const ENEMY_LIFE = 2400
 const feature = (type, min, max, turns = 0, modifiers = 0, targets = 31) => ({ type, minValue: min, maxValue: max, turns, targets, modifiers })
 const chip = (id, name, cost, cooldown, features, extra = {}) =>
@@ -34,9 +31,13 @@ const bulbKit = () => [
 	chip(8, "protein", 3, 3, [feature(38, 80, 100, 2, 0, 30)], { maxRange: 4, currentCooldownOf: (entity) => { cooldownReads++; return proteinLeft.get(entity.id) ?? 0 } })
 ]
 
-/** Lectures de `chips` d'un bulbe : une par modèle construit (`bulbModelOfEntity`) ; lectures de la recharge de sa protéine (30 opérations). */
+/**
+ * Lectures de `chips` d'un bulbe : une par modèle construit (`bulbModelOfEntity`) ; lectures de la recharge de sa protéine (30 opérations) ;
+ * lectures des armes d'un poireau : une par lecture de ses faits d'invocateur (dégâts par tour, `allyTurnDamage`).
+ */
 let modelReads = 0
 let cooldownReads = 0
+let ownerReads = 0
 let cellId = 0
 function bulb(id, summoner, { life = 90, strength = 16, wisdom = 16, science = 16, left = 0 } = {}) {
 	const kit = bulbKit()
@@ -47,52 +48,41 @@ function bulb(id, summoner, { life = 90, strength = 16, wisdom = 16, science = 1
 		get chips() { modelReads++; return kit }
 	}
 }
-const leek = (id, life = 400) => ({ id, name: `leek${id}`, life, maxLife: 500, absoluteShield: 0, relativeShield: 0, cell: { id: cellId++, x: id, y: 1 } })
+const gun = { id: 1, name: "gun", cost: 4, maxUses: -1, minRange: 1, maxRange: 7, features: [feature(1, 40, 60)] }
+const leek = (id, life = 400) => ({
+	id, name: `leek${id}`, life, maxLife: 500, tp: 12, maxTP: 12, strength: 150, agility: 0, effects: [], absoluteShield: 0, relativeShield: 0,
+	cell: { id: cellId++, x: id, y: 1 }, chips: [], get weapons() { ownerReads++; return [gun] }
+})
 
 const ME = { id: 1, name: "me", life: 300, maxLife: 420, cell: { id: 9999, x: 0, y: 0 } }
 
-/** Prix de la règle (fiche 133), chaque bulbe lu à chaque usage : ce que `friendsOf` rendait avant la fiche 315. */
-function reference(allies, rootBulbs, damageAt) {
+/** Prix de la règle, chaque bulbe lu à chaque usage : ce que vaut sa vie (`bulbLifeOf`) divisé par ses PV ; poireau : le soin d'un allié. */
+function reference(allies, rootBulbs) {
 	const friends = allies.filter((ally) => ally.id !== ME.id && ally.life > 0)
 	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 	const allyPrice = Math.max(0, OBJECTIVE.score({ ...none, allyHeal: 1 }))
-	const weights = valueWeights(OBJECTIVE)
-	const force = CATALOG.base.strength
-	const modelOf = (entity) => rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
-	const livingOf = (entity) => {
-		const own = rootBulbs.find((root) => root.id === entity.id)
-		if (own !== undefined) return livingBulbOf(bulbWorthOf(own.model), own.cooldowns)
-		const worth = bulbWorthOf(bulbModelOfEntity(entity))
-		const chip = worth.boostAid?.chip
-		return { worth, ready: Math.max(0, (chip === undefined ? 0 : chip.currentCooldownOf(entity)) - 1) }
-	}
 	return friends.map((entity) => {
 		let price = allyPrice
 		if (entity.summoned === true) {
-			const owner = entity.summoner?.id
-			const others = owner === undefined ? [] : friends.filter((other) => other.summoned === true && other.id !== entity.id && other.summoner?.id === owner)
-			const value = summonValue(bulbWorthOf(modelOf(entity)), weights, {
-				missing: Math.max(0, ME.maxLife - ME.life), taken: Math.min(ME.life, OBJECTIVE.expectedLoss(DANGER, RATE)), force, boosted: false,
-				damage: damageAt(force), ...(others.length > 0 ? { bulbs: others.map(livingOf) } : {}), enemyLife: ENEMY_LIFE
-			})
-			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
+			const value = bulbLifeOf(livingBulbOfEntity(entity, rootBulbs), entity.summoner ?? null, OBJECTIVE, [{ life: ENEMY_LIFE }], siblingsOf(entity, rootBulbs)).value
+			price = entity.life > 0 ? Math.max(0, value) / entity.life : 0
 		}
 		return { id: entity.id, cell: entity.cell, summoned: entity.summoned === true, life: entity.life,
 			shield: { relative: entity.relativeShield || 0, absolute: entity.absoluteShield || 0 }, price }
 	})
 }
 
-/** `friendsOf` sur ces alliés, avec ses lectures de modèle et de mes dégâts par tour (`damageAt`). */
-function priced(allies, rootBulbs = [], catalog = CATALOG, damageAt = (force) => 30 + force / 4) {
+/** `friendsOf` sur ces alliés, avec ses lectures de modèle, de recharge et de faits d'invocateur. */
+function priced(allies, rootBulbs = []) {
 	globalThis.Fight = { getAllies: () => [ME, ...allies] }
-	let damages = 0
 	modelReads = 0
 	cooldownReads = 0
-	const bodies = friendsOf(ME, OBJECTIVE, catalog, rootBulbs, DANGER, RATE, ENEMY_LIFE, (force) => { damages++; return damageAt(force) })
-	return { bodies, models: modelReads, cooldowns: cooldownReads, damages }
+	ownerReads = 0
+	const bodies = friendsOf(ME, OBJECTIVE, rootBulbs, ENEMY_LIFE)
+	return { bodies, models: modelReads, cooldowns: cooldownReads, owners: ownerReads }
 }
 
-test("seven bulbs of an allied leek: each one's model and cooldown read once (49 and 42 before), my facts once (7 before), same prices", () => {
+test("seven bulbs of an allied leek: each one's model and cooldown read once (49 and 42 before), its summoner's facts once (7 before), same prices", () => {
 	const owner = leek(10)
 	// Deux bulbes boostés, un blessé, deux protéines en recharge : des prix qui diffèrent d'un bulbe à l'autre.
 	const bulbs = [
@@ -103,8 +93,8 @@ test("seven bulbs of an allied leek: each one's model and cooldown read once (49
 	const run = priced(allies)
 	assert.equal(run.models, 7, "one model per bulb")
 	assert.equal(run.cooldowns, 7, "one protein cooldown per bulb")
-	assert.equal(run.damages, 1, "my damage per turn read once")
-	assert.deepEqual(run.bodies, reference(allies, [], (force) => 30 + force / 4))
+	assert.equal(run.owners, 1, "its summoner's facts read once")
+	assert.deepEqual(run.bodies, reference(allies, []))
 	const prices = new Set(run.bodies.filter((body) => body.summoned).map((body) => body.price))
 	assert.ok(prices.size >= 3, `prices differ from one bulb to another (${[...prices].join(", ")})`)
 	assert.ok([...prices].every((price) => price > 0), "every bulb is worth something")
@@ -118,42 +108,24 @@ test("bulbs of two summoners, one of mine in the state, one without summoner, a 
 		owner, bulb(20, owner), bulb(21, owner, { left: 3 }), mine, bulb(31, ME, { strength: 40 }), bulb(40, null), bulb(41, owner, { life: 0 }), leek(11, 250)
 	]
 	const run = priced(allies, rootBulbs)
-	// 20, 21, 31 et 40 : un modèle chacun ; 30 garde celui de l'état ; 41 est mort. Recharges lues : 20, 21 et 31, chacun compté par un autre
-	// bulbe de son invocateur (30, de l'état, garde ses recharges ; 40 n'a pas d'invocateur).
+	// 20, 21, 31 et 40 : un modèle et une recharge chacun (fiche 172 : sa propre protéine) ; 30 garde ceux de l'état ; 41 est mort.
 	assert.equal(run.models, 4)
-	assert.equal(run.cooldowns, 3)
-	assert.equal(run.damages, 1)
-	assert.deepEqual(run.bodies, reference(allies, rootBulbs, (force) => 30 + force / 4))
+	assert.equal(run.cooldowns, 4)
+	assert.equal(run.owners, 1, "the allied leek's facts once (mine: no weapon getter)")
+	assert.deepEqual(run.bodies, reference(allies, rootBulbs))
 })
 
-test("guard: no allied body, nothing is read; a leek alone keeps the ally-heal price; a single bulb, one model and no cooldown as before", () => {
-	assert.deepEqual(priced([]), { bodies: [], models: 0, cooldowns: 0, damages: 0 })
+test("guard: no allied body, nothing is read; a leek alone keeps the ally-heal price; a single bulb, one model, its cooldown and its summoner once", () => {
+	assert.deepEqual(priced([]), { bodies: [], models: 0, cooldowns: 0, owners: 0 })
 	const owner = leek(10)
 	const alone = priced([owner])
 	assert.equal(alone.models, 0)
-	assert.equal(alone.damages, 0)
-	assert.deepEqual(alone.bodies, reference([owner], [], () => 0))
+	assert.equal(alone.owners, 0)
+	assert.deepEqual(alone.bodies, reference([owner], []))
 	const single = [owner, bulb(20, owner)]
 	const one = priced(single)
 	assert.equal(one.models, 1)
-	assert.equal(one.cooldowns, 0)
-	assert.equal(one.damages, 1)
-	assert.deepEqual(one.bodies, reference(single, [], (force) => 30 + force / 4))
-})
-
-// Fiche 170 : un bonus de force actif sur moi ne retire plus la protéine du prix d'un bulbe ami (lecture de la fiche 132, `bulbLifeValue` :
-// `boosted` 0 ; V̄ en compte une par cycle de sa recharge, le bonus actif est celle du cycle en cours ou tombe avant la fin de l'horizon). Avant :
-// `boosted` infini dès qu'un bonus de force était actif : la protéine sortait du prix sur tout l'horizon, même quand ce bonus était la sienne.
-test("my strength boosted by a protein: an allied puny bulb costs per PV what it costs at the same force unboosted, protein kept", () => {
-	const mine = bulb(30, ME)
-	// Dégâts par tour élevés : la protéine du bulbe pèse dans V̄ (sinon la forme sans protéine l'emporte et les deux lectures se confondent).
-	const damageAt = (force) => 400 + force
-	const boosted = priced([mine], [], { base: { strength: 120 }, buffs: [{ stat: "strength", value: 90, turns: 2 }] }, damageAt).bodies[0].price
-	const plain = priced([mine], [], { base: { strength: 210 }, buffs: [] }, damageAt).bodies[0].price
-	assert.equal(boosted, plain, "same price at the same force, boosted or not")
-	const facts = {
-		missing: ME.maxLife - ME.life, taken: Math.min(ME.life, OBJECTIVE.expectedLoss(DANGER, RATE)), force: 210, damage: damageAt(210), enemyLife: ENEMY_LIFE
-	}
-	const before = summonValue(bulbWorthOf(bulbModelOfEntity(mine)), valueWeights(OBJECTIVE), { ...facts, boosted: Number.POSITIVE_INFINITY }).total / mine.life
-	assert.ok(boosted > before, `protein kept in the price (${boosted} > ${before}, the reading before)`)
+	assert.equal(one.cooldowns, 1)
+	assert.equal(one.owners, 1)
+	assert.deepEqual(one.bodies, reference(single, []))
 })

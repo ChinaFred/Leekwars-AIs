@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 109
+// file version: 110
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -43,7 +43,7 @@ import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf, supportLine } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
-import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
+import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, livingBulbOfEntity, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
@@ -139,8 +139,6 @@ export interface BookOptions {
 	readonly budget?: BookBudget
 }
 
-/** Aucun ennemi retiré d'une case (fraction de la perte attendue du tour réel, `rateOfEntry`). */
-const NO_REMOVED: readonly number[] = []
 /** Aucun item de zone lu sur les autres ennemis (un seul ennemi). */
 const NO_ZONE = new ZoneSum([])
 
@@ -230,7 +228,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
 		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
-		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
+		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(living[i]!, me, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -537,10 +535,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une. Mêmes entités et prix pour
 	// les coups de zone ennemis sur ma case finale qui les toucheraient (fiche 308, `BookOptions.collateral`).
 	const fire = friendlyFireOf(catalog.book.items)
-	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, catalog, rootBulbs,
-		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), rateOfEntry(known.get(me.cell.id) ?? null, NO_REMOVED, chestDanger(me.cell)),
-		foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
-		(force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
+	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, rootBulbs, foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0))
 	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
 	if (bodies.length > 0) {
@@ -565,7 +560,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
-	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, foes, siblingsOf(me)) : undefined
+	const death = isAllySummon(me) ? bulbLifeOf(livingBulbOfEntity(me, []), me.summoner ?? null, objective, foes, siblingsOf(me)) : undefined
 	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).
 	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
 	if (options.ownerHealOf !== undefined) {
