@@ -1214,3 +1214,8 @@ _apres("170", id="171", slug="soin-et-caillou-du-bulbe-mesures", couloir="FSC", 
 _fiche("170")["etat"] = "fait (intégrée, cd45cc0 : prix d'un bulbe ami en zone, protéine gardée sous ma force boostée (boosted 0) ; banc 0 tour changé ; 6 autres écarts avec bulbLifeValue rapportés (poids, leurre, taken, faits de l'invocateur, force, PV ennemis) ; questions : règle 168 pour les deux lectures, faits de l'invocateur allié)"
 _fiche("169")["etat"] = "fait (intégrée : taux 0,29 [0,23 ; 0,34] sur 404 premiers bulbes ; décision de l'éleveur : 0,33 gardé ; soin et caillou : fiche 171)"
 _fiche("171")["etat"] = "en cours (lancée après la 170)"
+_fiche("171")["etat"] = "fait (intégrée, c584a38 : soin 0,48 -> 0,75 ; caillou par modèle, chétif 0,13 -> 0,04, rocheux 0,21 ; banc 27 tours changés sur 449 ; questions : estimateur (moindres carrés ou rapport des sommes), rocheux seul ou en équipe, modèle de contact du chétif selon son rôle)"
+_apres("171", id="172", slug="une-seule-lecture-d-un-bulbe-vivant", couloir="FSC", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits",
+	par="Non : suit la 171 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["171", "170", "168", "132", "128"], etat="à faire (décision de l'éleveur : fiche après la 171)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
