@@ -1228,3 +1228,4 @@ _apres("172", id="173", slug="mort-de-mon-bulbe-a-mes-poids", couloir="FSC", pri
 	par="Non : suit la 172 (même lecture d'un bulbe vivant, mêmes tests).", dep=["172", "132"], etat="en cours (décision de l'éleveur : fiche d'alignement ; déploiement décidé au vu du banc)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("172")["etat"] = "fait (intégrée, 08e680c : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449 ; décisions de l'éleveur : leurre hors du prix et de la mort gardé ; poids de mon propre bulbe : fiche 173)"
+_fiche("173")["etat"] = "fait (intégrée, 88b9e9b : mort de mon propre bulbe à mes poids, bulbe chétif de Kassbi 0,427 -> 1,891 par PV ; banc 0 tour changé sur 449 (Kassbi sans puce de protection) ; question : déployer une version sans décision changée au banc)"
