@@ -2543,5 +2543,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "6fc2e34",
+  "number": 29,
+  "account": "Kassbi",
+  "published_at": 1796501553,
+  "published_at_iso": "2026-12-05T20:12:33Z",
+  "commit": "6fc2e341326511817c0ddf0ca59266a35e610c8e",
+  "committed_at": 1796500971,
+  "subject": "feat(livre): soin du bulbe mesuré, taux d'usage 0,48 → 0,75",
+  "message": "feat(livre): soin du bulbe mesuré, taux d'usage 0,48 → 0,75\n\nPourquoi : le taux d'usage du soin du bulbe (`BULB_BEHAVIOR.heal`, 0,48, « 10 bulbes de soutien, 3 combats ») n'avait jamais été mesuré avec la définition du code. Mesuré sur l'archive (J9 à v20, extraction hors dépôt, même méthode que le caillou) : soin réalisé du bulbe sur son invocateur à ses tours 0 à 3 (plafonné aux PV manquants par le moteur) contre Ĥ prévu au taux 1 (besoin M̂ = manquants / N_eff + perte attendue de la case finale lue au journal, moins les soins attendus des autres bulbes vivants, forme de V̄), moindres carrés : 0,747 [0,687 ; 0,821] (641 invocations du bulbe chétif, 161 combats ; bootstrap sur les combats), erreur quadratique par invocation en validation croisée par version 0,88 fois celle de 0,48, meilleure dans 11 versions sur 14. Confirmé dans chaque sous-groupe : seul 0,76 [0,70 ; 0,83], en équipe 0,70 [0,61 ; 0,78], premier bulbe 0,73, bulbe suivant 0,76 ; 0,48 est hors de tous les intervalles. Un seul taux (seul le bulbe chétif soigne). Fiche 171 passée à l'état fait.\nVersion: Le soin que le bulbe chétif apporte à Kassbi compte à son taux mesuré (0,75 au lieu de 0,48) : invoquer blessé vaut davantage.\nStratégie: `BULB_BEHAVIOR.heal` 0,48 → 0,75 (dans `summonValue` : valeur de l'invocation, coût de mort d'un bulbe vivant, prix d'un bulbe allié touché par ma zone) ; un bandage entier vaut 22,3 PV par tour de bulbe au lieu de 14,3. Déduit (combat-book-beam) : invoquer passe devant un tir au contact sous 32 dégâts blessé (21 au commit précédent, 27 avant la fiche), 2 sain (inchangé). Banc officiel depuis le commit précédent : v20 1 tour sur 129 (55408639:8, après divergence : épée + étincelle → pistolet double × 3) ; v15 12 sur 169, 2 à mémoire fidèle (55393485:7 : pistolet double × 3 → étincelle, protéine et invocation, comme le combat, dégâts prévus 134 → 6, danger 308 → 143 ; 55393488:15 : épée → épée et saut), 5 invocations ajoutées à la place de tirs, aucune retirée ; v11 3 sur 151 (55392701:10 : invocation sans ma protéine, comme avant la fiche ; 55387737:15, après divergence : une invocation à la place de 2 tirs). Depuis db22485 (les deux commits) : v20 7 sur 129 (aucune invocation changée), v15 17 sur 169 (5 invocations ajoutées à la place de tirs), v11 3 sur 151 (1 ajoutée, 1 retirée, toutes deux après divergence). Tours joués au niveau 1 (banc hors dépôt) depuis le commit précédent : v20 1 sur 54, v15 0 sur 32, v11 1 sur 173, valeur seule, mêmes actions, PT employés inchangés ; depuis db22485 : 1 seul tour aux actions changées sur 259 (55391822:9 GrosPoivreau, après divergence : invocation du rocheux au lieu d'un boost d'allié), PT employés v11 1 441 → 1 439 sur 1 888. Unités de travail : médiane v15 17 591 → 17 072, inchangées en v20 et v11.\nTests: summon-value (nouveau cas « heal use », échoue sans le changement : 14,27 contre 22,29) ; réécrit avec la même intention : summon-value « next bulb (fiche 133) » (cinq bulbes vivants ne prennent plus chacun un bandage entier : reste lu bulbe par bulbe) ; valeurs relevées de nouveau avec commentaire : summon-value (garde 38,98 → 47,38 et 45,81 → 54,58), combat-book-beam (garde 133 : 26,01 → 37,63, 44,23 → 55,84), frozen-constants (soin 14,4 → 22,5), retreat-exit-fight-55154104 (204,4 → 208,7, même chaîne), support-subsets-cost (mêmes 24 mondes sur 80, meilleur enchaînement changé dans 4, travail 538 072 → 539 226) ; npm run typecheck ; npm test (1588 réussis, 0 échec) ; check-doc-budget ; les sept fichiers de test touchés par la fiche et book-beam-equivalence sous Node 24.22.3 (252 réussis).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "6fc2e34",
+  "number": 29,
+  "account": "Kassbinette",
+  "published_at": 1796501581,
+  "published_at_iso": "2026-12-05T20:13:01Z",
+  "commit": "6fc2e341326511817c0ddf0ca59266a35e610c8e",
+  "committed_at": 1796500971,
+  "subject": "feat(livre): soin du bulbe mesuré, taux d'usage 0,48 → 0,75",
+  "message": "feat(livre): soin du bulbe mesuré, taux d'usage 0,48 → 0,75\n\nPourquoi : le taux d'usage du soin du bulbe (`BULB_BEHAVIOR.heal`, 0,48, « 10 bulbes de soutien, 3 combats ») n'avait jamais été mesuré avec la définition du code. Mesuré sur l'archive (J9 à v20, extraction hors dépôt, même méthode que le caillou) : soin réalisé du bulbe sur son invocateur à ses tours 0 à 3 (plafonné aux PV manquants par le moteur) contre Ĥ prévu au taux 1 (besoin M̂ = manquants / N_eff + perte attendue de la case finale lue au journal, moins les soins attendus des autres bulbes vivants, forme de V̄), moindres carrés : 0,747 [0,687 ; 0,821] (641 invocations du bulbe chétif, 161 combats ; bootstrap sur les combats), erreur quadratique par invocation en validation croisée par version 0,88 fois celle de 0,48, meilleure dans 11 versions sur 14. Confirmé dans chaque sous-groupe : seul 0,76 [0,70 ; 0,83], en équipe 0,70 [0,61 ; 0,78], premier bulbe 0,73, bulbe suivant 0,76 ; 0,48 est hors de tous les intervalles. Un seul taux (seul le bulbe chétif soigne). Fiche 171 passée à l'état fait.\nVersion: Le soin que le bulbe chétif apporte à Kassbi compte à son taux mesuré (0,75 au lieu de 0,48) : invoquer blessé vaut davantage.\nStratégie: `BULB_BEHAVIOR.heal` 0,48 → 0,75 (dans `summonValue` : valeur de l'invocation, coût de mort d'un bulbe vivant, prix d'un bulbe allié touché par ma zone) ; un bandage entier vaut 22,3 PV par tour de bulbe au lieu de 14,3. Déduit (combat-book-beam) : invoquer passe devant un tir au contact sous 32 dégâts blessé (21 au commit précédent, 27 avant la fiche), 2 sain (inchangé). Banc officiel depuis le commit précédent : v20 1 tour sur 129 (55408639:8, après divergence : épée + étincelle → pistolet double × 3) ; v15 12 sur 169, 2 à mémoire fidèle (55393485:7 : pistolet double × 3 → étincelle, protéine et invocation, comme le combat, dégâts prévus 134 → 6, danger 308 → 143 ; 55393488:15 : épée → épée et saut), 5 invocations ajoutées à la place de tirs, aucune retirée ; v11 3 sur 151 (55392701:10 : invocation sans ma protéine, comme avant la fiche ; 55387737:15, après divergence : une invocation à la place de 2 tirs). Depuis db22485 (les deux commits) : v20 7 sur 129 (aucune invocation changée), v15 17 sur 169 (5 invocations ajoutées à la place de tirs), v11 3 sur 151 (1 ajoutée, 1 retirée, toutes deux après divergence). Tours joués au niveau 1 (banc hors dépôt) depuis le commit précédent : v20 1 sur 54, v15 0 sur 32, v11 1 sur 173, valeur seule, mêmes actions, PT employés inchangés ; depuis db22485 : 1 seul tour aux actions changées sur 259 (55391822:9 GrosPoivreau, après divergence : invocation du rocheux au lieu d'un boost d'allié), PT employés v11 1 441 → 1 439 sur 1 888. Unités de travail : médiane v15 17 591 → 17 072, inchangées en v20 et v11.\nTests: summon-value (nouveau cas « heal use », échoue sans le changement : 14,27 contre 22,29) ; réécrit avec la même intention : summon-value « next bulb (fiche 133) » (cinq bulbes vivants ne prennent plus chacun un bandage entier : reste lu bulbe par bulbe) ; valeurs relevées de nouveau avec commentaire : summon-value (garde 38,98 → 47,38 et 45,81 → 54,58), combat-book-beam (garde 133 : 26,01 → 37,63, 44,23 → 55,84), frozen-constants (soin 14,4 → 22,5), retreat-exit-fight-55154104 (204,4 → 208,7, même chaîne), support-subsets-cost (mêmes 24 mondes sur 80, meilleur enchaînement changé dans 4, travail 538 072 → 539 226) ; npm run typecheck ; npm test (1588 réussis, 0 échec) ; check-doc-budget ; les sept fichiers de test touchés par la fiche et book-beam-equivalence sous Node 24.22.3 (252 réussis).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
