@@ -1227,3 +1227,4 @@ _apres("172", id="173", slug="mort-de-mon-bulbe-a-mes-poids", couloir="FSC", pri
 	titre="Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte",
 	par="Non : suit la 172 (même lecture d'un bulbe vivant, mêmes tests).", dep=["172", "132"], etat="en cours (décision de l'éleveur : fiche d'alignement ; déploiement décidé au vu du banc)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("172")["etat"] = "fait (intégrée, 08e680c : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449 ; décisions de l'éleveur : leurre hors du prix et de la mort gardé ; poids de mon propre bulbe : fiche 173)"
