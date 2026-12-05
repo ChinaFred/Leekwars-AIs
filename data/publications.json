@@ -2423,5 +2423,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "a5ffae2",
+  "number": 26,
+  "account": "Kassbi",
+  "published_at": 1796488202,
+  "published_at_iso": "2026-12-05T16:30:02Z",
+  "commit": "a5ffae23af4de5f2edf882cd4338f2269e549d07",
+  "committed_at": 1796488074,
+  "subject": "feat(budget): garde de temps à 20 M, repli à 4 M après coupure",
+  "message": "feat(budget): garde de temps à 20 M, repli à 4 M après coupure\n\nFusion de Master (profil de GrosPoivreau) dans la branche.\n\nVersion: Lève temporairement la garde de temps à 20 M d'opérations (10 M au tour 1) ; après une coupure du jeu, l'IA redescend à 4 M jusqu'à la fin du combat.\nStratégie: garde de temps 8 M → 20 M (tour 1 : 4 M → 10 M) ; nouveau repli à 4 M (2 M au tour rechargé) dès qu'un rechargement du contexte est détecté. Essai, à réévaluer sur les coupures en soirée. Profils inchangés depuis la publication précédente.\nTests: npm run typecheck, npm test.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6c7tDt4hr4ZAeaREZe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "a5ffae2",
+  "number": 26,
+  "account": "Kassbinette",
+  "published_at": 1796488228,
+  "published_at_iso": "2026-12-05T16:30:28Z",
+  "commit": "a5ffae23af4de5f2edf882cd4338f2269e549d07",
+  "committed_at": 1796488074,
+  "subject": "feat(budget): garde de temps à 20 M, repli à 4 M après coupure",
+  "message": "feat(budget): garde de temps à 20 M, repli à 4 M après coupure\n\nFusion de Master (profil de GrosPoivreau) dans la branche.\n\nVersion: Lève temporairement la garde de temps à 20 M d'opérations (10 M au tour 1) ; après une coupure du jeu, l'IA redescend à 4 M jusqu'à la fin du combat.\nStratégie: garde de temps 8 M → 20 M (tour 1 : 4 M → 10 M) ; nouveau repli à 4 M (2 M au tour rechargé) dès qu'un rechargement du contexte est détecté. Essai, à réévaluer sur les coupures en soirée. Profils inchangés depuis la publication précédente.\nTests: npm run typecheck, npm test.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6c7tDt4hr4ZAeaREZe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
