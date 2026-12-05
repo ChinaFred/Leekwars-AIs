@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -183,6 +183,9 @@ export const ALLY_BOOST = {
 /**
  * Progrès (`progress`) : prix d'un pas de marche gagné vers les zones de l'état (une zone de tir par ennemi visé, de soutien par allié, de soin
  * reçu ; pesé par zone, fiches 137, 140 et 314). Sur une étape qui tire, seuls comptent les pas de la case de tir à la case finale (fiche 138).
+ * Un pas vaut quelques points, une case exposée des centaines de PV de perte attendue : le progrès départage les cases sûres, il ne fait pas
+ * entrer dans le danger (combats jusqu'à la version 20 : aucune attente au bord du danger retournée, même à `fonceur`) ; c'est `defense` qui
+ * règle l'engagement.
  * @simple Son envie d'avancer vers le combat quand il ne peut pas encore agir.
  */
 export const PROGRESS = {
@@ -195,11 +198,11 @@ export const PROGRESS = {
 	/** Un pas vaut 1,25 point (comme `a` du plan conjoint) : sans tir possible, j'avance plutôt que d'attendre.
 	 * @simple Avance plutôt que d'attendre quand il ne peut rien faire. */
 	normal: 1.25,
-	/** Un pas vaut deux points : j'avance même sous un danger que le poids normal éviterait.
-	 * @simple Avance même à travers un danger qu'il éviterait d'habitude. */
+	/** Un pas vaut deux points : entre deux cases sûres, j'avance plus volontiers ; le danger reste réglé par `defense`.
+	 * @simple Avance plus vite par les cases sûres ; le danger reste réglé par la défense. */
 	presse: 2,
-	/** Un pas vaut trois points : je fonce vers les zones, un repli après le tir me coûte cher.
-	 * @simple Fonce vers le combat et n'aime pas reculer après avoir tiré. */
+	/** Un pas vaut trois points : j'avance au plus vite par les cases sûres, un repli après le tir me coûte cher.
+	 * @simple Avance au plus vite par les cases sûres et n'aime pas reculer après avoir tiré. */
 	fonceur: 3
 } as const
 
