@@ -1151,3 +1151,12 @@ _apres("219", id="220", slug="perte-attendue-remesuree", couloir="ENN", prio="P1
 _fiche("220")["etat"] = "fait (intégrée, d1e1f96 : a priori non contredits par la validation croisée, aucun changement de src/ ; Kassbi seul subi / prévu 1,16 à 200-500 d'exposition ; trois questions de modèle : perte brute, partage en équipe, phases pesées par l'exposition)"
 # ---------------------------------------------------------------- Retour de la 164 (5 décembre)
 _fiche("164")["etat"] = "en cours (intégrée en partie, 875fb24 : valeur d'une protection partagée entre cases finales, GrosPoivreau niveau 2 -3,2 %, candidats -7,4 %, 0 tour changé sur 394 ; hausse v11 -> v12 due à la 320, +11,7 % ; suite à décider : stepOf refait par bestSupport, 6 à 8 % estimés)"
+# ---------------------------------------------------------------- Retours de 220 et 164 : « fiche sur les trois » et « fiche 165 exacte » (5 décembre)
+_apres("164", id="165", slug="partie-commune-des-ensembles-d-aides", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Partie commune des ensembles d'aides : une étape lit une fois ce qui ne dépend pas des soins et boucliers essayés",
+	par="Oui : touche BeamStep, BeamRefine et BeamFacts ; la 221 touche EnemyMemory et EnemyProfile.", dep=["164", "146", "318", "320"], etat="en cours (lancée après la 164, avec la 221)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("220", id="221", slug="modele-de-la-perte-attendue", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Modèle de la perte attendue : perte brute, part des tirs en équipe, phases pesées par leur exposition",
+	par="Oui : touche EnemyMemory, EnemyProfile et replay-state ; la 165 touche la recherche du livre.", dep=["116", "220"], etat="en cours (lancée après la 220, avec la 165)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
