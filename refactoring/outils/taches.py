@@ -1177,6 +1177,15 @@ _apres("321", id="322", slug="tourelle-ennemie-hors-du-plafond-de-cibles", coulo
 	par="Oui : touche BookTargetCap ; la 222 touche le modèle de perte, la 166 la carte élargie.", dep=["157"], etat="en cours (lancée sur la version 17, avec la 222 et la 166)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 # ---------------------------------------------------------------- Retour de 222, 166 et 322 (5 décembre)
-_fiche("222")["etat"] = "fait (intégrée, 668afa2 : aucune variante confirmée par la validation croisée, src/ inchangé ; seul, la fraction réelle ne dépend pas de l'exposition ; question : compter les phases où mon poireau meurt)"
-_fiche("166")["etat"] = "fait (intégrée, 372254e : carte élargie coupée d'avance non construite ; 0 tour changé sur 449 ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc ; reste : 5 à 9 cartes coupées en cours d'évaluation)"
-_fiche("322")["etat"] = "fait (intégrée, 7d5a507 : tourelle écartée après les invocations ; v20 rejeu : 36 tours rendus au livre, GrosPoivreau 54 -> 80 % des PT ; suite à décider : victoire par la tourelle dans le score)"
+_fiche("222")["etat"] = "fait (intégrée, 668afa2 : aucune variante confirmée par la validation croisée, src/ inchangé ; seul, la fraction réelle ne dépend pas de l'exposition ; décision de l'éleveur : attendre au moins 20 combats du code de la version 22, puis refaire la validation croisée avec et sans les phases où mon poireau meurt)"
+_fiche("166")["etat"] = "fait (intégrée, 372254e : carte élargie coupée d'avance non construite ; 0 tour changé sur 449 ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc ; reste : 5 à 9 cartes coupées en cours d'évaluation ; décision de l'éleveur : compter les coupures de Poireautecteur dans les combats de la version 22 avant toute carte élargie lue en partie)"
+_fiche("322")["etat"] = "fait (intégrée, 7d5a507 : tourelle écartée après les invocations ; v20 rejeu : 36 tours rendus au livre, GrosPoivreau 54 -> 80 % des PT ; décision de l'éleveur : lire les combats d'équipe de la version 22 avant toute fiche « victoire par la tourelle »)"
+# ---------------------------------------------------------------- Relecture du 5 décembre : boosts posés trop tôt, « valeurs mesurées »
+_apres("222", id="223", slug="avance-d-un-ennemi-pas-encore-observe", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Avance d'un ennemi pas encore observé : la part mesurée de ses PM, et non tous ses PM",
+	par="Oui : touche advanceSteps (BookEnemyModel) ; la 167 touche idleBoostCredit.", dep=["214", "217", "221"], etat="en cours (lancée après les profils du 5 décembre, avec la 167)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("166", id="167", slug="credit-d-un-boost-sans-tir-mesure", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Crédit d'un boost posé sans tir possible : la probabilité mesurée que le premier tir tombe pendant sa durée",
+	par="Oui : touche idleBoostCredit (BeamVariants, BeamTypes) ; la 223 touche advanceSteps.", dep=["123", "166"], etat="en cours (lancée après les profils du 5 décembre, avec la 223)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

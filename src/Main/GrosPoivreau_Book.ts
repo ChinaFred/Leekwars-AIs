@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -13,7 +13,7 @@ import { logRole } from "../Team/TeamRoles.js"
  * Kassbi s'il est là, sinon le plus petit identifiant) ; chef, il publie les ordres, suiveur, il reçoit l'objectif qui vaut le plus.
  */
 const leekProfile = new LeekProfile({
-	attack: ATTACK.principal,
+	attack: ATTACK.offensif,
 	kill: KILL.normal,
 	defense: DEFENSE.normal,
 	shield: SHIELD.inclus,
