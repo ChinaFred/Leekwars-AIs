@@ -1195,3 +1195,5 @@ _apres("167", id="168", slug="proteine-du-bulbe-apres-la-mienne", couloir="FSC",
 	titre="Protéine du bulbe après la mienne : elle compte les tours que ma protéine ne couvre pas, au lieu de 0",
 	par="Non : suit la 167 (même tour 1, mêmes tests du livre).", dep=["167", "133"], etat="en cours (décision de l'éleveur : corriger puis déployer 167 et 168 ensemble)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("168")["etat"] = "fait (intégrée, a5c8939 : protéine du bulbe après ma force boostée, comptée sur les tours que mon boost ne couvre plus ; banc 0 tour 1 changé, bulbe seul reste devant de 4,4 à 5,7 points ; questions : taux BULB_BEHAVIOR.boost 0,33 sur 10 bulbes, prix d'un bulbe ami dans friendsOf)"
+_fiche("223")["etat"] = "fait (intégrée, dc39414 : règle « tous ses PM » gardée ; décisions de l'éleveur : erreur absolue gardée comme critère ; fiche « deux mondes pondérés » attendue des combats de 167 + 168)"
