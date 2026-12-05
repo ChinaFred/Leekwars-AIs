@@ -2,22 +2,52 @@
 
 Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 5dfbcdf — feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)
+Compte Kassbi, publié le 2026-12-05T11:12:15Z.
+Stratégie : aucun changement de comportement (répliques seulement).
+Combats : 20 — 11 victoires, 9 défaites, 0 nuls (55 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek + GrosPoivreau + Kasbi + anky : 5 combats — 5 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- GrosPoivreau : 10 combats — 4 victoires, 6 défaites, 0 nuls (40 % de victoires).
+- Kassbi + Poireautecteur : 5 combats — 2 victoires, 3 défaites, 0 nuls (40 % de victoires).
+Ops : pic maximal 99 % (combat 55408641), médiane des pics 36 %.
+Ressources : 812 tours joués, 221 sans aucune action payante (27 %), 31 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 36 % inutilisés sur 5394 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55408686 (28/64, défaite), 55408684 (8/19, défaite), 55408685 (40/109, victoire), 55408639 (9/25, victoire), 55408690 (6/17, défaite).
+
+Défaites :
+- 55408641 : 34 tours · vs Carlson, Karlson · pic ops 99 %
+- 55408642 : 11 tours · vs KrazyKlick, KrazyKeel · pic ops 98 %
+- 55408643 : 60 tours · vs Glavio, Molard · pic ops 95 %
+- 55408682 : 8 tours · vs pimpim · pic ops 36 %
+- 55408684 : 10 tours · vs TigerGreen · pic ops 36 %
+- 55408686 : 22 tours · vs Torseur · pic ops 35 %
+- 55408688 : 11 tours · vs LeekVenin · pic ops 32 %
+- 55408689 : 25 tours · vs LeekVenin · pic ops 33 %
+- 55408690 : 10 tours · vs Emotet · pic ops 35 %
+
 ## 8806e96 — perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations
 Compte Kassbinette, publié le 2026-12-05T01:59:59Z.
 Stratégie : OPS_BUDGET.TIME_GUARD_COLD 2,3 M -> 4 M (1er tour d'un contexte, ou tour qui recharge le module) ; livre arrêté à 3,67 M, carte à 2,4 M ; garde des autres tours 8 M inchangée. Sous la plus basse coupure du jeu observée au 1er tour en J9 (4,68 M) ; combat de test 55392951 : tour 1 à 3,3 M non coupé. Version 14 (55393313, 55393315) : tours coupés 14 à 21 % contre 80 à 92 % avant, aucune coupure du jeu.
-Combats : 10 — 7 victoires, 3 défaites, 0 nuls (70 % de victoires), 0 sans logs.
+Combats : 15 — 7 victoires, 7 défaites, 1 nuls (47 % de victoires), 0 sans logs.
 Par poireau :
-- GrosPoivreau : 5 combats — 4 victoires, 1 défaites, 0 nuls (80 % de victoires).
-- Kassbi : 5 combats — 3 victoires, 2 défaites, 0 nuls (60 % de victoires).
-Ops : pic maximal 90 % (combat 55393486), médiane des pics 60 %.
-Ressources : 337 tours joués, 73 sans aucune action payante (22 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 27 % inutilisés sur 1892 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55393485 (20/53, défaite), 55393481 (12/33, défaite), 55393479 (3/11, victoire), 55393480 (4/21, victoire), 55393483 (4/21, victoire).
+- GrosPoivreau : 7 combats — 4 victoires, 3 défaites, 0 nuls (57 % de victoires).
+- Kassbi : 6 combats — 3 victoires, 2 défaites, 1 nuls (50 % de victoires).
+- Poireautecteur : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+- PsyKeDiLeek : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+Ops : pic maximal 94 % (combat 55394426), médiane des pics 36 %.
+Ressources : 678 tours joués, 149 sans aucune action payante (22 %), 35 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 34 % inutilisés sur 3324 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55393647 (11/25, défaite), 55394422 (5/12, défaite), 55393485 (20/53, défaite), 55393481 (12/33, défaite), 55393479 (3/11, victoire).
 
 Défaites :
 - 55393481 : 14 tours · vs FitzChevalerieLoinvoyant007 · pic ops 36 %
 - 55393485 : 23 tours · vs Carlson · pic ops 84 %
 - 55393488 : 51 tours · vs PoyPoyLeek  · pic ops 90 %
+- 55393647 : 14 tours · vs BONJOURMANGEMOI · pic ops 34 %
+- 55393657 : 6 tours · vs BONJOURMANGEMOI · pic ops 36 %
+- 55394422 : 12 tours · vs tagadatartiner · pic ops 11 %
+- 55394426 : 37 tours · vs tagadatartiner · pic ops 94 %
 
 ## 7f0608b — perf(garde): garde de temps à 8 M d'opérations pour toutes les IA
 Compte Kassbinette, publié le 2026-12-05T01:45:14Z.
