@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-05 — Garde de temps 4 M → 8 M pour toutes les IA (décision de l'éleveur ; 2,3 M au 1er tour inchangé) : Kassbi borné par son maximum (7 M) ; risque de tour coupé par le jeu au-delà de 5 s.
+- 2026-12-05 — Garde de temps de toutes les IA 4 M → 8 M, au 1er tour 2,3 M → 4 M (éleveur) : Kassbi borné par son maximum (7 M) ; 55393313 et 55393315 : tours coupés 14 à 21 % (80 à 92 % avant).
 - 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
 - 2026-12-05 — Aides d'allié (320, 321) : chaque phase d'une protection au danger de son tour, chaque tour d'une protection ou d'un boost au poids de ce tour ; bulbes : protections en avance 16 → 5.
 - 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).

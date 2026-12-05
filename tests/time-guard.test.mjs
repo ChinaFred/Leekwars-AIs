@@ -17,7 +17,7 @@ import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 // Fiche 147 : garde de temps par tour. Le moteur coupe une exécution (tour d'un poireau, tour d'un bulbe) au-delà de 5 s de temps réel
 // (`too_much_ops`, tour perdu, module rechargé ; IA neutralisée au 3e dépassement) ; le compteur d'opérations ne suit pas le temps. En J9
 // (`de569fe`), 12 tours de GrosPoivreau (maximum 20 M) coupés entre 4,7 M et 13,6 M d'opérations. La garde borne chaque exécution à
-// `OPS_BUDGET.TIME_GUARD` (8 M depuis le 5 décembre, 4 M à la question 29, 3 M à la fiche 147) depuis son début, `OPS_BUDGET.TIME_GUARD_COLD` (2,3 M) à la première exécution d'un contexte (code froid),
+// `OPS_BUDGET.TIME_GUARD` (8 M depuis le 5 décembre, 4 M à la question 29, 3 M à la fiche 147) depuis son début, `OPS_BUDGET.TIME_GUARD_COLD` (4 M depuis le 5 décembre, 2,3 M avant) à la première exécution d'un contexte (code froid),
 // quel que soit le maximum du poireau : le livre s'arrête à la garde moins sa marge de fin, la carte de danger à 0,60 de la garde.
 
 const withSystem = (system, run) => {
@@ -27,14 +27,15 @@ const withSystem = (system, run) => {
 /** Opérations où le livre coupe, pour un compteur à `operations` : `remainingOps` + compteur. */
 const bookLimit = (maximum, operations = 0) => withSystem({ operations, maxOperations: maximum }, () => new BookBudget().remainingOps() + operations)
 
-test("time guard (fiche 147, 5 December): the book stops at 2 108 333 on the first turn of a context and at 7 333 333 after, under the maximum of the leek", () => {
+test("time guard (fiche 147, 5 December): the book stops at 3 666 667 on the first turn of a context and at 7 333 333 after, under the maximum of the leek", () => {
 	assert.equal(OPS_BUDGET.TIME_GUARD, 8000000, "breeder, 5 December: 8 M for every AI")
-	assert.equal(OPS_BUDGET.TIME_GUARD_COLD, 2300000)
-	// Première exécution du contexte (tour 1, ou tour qui recharge le module) : 2,3 M − max(100 000 ; 2,3 M / 12).
+	assert.equal(OPS_BUDGET.TIME_GUARD_COLD, 4000000, "breeder, 5 December: 4 M on the first turn")
+	// Première exécution du contexte (tour 1, ou tour qui recharge le module) : 4 M − max(100 000 ; 4 M / 12) ; à 3 M de maximum, son plafond.
 	assert.equal(openTimeGuard(0), 0, "first execution of the module")
-	const cold = 2300000 - 2300000 / 12
-	for (const maximum of [3000000, 7000000, 20000000]) assert.equal(bookLimit(maximum), cold, `cold, maximum ${maximum}`)
-	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 0.6 * 2300000, "threat map")
+	const cold = 4000000 - 4000000 / 12
+	assert.equal(bookLimit(3000000), 2750000, "cold, maximum 3 M: its own cap")
+	for (const maximum of [7000000, 20000000]) assert.ok(Math.abs(bookLimit(maximum) - cold) < 1e-6, `cold, maximum ${maximum}`)
+	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 0.6 * 4000000, "threat map")
 	// Exécutions suivantes : 8 M − 8 M / 12 ; à 3 M et à 7 M (Kassbi) de maximum, le plafond du maximum (0,9167) reste le plus bas.
 	assert.equal(openTimeGuard(0), 1)
 	assert.equal(bookLimit(3000000), 2750000, "warm, maximum 3 M: its own cap")
@@ -92,7 +93,7 @@ test("time guard (fiche 147): a module reloaded after turn 1 writes one [Guard] 
 		reloaded.openTurnGuard(0, 8)
 	}))
 	assert.deepEqual(lines.filter((line) => line.startsWith("[Guard]")), [
-		"[Guard] context reloaded at turn 7: an earlier execution was cut (too_much_ops) or the module rebuilt; guard 2300000"
+		"[Guard] context reloaded at turn 7: an earlier execution was cut (too_much_ops) or the module rebuilt; guard 4000000"
 	])
 	// Coupure par le jeu, en clair et en rouge (demande de l'éleveur, 3 décembre) : une ligne, au tour du rechargement seulement.
 	const red = lines.filter((line) => line.startsWith("COUPURE [jeu]"))
@@ -127,7 +128,7 @@ test("fight 55238171: every turn of GrosPoivreau stays under the time guard, the
 			assert.ok(turn.ops.end.total <= guard, `turn ${turn.round}: ${turn.ops.end.total} modeled operations, guard ${guard}`)
 		}
 		const lines = run.turns[0].lines
-		assert.ok(lines.some((line) => /^\[Guard\] search at \d+ ops, guard ceiling 2300000$/.test(line)), lines.join("\n"))
+		assert.ok(lines.some((line) => /^\[Guard\] search at \d+ ops, guard ceiling 4000000$/.test(line)), lines.join("\n"))
 		assert.ok(lines.some((line) => /^\[Guard\] level 1 at \d+ ops$/.test(line)), "ops reached after level 1")
 		assert.ok(lines.some((line) => line.startsWith("[Book] chosen")), "a plan is chosen")
 	} finally {

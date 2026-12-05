@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { isBulbTurnLogging, log, LOG_CONTEXT, readableNumber, setCutLimitNote } from "../../Toolbox/Logger.js"
 
@@ -74,7 +74,7 @@ export function timeGuardCeiling(share = 1): number {
 
 /**
  * Plafond du livre sous la garde (`BookBudget`) : fin de la garde moins la marge de fin du livre, max(`OPS_BUDGET.BOOK_END_MARGIN` ;
- * garde × `OPS_BUDGET.BOOK_END_SHARE`) (250 000 à 3 M, 191 667 à 2,3 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
+ * garde × `OPS_BUDGET.BOOK_END_SHARE`) (333 333 à 4 M, 666 667 à 8 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
  * exécution ouverte.
  */
 export function timeGuardBookCap(): number {
