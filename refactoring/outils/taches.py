@@ -1191,3 +1191,7 @@ _apres("166", id="167", slug="credit-d-un-boost-sans-tir-mesure", couloir="FSC",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("223")["etat"] = "fait (intégrée, dc39414 : règle « tous ses PM » gardée, erreur absolue de distance 2,09 case contre 2,11 pour 0,6 × PM ; src/ inchangé ; questions à l'éleveur : critère quadratique (0,73 × PM), fiche « deux mondes pondérés »)"
 _fiche("167")["etat"] = "fait (intégrée, c45ba98 : crédit mesuré, M2 − règle actuelle −0,286 [−0,433 ; −0,117] ; banc officiel 0 changé ; niveau 1 : 8 tours 1 de Kassbi, protéines 13 -> 5 ; question à l'éleveur : couplage avec la protéine du bulbe, BookSummonValue)"
+_apres("167", id="168", slug="proteine-du-bulbe-apres-la-mienne", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Protéine du bulbe après la mienne : elle compte les tours que ma protéine ne couvre pas, au lieu de 0",
+	par="Non : suit la 167 (même tour 1, mêmes tests du livre).", dep=["167", "133"], etat="en cours (décision de l'éleveur : corriger puis déployer 167 et 168 ensemble)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
