@@ -25,8 +25,8 @@ Lignes que le journal écrit à chaque tour (contexte `OPERATIONS`, sauf mention
   compteur d'un bulbe part des opérations de son invocateur.
 - Plafonds : `src/Classes/Plannification/ExecutionBudget.ts` (`SEARCH_GLOBAL_FRACTION`).
 
-`python LWGarden/src/FightSummary.py --fight <id>` donne les ops par tour ; `--grep "\[Book\] ops"` (ou une autre ligne
-ci-dessus) donne le détail par phase. `LWGarden/Data/resume.md` (généré sur la copie de HQ, `HqCopy.py`) donne le pic et la médiane par version.
+`npm run fights:summary -- --fight <id>` donne les ops par tour ; `--grep "\[Book\] ops"` (ou une autre ligne
+ci-dessus) donne le détail par phase. `data/resume.md` (généré sur la copie de HQ, `npm run fights:copy`) donne le pic et la médiane par version.
 
 Hors combat : `npm run bench:ops -- --build <commit>` (`scripts/bench/ops.mjs`) rejoue les tours copiés de HQ avec une copie
 instrumentée du build et donne, par tour et par phase, un coût **modélisé** (coûts officiels des fonctions du jeu + 0,6 par
