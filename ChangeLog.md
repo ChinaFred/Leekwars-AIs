@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Garde de temps 4 M → 8 M pour toutes les IA (décision de l'éleveur ; 2,3 M au 1er tour inchangé) : Kassbi borné par son maximum (7 M) ; risque de tour coupé par le jeu au-delà de 5 s.
 - 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
 - 2026-12-05 — Aides d'allié (320, 321) : chaque phase d'une protection au danger de son tour, chaque tour d'une protection ou d'un boost au poids de ce tour ; bulbes : protections en avance 16 → 5.
 - 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).
@@ -75,8 +76,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
 - 2026-11-30 — Bulbes : caillou compté dès le premier tour au contact (8e bulbe à 15 cases : 3,5 au lieu de 8,8) ; journal du bulbe réduit à cible, choix, ops, erreurs (3 476 -> 251 car./tour) (309).
 - 2026-11-30 — Livre : aux tours simulés, l'ennemi avance de son avance nette observée (2 derniers tours, 0 à ses PM), plus de tous ses PM après une approche ni de recul simulé (fiche 214).
-- 2026-11-30 — Livre : la marche vers la zone de tir contourne la zone d'un coffre vivant ; 55129193 : Kassbi ne reste plus 64 tours sur la même case (fiche 127).
-- 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
+- 2026-11-30 — Livre : la marche vers la zone de tir contourne la zone d'un coffre vivant (127 ; 55129193 ne reste plus 64 tours sur place) ; un soigneur vise aussi la portée de ses soins (126).
 - 2026-11-30 — Camps lus par le jeu (`side`) : en battle royale, un autre ennemi n'est plus l'allié du tireur (items multipliés) ni du porteur d'un bouclier relancé (fiche 213).
 - 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
 - 2026-11-30 — Livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes (hypothèse ; bulbes aussi, fiche 118).

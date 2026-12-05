@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_COLD` (des nombres d'opérations). Politiques, pas des
@@ -59,9 +59,11 @@ export const OPS_BUDGET = {
 	 * 0,85 µs par opération ; ailleurs 12,7 M à 13,6 M (0,37 à 0,39 µs). 3 M → 4 M (décision de l'éleveur, 3 décembre, question 29 : « déploie
 	 * avec 4 M ») : 3,4 s à ce pire rythme, sous les 5 s ; aucune coupure de J9 sous 4,7 M. Au rejeu modélisé de J9, la profondeur 3 passe de 24 %
 	 * à 35 % des tours de GrosPoivreau (20 M) et de 47 % à 61 % de ceux de Kassbi (7 M) ; les lignes rouges `COUPURE` diront si la marge suffit.
-	 * Borne de budget, pas une règle tactique.
+	 * 4 M → 8 M (décision de l'éleveur, 5 décembre : « garde à 8 M pour toutes les IA ») ; combat de test 55392951 sans garde : 5 tours de Kassbi
+	 * jusqu'à 5,1 M, aucun coupé par le jeu. Risque connu : au pire rythme de J9 (0,85 µs par opération), 8 M font 6,8 s, au-delà des 5 s du
+	 * jeu ; les lignes rouges `COUPURE [jeu]` le diront. Kassbi (7 M) reste borné par son maximum. Borne de budget, pas une règle tactique.
 	 */
-	TIME_GUARD: 4000000,
+	TIME_GUARD: 8000000,
 	/**
 	 * Garde du premier tour d'un contexte (tour 1, ou tour qui recharge le module après une coupure) : code froid. Mesure de J9 : 55223142
 	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M : 2,46 s au pire rythme.
