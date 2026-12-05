@@ -74,6 +74,9 @@
 // Fiche 162 (la fuite sans tir ne paie que si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas) : seul « distance
 // 15 » relevé de nouveau, hachage des candidats du tour 1 : tir à −10,45 sous l'attente hors de portée (5,0), ses 68 reculs sans tir ne sont
 // plus pénalisés (meilleur −1,25). Meilleur enchaînement, faisceau, profondeurs, travail, nombres de candidats et groupes inchangés partout.
+// Fiche 167 (crédit d'un boost de force sans tir : premier tir mesuré, recharge comptée) : 9 cas relevés de nouveau, hachages seuls (candidats
+// du tour 1 et étapes des nœuds à protéine : `step.idleCredit`, que le niveau 2 ne lit pas) ; « distance 23 » : travail 1 933 → 2 015 (le gain
+// est lu aussi quand la part est négative). Meilleur enchaînement, clés et scores du faisceau, profondeurs, candidats et groupes inchangés.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -256,7 +259,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "out of range (distance 23): approach, three levels": {
   "depth": 3,
   "cut": null,
-  "work": 1933,
+  "work": 2015,
   "best": {
    "key": "/129:129:-::0:0/132:132:-::1:0/133:133:2:1x3:0:0",
    "score": 29.731200000000005,
@@ -281,7 +284,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/129:129:-::1:0/132:132:-::0:0/133:133:2:1x3:0:0",
     "score": 20.832,
-    "steps": "e90d92f760d78ae4"
+    "steps": "8a8124e95ee39ca8"
    },
    {
     "key": "/129:129:-::0:0/132:132:-::0:0/132:132:-::0:0",
@@ -291,7 +294,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 42,
-   "hash": "9c214232dd2a7668"
+   "hash": "36f7cbe26c08a4f6"
   },
   "groups": "53a83e0846de4ea6"
  },
@@ -302,13 +305,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/131:131:-::1:0/131:133:2:0+1x2:0:0/131:131:2:0+1x2:0:0",
    "score": 66.6352,
-   "steps": "2a68a1609c9e01d3"
+   "steps": "5789a2dfc1bbf8f4"
   },
   "beam": [
    {
     "key": "/131:131:-::1:0/131:133:2:0+1x2:0:0/131:131:2:0+1x2:0:0",
     "score": 66.6352,
-    "steps": "2a68a1609c9e01d3"
+    "steps": "5789a2dfc1bbf8f4"
    },
    {
     "key": "/131:131:-::0:0/131:133:2:0+1:1:0/131:131:2:0+1x2:0:0",
@@ -318,7 +321,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/131:131:-::1:0/131:133:2:0+1x2:0:0/129:129:2:1x3:0:0",
     "score": 63.3392,
-    "steps": "c207e85e1fc43517"
+    "steps": "e9cc0c02246f99d6"
    },
    {
     "key": "/131:131:-::0:0/131:133:2:0+1:1:0/129:129:2:1x3:0:0",
@@ -328,12 +331,12 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/131:131:-::1:0/131:131:2:1x3:0:0/131:131:2:0+1x2:0:0",
     "score": 58.7248,
-    "steps": "dadfda2606a3e1aa"
+    "steps": "cd173dd284598242"
    }
   ],
   "candidates": {
    "count": 104,
-   "hash": "921fd709c474c6b9"
+   "hash": "3a10a1a5638f423b"
   },
   "groups": "dfc8a76d8ab3cd2b"
  },
@@ -375,7 +378,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 104,
-   "hash": "5ff0a41ccdb90f0e"
+   "hash": "49607b6599badfbf"
   },
   "groups": "b8dea769d6013efd"
  },
@@ -501,7 +504,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 46,
-   "hash": "6c1d95fa0d0075e5"
+   "hash": "9e41d3431194e785"
   },
   "groups": "3b488e05f184e47e"
  },
@@ -570,7 +573,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/133:133:-::3:0/139:139:2:0x3+1:0:0/139:139:2:0x3+1:0:0",
     "score": 108.3576,
-    "steps": "ba0d9cd4f44f5f09"
+    "steps": "bd75a27a27be73cc"
    },
    {
     "key": "/133:133:-::0:0/139:139:2:0x2+1:3:0/116:116:2:1x5:0:0",
@@ -585,7 +588,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 268,
-   "hash": "ce56c3c757772836"
+   "hash": "7c38dcd36859e1a6"
   },
   "groups": "b167eef0f7386c92"
  },
@@ -627,7 +630,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 50,
-   "hash": "3147b50a9f6c9c54"
+   "hash": "e113e277ca007757"
   },
   "groups": "d512a4f3bdae4e58"
  },
@@ -669,7 +672,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 769,
-   "hash": "a7c600898d513947"
+   "hash": "5b7fd05e51325c8c"
   },
   "groups": "ba65cedcea379e17"
  },
@@ -711,7 +714,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 356,
-   "hash": "54bcdcadfbb1082c"
+   "hash": "1617dbb7cc9cd1d2"
   },
   "groups": "a00211009320a796"
  },
@@ -753,7 +756,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 501,
-   "hash": "97bedebb84665844"
+   "hash": "940dc13cf27535bf"
   },
   "groups": "4812da3d5273aac8"
  }
