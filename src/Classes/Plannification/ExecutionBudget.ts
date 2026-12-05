@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { isBulbTurnLogging, log, LOG_CONTEXT, readableNumber, setCutLimitNote } from "../../Toolbox/Logger.js"
 
@@ -46,12 +46,25 @@ export function bookSearchCap(): number {
 /**
  * Garde de temps par tour (fiche 147) : état du module, donc du contexte du moteur (un tour coupé le ferme, le tour suivant recharge le
  * module). `executions` : exécutions ouvertes dans ce contexte (tours du poireau et de ses bulbes) ; `guardStart` : compteur au début de
- * l'exécution en cours ; `guardOps` : sa garde (`OPS_BUDGET.TIME_GUARD` × `TIME_GUARD_COLD_SHARE` à la première, code froid, sinon `OPS_BUDGET.TIME_GUARD`).
+ * l'exécution en cours ; `guardOps` : sa garde (`contextGuard()` × `TIME_GUARD_COLD_SHARE` à la première, code froid, sinon `contextGuard()`).
+ * `afterCut` : ce contexte a été rechargé après le tour 1 (coupure du jeu, `openTurnGuard`) : garde de repli jusqu'à la fin du combat ; un
+ * second rechargement se redétecte de lui-même, l'état n'a pas à survivre au contexte.
  * Aucune exécution ouverte (tests d'un module seul) : aucune garde (Infinity). En jeu, chaque tour l'ouvre (`openTurnGuard`).
  */
 let executions = 0
 let guardStart = 0
 let guardOps: number = Number.POSITIVE_INFINITY
+let afterCut = false
+
+/** Garde des exécutions de ce contexte : `OPS_BUDGET.TIME_GUARD`, ou après une coupure du jeu le repli, qui ne la relève jamais. */
+function contextGuard(): number {
+	return afterCut ? Math.min(OPS_BUDGET.TIME_GUARD, OPS_BUDGET.TIME_GUARD_AFTER_CUT) : OPS_BUDGET.TIME_GUARD
+}
+
+/** Garde de l'exécution de rang `rank` dans le contexte : part du code froid à la première. */
+function guardOf(rank: number): number {
+	return rank === 0 ? contextGuard() * OPS_BUDGET.TIME_GUARD_COLD_SHARE : contextGuard()
+}
 
 /**
  * Ouvre la garde d'une exécution : tour d'un poireau (`start` 0 : le moteur remet son compteur à zéro), tour d'un bulbe (`start` : son
@@ -60,7 +73,7 @@ let guardOps: number = Number.POSITIVE_INFINITY
 export function openTimeGuard(start: number): number {
 	const rank = executions++
 	guardStart = Number.isFinite(start) && start > 0 ? start : 0
-	guardOps = rank === 0 ? OPS_BUDGET.TIME_GUARD * OPS_BUDGET.TIME_GUARD_COLD_SHARE : OPS_BUDGET.TIME_GUARD
+	guardOps = guardOf(rank)
 	return rank
 }
 
@@ -74,7 +87,7 @@ export function timeGuardCeiling(share = 1): number {
 
 /**
  * Plafond du livre sous la garde (`BookBudget`) : fin de la garde moins la marge de fin du livre, max(`OPS_BUDGET.BOOK_END_MARGIN` ;
- * garde × `OPS_BUDGET.BOOK_END_SHARE`) (333 333 à 4 M, 666 667 à 8 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
+ * garde × `OPS_BUDGET.BOOK_END_SHARE`) (333 333 à 4 M, 1 666 667 à 20 M), comme `bookSearchCap()` sous le maximum. Infinity hors jeu ou sans
  * exécution ouverte.
  */
 export function timeGuardBookCap(): number {
@@ -103,19 +116,23 @@ export function logGuard(text: () => string): void {
 }
 
 /**
- * Ouvre la garde du tour (`openTimeGuard`) et, si cette exécution recharge le module après le tour 1 (le moteur a fermé le contexte : tour
- * ou tour de bulbe coupé, plafond de mémoire), l'écrit au journal. `start` : voir `openTimeGuard`.
+ * Ouvre la garde du tour (`openTimeGuard`). Si cette exécution recharge le module après le tour 1 (le moteur a fermé le contexte : tour ou
+ * tour de bulbe coupé, plafond de mémoire), la garde du contexte descend au repli (`OPS_BUDGET.TIME_GUARD_AFTER_CUT`, décision de l'éleveur du
+ * 5 décembre) pour cette exécution et toutes les suivantes, et le journal le dit. `start` : voir `openTimeGuard`.
  */
 export function openTurnGuard(start: number, turn: number): void {
 	const rank = openTimeGuard(start)
 	if (rank === 0 && turn > 1) {
+		afterCut = true
+		guardOps = guardOf(rank)
 		// Coupure par le jeu lui-même (fiche 147, demande de l'éleveur : message clair en rouge quelle que soit la raison) : l'IA ne peut rien
 		// écrire pendant le tour coupé ; elle le voit au tour suivant, quand son module est rechargé.
 		if (typeof System !== "undefined") {
 			log(`COUPURE [jeu] : un tour précédent de cette IA ou de ses bulbes a dépassé les 5 s du jeu (too_much_ops, tour perdu) ou son module a ` +
 				`été reconstruit ; module rechargé au tour ${turn}. Au 3e dépassement du combat, le jeu neutralise l'IA.`, LOG_CONTEXT.ERROR)
 		}
-		logGuard(() => `[Guard] context reloaded at turn ${turn}: an earlier execution was cut (too_much_ops) or the module rebuilt; guard ${guardOps}`)
+		logGuard(() => `[Guard] context reloaded at turn ${turn}: an earlier execution was cut (too_much_ops) or the module rebuilt; guard ${guardOps}` +
+			`, then ${contextGuard()} until the end of the fight`)
 	}
 }
 

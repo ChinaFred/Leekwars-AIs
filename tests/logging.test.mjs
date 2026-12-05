@@ -549,7 +549,9 @@ test("turn() with the fight's journal spent: only chosen, Guard, History, TURN E
 		}
 		assert.equal(logger.journalState().share, 250000)
 		assert.deepEqual(lines, baseline.lines.filter(kept))
-		assert.deepEqual(lines, ["[Guard] search at 10 ops, guard ceiling 8000000", "[Guard] level 1 at 10 ops", "[Book] chosen",
+		// Plafond 4 000 000 : le module de ce fichier a joué sa première exécution après le tour 1, ce que la garde lit comme un contexte rechargé
+		// après une coupure du jeu (repli `TIME_GUARD_AFTER_CUT` jusqu'à la fin, décision de l'éleveur du 5 décembre).
+		assert.deepEqual(lines, ["[Guard] search at 10 ops, guard ceiling 4000000", "[Guard] level 1 at 10 ops", "[Book] chosen",
 			"[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22",
 			"=== KASSBI BOOK TURN END ===\n", "Operations: 10/100 (10.0%)"])
 		assert.deepEqual(actions, baseline.actions)

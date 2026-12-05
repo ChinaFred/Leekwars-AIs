@@ -15,8 +15,8 @@ Usage :
   python scripts/bench/temps/chrono.py --entree Main/Kassbi_Book.ts --jusqu-au-tour 3 --garde 7000000 --n 5
 
 `--entree` lit le point d'entrée déployé sur le site et en fait une copie de mesure : l'IA réelle joue jusqu'au tour
-`--jusqu-au-tour` inclus, puis ne fait plus que fuir ; `--garde` remplace `OPS_BUDGET.TIME_GUARD` et `TIME_GUARD_COLD` dans
-le contexte de cette copie seulement. Après ce tour, la garde passe à 1 : les bulbes déjà invoqués ne font plus que leur
+`--jusqu-au-tour` inclus, puis ne fait plus que fuir ; `--garde` remplace `OPS_BUDGET.TIME_GUARD` (le premier tour en garde sa part
+`TIME_GUARD_COLD_SHARE`) dans le contexte de cette copie seulement. Après ce tour, la garde passe à 1 : les bulbes déjà invoqués ne font plus que leur
 observation (`ops_bulb_turns` les compte sur tout le combat).
 
 Clé : variable d'environnement `LEEKWARS_API_KEY` (envoyée en `Authorization: Bearer`), inutile quand un proxy l'injecte.
@@ -66,10 +66,9 @@ def measured_copy(entry_code, play_until, guard):
 import { OPS_BUDGET as benchBudget } from "../Toolbox/Budgets.js"
 const BENCH_PLAY_UNTIL: number = %d
 const BENCH_GUARD: number = %d
-const benchWritable = benchBudget as unknown as { TIME_GUARD: number; TIME_GUARD_COLD: number }
+const benchWritable = benchBudget as unknown as { TIME_GUARD: number }
 if (BENCH_GUARD > 0) {
 	benchWritable.TIME_GUARD = BENCH_GUARD
-	benchWritable.TIME_GUARD_COLD = BENCH_GUARD
 }
 export function turn(): void {
 	if (Fight.turn <= BENCH_PLAY_UNTIL) {
@@ -78,7 +77,6 @@ export function turn(): void {
 	}
 	// Après le dernier tour mesuré, la garde à 1 coupe la recherche des bulbes déjà invoqués (même contexte) dès son entrée.
 	benchWritable.TIME_GUARD = 1
-	benchWritable.TIME_GUARD_COLD = 1
 	try {
 		const enemy = Fight.getNearestEnemy()
 		if (enemy) Fight.me.moveAwayFrom(enemy)
