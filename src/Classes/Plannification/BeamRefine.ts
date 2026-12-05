@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 10
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -9,7 +9,7 @@ import {
 import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
-import { type CellView, stepOf } from "./BeamStep.js"
+import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
 import { type ExitChoice, RETREAT_EXITS, exitChoiceOf, noteExitStep } from "./BeamRetreatExit.js"
 
@@ -134,6 +134,24 @@ function comboTp(plan: Plan): number {
 	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
 }
 
+/** Lectures sans aides (`stepReaderOf`) d'un raffinement, par combo relu. */
+type SharedReaders = Array<{ readonly read: Reread; readonly reader: (q: Plan) => TurnStep }>
+
+/**
+ * Lecture sans soins, boucliers ni invocation (`stepReaderOf`) du plan `p` d'un ensemble d'aides, partagée avec les ensembles qui relisent le
+ * même combo (fiche 165) : même combo, mêmes dégâts nets, même suite (même cible). Le reste de leurs plans (état, variante, cases, aide d'allié)
+ * est celui du groupe, le même pour tous ses ensembles : ils ne diffèrent que par leurs soins et boucliers et leur invocation.
+ */
+function sharedReader(env: BeamEnv, readers: SharedReaders, p: Plan, view: CellView): (q: Plan) => TurnStep {
+	for (const known of readers) {
+		const read = known.read
+		if (read.combo === p.combo && read.net === p.net && read.follow?.combo === p.follow?.combo && read.follow?.net === p.follow?.net) return known.reader
+	}
+	const reader = stepReaderOf(env, p, view)
+	readers.push({ read: p, reader })
+	return reader
+}
+
 /**
  * Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits, la suite d'abord,
  * `reread`). Un soin d'allié déjà porté par le plan (candidat du tour 1, `expandTurn`) est gardé, sans réemployer sa puce.
@@ -153,6 +171,7 @@ function bestSupport(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
+	const readers: SharedReaders = []
 	for (const subset of supportSubsets(env, state, tp)) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -160,7 +179,8 @@ function bestSupport(
 		let next: Reread = plan
 		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
 		const { combo, net, follow } = next
-		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }, view)
+		const p: Plan = { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
 	return best
@@ -190,6 +210,7 @@ function bestSummon(
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
+	const readers: SharedReaders = []
 	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
@@ -198,7 +219,8 @@ function bestSummon(
 		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
 		const { combo, net, follow } = next
 		const target = combo.items.length > 0 ? plan.target : null
-		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target, summon: { option } }, view)
+		const p: Plan = { ...plan, combo, net, follow, supports: subset, target, summon: { option } }
+		const candidate = sharedReader(env, readers, p, view)(p)
 		if (candidate.summon === null) continue
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}

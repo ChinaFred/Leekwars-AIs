@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -76,15 +76,26 @@ export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): numb
 	return agility
 }
 
+/** Statistiques de soin par état simulé puis par variante (`careStatsOf`) ; un état n'appartient qu'à une recherche, donc à un livre. */
+const careStatsMemo = new WeakMap<SimState, Map<Variant, CareStats>>()
+
 /**
  * Statistiques de mes soins, boucliers et protections d'allié du tour (`ItemCare.careAt`) : base + boosts actifs + boosts lancés CE tour par la
- * variante `variant` (ils partent avant les soins et boucliers) ; sagesse et agilité comme `wisdomOf` et `agilityOf`.
+ * variante `variant` (ils partent avant les soins et boucliers) ; sagesse et agilité comme `wisdomOf` et `agilityOf`. Lues une fois par (état,
+ * variante) : chaque ensemble d'aides du raffinement les relisait (fiche 165) ; l'objet rendu est partagé et sert de clé (`BeamStep`).
  */
 export function careStatsOf(env: BeamEnv, state: SimState, variant: Variant): CareStats {
-	let resistance = env.catalog.base.resistance
-	for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
-	for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
-	return { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
+	let byVariant = careStatsMemo.get(state)
+	if (byVariant === undefined) careStatsMemo.set(state, byVariant = new Map())
+	let stats = byVariant.get(variant)
+	if (stats === undefined) {
+		let resistance = env.catalog.base.resistance
+		for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
+		for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
+		stats = { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
+		byVariant.set(variant, stats)
+	}
+	return stats
 }
 
 /**
