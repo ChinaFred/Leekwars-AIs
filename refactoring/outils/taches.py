@@ -1147,3 +1147,5 @@ _apres("219", id="220", slug="perte-attendue-remesuree", couloir="ENN", prio="P1
 	titre="Perte attendue remesurée : les a priori de la fiche 116 face aux combats récents",
 	par="Oui : touche EnemyProfile.ts ; la 164 touche la recherche du livre.", dep=["116", "149", "218"], etat="en cours (lancée sur la version 15, avec la 164)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 220 (5 décembre)
+_fiche("220")["etat"] = "fait (intégrée, d1e1f96 : a priori non contredits par la validation croisée, aucun changement de src/ ; Kassbi seul subi / prévu 1,16 à 200-500 d'exposition ; trois questions de modèle : perte brute, partage en équipe, phases pesées par l'exposition)"
