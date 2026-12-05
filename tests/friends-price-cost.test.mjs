@@ -64,7 +64,7 @@ function reference(allies, rootBulbs) {
 	return friends.map((entity) => {
 		let price = allyPrice
 		if (entity.summoned === true) {
-			const value = bulbLifeOf(livingBulbOfEntity(entity, rootBulbs), entity.summoner ?? null, OBJECTIVE, [{ life: ENEMY_LIFE }], siblingsOf(entity, rootBulbs)).value
+			const value = bulbLifeOf(livingBulbOfEntity(entity, rootBulbs), entity.summoner ?? null, ME.id, OBJECTIVE, [{ life: ENEMY_LIFE }], siblingsOf(entity, rootBulbs)).value
 			price = entity.life > 0 ? Math.max(0, value) / entity.life : 0
 		}
 		return { id: entity.id, cell: entity.cell, summoned: entity.summoned === true, life: entity.life,

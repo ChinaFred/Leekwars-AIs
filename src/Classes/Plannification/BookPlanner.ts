@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 110
+// file version: 111
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -225,10 +225,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
 		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
 		slots = limit - summons.length
-		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
+		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel, chiffré par le bulbe lui-même aux poids des bulbes (fiche
+		// 173 : poids d'un allié, comme à son vrai tour) : son coût de mort simulé.
 		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
-		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(living[i]!, me, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
+		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(living[i]!, me, bulb.id, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -560,7 +561,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
-	const death = isAllySummon(me) ? bulbLifeOf(livingBulbOfEntity(me, []), me.summoner ?? null, objective, foes, siblingsOf(me)) : undefined
+	const death = isAllySummon(me) ? bulbLifeOf(livingBulbOfEntity(me, []), me.summoner ?? null, me.id, objective, foes, siblingsOf(me)) : undefined
 	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).
 	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
 	if (options.ownerHealOf !== undefined) {

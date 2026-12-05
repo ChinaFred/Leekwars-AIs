@@ -10,7 +10,7 @@ depend_de: [172, 132]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 173 · Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte
 
