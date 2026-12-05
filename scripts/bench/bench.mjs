@@ -1,5 +1,5 @@
-// Banc de rejeu hors ligne des décisions (`npm run bench`). Pour chaque combat archivé (`LWGarden/Data/fights/<id>/`, ou le dossier
-// `KASSBI_FIGHTS` : une copie de HQ, même format, faite par `LWGarden/src/HqCopy.py`), il
+// Banc de rejeu hors ligne des décisions (`npm run bench`). Pour chaque combat de la copie locale de HQ (`KASSBI_FIGHTS` quand elle
+// est posée, sinon `LWGarden/Data/hq-fights/<id>/`, non suivi par Git ; remplie par `python LWGarden/src/HqCopy.py`), il
 // reconstruit l'état de chaque début de tour de nos poireaux à partir de `fight.json` (`replay-state.mjs`), pose dessus un simulacre
 // de l'API du jeu (`world.mjs`) et rejoue le tour avec le code compilé d'un commit (`run-fight.mjs` : le vrai `turn()` du poireau).
 // Il vérifie ensuite le rejeu contre le journal du combat (auto-validation, `analysis.mjs`), puis compare deux versions du code sur
@@ -50,8 +50,15 @@ import { loadRawTables } from "./items.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = join(HERE, "..", "..")
-/** Dossier des combats : `KASSBI_FIGHTS` quand elle est posée, sinon l'archive Git. */
-export const FIGHTS = process.env.KASSBI_FIGHTS ? resolve(process.env.KASSBI_FIGHTS) : join(ROOT, "LWGarden", "Data", "fights")
+/** Dossier des combats : `KASSBI_FIGHTS` quand elle est posée, sinon la copie de HQ `LWGarden/Data/hq-fights` (`HqCopy.py`). */
+export const FIGHTS = process.env.KASSBI_FIGHTS?.trim() ? resolve(process.env.KASSBI_FIGHTS.trim()) : join(ROOT, "LWGarden", "Data", "hq-fights")
+
+/** Identifiants des combats de `FIGHTS`, triés ; erreur explicite quand le dossier est absent ou vide. */
+export function fightIds() {
+	const ids = existsSync(FIGHTS) ? readdirSync(FIGHTS).filter((name) => /^\d+$/.test(name)).sort() : []
+	if (ids.length === 0) throw new Error(`aucun combat dans ${FIGHTS} : lancer \`python LWGarden/src/HqCopy.py\` (copie des combats de HQ)`)
+	return ids
+}
 /** Rejeux menés de front. */
 const JOBS = Math.min(8, availableParallelism())
 
@@ -239,11 +246,11 @@ async function main() {
 	const args = options(process.argv.slice(2))
 	if (("from" in args) !== ("to" in args)) throw new Error("--from et --to vont ensemble")
 	const cache = resolve(args.cache ?? join(ROOT, "node_modules", ".cache", "kassbi", "bench"))
-	await loadRawTables(cache)
-	const items = join(cache, "items.json")
 	const [shownFight, shownRound] = args.turn === undefined ? [] : String(args.turn).split(":")
 	const wanted = shownFight !== undefined ? [shownFight]
-		: args.fights?.split(",") ?? readdirSync(FIGHTS).filter((name) => /^\d+$/.test(name)).sort()
+		: args.fights?.split(",") ?? fightIds()
+	await loadRawTables(cache)
+	const items = join(cache, "items.json")
 	const builds = new Map()
 	const build = (ref) => { if (!builds.has(ref)) builds.set(ref, buildOf(ref, cache)); return builds.get(ref) }
 

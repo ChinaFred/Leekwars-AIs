@@ -11,6 +11,7 @@
     "posttest:only": "node scripts/tests-state.mjs ok",
     "bench": "node scripts/bench/bench.mjs",
     "bench:ops": "node scripts/bench/ops.mjs",
+    "deploy": "node scripts/deploy/push.mjs",
     "agents:sync": "node scripts/sync-agents.mjs",
     "docs:check": "node scripts/check-doc-budget.mjs",
     "hooks:install": "git config core.hooksPath .githooks && git config commit.template .gitmessage"

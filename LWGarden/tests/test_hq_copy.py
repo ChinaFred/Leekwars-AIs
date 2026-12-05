@@ -180,15 +180,10 @@ class PullTests(unittest.TestCase):
         self.assertEqual(calls[:2], [{"list": "1"}, {"list": "1", "after": "21"}], "`next` is passed back as `after`")
         self.assertEqual((stats["listed"], stats["copied"]), (3, 3))
 
-    def test_the_git_archive_is_never_the_target(self):
-        archive = os.path.join(os.path.dirname(__file__), "..", "Data", "fights")
-        with self.assertRaises(ValueError):
-            HqCopy.pull(FakeExport(), archive)
-
 
 class FolderTests(unittest.TestCase):
-    def test_kassbi_fights_replaces_the_archive_folder(self):
-        self.assertEqual(FightArchive.fights_folder("data", {}), os.path.join("data", "fights"))
+    def test_kassbi_fights_replaces_the_default_copy_folder(self):
+        self.assertEqual(FightArchive.fights_folder("data", {}), os.path.join("data", "hq-fights"))
         self.assertEqual(FightArchive.fights_folder("data", {"KASSBI_FIGHTS": "copy"}), os.path.abspath("copy"))
         self.assertEqual(HqCopy.target_folder({"KASSBI_FIGHTS": "copy"}), os.path.abspath("copy"))
         self.assertEqual(os.path.basename(HqCopy.target_folder({})), "hq-fights")

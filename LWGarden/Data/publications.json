@@ -2223,5 +2223,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "3ce2d66",
+  "number": 21,
+  "account": "Kassbi",
+  "published_at": 1796472352,
+  "published_at_iso": "2026-12-05T12:05:52Z",
+  "commit": "3ce2d6650d3a15d232bf04ae01d0ecddae81b62d",
+  "committed_at": 1796472253,
+  "subject": "feat(profil): Kassbi, selfHeal normal (#96)",
+  "message": "feat(profil): Kassbi, selfHeal normal (#96)\n\nTicket #96 de Kass'leek HQ (« Kassbi — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : selfHeal normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : selfHeal accessoire 0,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "3ce2d66",
+  "number": 21,
+  "account": "Kassbinette",
+  "published_at": 1796472378,
+  "published_at_iso": "2026-12-05T12:06:18Z",
+  "commit": "3ce2d6650d3a15d232bf04ae01d0ecddae81b62d",
+  "committed_at": 1796472253,
+  "subject": "feat(profil): Kassbi, selfHeal normal (#96)",
+  "message": "feat(profil): Kassbi, selfHeal normal (#96)\n\nTicket #96 de Kass'leek HQ (« Kassbi — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : selfHeal normal (1).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : selfHeal accessoire 0,5 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

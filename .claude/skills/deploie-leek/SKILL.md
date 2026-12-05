@@ -9,8 +9,8 @@ Un déploiement change l'IA qui combat réellement. Il ne part jamais d'un simpl
 « Déploiement Leek Wars », lancé seulement quand l'utilisateur valide la version ou demande « déploie sur leek ».
 Ne le propose pas de toi-même après un changement de code et ne le déduis pas d'un « c'est bon » ambigu : demande.
 
-`.github/workflows/deploy-leek.yml` : tests, puis `python LWGarden/src/Garden.py push` (compte principal, sans
-suppression distante), puis tag `leek-AAAAMMJJ-HHMM` posé par le workflow sur le commit déployé (seulement si le
+`.github/workflows/deploy-leek.yml` : tests, puis `npm run deploy` (`scripts/deploy/` ; case `moteur_python` : ancien
+`Garden.py push`, en secours ; compte principal, sans suppression distante), puis tag `leek-AAAAMMJJ-HHMM` posé par le workflow sur le commit déployé (seulement si le
 déploiement réussit), puis enregistrement de la publication dans `LWGarden/Data/publications.json` sur la branche
 par défaut. Les tags `leek-*` sont l'historique des déploiements.
 
@@ -21,6 +21,8 @@ par défaut. Les tags `leek-*` sont l'historique des déploiements.
 2. `git status` est propre ; `npm test` et `npm run typecheck` passent.
 3. Le dernier commit qui touche `src/` porte une ligne `Stratégie:` : c'est elle qui décrira la version dans
    l'analyse des combats.
+4. Facultatif : `npm run deploy -- --dry-run` montre ce que le déploiement créerait, mettrait à jour ou supprimerait
+   (session cloud sans secret : `NODE_USE_ENV_PROXY=1 npm run deploy -- --dry-run --proxy-session`).
 
 ## Lancer
 
@@ -37,7 +39,7 @@ git push origin "leek-..."
 
 ## Après
 
-- Suis l'exécution du workflow et rapporte son résultat réel. Codes de sortie de `Garden.py push` : 1 échec du
+- Suis l'exécution du workflow et rapporte son résultat réel. Codes de sortie de `npm run deploy` (et de `Garden.py push`) : 1 échec du
   déploiement, 2 identifiants absents ou refusés, 3 sources différentes du dernier commit.
 - Connexion : secrets `LEEKWARS_LOGIN` et `LEEKWARS_PASSWORD` (crée les IA absentes du site ; la case « supprimer »
   met à la corbeille celles absentes du dépôt, à ne cocher que sur demande explicite), sinon `LEEKWARS_API_KEY`

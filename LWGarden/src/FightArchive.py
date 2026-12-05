@@ -1,15 +1,16 @@
-"""Local archive of fights, debug logs and publications, for later AI analysis.
+"""Publications (versions) and reading of the local copy of the fights, for later AI analysis.
 
-Layout under the data folder (tracked by Git, except exports/ which duplicates fights/):
-    resume.md                    compact summary per version (FightSummary.py)
-    publications.json            one record per Garden PUSH (version = commit)
-    fights/<id>/fight.json       full fight as returned by fight/get
-    fights/<id>/logs.json        debug logs as returned by fight/get-logs
-    fights/<id>/meta.json        fight date, account, log retrieval status
-    fights/<id>--<farmer>/      additional accounts' copies of the same fight
-    exports/<version>.json       fights of one version, ready to give to an AI
+The fights are archived by the Kass'leek HQ app, not here: HqCopy.py copies them from its export into a folder
+that Git ignores. Layout under the data folder:
+    publications.json              one record per Garden PUSH (version = commit), tracked by Git (read by HQ)
+    resume.md                      compact summary per version (FightSummary.py), generated, not tracked
+    hq-fights/<id>/fight.json      full fight as returned by fight/get
+    hq-fights/<id>/logs.json       debug logs as returned by fight/get-logs
+    hq-fights/<id>/meta.json       fight date, account, log retrieval status
+    hq-fights/<id>--<farmer>/      additional accounts' copies of the same fight
+    exports/<version>.json         fights of one version, ready to give to an AI, not tracked
 
-KASSBI_FIGHTS, when set, replaces fights/ by another folder of the same layout (a copy from HQ, HqCopy.py).
+KASSBI_FIGHTS, when set, replaces hq-fights/ by another folder of the same layout.
 
 A fight belongs to the latest publication of its account that is not later
 than the fight date. The publication holds the commit message of that version.
@@ -19,7 +20,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -27,21 +27,11 @@ from datetime import datetime, timezone
 # Publications (versions) gardées par compte, et les combats depuis la plus ancienne : 1000 ≈ tout l'historique, pour analyser
 # des dizaines de combats (≈ 65 Ko par combat). Réglable par `retention_versions` de la configuration.
 DEFAULT_RETENTION = 1000
-DEFAULT_MAX_NEW_FIGHTS = 100
 PUBLICATIONS_FILE = "publications.json"
-FIGHTS_FOLDER = "fights"
+FIGHTS_FOLDER = "hq-fights"
 EXPORTS_FOLDER = "exports"
 MAX_DIRTY_FILES = 50
-MAX_CONSECUTIVE_LOGS_401 = 3
-# HYPOTHESIS, not established: the server may refuse the logs of a very recent fight.
-# Observed: 401 at ~138-160 s of age, 200 at 225 s and more. Hence a generous margin.
-LOGS_NOT_READY_SECONDS = 600
-# Fight dates slightly ahead of the local clock are tolerated (clock skew); further ahead
-# the age is not credible and the fight is not treated as "recent".
-LOGS_CLOCK_SKEW_SECONDS = 300
-LOGS_NOT_READY_STATUSES = (401, 403, 404)
 MAX_ERROR_EXCERPT = 200
-FINISHED_FIGHT_STATUS = 2
 UNKNOWN_VERSION = "unknown-version"
 SUMMARY_KEYS = (
     "id", "date", "type", "context", "status", "winner", "leeks1", "leeks2",
@@ -80,7 +70,7 @@ def _iso(epoch):
 
 
 def fights_folder(data_dir, environ=None):
-    """Folder of the fights: KASSBI_FIGHTS (for instance a copy from HQ) when set, else <data>/fights (Git archive)."""
+    """Folder of the fights copied from HQ (HqCopy.py): KASSBI_FIGHTS when set, else <data>/hq-fights (not tracked)."""
     chosen = (os.environ if environ is None else environ).get("KASSBI_FIGHTS", "").strip()
     return os.path.abspath(chosen) if chosen else os.path.join(data_dir, FIGHTS_FOLDER)
 
@@ -256,41 +246,18 @@ def version_for_fight(publications, account, fight_date):
     return selected
 
 
-def _retention_cutoffs(publications, retention):
-    """Per account, the date of the oldest retained publication.
-
-    Fights older than that date belong to versions outside the retention window.
-    """
-    cutoffs = {}
-    for account in {record["account"] for record in publications}:
-        mine = [r for r in publications if r["account"] == account]
-        if len(mine) >= retention:
-            cutoffs[account] = mine[-retention]["published_at"]
-    return cutoffs
-
-
 def prune(data_dir, retention=DEFAULT_RETENTION):
-    """Keep the last `retention` publications per account and the fights since."""
+    """Keep the last `retention` publications per account. The fights belong to HQ: none is removed here."""
     retention = max(1, int(retention))
     publications = load_publications(data_dir)
-    cutoffs = _retention_cutoffs(publications, retention)
     dropped = []
-    for account in cutoffs:
+    for account in {record["account"] for record in publications}:
         mine = [r for r in publications if r["account"] == account]
         dropped.extend(id(record) for record in mine[:-retention])
-
-    removed_fights = 0
-    for meta in list_archived_fights(data_dir):
-        cutoff = cutoffs.get(meta.get("account"))
-        date = _as_int(meta.get("date"))
-        if cutoff is not None and date is not None and date < cutoff:
-            shutil.rmtree(_fight_folder(data_dir, meta["fight_id"],
-                                        meta.get("farmer_id"), meta["account"]))
-            removed_fights += 1
     if dropped:
         kept = [record for record in publications if id(record) not in dropped]
         _write_json(os.path.join(data_dir, PUBLICATIONS_FILE), kept)
-    return {"publications": len(dropped), "fights": removed_fights}
+    return {"publications": len(dropped)}
 
 
 def list_archived_fights(data_dir):
@@ -307,30 +274,6 @@ def list_archived_fights_in(root):
         if isinstance(meta, dict) and "fight_id" in meta:
             archived.append(meta)
     return archived
-
-
-def extract_history_entries(history_payload):
-    """Map fight id -> date (None when absent) from a history response."""
-    fights = history_payload.get("fights") if isinstance(history_payload, dict) else history_payload
-    entries = {}
-    for entry in fights or []:
-        is_dict = isinstance(entry, dict)
-        fight_id = _as_int(entry.get("id") if is_dict else entry)
-        if fight_id is not None:
-            entries[fight_id] = _as_int(entry.get("date")) if is_dict else None
-    return entries
-
-
-def _unwrap(payload, key):
-    if isinstance(payload, dict) and isinstance(payload.get(key), (dict, list)):
-        return payload[key]
-    return payload
-
-
-def _is_complete(data_dir, fight_id, farmer_id, account):
-    meta = _read_json(os.path.join(
-        _fight_folder(data_dir, fight_id, farmer_id, account), "meta.json"), None)
-    return isinstance(meta, dict) and meta.get("logs_status") == "ok"
 
 
 _SECRET_PATTERNS = (
@@ -362,102 +305,6 @@ def _error_excerpt(response):
         return ""
     text = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)
     return redact_secrets(text)[:MAX_ERROR_EXCERPT]
-
-
-def archive_fights(api, data_dir, farmer_id, account,
-                   max_new=DEFAULT_MAX_NEW_FIGHTS, retention=DEFAULT_RETENTION, now=None):
-    """Download recent fights and their debug logs that are not archived yet.
-
-    Fights whose logs could not be read are fetched again on the next run. The run
-    stops after MAX_CONSECUTIVE_LOGS_401 consecutive HTTP 401 on the logs: the
-    session is probably invalid, and the remaining fights stay for the next run.
-    A 401/403/404 on a fight younger than LOGS_NOT_READY_SECONDS is reported as
-    "logs not ready yet" instead and does not count towards that stop. `now` is
-    the current epoch time (injectable for tests).
-    """
-    history = api.get_farmer_history(farmer_id)
-    if not history.ok:
-        raise RuntimeError("Could not read the fight history (HTTP {0})."
-                           .format(getattr(history, "status_code", "?")))
-    stats = {"listed": 0, "archived": 0, "skipped": 0, "pending": 0,
-             "expired": 0, "logs_missing": 0, "logs_not_ready": 0, "errors": 0,
-             "interrupted": False, "log_failures": []}
-    unauthorized_logs = 0
-    entries = extract_history_entries(history.json())
-    cutoffs = _retention_cutoffs(load_publications(data_dir), max(1, int(retention)))
-    cutoff = cutoffs.get(account)
-    stats["listed"] = len(entries)
-    processed = 0
-    for fight_id in sorted(entries, reverse=True):
-        if _is_complete(data_dir, fight_id, farmer_id, account):
-            stats["skipped"] += 1
-            continue
-        if cutoff is not None and entries[fight_id] is not None and entries[fight_id] < cutoff:
-            stats["expired"] += 1
-            continue
-        if processed >= max_new:
-            break
-        processed += 1
-        fight_response = api.get_fight(fight_id)
-        if not fight_response.ok:
-            stats["errors"] += 1
-            continue
-        fight = _unwrap(fight_response.json(), "fight")
-        if not isinstance(fight, dict) or fight.get("status") != FINISHED_FIGHT_STATUS:
-            stats["pending"] += 1
-            continue
-        fight_date = _as_int(fight.get("date"))
-        if cutoff is not None and fight_date is not None and fight_date < cutoff:
-            stats["expired"] += 1
-            continue
-        logs_response = api.get_fight_logs(fight_id)
-        fetched_at = int(time.time() if now is None else now)
-        meta = {
-            "fight_id": fight_id,
-            "date": fight_date,
-            "account": account,
-            "farmer_id": _as_int(farmer_id),
-            "fetched_at": fetched_at,
-        }
-        if logs_response.ok:
-            meta["logs_status"] = "ok"
-            logs = _unwrap(logs_response.json(), "logs")
-            unauthorized_logs = 0
-        else:
-            status = getattr(logs_response, "status_code", None)
-            age = fetched_at - fight_date if fight_date is not None else None
-            future_date = age is not None and age < -LOGS_CLOCK_SKEW_SECONDS
-            # A login refused after a 401 means the session is lost: never "not ready yet".
-            relogin_refused = bool(getattr(api, "relogin_refused", lambda: False)())
-            not_ready = (status in LOGS_NOT_READY_STATUSES and age is not None
-                         and not future_date and age < LOGS_NOT_READY_SECONDS
-                         and not relogin_refused)
-            error = _error_excerpt(logs_response)
-            meta["logs_status"] = "http_{0}".format(status if status is not None else "error")
-            meta["logs_error"] = error
-            meta["logs_age_seconds"] = age
-            if not_ready:
-                meta["logs_not_ready"] = True
-                stats["logs_not_ready"] += 1
-            elif status == 401:
-                unauthorized_logs += 1
-            else:
-                unauthorized_logs = 0
-            logs = None
-            stats["logs_missing"] += 1
-            diagnostics = getattr(api, "auth_diagnostics", None)
-            stats["log_failures"].append(dict(
-                diagnostics() if diagnostics else {},
-                fight_id=fight_id, status=status, age_seconds=age,
-                not_ready=not_ready, future_date=future_date,
-                relogin_refused=relogin_refused, error=error))
-        write_fight_files(_fight_folder(data_dir, fight_id, farmer_id, account), fight, logs, meta)
-        stats["archived"] += 1
-        if unauthorized_logs >= MAX_CONSECUTIVE_LOGS_401:
-            stats["interrupted"] = True
-            break
-    stats["pruned"] = prune(data_dir, retention)
-    return stats
 
 
 def write_fight_files(folder, fight, logs, meta):

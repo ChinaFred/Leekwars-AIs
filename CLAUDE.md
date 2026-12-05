@@ -1,6 +1,6 @@
 # Dépôt Leek Wars — IA Kassbi
 
-IA de combat en TypeScript (`src/`), déployée et archivée par LWGarden (`LWGarden/`, Python).
+IA de combat en TypeScript (`src/`), déployée par `scripts/deploy/` (Node ; secours : `LWGarden/`, Python). Combats archivés par l'app HQ.
 Vue d'ensemble : `README.md`. Stratégie en vigueur : `docs/strategies.md`. Versions : `ChangeLog.md`.
 
 ## Qui fait quoi
@@ -22,12 +22,12 @@ Choisis le plus petit circuit qui couvre la demande.
 
 - `npm test` : build puis toute la suite. `npm run test:only -- tests/x.test.mjs` : build puis tests ciblés.
   Les tests importent `dist/` : un `node --test` direct peut tester du code périmé.
-- `npm run typecheck`.
+- `npm run typecheck`. `npm run deploy -- --dry-run` : plan du déploiement, sans écriture (essai local : `--proxy-session`).
 - `python -m unittest discover -s LWGarden/tests -p "test*.py"` si `LWGarden/` change.
+- Combats récents : `python LWGarden/src/HqCopy.py` les copie depuis HQ (non commités, `LWGarden/Data/hq-fights/`
+  ou `KASSBI_FIGHTS`), lus par les bancs, le résumé et l'export.
 - `python LWGarden/src/FightSummary.py` : régénère `LWGarden/Data/resume.md` ; `--fight <id> --turns` déroule
-  un combat tour par tour.
-- Combats récents : workflow GitHub « Archive des combats » (`Garden.py archive` : archive, export, résumé),
-  puis `git pull`. `python LWGarden/src/Garden.py export` refait export et résumé hors ligne.
+  un combat tour par tour. `python LWGarden/src/Garden.py export` refait export et résumé.
 - `npm run agents:sync` après toute modification de `CLAUDE.md` ou de `.claude/agents/`.
 
 ## Règles du code
@@ -50,13 +50,13 @@ Choisis le plus petit circuit qui couvre la demande.
   `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
   version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
   exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
-- `LWGarden/Data/` (combats archivés et `resume.md`) est suivi par Git ; `Data/exports/` ne l'est pas.
+- Sous `LWGarden/Data/`, seul `publications.json` est suivi par Git ; copie des combats, `resume.md` et `exports/` non.
 
 ## Sécurité
 
 - N'expose jamais de mot de passe, jeton ou secret. N'ouvre pas `LWGarden/src/config.json`.
 - Commit et push sur n'importe quelle branche : permis dès que `npm run typecheck` et `npm test` passent.
-  Fusion dans `Master` et PUSH Garden : seulement sur demande explicite.
+  Fusion dans `Master` et déploiement réel (`npm run deploy` sans `--dry-run`) : seulement sur demande explicite.
 - Déploiement sur Leek Wars : seulement quand l'utilisateur valide une version ou demande « déploie sur leek », par le workflow
   « Déploiement Leek Wars » qui pose le tag `leek-*` (skill `deploie-leek`), jamais à chaque push ; sauf tickets automatiques.
 - Tickets de HQ : `profil` ou `repliques` (bloc ```kassleek) appliqués, testés, poussés sur `Master` et déployés par le workflow « Ticket
@@ -65,7 +65,7 @@ Choisis le plus petit circuit qui couvre la demande.
 
 ## Commits
 
-Garden enregistre le message du commit publié comme « version de la stratégie » (voir `.gitmessage`).
+Le déploiement enregistre le message du commit publié comme « version de la stratégie » (voir `.gitmessage`).
 
 - Sujet `type(portée): description` (72 caractères au plus), types `feat|fix|perf|refactor|docs|test|chore|build|ci|style`.
 - Si `src/**/*.ts` change (feat, fix, perf, refactor) : une ligne `Version:` (une phrase simple pour un humain : ce que la version apporte, ex. « Introduit la

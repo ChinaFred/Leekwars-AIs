@@ -4,40 +4,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import FightArchive
-
-
-class FakeResponse:
-    def __init__(self, payload=None, ok=True, status_code=200):
-        self.payload = payload
-        self.ok = ok
-        self.status_code = status_code
-
-    def json(self):
-        return self.payload
-
-
-class FakeApi:
-    def __init__(self, fights, history_ids=None, logs_ok=True):
-        self.fights = fights
-        self.history_ids = history_ids if history_ids is not None else list(fights)
-        self.logs_ok = logs_ok
-        self.fight_calls = []
-
-    def get_farmer_history(self, farmer_id):
-        return FakeResponse({"fights": [{"id": i} for i in self.history_ids]})
-
-    def get_fight(self, fight_id):
-        self.fight_calls.append(fight_id)
-        return FakeResponse(self.fights[fight_id])
-
-    def get_fight_logs(self, fight_id):
-        if not self.logs_ok:
-            return FakeResponse(None, ok=False, status_code=403)
-        return FakeResponse({"logs": {"1": ["turn 1 log {0}".format(fight_id)]}})
 
 
 def make_fight(fight_id, date, winner=1, status=2):
@@ -180,204 +151,102 @@ class PublicationTests(unittest.TestCase):
         self.assertIn("-dirty-", FightArchive.build_version_id(state, "ab" * 20))
 
 
-class ArchiveTests(unittest.TestCase):
+def store(data, fight, account, farmer_id, logs=None, legacy=False):
+    """One account's copy of a fight in the folder that HqCopy.py fills (layout of FightArchive)."""
+    meta = {"fight_id": fight["id"], "date": fight["date"], "account": account,
+            "farmer_id": farmer_id, "fetched_at": fight["date"] + 100, "logs_status": "ok"}
+    if legacy:
+        del meta["farmer_id"]
+    folder = (os.path.join(FightArchive.fights_folder(data), str(fight["id"])) if legacy
+              else FightArchive.fight_folder_in(FightArchive.fights_folder(data), fight["id"], farmer_id, account))
+    FightArchive.write_fight_files(folder, fight, logs if logs is not None else {"1": ["log " + account]}, meta)
+    return folder
+
+
+class FightCopyTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.data = self.tmp.name
+        environ = patch.dict(os.environ)
+        environ.start()
+        os.environ.pop("KASSBI_FIGHTS", None)
+        self.addCleanup(environ.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_archive_stores_fight_and_logs_and_skips_complete_ones(self):
-        api = FakeApi({10: make_fight(10, 500), 11: make_fight(11, 600, status=1)})
-        stats = FightArchive.archive_fights(api, self.data, 7, "me")
-        self.assertEqual((stats["archived"], stats["pending"]), (1, 1))
-        folder = os.path.join(self.data, "fights", "10")
-        with open(os.path.join(folder, "logs.json"), encoding="utf-8") as handle:
-            self.assertEqual(json.load(handle), {"1": ["turn 1 log 10"]})
-        api.fight_calls.clear()
-        stats = FightArchive.archive_fights(api, self.data, 7, "me")
-        self.assertEqual(stats["skipped"], 1)
-        self.assertEqual(api.fight_calls, [11])
-
-    def test_missing_logs_are_retried_later(self):
-        api = FakeApi({10: make_fight(10, 500)}, logs_ok=False)
-        stats = FightArchive.archive_fights(api, self.data, 7, "me")
-        self.assertEqual(stats["logs_missing"], 1)
-        api.logs_ok = True
-        stats = FightArchive.archive_fights(api, self.data, 7, "me")
-        self.assertEqual(stats["archived"], 1)
-        self.assertEqual(FightArchive.list_archived_fights(self.data)[0]["logs_status"], "ok")
+    def publish(self, account, commit, when, retention=FightArchive.DEFAULT_RETENTION):
+        return FightArchive.record_publication(
+            self.data, account, git_state(commit), "ab" * 20, {}, now=when, retention=retention)
 
     def test_default_retention_is_1000_publications(self):
         self.assertEqual(FightArchive.DEFAULT_RETENTION, 1000)
 
-    def test_retention_keeps_last_ten_publications_and_their_fights(self):
+    def test_retention_keeps_last_ten_publications_and_never_removes_a_fight(self):
+        store(self.data, make_fight(1, 1150), "me", 7)
         for index in range(12):
-            FightArchive.record_publication(
-                self.data, "me", git_state(("%07x" % (index + 1)).ljust(40, "0")), "ab" * 20,
-                {}, now=1000 + index * 100, retention=10
-            )
+            self.publish("me", ("%07x" % (index + 1)).ljust(40, "0"), 1000 + index * 100, retention=10)
         publications = FightArchive.load_publications(self.data)
         self.assertEqual(len(publications), 10)
         self.assertEqual(publications[0]["published_at"], 1200)
-        api = FakeApi({1: make_fight(1, 1150), 2: make_fight(2, 1250)})
-        FightArchive.archive_fights(api, self.data, 7, "me", retention=10)
-        remaining = [meta["fight_id"] for meta in FightArchive.list_archived_fights(self.data)]
-        self.assertEqual(remaining, [2])
+        self.assertEqual([meta["fight_id"] for meta in FightArchive.list_archived_fights(self.data)], [1])
+
+    def test_fights_are_read_in_the_hq_copy_folder_or_in_kassbi_fights(self):
+        store(self.data, make_fight(10, 500), "me", 7)
+        self.assertTrue(os.path.isfile(os.path.join(self.data, "hq-fights", "10", "meta.json")))
+        with tempfile.TemporaryDirectory() as other:
+            os.environ["KASSBI_FIGHTS"] = other
+            self.assertEqual(FightArchive.list_archived_fights(self.data), [])
 
     def test_export_groups_fights_by_version_with_outcome(self):
-        FightArchive.record_publication(
-            self.data, "me", git_state("a" * 40, message="feat: a\n\nStratégie: s"),
-            "ab" * 20, {}, now=100
-        )
-        api = FakeApi({10: make_fight(10, 500, winner=1), 11: make_fight(11, 50, winner=2)})
-        FightArchive.archive_fights(api, self.data, 7, "me")
+        self.publish("me", "a" * 40, 100)
+        store(self.data, make_fight(10, 500, winner=1), "me", 7, {"1": ["turn 1 log 10"]})
+        store(self.data, make_fight(11, 50, winner=2), "me", 7)
         exported = FightArchive.export_for_analysis(self.data)
         self.assertEqual({key: count for key, (_, count) in exported.items()},
                          {"aaaaaaa": 1, "unknown-version": 1})
         with open(exported["aaaaaaa"][0], encoding="utf-8") as handle:
             content = json.load(handle)
-        self.assertEqual(content["version"]["message"], "feat: a\n\nStratégie: s")
+        self.assertEqual(content["version"]["message"], "feat: x\n\nStratégie: y")
         entry = content["fights"][0]
         self.assertEqual(entry["outcome"], "win")
         self.assertEqual(entry["debug_logs"], {"1": ["turn 1 log 10"]})
         self.assertNotIn("data", entry["fight"])
         self.assertEqual(FightArchive.export_for_analysis(self.data, "zzz"), {})
 
-    def test_shared_fight_is_archived_and_exported_for_each_account(self):
-        for account, commit in (("first", "a" * 40), ("second", "b" * 40)):
-            FightArchive.record_publication(
-                self.data, account, git_state(commit), "ab" * 20, {}, now=100
-            )
-
-        class AccountApi(FakeApi):
-            def __init__(self, account):
-                super().__init__({10: make_fight(10, 500, winner=1)})
-                self.account = account
-
-            def get_fight_logs(self, fight_id):
-                return FakeResponse({"logs": {"owner": self.account}})
-
-        first, second = AccountApi("first"), AccountApi("second")
-        legacy = os.path.join(self.data, "fights", "10")
-        os.makedirs(legacy)
-        for filename, payload in (
-            ("fight.json", make_fight(10, 500, winner=1)),
-            ("logs.json", {"owner": "first"}),
-            ("meta.json", {"fight_id": 10, "date": 500, "account": "first",
-                           "farmer_id": 7, "fetched_at": 600, "logs_status": "ok"}),
-        ):
-            with open(os.path.join(legacy, filename), "w", encoding="utf-8") as handle:
-                json.dump(payload, handle)
-        self.assertEqual(FightArchive.archive_fights(first, self.data, 7, "first")["skipped"], 1)
-        FightArchive.archive_fights(second, self.data, 8, "second")
-        archived = FightArchive.list_archived_fights(self.data)
-        self.assertEqual({(meta["account"], meta["fight_id"]) for meta in archived},
-                         {("first", 10), ("second", 10)})
-
+    def test_shared_fight_is_exported_for_each_account(self):
+        self.publish("first", "a" * 40, 100)
+        self.publish("second", "b" * 40, 100)
+        fight = make_fight(10, 500, winner=1)
+        first = store(self.data, fight, "first", 7)
+        second = store(self.data, fight, "second", 8)
+        self.assertEqual([os.path.basename(first), os.path.basename(second)], ["10", "10--8"])
         exported = FightArchive.export_for_analysis(self.data)
         entries = {}
         for path, _ in exported.values():
             with open(path, encoding="utf-8") as handle:
-                content = json.load(handle)
-            for entry in content["fights"]:
-                entries[entry["account"]] = entry
-        self.assertEqual(set(entries), {"first", "second"})
-        for account, commit, outcome in (("first", "a" * 40, "win"),
-                                         ("second", "b" * 40, "loss")):
+                for entry in json.load(handle)["fights"]:
+                    entries[entry["account"]] = entry
+        for account, commit, outcome in (("first", "a" * 40, "win"), ("second", "b" * 40, "loss")):
             entry = entries[account]
-            self.assertEqual(entry["publication"]["account"], account)
             self.assertEqual(entry["publication"]["commit"], commit)
-            self.assertEqual(entry["fight_id"], 10)
-            self.assertEqual(entry["outcome"], outcome)
-            self.assertEqual(entry["debug_logs"], {"owner": account})
+            self.assertEqual((entry["fight_id"], entry["outcome"]), (10, outcome))
+            self.assertEqual(entry["debug_logs"], {"1": ["log " + account]})
 
-        for api, farmer_id, account in ((first, 7, "first"), (second, 8, "second")):
-            api.fight_calls.clear()
-            self.assertEqual(FightArchive.archive_fights(api, self.data, farmer_id, account)["skipped"], 1)
-            self.assertEqual(api.fight_calls, [])
-
-    def test_retention_removes_only_the_expired_account_of_a_shared_fight(self):
-        for account, commit in (("first", "a" * 40), ("second", "b" * 40)):
-            FightArchive.record_publication(
-                self.data, account, git_state(commit), "ab" * 20, {}, now=100
-            )
-        fight = make_fight(10, 500, winner=1)
-        first, second = FakeApi({10: fight}), FakeApi({10: fight})
-        FightArchive.archive_fights(first, self.data, 7, "first")
-        FightArchive.archive_fights(second, self.data, 8, "second")
-
-        FightArchive.record_publication(
-            self.data, "first", git_state("c" * 40), "ab" * 20, {}, now=600, retention=1
-        )
-        archived = FightArchive.list_archived_fights(self.data)
-        self.assertEqual([(meta["account"], meta["fight_id"]) for meta in archived],
-                         [("second", 10)])
-        second.fight_calls.clear()
-        self.assertEqual(FightArchive.archive_fights(second, self.data, 8, "second")["skipped"], 1)
-        self.assertEqual(second.fight_calls, [])
-        exported = FightArchive.export_for_analysis(self.data)
-        path, count = exported["bbbbbbb"]
-        self.assertEqual(count, 1)
-        with open(path, encoding="utf-8") as handle:
+    def test_legacy_copy_without_farmer_id_is_exported_without_outcome(self):
+        self.publish("first", "a" * 40, 100)
+        store(self.data, make_fight(10, 500), "first", 7, legacy=True)
+        with open(FightArchive.export_for_analysis(self.data)["aaaaaaa"][0], encoding="utf-8") as handle:
             entry = json.load(handle)["fights"][0]
-        self.assertEqual((entry["account"], entry["fight_id"], entry["outcome"]),
-                         ("second", 10, "loss"))
-        self.assertEqual(entry["publication"]["account"], "second")
-        self.assertEqual(entry["debug_logs"], {"1": ["turn 1 log 10"]})
-
-    def test_legacy_archive_without_farmer_id_is_reused_exported_and_pruned(self):
-        for account, commit in (("first", "a" * 40), ("second", "b" * 40)):
-            FightArchive.record_publication(
-                self.data, account, git_state(commit), "ab" * 20, {}, now=100
-            )
-        legacy = os.path.join(self.data, "fights", "10")
-        os.makedirs(legacy)
-        for filename, payload in (
-            ("fight.json", make_fight(10, 500)),
-            ("logs.json", {"owner": "first"}),
-            ("meta.json", {"fight_id": 10, "date": 500, "account": "first",
-                           "logs_status": "ok"}),
-        ):
-            with open(os.path.join(legacy, filename), "w", encoding="utf-8") as handle:
-                json.dump(payload, handle)
-        api = FakeApi({10: make_fight(10, 500)})
-        self.assertEqual(FightArchive.archive_fights(api, self.data, 7, "first")["skipped"], 1)
-        self.assertEqual(api.fight_calls, [])
-        FightArchive.archive_fights(api, self.data, 8, "second")
-
-        exported = FightArchive.export_for_analysis(self.data)
-        with open(exported["aaaaaaa"][0], encoding="utf-8") as handle:
-            first = json.load(handle)["fights"][0]
-        self.assertEqual(first["account"], "first")
-        self.assertEqual(first["publication"]["account"], "first")
-        self.assertEqual(first["debug_logs"], {"owner": "first"})
-        self.assertIsNone(first["outcome"])
-
-        FightArchive.record_publication(
-            self.data, "first", git_state("c" * 40), "ab" * 20, {}, now=600, retention=1
-        )
-        self.assertEqual([(m["account"], m["fight_id"])
-                          for m in FightArchive.list_archived_fights(self.data)],
-                         [("second", 10)])
-        with open(FightArchive.export_for_analysis(self.data)["bbbbbbb"][0],
-                  encoding="utf-8") as handle:
-            second = json.load(handle)["fights"][0]
-        self.assertEqual((second["account"], second["fight_id"], second["outcome"]),
-                         ("second", 10, "loss"))
+        self.assertEqual((entry["account"], entry["publication"]["account"]), ("first", "first"))
+        self.assertIsNone(entry["outcome"])
 
     def test_same_commit_exports_each_account_with_its_own_publication(self):
         commit = "a" * 40
         for account, when in (("first", 100), ("second", 200)):
-            FightArchive.record_publication(
-                self.data, account, git_state(commit), "ab" * 20, {}, now=when
-            )
-        FightArchive.archive_fights(FakeApi({10: make_fight(10, 500)}),
-                                    self.data, 7, "first")
-        FightArchive.archive_fights(FakeApi({11: make_fight(11, 500)}),
-                                    self.data, 8, "second")
-
+            self.publish(account, commit, when)
+        store(self.data, make_fight(10, 500), "first", 7)
+        store(self.data, make_fight(11, 500), "second", 8)
         exported = FightArchive.export_for_analysis(self.data)
         self.assertEqual(set(exported), {"aaaaaaa"})
         path, count = exported["aaaaaaa"]
@@ -385,17 +254,12 @@ class ArchiveTests(unittest.TestCase):
         with open(path, encoding="utf-8") as handle:
             content = json.load(handle)
         self.assertIsNone(content["version"])
-        publications = {publication["account"]: publication
-                        for publication in content["publications"]}
+        publications = {publication["account"]: publication for publication in content["publications"]}
         entries = {entry["account"]: entry for entry in content["fights"]}
-        self.assertEqual(set(publications), {"first", "second"})
-        self.assertEqual(set(entries), {"first", "second"})
         for account, when, fight_id in (("first", 100, 10), ("second", 200, 11)):
-            publication = publications[account]
-            self.assertEqual(publication["commit"], commit)
-            self.assertEqual(publication["published_at"], when)
+            self.assertEqual(publications[account]["published_at"], when)
             self.assertEqual(entries[account]["fight_id"], fight_id)
-            self.assertEqual(entries[account]["publication"], publication)
+            self.assertEqual(entries[account]["publication"], publications[account])
 
 
 if __name__ == "__main__":

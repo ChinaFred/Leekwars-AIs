@@ -1,5 +1,5 @@
-// Banc de coût en opérations hors ligne (`npm run bench:ops`). Il rejoue les tours de nos poireaux dans les combats archivés (dossier
-// `KASSBI_FIGHTS` quand elle est posée, comme `bench.mjs`), comme le
+// Banc de coût en opérations hors ligne (`npm run bench:ops`). Il rejoue les tours de nos poireaux dans les combats de la copie HQ (même dossier
+// que `bench.mjs` : `KASSBI_FIGHTS`, sinon `LWGarden/Data/hq-fights`), comme le
 // banc de rejeu des décisions (`bench.mjs` : état reconstruit de `fight.json`, simulacre de l'API, vrai `turn()` du poireau), mais
 // avec une copie instrumentée du build (`instrument.mjs`) et un simulacre qui facture chaque appel au jeu (`world.mjs`). Le total
 // modélisé d'un tour est : opérations natives (coûts officiels) + partie entière de (0,6 × événements JavaScript) (`ops-model.mjs`).
@@ -34,11 +34,11 @@
 // - Un tour de bulbe garde les opérations hôte de son invocateur (moteur) ; il est rejoué, pas rapporté.
 // - Le premier tour paie le chargement des modules, comme dans le jeu (supposé).
 import { createHash } from "node:crypto"
-import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { judge } from "./analysis.mjs"
-import { buildOf, FIGHTS, median, pool, readFight, replay, ROOT } from "./bench.mjs"
+import { buildOf, fightIds, median, pool, readFight, replay, ROOT } from "./bench.mjs"
 import { instrumentBuild } from "./instrument.mjs"
 import { loadRawTables } from "./items.mjs"
 import { FAMILIES, loadCosts } from "./ops-model.mjs"
@@ -121,13 +121,13 @@ function showTurn(row) {
 async function main() {
 	const args = options(process.argv.slice(2))
 	const cache = resolve(args.cache ?? join(ROOT, "node_modules", ".cache", "kassbi", "bench"))
+	const [shownFight, shownRound] = args.turn === undefined ? [] : String(args.turn).split(":")
+	const wanted = shownFight !== undefined ? [shownFight]
+		: args.fights?.split(",") ?? fightIds()
 	await loadRawTables(cache)
 	await loadCosts(cache)
 	const items = join(cache, "items.json")
 	const costs = join(cache, "functions.json")
-	const [shownFight, shownRound] = args.turn === undefined ? [] : String(args.turn).split(":")
-	const wanted = shownFight !== undefined ? [shownFight]
-		: args.fights?.split(",") ?? readdirSync(FIGHTS).filter((name) => /^\d+$/.test(name)).sort()
 	const builds = new Map()
 	const build = (ref) => { if (!builds.has(ref)) builds.set(ref, instrumentedOf(buildOf(ref, cache), cache)); return builds.get(ref) }
 	const chosen = args.build === undefined ? null : build(args.build)
