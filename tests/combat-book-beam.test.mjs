@@ -23,7 +23,7 @@ const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 const { steadyHeal, probedHeal } = await import("./helpers/enemy-heal.mjs")
 const { packetAt } = await import("../dist/Classes/Context/HealModel.js")
-const { BULB_BEHAVIOR, BULB_SURVIVAL, FIGHT_ONGOING, effectiveBulbTurns } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { BULB_BEHAVIOR, BULB_SURVIVAL, FIGHT_ONGOING, effectiveBulbTurns, summonValue, valueWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -2012,6 +2012,25 @@ test("summon far from the enemy (fiche 124): 25 cells, no shot before 3 turns: t
 		assert.deepEqual(node.summoned.planned, [0, 0], `${node.key}: no shot on turns 2 and 3`)
 		near(node.summoned.value.boost, late, `${node.key}: read on the chain, the same late cast`)
 	}
+})
+
+// Fiche 168 : même monde, ma protéine (durée 2) lancée avec l'invocation. Elle me booste à ce tour et au suivant (`facts.boosted` = 2, ses
+// tours à compter de celui-ci ; 0 sans boost) puis tombe, avant le contact : le bulbe lance la sienne au même tour que sans elle, à la force
+// de l'étape. Avant : `facts.boosted` vrai, protéine du bulbe 0 sur tout l'horizon (banc de la fiche 167 : bulbe seul, 3 PT laissés).
+test("summon with my protein cast the same turn, far from the enemy (fiche 168): the bulb's protein counts the turns after mine", () => {
+	const { run } = summonBeam(15, { me: [0, 0], enemies: [[24, 1, 1000]], chips: [punyBulb(bulbKit()), protein(2)] })
+	const summons = run.trace.candidates.filter((step) => step.summon !== null)
+	const both = summons.filter((step) => step.boosts.some((boost) => boost.chip.name === "protein"))
+	assert.ok(both.length > 0, "protein + summon is a candidate of turn 1")
+	const weights = valueWeights(objectiveOf(new LeekProfile().weights))
+	for (const step of both) {
+		assert.equal(step.summon.facts.boosted, 2, `${step.key}: my protein covers this turn and the next`)
+		assert.ok(step.summon.value.boost > 0, `${step.key}: the protein of the bulb is worth something`)
+		near(step.summon.value.boost, summonValue(step.plan.summon.option.worth, weights, { ...step.summon.facts, boosted: 0 }).boost,
+			`${step.key}: the same as without my protein, at the force of the step`)
+	}
+	assert.ok(summons.some((step) => step.boosts.length === 0), "summon alone is a candidate too")
+	for (const step of summons) if (step.boosts.length === 0) assert.equal(step.summon.facts.boosted, 0, `${step.key}: no boost of mine`)
 })
 
 // Au contact (ennemi à 4 cases), la chaîne qui invoque au tour 1 tire 2 fois au pistolet aux tours 2 et 3 : la protéine y vaut ce que ces

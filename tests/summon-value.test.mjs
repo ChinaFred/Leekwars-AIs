@@ -25,8 +25,8 @@ const puny = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
 const model = bulbModelOf(puny(), 49)
 const worth = bulbWorthOf(model)
 const weights = valueWeights(objectiveOf(DEFAULT_PLAN_WEIGHTS))
-// Moi intact, sans exposition, force 160 non boostée, 78 de dégâts par tour à PT pleins, pas de bulbe.
-const facts = { missing: 0, taken: 0, force: 160, boosted: false, damage: 78 }
+// Moi intact, sans exposition, force 160 non boostée (`boosted` : 0 tour, fiche 168), 78 de dégâts par tour à PT pleins, pas de bulbe.
+const facts = { missing: 0, taken: 0, force: 160, boosted: 0, damage: 78 }
 // Un autre bulbe chétif vivant (fiche 133) : ses recharges (`SimBulb.cooldowns` : caillou, bandage, protéine ; le casque, sur lui seul, n'est
 // pas modélisé), protéine prête à son prochain tour par défaut (0).
 const living = (protein = 0) => livingBulbOf(worth, [0, 0, protein])
@@ -101,9 +101,9 @@ test("protein: it covers 2 of my turns (not 1); the value follows the turns cove
 	const at = (cover) => summonValue({ ...alone, cover }, weights, facts).boost
 	assert.equal(at(2), 2 * at(1), "the former model (duration - 1 = 1 turn) undervalued it by half")
 	near(at(2), BULB_BEHAVIOR.boost * 2 * 78 * 90 / 260)
-	// Pas de protéine, ou déjà boosté : 0.
+	// Pas de protéine, ou ma force boostée à tous ses tours de l'horizon (fiche 168 ; avant : boostée tout court) : 0.
 	assert.equal(summonValue({ ...worth, boost: 0 }, weights, facts).boost, 0)
-	assert.equal(summonValue(worth, weights, { ...facts, boosted: true }).boost, 0, "my strength is already boosted: no stacking")
+	assert.equal(summonValue(worth, weights, { ...facts, boosted: SUMMON_HORIZON }).boost, 0, "my strength is boosted on all its turns: no stacking")
 })
 
 // Fiche 124, commit 1 : la protéine vaut les dégâts que je prévois sur les tours qu'elle couvre. Lancée au meilleur des tours du bulbe t = 0
@@ -122,7 +122,7 @@ test("protein (fiche 124): the turns the chain simulates give their gain, the ot
 	near(boostOf({ planned: [0, 0], discount: chain }), BULB_SURVIVAL[2] * 0.8 * contactGain,
 		"the chain plans no shot on my 2 next turns: the bulb casts it later, on turns beyond the chain (contact model)")
 	assert.equal(boostOf({ planned: [0, 0, 0, 0, 0], discount: chain }), 0, "no shot on any turn it could cover: 0")
-	assert.equal(summonValue(worth, weights, { ...facts, planned: [27, 27], boosted: true }).boost, 0, "already boosted: no stacking")
+	assert.equal(summonValue(worth, weights, { ...facts, planned: [27, 27], boosted: SUMMON_HORIZON }).boost, 0, "boosted on all its turns: no stacking")
 })
 
 // Fiche 124, commit 2 : le bulbe détourne de moi une part des dégâts ennemis (leurre). Mesuré sur 62 combats de Kassbi seul (7ed890c, J1,
@@ -244,7 +244,32 @@ test("next bulb protein (fiche 133): nothing on a turn a living bulb covers; on 
 	assert.equal(boostOf({ contact: 4, bulbs: [living(0)] }), 0, "far: the living bulb casts it the turn before my first shot")
 	const noProtein = bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: [kit()[1], kit()[2]] }, 49))
 	near(boostOf({ bulbs: [livingBulbOf(noProtein, [0, 0])] }), 2 * shot, "a living bulb without protein covers nothing")
-	assert.equal(boostOf({ boosted: true, bulbs: [living(2)] }), 0, "my strength already boosted: no protein, as before")
+	assert.equal(boostOf({ boosted: SUMMON_HORIZON, bulbs: [living(2)] }), 0, "my strength boosted on all its turns: no protein, as before")
+})
+
+// Fiche 168 : ma propre force boostée (`boosted` : ses tours à compter de celui de l'invocation, le tour courant compris, comme `Buff.turns`).
+// Le moteur fait tomber un effet au début du tour de son lanceur (`Entity.startTurn`) et le bulbe joue juste après moi (`Order.addSummon`) :
+// ma protéine de durée 2 lancée ce tour me booste à mes tours 0 et 1 et encore à ses tours 0 et 1, où il ne lance pas la sienne
+// (`AllySupport.ts`) ; lancée à son 3e tour (survie 0,63), elle couvre mes tours 3 et 4. Avant : 0 dès que ma force était boostée.
+test("my own protein (fiche 168): the bulb casts its protein once mine has fallen; covering all the turns of the bulb: 0, as before", () => {
+	const shot = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + facts.force)
+	const boostOf = (extra) => summonValue(worth, weights, { ...facts, ...extra }).boost
+	near(boostOf({ boosted: 2, contact: 3 }), BULB_SURVIVAL[2] * 2 * shot, "my protein of 2 turns cast now, contact on my 3rd turn: its 3rd turn, my turns 3 and 4")
+	near(boostOf({ boosted: 2, contact: 3 }), boostOf({ contact: 3 }), "mine falls before the contact: the bulb casts its own on the same turn as without it")
+	const chain = [0.6, 0.4, 0.4, 0.4, 0.4]
+	near(boostOf({ boosted: 2, contact: 3, discount: chain }), BULB_SURVIVAL[2] * 0.8 * shot, "at the weights of the chain")
+	// Au contact : sans ma protéine, son 1er tour (mes tours 1 et 2) ; avec, plus tard et à une survie plus basse.
+	near(boostOf({}), 2 * shot, "no boost of mine: its 1st turn")
+	near(boostOf({ boosted: 1 }), BULB_SURVIVAL[1] * 2 * shot, "my boost in its last turn: still on me at its 1st turn, its 2nd turn")
+	near(boostOf({ boosted: 2 }), BULB_SURVIVAL[2] * 2 * shot, "my protein cast now: its 3rd turn")
+	near(boostOf({ boosted: 3 }), BULB_SURVIVAL[3] * 2 * shot, "3 turns: its 4th and last turn of the horizon")
+	assert.equal(boostOf({ boosted: SUMMON_HORIZON }), 0, "my boost covers all the turns of the bulb: 0, as before")
+	assert.equal(boostOf({ boosted: Number.POSITIVE_INFINITY, contact: 3 }), 0, "for the whole fight: 0")
+	// Un bulbe vivant ne la lance pas non plus tant que je suis boosté : protéine une fois par combat (cycle R), prête, il la lance à son 4e tour
+	// (mes tours 4 et 5) au lieu du 1er ; le bulbe suivant n'a plus de tour utile. Sans mon boost : son 4e tour gagne mon tour 4.
+	const once = livingBulbOf({ ...worth, cycle: SUMMON_HORIZON }, [0, 0, 0])
+	near(boostOf({ bulbs: [once] }), BULB_SURVIVAL[3] * shot, "the living bulb covers my turns 1, 2 and 5: the next one gains my turn 4")
+	assert.equal(boostOf({ boosted: 3, bulbs: [once] }), 0, "boosted on my turns 0 to 2: the living bulb casts it at its 4th turn, my turns 4 and 5")
 })
 
 // Fiche 133, étape 4 : le caillou est net du bouclier de sa cible, comme mes tirs (`itemNet` : jet uniforme × force × critique, puis boucliers
@@ -297,7 +322,7 @@ test("enemy HP left: the damage terms never exceed what the living enemies can s
 	assert.ok(at(0, wounded).decoy > 0 && at(0, wounded).decoy === at(600, wounded).decoy, "the decoy does not read the enemy HP")
 	near(at(600, wounded).total, summonValue(worth, weights, { ...facts, ...wounded }).total)
 	// Jamais au-dessus de la valeur d'aujourd'hui, jamais croissante quand les PV ennemis baissent.
-	for (const extra of [{}, wounded, { boosted: true }, { bulbs: [living()] }]) {
+	for (const extra of [{}, wounded, { boosted: 2 }, { bulbs: [living()] }]) {
 		const free = summonValue(worth, weights, { ...facts, ...extra }).total
 		let previous = Infinity
 		for (const life of [1000, 100, 30, 24, 20, 12, 8, 5, 2, 1, 0]) {
