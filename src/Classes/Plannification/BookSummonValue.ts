@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -212,7 +212,7 @@ export function valueWeights(objective: BookObjective): ValueWeights {
  * Poids avec lesquels un BULBE chiffre ce qu'il vaut encore (`bulbLifeValue`, fiche 132) : ceux de SON objectif, lus par évaluations
  * unitaires ; son caillou au poids de ses tirs (`attack`), son soin sur son invocateur au poids du soin d'un allié (`allyHeal`), le gain de
  * sa protéine au poids du boost d'un allié (`allyBoost`) ; aucun prix de PV perdu (`defense` absent : pas de leurre). Les mêmes chiffrent, avec
- * mon objectif, le bulbe d'un allié dans mes coups de zone (`BookEntities.friendsOf`, fiche 172).
+ * mon objectif, le bulbe d'un autre que moi, sa mort et son prix dans mes coups de zone (`BookEntities.ownerReadingOf`, fiches 172 et 173).
  */
 export function lifeWeights(objective: BookObjective): ValueWeights {
 	return {
@@ -401,8 +401,8 @@ export function summonValue(
 export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "boosted" | "ready" | "bulbs" | "enemyLife">
 
 /**
- * Ce que vaut encore un bulbe vivant (fiches 132 et 172), en points des poids `weights` (`lifeWeights` ; mon bulbe dans mes coups de zone :
- * mes poids, `valueWeights`) : sa valeur moyenne `N_eff × V̄`
+ * Ce que vaut encore un bulbe vivant (fiches 132 et 172), en points des poids `weights` (fiche 173, `BookEntities.ownerReadingOf` : le bulbe de
+ * celui qui le chiffre, ses poids `valueWeights` ; un autre, `lifeWeights`) : sa valeur moyenne `N_eff × V̄`
  * (`summonValue`, la règle avec laquelle son invocateur le chiffre en l'invoquant) sur les faits de son invocateur `facts`, sans leurre (aucun
  * prix de PV perdu : mourir sous les coups est ce que le leurre paie). La seule lecture d'un bulbe vivant : le coût de sa mort et le prix d'un
  * de ses PV dans mes coups de zone (cette valeur divisée par ses PV, `BookEntities.friendsOf`). Avec d'autres bulbes vivants (`bulbs`), ce que
