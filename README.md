@@ -1,7 +1,7 @@
 # LeekWars - Kassbi
 
-Sources de l'IA **Kassbi** pour [Leek Wars](https://leekwars.com) (`src/`, TypeScript) et **LWGarden**, l'outil
-Python qui déploie les sources. Les combats sont archivés par l'app Kass'leek HQ ; `HqCopy.py` en fait une copie locale.
+Sources de l'IA **Kassbi** pour [Leek Wars](https://leekwars.com) (`src/`, TypeScript), déployées par `scripts/deploy/` (Node),
+et **LWGarden** (Python : copie des combats, ancien déploiement de secours). Les combats sont archivés par l'app Kass'leek HQ.
 
 - Stratégie en vigueur : [docs/strategies.md](docs/strategies.md)
 - Observation du tour, faisceau et exécution : [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md)
@@ -37,8 +37,8 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | `src/Toolbox/` | Journalisation par contexte, marques sur le terrain, constantes, rapports d'erreur et mesure d'opérations, paroles |
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |
-| `scripts/` | Outils du dépôt (contrôle du message de commit, synchronisation des agents) |
-| `LWGarden/` | Déploiement vers Leek Wars, copie et résumé des combats archivés par HQ (Python) |
+| `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), tickets de HQ, bancs, message de commit, agents |
+| `LWGarden/` | Copie et résumé des combats archivés par HQ, ancien déploiement de secours (Python) |
 | `ExternalTooling/` | Outils hors ligne, hors combat : `loadout/best_loadout.py` cherche la meilleure combinaison armes + puces (Python, sans dépendance ; `--help`) |
 
 Chaque fichier `.ts` commence par `// @version:5.8` (version du langage) puis `// file version: N`, à incrémenter
@@ -54,6 +54,7 @@ npm run hooks:install                          # une fois : modèle et contrôle
 npm test                                       # construit dist/ puis lance tous les tests
 npm run test:only -- tests/tactical-planner.test.mjs   # construit puis lance les tests ciblés
 npm run typecheck
+npm run deploy -- --dry-run                   # plan du déploiement (créer, mettre à jour, inchangé, supprimer), sans écriture
 npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats copiés de HQ : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
 python LWGarden/src/HqCopy.py --since <date>  # copie depuis HQ, non commitée (LWGarden/Data/hq-fights/), seulement ce qui manque
@@ -83,8 +84,8 @@ Un commit qui modifie `src/**/*.ts` porte donc une ligne `Stratégie:` (effet at
 après) et une ligne `Tests:` ; le hook `commit-msg` le vérifie (modèle : [.gitmessage](.gitmessage)).
 
 Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement manuel sur la branche par défaut, ou tag
-`leek-*` poussé) lance les tests puis `python LWGarden/src/Garden.py push` et pose le tag `leek-*` du déploiement ; voir
-[LWGarden/README.md](LWGarden/README.md#déploiement).
+`leek-*` poussé) lance les tests puis `npm run deploy` (case `moteur_python` : ancien `Garden.py push`, en secours) et pose le
+tag `leek-*` du déploiement ; voir [LWGarden/README.md](LWGarden/README.md#déploiement).
 
 Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
 « repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`).

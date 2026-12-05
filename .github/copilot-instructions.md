@@ -2,7 +2,7 @@
 
 # Dépôt Leek Wars — IA Kassbi
 
-IA de combat en TypeScript (`src/`), déployée par LWGarden (`LWGarden/`, Python). Les combats sont archivés par l'app HQ.
+IA de combat en TypeScript (`src/`), déployée par `scripts/deploy/` (Node ; secours : `LWGarden/`, Python). Combats archivés par l'app HQ.
 Vue d'ensemble : `README.md`. Stratégie en vigueur : `docs/strategies.md`. Versions : `ChangeLog.md`.
 
 ## Qui fait quoi
@@ -24,7 +24,7 @@ Choisis le plus petit circuit qui couvre la demande.
 
 - `npm test` : build puis toute la suite. `npm run test:only -- tests/x.test.mjs` : build puis tests ciblés.
   Les tests importent `dist/` : un `node --test` direct peut tester du code périmé.
-- `npm run typecheck`.
+- `npm run typecheck`. `npm run deploy -- --dry-run` : plan du déploiement, sans écriture (essai local : `--proxy-session`).
 - `python -m unittest discover -s LWGarden/tests -p "test*.py"` si `LWGarden/` change.
 - Combats récents : `python LWGarden/src/HqCopy.py` les copie depuis HQ (non commités, `LWGarden/Data/hq-fights/`
   ou `KASSBI_FIGHTS`), lus par les bancs, le résumé et l'export.
@@ -58,7 +58,7 @@ Choisis le plus petit circuit qui couvre la demande.
 
 - N'expose jamais de mot de passe, jeton ou secret. N'ouvre pas `LWGarden/src/config.json`.
 - Commit et push sur n'importe quelle branche : permis dès que `npm run typecheck` et `npm test` passent.
-  Fusion dans `Master` et PUSH Garden : seulement sur demande explicite.
+  Fusion dans `Master` et déploiement réel (`npm run deploy` sans `--dry-run`) : seulement sur demande explicite.
 - Déploiement sur Leek Wars : seulement quand l'utilisateur valide une version ou demande « déploie sur leek », par le workflow
   « Déploiement Leek Wars » qui pose le tag `leek-*` (skill `deploie-leek`), jamais à chaque push ; sauf tickets automatiques.
 - Tickets de HQ : `profil` ou `repliques` (bloc ```kassleek) appliqués, testés, poussés sur `Master` et déployés par le workflow « Ticket
@@ -67,7 +67,7 @@ Choisis le plus petit circuit qui couvre la demande.
 
 ## Commits
 
-Garden enregistre le message du commit publié comme « version de la stratégie » (voir `.gitmessage`).
+Le déploiement enregistre le message du commit publié comme « version de la stratégie » (voir `.gitmessage`).
 
 - Sujet `type(portée): description` (72 caractères au plus), types `feat|fix|perf|refactor|docs|test|chore|build|ci|style`.
 - Si `src/**/*.ts` change (feat, fix, perf, refactor) : une ligne `Version:` (une phrase simple pour un humain : ce que la version apporte, ex. « Introduit la

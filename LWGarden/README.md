@@ -1,7 +1,8 @@
 # LWGarden
 
-LWGarden is the Python tool that deploys the repository's AI sources to Leek Wars
-and reads a local copy of the fights archived by the Kass'leek HQ app. It does not
+LWGarden is the Python tool that reads a local copy of the fights archived by the Kass'leek HQ app.
+Deployment to Leek Wars now runs in Node (`npm run deploy`, `scripts/deploy/`, same behaviour and files);
+`Garden.py push` stays as a fallback until the Python is removed. It does not
 implement or configure the combat behavior of any AI. See the [root README](../README.md) and [project changelog](../ChangeLog.md).
 
 Le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits
@@ -11,7 +12,7 @@ ci-dessous : Garden n'a plus de menu interactif.
 
 Depuis la racine du dépôt (Python 3, `python -m pip install -r LWGarden/src/requirements.txt`) :
 
-- `python LWGarden/src/Garden.py push` : déploiement (workflow « Déploiement Leek Wars ») ;
+- `python LWGarden/src/Garden.py push` : ancien déploiement, en secours (case `moteur_python` du workflow) ;
 - `python LWGarden/src/Garden.py export` : export et résumé hors ligne, à partir de la copie
   des combats de HQ ;
 - `python LWGarden/src/HqCopy.py` : copie des combats de HQ (voir plus bas).
@@ -21,7 +22,7 @@ avec le code `64`.
 
 ## API client
 
-Garden uses the current path-based API (`ai/get-farmer-tree`, `ai-folder/create`,
+`scripts/deploy/api.mjs` reproduces this client in Node. Garden uses the current path-based API (`ai/get-farmer-tree`, `ai-folder/create`,
 `ai/create`, `ai/read` and `ai/write`) with Bearer-token authentication.
 Garden spaces all API requests by at least 0.21 seconds (under five requests
 per second). If the API rate-limits a request anyway, it waits for the
@@ -53,6 +54,13 @@ endings to LF for the API; local source files are not rewritten.
 
 ## Déploiement
 
+`npm run deploy` (`scripts/deploy/push.mjs`, Node, sans dépendance) remplace `Garden.py push` dans le workflow, avec les mêmes
+variables, règles, codes de sortie, `publications.json` et `DEPLOYED.ts` ; ce qui suit vaut pour les deux, sauf `config.json`,
+que le moteur Node ne lit pas. `npm run deploy -- --dry-run` se connecte, lit l'arborescence et le contenu des IA et affiche le
+plan (créer, mettre à jour, inchangé, supprimer) sans rien écrire : le client refuse avant envoi toute requête autre qu'un GET,
+la connexion et `ai/read`. Réservé aux essais : `--proxy-session` (ou `LEEKWARS_PROXY_SESSION=1`, avec `NODE_USE_ENV_PROXY=1`)
+n'envoie aucun identifiant et laisse le proxy d'une session Claude Code fournir celui du compte ; refusé hors `--dry-run`.
+
 `python LWGarden/src/Garden.py push` déploie les sources sur le compte principal sans
 aucune question, pour un usage automatique. Il se connecte, dans l'ordre, avec
 `LEEKWARS_LOGIN` et `LEEKWARS_PASSWORD`, sinon `LEEKWARS_API_KEY`, sinon le compte
@@ -64,7 +72,7 @@ Garden refuse des sources différentes du dernier commit et enregistre la public
 Codes de sortie : `0` déployé ou déjà à jour, `1` échec, `2` identifiants absents ou
 refusés, `3` sources modifiées.
 
-Le workflow `.github/workflows/deploy-leek.yml` l'utilise : il se déclenche à la main dans
+Le workflow `.github/workflows/deploy-leek.yml` lance `npm run deploy` : il se déclenche à la main dans
 l'onglet Actions (ou sur un tag `leek-*` poussé), lance les tests, déploie, pose le tag
 `leek-AAAAMMJJ-HHMM` du déploiement s'il a été lancé à la main, puis committe
 `Data/publications.json` sur la branche par défaut. Il lui faut les secrets
