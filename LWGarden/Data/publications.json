@@ -2183,5 +2183,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5dfbcdf",
+  "number": 20,
+  "account": "Kassbi",
+  "published_at": 1796469135,
+  "published_at_iso": "2026-12-05T11:12:15Z",
+  "commit": "5dfbcdfa09715a54d7c6b0cd55781804037cc3da",
+  "committed_at": 1796469020,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)\n\nTicket #95 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+5, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5dfbcdf",
+  "number": 20,
+  "account": "Kassbinette",
+  "published_at": 1796469161,
+  "published_at_iso": "2026-12-05T11:12:41Z",
+  "commit": "5dfbcdfa09715a54d7c6b0cd55781804037cc3da",
+  "committed_at": 1796469020,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +5 (#95)\n\nTicket #95 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+5, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
