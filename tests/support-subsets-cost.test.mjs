@@ -173,7 +173,13 @@ function world(seed) {
 	return { me, context: { reachable, threat }, profile: new LeekProfile(), options }
 }
 
-const stepPrint = (step) => JSON.stringify([
+/**
+ * Nombres à 12 chiffres significatifs dans l'empreinte : le dernier chiffre d'un calcul à virgule change d'une version de V8 à l'autre (Node 22
+ * et Node 24, même code ; voir `tests/guard-value-cost.test.mjs`) ; une valeur changée par le code change bien avant le 12e chiffre.
+ */
+const digits = (_key, value) => (typeof value === "number" && !Number.isInteger(value) ? Number(value.toPrecision(12)) : value)
+const json = (value) => JSON.stringify(value, digits)
+const stepPrint = (step) => json([
 	step.key, step.group, step.shotCell.id, step.finalCell.id, step.beforeMp, step.afterMp, step.combo.items, step.net, step.boosts.map((b) => b.chip.name),
 	step.supports.map((s) => s.chip.name), step.allyAid === null ? null : [step.allyAid.kind, step.allyAid.chip.name, step.allyAid.ally.entity.id], step.shields,
 	step.tpGain, step.tpUsed, step.danger, step.cellDanger, step.outcome, step.restored, step.lifted ?? null, step.vitality ?? null, step.ticks ?? null,
@@ -182,7 +188,7 @@ const stepPrint = (step) => JSON.stringify([
 	step.summon === null ? null : [step.summon.cell.id, step.summon.value.total], step.zone ?? null, step.guardPhases ?? null
 ])
 const sha = (text) => createHash("sha1").update(text).digest("hex").slice(0, 16)
-const nodePrint = (node) => `${node.key}=${node.score}:${sha(node.steps.map(stepPrint).join("|"))}`
+const nodePrint = (node) => `${node.key}=${json(node.score)}:${sha(node.steps.map(stepPrint).join("|"))}`
 
 /** Empreinte d'un monde : profondeur, coupure, travail, meilleur, faisceau, candidats du tour 1 (triés), groupes ; et ce que les étapes lisent. */
 function printOf(seed) {
@@ -201,7 +207,7 @@ function printOf(seed) {
 		text: [
 			`depth ${result.depth} cut ${result.cut} work ${run.work}`, `best ${result.best === null ? "-" : nodePrint(result.best)}`,
 			...result.beam.map(nodePrint), `candidates ${candidates.length} ${sha(candidates.map(stepPrint).join("|"))}`,
-			`groups ${sha(JSON.stringify([...trace.groups].map(([group, g]) => [group, g.stay.key, g.retreat?.key ?? null, g.reachedMp])))}`
+			`groups ${sha(json([...trace.groups].map(([group, g]) => [group, g.stay.key, g.retreat?.key ?? null, g.reachedMp])))}`
 		].join("\n"),
 		work: run.work, counts
 	}
@@ -220,5 +226,5 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Les mondes essaient des aides : soins et boucliers, invocations, aides d'allié, mises à mort avec une aide.
 	assert.deepEqual(totals, { supported: 534, summoned: 115, aided: 1767, killing: 52 })
 	assert.equal(work, 538640)
-	assert.equal(hash.digest("hex").slice(0, 16), "220a0a34198029d4")
+	assert.equal(hash.digest("hex").slice(0, 16), "00a1b5177a1f9d8d")
 })
