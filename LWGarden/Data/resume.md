@@ -2,21 +2,79 @@
 
 Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 8806e96 — perf(garde): garde du 1er tour d'un contexte à 4 M d'opérations
+Compte Kassbinette, publié le 2026-12-05T01:59:59Z.
+Stratégie : OPS_BUDGET.TIME_GUARD_COLD 2,3 M -> 4 M (1er tour d'un contexte, ou tour qui recharge le module) ; livre arrêté à 3,67 M, carte à 2,4 M ; garde des autres tours 8 M inchangée. Sous la plus basse coupure du jeu observée au 1er tour en J9 (4,68 M) ; combat de test 55392951 : tour 1 à 3,3 M non coupé. Version 14 (55393313, 55393315) : tours coupés 14 à 21 % contre 80 à 92 % avant, aucune coupure du jeu.
+Combats : 10 — 7 victoires, 3 défaites, 0 nuls (70 % de victoires), 0 sans logs.
+Par poireau :
+- GrosPoivreau : 5 combats — 4 victoires, 1 défaites, 0 nuls (80 % de victoires).
+- Kassbi : 5 combats — 3 victoires, 2 défaites, 0 nuls (60 % de victoires).
+Ops : pic maximal 90 % (combat 55393486), médiane des pics 60 %.
+Ressources : 337 tours joués, 73 sans aucune action payante (22 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 27 % inutilisés sur 1892 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55393485 (20/53, défaite), 55393481 (12/33, défaite), 55393479 (3/11, victoire), 55393480 (4/21, victoire), 55393483 (4/21, victoire).
+
+Défaites :
+- 55393481 : 14 tours · vs FitzChevalerieLoinvoyant007 · pic ops 36 %
+- 55393485 : 23 tours · vs Carlson · pic ops 84 %
+- 55393488 : 51 tours · vs PoyPoyLeek  · pic ops 90 %
+
+## 7f0608b — perf(garde): garde de temps à 8 M d'opérations pour toutes les IA
+Compte Kassbinette, publié le 2026-12-05T01:45:14Z.
+Stratégie : OPS_BUDGET.TIME_GUARD 4 M -> 8 M ; livre arrêté à 7,33 M (garde - garde/12), carte à 4,8 M (0,6 x garde) ; Kassbi (7 M) borné par son maximum (6,42 M) ; 2,3 M au 1er tour d'un contexte inchangé. Risque : au pire rythme de J9 (0,85 µs/op), 8 M font 6,8 s, au-delà des 5 s du jeu (tour coupé, IA neutralisée au 3e) ; lignes COUPURE [jeu] à surveiller, surtout GrosPoivreau et AIcoleek (20 M).
+Combats : 24 — 7 victoires, 12 défaites, 5 nuls (29 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek : 4 combats — 0 victoires, 2 défaites, 2 nuls (0 % de victoires).
+- GrosPoivreau : 10 combats — 3 victoires, 7 défaites, 0 nuls (30 % de victoires).
+- Kassbi : 10 combats — 4 victoires, 3 défaites, 3 nuls (40 % de victoires).
+Ops : pic maximal 92 % (combat 55393313), médiane des pics 37 %.
+Ressources : 2125 tours joués, 609 sans aucune action payante (29 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 28 % inutilisés sur 8562 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55393301 (5/8, victoire), 55393320 (32/61, victoire), 55393317 (199/408, nul), 55393299 (41/98, défaite), 55393308 (11/27, défaite).
+
+Défaites :
+- 55393299 : 28 tours · vs Torseur · pic ops 36 %
+- 55393300 : 14 tours · vs Torseur · pic ops 30 %
+- 55393302 : 7 tours · vs PoirUwU · pic ops 37 %
+- 55393303 : 8 tours · vs PoirUwU · pic ops 35 %
+- 55393306 : 8 tours · vs TigerGreen · pic ops 34 %
+- 55393307 : 11 tours · vs pimpim · pic ops 34 %
+- 55393308 : 16 tours · vs LeekVenin · pic ops 36 %
+- 55393313 : 42 tours · vs Kassbi · pic ops 37 %
+- 55393315 : 22 tours · vs Glavio · pic ops 87 %
+- 55393318 : 44 tours · vs Humble · pic ops 92 %
+- 55393322 : 59 tours · vs Kassbi · pic ops 37 %
+- 55393323 : 36 tours · vs PorFavor · pic ops 92 %
+
+## d774c1c — fix(livre): phases d'une aide d'allié au poids de leur tour
+Compte Kassbi, publié le 2026-12-05T00:59:52Z.
+Stratégie : au faisceau, la phase t d'une protection (guardCredit) et le tour t d'un boost (allyBoostGain) lancés au tour k pèsent TURN_WEIGHTS[min(k+t-1, 2)] / TURN_WEIGHTS[k] (laterWeight, la règle de l'invocation) ; la vie max, au poids de la phase qui l'entame. Objectif d'un suiveur et bulbe simulé inchangés (chaque tour à 1). Aucun seuil. Banc des poireaux 1fd73a7 -> 321 : 30 tours 1 changés en actions sur 7889 (fidèles 7) ; 55283243:1 invoque de nouveau, 55318223:1 n'invoque plus. Bulbes (v9, v3, v2, 2354 tours validés) : protections à 1re phase 0 16 -> 5, protections d'allié 259 -> 205, boosts d'allié 60 -> 48, tours vides avec une protection à T+1 232 -> 268, séries de 2 tours ou plus 21 -> 24 (fidèles 2 -> 1). Coût modélisé (v9) : poireaux -0,01 %, bulbes +0,08 %, maximum inchangé.
+Combats : 2 — 0 victoires, 1 défaites, 1 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi + Poireautecteur : 2 combats — 0 victoires, 1 défaites, 1 nuls (0 % de victoires).
+Ops : pic maximal 95 % (combat 55393188), médiane des pics 95 %.
+Ressources : 218 tours joués, 39 sans aucune action payante (18 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 36 % inutilisés sur 1712 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55393188 (9/45, défaite), 55393191 (30/173, nul).
+
+Défaites :
+- 55393188 : 25 tours · vs Glavio, Molard · pic ops 95 %
+
 ## c2ff850 — chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92
 Compte Kassbi, publié le 2026-12-04T22:54:00Z.
 Stratégie : fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.
-Combats : 21 — 10 victoires, 10 défaites, 1 nuls (48 % de victoires), 0 sans logs.
+Combats : 26 — 11 victoires, 13 défaites, 2 nuls (42 % de victoires), 0 sans logs.
 Par poireau :
 - AIcoleek + GrosPoivreau + PsyKeDiLeek : 4 combats — 0 victoires, 4 défaites, 0 nuls (0 % de victoires).
-- GrosPoivreau : 3 combats — 3 victoires, 0 défaites, 0 nuls (100 % de victoires).
-- Kassbi : 8 combats — 2 victoires, 5 défaites, 1 nuls (25 % de victoires).
-- Kassbi + Poireautecteur : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
-- Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
-- PsyKeDiLeek : 3 combats — 3 victoires, 0 défaites, 0 nuls (100 % de victoires).
-Ops : pic maximal 96 % (combat 55389283), médiane des pics 46 %.
-Ressources : 1091 tours joués, 235 sans aucune action payante (22 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 33 % inutilisés sur 7242 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55388248 (30/81, victoire), 55387737 (55/156, défaite), 55388476 (31/104, défaite), 55388453 (29/98, défaite), 55388440 (15/54, défaite).
+- GrosPoivreau : 4 combats — 4 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 9 combats — 2 victoires, 6 défaites, 1 nuls (22 % de victoires).
+- Kassbi + Poireautecteur : 2 combats — 0 victoires, 1 défaites, 1 nuls (0 % de victoires).
+- Poireautecteur : 3 combats — 2 victoires, 1 défaites, 0 nuls (67 % de victoires).
+- PsyKeDiLeek : 4 combats — 3 victoires, 1 défaites, 0 nuls (75 % de victoires).
+Ops : pic maximal 96 % (combat 55389283), médiane des pics 47 %.
+Ressources : 1324 tours joués, 284 sans aucune action payante (21 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 33 % inutilisés sur 8926 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55388248 (30/81, victoire), 55387737 (55/156, défaite), 55388476 (31/104, défaite), 55388453 (29/98, défaite), 55391986 (2/7, défaite).
 
 Défaites :
 - 55387737 : 63 tours · vs Carlson · pic ops 53 %
@@ -29,6 +87,9 @@ Défaites :
 - 55389283 : 48 tours · vs Glavio, Molard · pic ops 96 %
 - 55389774 : 24 tours · vs LeekBaume · pic ops 53 %
 - 55390515 : 6 tours · vs 303 · pic ops 51 %
+- 55391903 : 8 tours · vs ABitSlow · pic ops 94 %
+- 55391986 : 8 tours · vs ABitSlow · pic ops 13 %
+- 55392701 : 16 tours · vs LeekBaume · pic ops 53 %
 
 ## 0f8a8f1 — feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)
 Compte Kassbinette, publié le 2026-12-04T17:58:48Z.
