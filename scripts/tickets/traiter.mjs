@@ -1,37 +1,23 @@
 // Workflow « Ticket automatique » : applique chaque ticket ouvert de l'éleveur qui porte un bloc ```kassleek (`ticket.mjs`), un commit
 // testé par ticket poussé sur la branche par défaut, puis lance le déploiement. Un ticket refusé reçoit un commentaire et l'étiquette
 // `automatique-en-echec` (retirée quand le ticket est modifié ou rouvert). Tous les tickets ouverts sont repris à chaque exécution :
-// une exécution annulée en attente (groupe de concurrence) ne perd rien.
+// une exécution annulée en attente (groupe de concurrence) ne perd rien. Traitement d'un ticket et client GitHub : `traitement.mjs`.
 // Variables : GH_TOKEN, GITHUB_REPOSITORY, DEFAULT_BRANCH, GITHUB_EVENT_PATH (facultatif), GITHUB_SERVER_URL, GITHUB_RUN_ID.
 import { execFileSync } from "node:child_process"
-import { readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { validateCommitMessage } from "../check-commit-message.mjs"
 import { TicketError, applyTicket } from "./ticket.mjs"
+import { FAILED, githubClient, processTicket } from "./traitement.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const repo = process.env.GITHUB_REPOSITORY
 const branch = process.env.DEFAULT_BRANCH
-const FAILED = "automatique-en-echec"
 const FOOTER = `\n\n---\n_Workflow « Ticket automatique » : ${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}_`
-
-async function gh(method, path, body) {
-	const response = await fetch(`https://api.github.com/${path}`, {
-		method,
-		headers: {
-			Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-			...(body === undefined ? {} : { "Content-Type": "application/json" })
-		},
-		body: body === undefined ? undefined : JSON.stringify(body)
-	})
-	if (!response.ok && !(method === "DELETE" && response.status === 404)) {
-		throw new Error(`${method} ${path} : ${response.status} ${await response.text()}`)
-	}
-	return response.status === 204 ? null : response.json().catch(() => null)
-}
+// Erreurs réseau, 5xx et 429 réessayées (3 essais) : `traitement.mjs`.
+const gh = githubClient({ token: process.env.GH_TOKEN })
 
 function run(command, args) {
 	try {
@@ -64,41 +50,10 @@ if (event.issue !== undefined && ["edited", "reopened"].includes(event.action) &
 
 const open = (await gh("GET", `repos/${repo}/issues?state=open&per_page=100&sort=created&direction=asc`)).filter(isTicket)
 let applied = 0
+const deps = { apply: (issue) => applyTicket(root, issue), validate: validateCommitMessage, run, push, gh, repo, branch, footer: FOOTER }
 for (const issue of open) {
 	if (labelled(issue) && issue.number !== event.issue?.number) continue
-	const number = issue.number
-	try {
-		const result = applyTicket(root, issue)
-		if (result.files.length === 0) {
-			await gh("POST", `repos/${repo}/issues/${number}/comments`, { body: `Déjà en place : rien à changer.${FOOTER}` })
-			await gh("PATCH", `repos/${repo}/issues/${number}`, { state: "closed", state_reason: "completed" })
-			continue
-		}
-		const problems = validateCommitMessage(result.message, result.files)
-		if (problems.length > 0) throw new TicketError(`message de commit refusé : ${problems.join(" ")}`)
-		run("npm", ["run", "typecheck"])
-		run("npm", ["test"])
-		run("git", ["add", "--", ...result.files])
-		const messageFile = join(tmpdir(), `ticket-${number}.txt`)
-		writeFileSync(messageFile, `${result.message}\n`)
-		run("git", ["commit", "-q", "-F", messageFile])
-		push()
-		const sha = run("git", ["rev-parse", "--short", "HEAD"]).trim()
-		applied++
-		await gh("POST", `repos/${repo}/issues/${number}/comments`, {
-			body: `Appliqué : ${result.summary}.\n\nCommit ${sha} sur \`${branch}\` (typecheck et tests passés) ; déploiement sur Leek Wars lancé.${FOOTER}`
-		})
-		await gh("PATCH", `repos/${repo}/issues/${number}`, { state: "closed", state_reason: "completed" })
-		console.log(`#${number} appliqué : ${sha}`)
-	} catch (error) {
-		run("git", ["reset", "-q", "--hard", "HEAD"])
-		const reason = error instanceof TicketError ? error.message : `erreur inattendue : ${error.message}`
-		console.log(`::warning::#${number} refusé : ${reason.split("\n")[0]}`)
-		await gh("POST", `repos/${repo}/issues/${number}/comments`, {
-			body: `Non appliqué : ${reason}\n\nRien n'a été poussé. Corrige le ticket (le modifier relance le workflow) ou laisse-le à Claude.${FOOTER}`
-		})
-		await gh("POST", `repos/${repo}/issues/${number}/labels`, { labels: [FAILED] })
-	}
+	if (await processTicket(issue, deps) === "applied") applied++
 }
 
 if (applied > 0) {

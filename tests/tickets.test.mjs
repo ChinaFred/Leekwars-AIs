@@ -6,6 +6,7 @@ import test from "node:test"
 
 import { validateCommitMessage } from "../scripts/check-commit-message.mjs"
 import { TicketError, applyTicket, blockOf } from "../scripts/tickets/ticket.mjs"
+import { FAILED, GitHubError, githubClient, processTicket } from "../scripts/tickets/traitement.mjs"
 
 // Tickets automatiques de Kass'leek HQ (`scripts/tickets/ticket.mjs`, workflow « Ticket automatique ») : seuls « profil » et « repliques »
 // s'appliquent sans relecture ; tout ce qui sort du contrat est refusé sans rien écrire.
@@ -138,4 +139,87 @@ test("tickets: a speech ticket may give the final array (HQ's editor): reordered
 	assert.deepEqual(validateCommitMessage(result.message, result.files), [])
 	const order = applyTicket(root, ticket({ ...base, lignes: [...final].reverse() }, 93))
 	assert.match(order.message, /^Version: Répliques SPEECH_PSYKEDELEEK_LIFE : ordre changé \(/m)
+})
+
+/**
+ * Traitement d'un ticket (`scripts/tickets/traitement.mjs`) sur un faux git et un faux GitHub. `failOn(method, path)` : l'appel rejette comme
+ * `fetch` sur une coupure réseau (« fetch failed »), après ses essais.
+ */
+function harness({ failOn = () => false, pushFails = false } = {}) {
+	const calls = { gh: [], run: [], logs: [] }
+	const run = (command, args) => {
+		calls.run.push(`${command} ${args.join(" ")}`)
+		if (command === "git" && args[0] === "rev-parse") return args[1] === "--short" ? "abc1234\n" : "c0ffee\n"
+		return ""
+	}
+	const push = () => {
+		if (pushFails) throw new TicketError("`git push origin HEAD:Master` a échoué")
+	}
+	const gh = async (method, path, body) => {
+		calls.gh.push({ method, path, body })
+		if (failOn(method, path)) throw new TypeError("fetch failed")
+		return null
+	}
+	const deps = {
+		apply: () => ({ files: ["src/Main/Kassbi_Book.ts"], message: "feat(profil): Kassbi (#92)", summary: "profil de Kassbi" }), validate: () => [],
+		run, push, gh, repo: "o/r", branch: "Master", footer: "", log: (line) => calls.logs.push(line)
+	}
+	return { calls, deps }
+}
+
+test("tickets: a network error on the report after the push is not a refusal: no 'Non appliqué', no label, the ticket stays open (ticket #92)", async () => {
+	const { calls, deps } = harness({ failOn: (method, path) => method === "POST" && path.endsWith("/comments") })
+	assert.equal(await processTicket({ number: 92 }, deps), "applied")
+	assert.ok(calls.run.includes("git commit -q -F " + join(tmpdir(), "ticket-92.txt")))
+	assert.ok(!calls.run.some((line) => line.startsWith("git reset")), "nothing is reset after the push")
+	assert.ok(!calls.gh.some(({ path }) => path.endsWith("/labels")), "no failure label")
+	assert.ok(!calls.gh.some(({ body }) => /Non appliqué/.test(body?.body ?? "")), "no refusal comment")
+	assert.match(calls.gh[0].body.body, /^Appliqué : profil de Kassbi\.\n\nCommit abc1234 sur `Master`/)
+	// Arrêt à la première erreur : le ticket reste ouvert, l'exécution suivante le ferme (« Déjà en place »).
+	assert.ok(!calls.gh.some(({ method }) => method === "PATCH"))
+	assert.equal(calls.logs.filter((line) => /^::warning::#92 : compte rendu sur GitHub incomplet \(fetch failed\)/.test(line)).length, 1)
+})
+
+test("tickets: a refused ticket goes back to the commit before it, comments and labels; a failed refusal report does not stop the run", async () => {
+	const refused = harness({ pushFails: true })
+	assert.equal(await processTicket({ number: 93 }, refused.deps), "refused")
+	// Retour au commit d'avant le ticket, pas à HEAD : le commit local du ticket ne part pas avec le suivant.
+	assert.ok(refused.calls.run.includes("git reset -q --hard c0ffee"))
+	assert.match(refused.calls.gh[0].body.body, /^Non appliqué : `git push origin HEAD:Master` a échoué\n\nRien n'a été poussé\./)
+	assert.deepEqual(refused.calls.gh[1], { method: "POST", path: "repos/o/r/issues/93/labels", body: { labels: [FAILED] } })
+
+	const silent = harness({ pushFails: true, failOn: () => true })
+	assert.equal(await processTicket({ number: 94 }, silent.deps), "refused")
+	assert.equal(silent.calls.logs.filter((line) => /compte rendu sur GitHub incomplet/.test(line)).length, 1)
+})
+
+test("tickets: the GitHub client retries network errors, 5xx and 429 (3 attempts), never a 4xx", async () => {
+	const answer = (status, json = null) => ({ ok: status < 400, status, text: async () => `status ${status}`, json: async () => json })
+	const client = (replies) => {
+		const seen = { calls: 0, waits: [] }
+		const fetch = async () => {
+			const reply = replies[seen.calls++]
+			if (reply instanceof Error) throw reply
+			return reply
+		}
+		return { seen, gh: githubClient({ token: "t", fetch, wait: async (ms) => { seen.waits.push(ms) } }) }
+	}
+	const flaky = client([new TypeError("fetch failed"), answer(502), answer(201, { id: 7 })])
+	assert.deepEqual(await flaky.gh("POST", "repos/o/r/issues/1/comments", { body: "x" }), { id: 7 })
+	assert.deepEqual(flaky.seen, { calls: 3, waits: [2000, 6000] })
+
+	const limited = client([answer(429), answer(200, [])])
+	assert.deepEqual(await limited.gh("GET", "repos/o/r/issues"), [])
+	assert.equal(limited.seen.calls, 2)
+
+	const invalid = client([answer(422), answer(201)])
+	await assert.rejects(invalid.gh("POST", "repos/o/r/issues/1/labels", {}), (error) => error instanceof GitHubError && error.status === 422)
+	assert.equal(invalid.seen.calls, 1)
+
+	const down = client([new TypeError("fetch failed"), new TypeError("fetch failed"), new TypeError("fetch failed"), answer(201)])
+	await assert.rejects(down.gh("POST", "repos/o/r/issues/1/comments", {}), /fetch failed/)
+	assert.equal(down.seen.calls, 3)
+
+	const gone = client([answer(404)])
+	assert.equal(await gone.gh("DELETE", "repos/o/r/issues/1/labels/x"), null)
 })
