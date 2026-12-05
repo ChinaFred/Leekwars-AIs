@@ -53,14 +53,14 @@ test("bulb worth: heal, protein (gain, turns covered, cycle) and pebble read fro
 
 // Fiche 109, commit 2. Avant : `cycle = max(1, recharge)` : 1 pour une recharge de -1 (une fois par combat) ou de 1 (total 55,95 au lieu
 // de 24,36 : une protéine comptée à chaque tour alors qu'elle ne s'empile pas), NaN sans recharge. Le bulbe chétif (recharge 3, durée 2) ne
-// change pas.
+// change pas (fiche 171 : 20,41 avec le taux de caillou de son modèle, 0,04 au lieu de 0,13).
 test("bulb worth: the protein cycle is at least its duration; a negative or unknown cooldown gives one protein over the horizon, never NaN", () => {
 	const withProtein = (cooldown) => {
 		const kitted = kit().map((item) => item.name === "protein" ? { ...item, cooldown } : item)
 		return bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: kitted }, 49))
 	}
 	const total = (bulb) => summonValue(bulb, weights, facts).total
-	assert.deepEqual([worth.cycle, worth.cover, total(worth).toFixed(2)], [3, 2, "24.36"], "the puny bulb: unchanged")
+	assert.deepEqual([worth.cycle, worth.cover, total(worth).toFixed(2)], [3, 2, "20.41"], "the puny bulb: unchanged")
 	assert.deepEqual([withProtein(1).cycle, withProtein(1).cover], [2, 2], "cooldown 1, duration 2: no stacking, one protein every 2 turns")
 	const once = withProtein(-1)
 	assert.equal(once.cycle, SUMMON_HORIZON, "once per fight: one protein over the horizon")
@@ -81,7 +81,7 @@ test("my weights are read once from the objective by unit evaluations", () => {
 
 test("value: N_eff x V̄, V̄ = max(((cycle - 1) x (heal + pebble) + protein) / cycle, heal + pebble), in points of my weights", () => {
 	const value = summonValue(worth, weights, facts)
-	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble
+	const pebble = weights.attack * worth.pebbleUse * worth.pebble
 	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * facts.damage * worth.boost / (100 + facts.force)
 	assert.equal(value.heal, 0)
 	near(value.pebble, pebble)
@@ -148,8 +148,8 @@ test("decoy (fiche 124): a bulb diverts 5.8 % of the damage I take per turn, nev
 // à chacun de ses tours), sans crédit, comme mes tirs (fiche 113). Avant : le caillou entier.
 test("pebble net of the enemy heal (fiche 124): the regained HP left after my turn are removed first, without credit", () => {
 	const pebbleOf = (regained) => summonValue(worth, weights, { ...facts, ...(regained === undefined ? {} : { regained }) }).pebble
-	near(pebbleOf(undefined), BULB_BEHAVIOR.pebble * worth.pebble, "no regained HP: the whole pebble")
-	near(pebbleOf(10), BULB_BEHAVIOR.pebble * (worth.pebble - 10), "10 regained HP: the rest of the pebble")
+	near(pebbleOf(undefined), worth.pebbleUse * worth.pebble, "no regained HP: the whole pebble")
+	near(pebbleOf(10), worth.pebbleUse * (worth.pebble - 10), "10 regained HP: the rest of the pebble")
 	assert.equal(pebbleOf(30), 0, "more regained HP than the pebble: nothing")
 })
 
@@ -160,7 +160,7 @@ test("pebble (fiche 309): it counts from the first bulb turn with an enemy in re
 	// Un bulbe vivant à protéine prête, au contact : il me couvre (fiche 133), le candidat ne vaut que son caillou.
 	const crowd = { ...facts, bulbs: [living()] }
 	const pebbleOf = (bulbContact) => summonValue(worth, weights, { ...crowd, ...(bulbContact === undefined ? {} : { bulbContact }) })
-	const full = BULB_BEHAVIOR.pebble * worth.pebble
+	const full = worth.pebbleUse * worth.pebble
 	for (const far of [4, 5, Number.POSITIVE_INFINITY]) {
 		const value = pebbleOf(far)
 		assert.deepEqual([value.pebble, value.total], [0, 0], `first enemy in reach on bulb turn ${far}: nothing within the horizon`)
@@ -201,13 +201,13 @@ test("diminishing returns (fiche 133): the next bulb heals what the living bulbs
 	const wounded = { ...facts, missing: 120, taken: 20 }
 	const first = summonValue(worth, weights, wounded)
 	const second = summonValue(worth, weights, { ...wounded, bulbs: [living()] })
-	// Besoin par tour de bulbe : 120 / N_eff + 20 = 58,2 ; le bulbe vivant en prend 0,48 × 29,72 = 14,3 ; il en reste 44, plus qu'un bandage.
+	// Besoin par tour de bulbe : 120 / N_eff + 20 = 58,2 ; le bulbe vivant en prend 0,75 × 29,72 = 22,3 ; il en reste 35,9, plus qu'un bandage (171).
 	assert.ok(first.heal > 0 && first.boost > 0)
 	near(second.heal, first.heal, "the need left is more than a bandage: the same heal")
 	assert.equal(second.boost, 0, "the living bulb casts its protein now and on every cycle: my turns 1, 2, 4 and 5 are covered")
 	assert.equal(second.decoy, 0, "the living bulb is already the decoy")
 	assert.ok(second.total < first.total, "the second candidate is worth less than the first")
-	// Petit besoin (30 manquants, rien d'exposé) : 30 / N_eff = 9,55 ; le bulbe vivant en prend 0,48 × 9,55, le suivant 0,48 × le reste.
+	// Petit besoin (30 manquants, rien d'exposé) : 30 / N_eff = 9,55 ; le bulbe vivant en prend 0,75 × 9,55, le suivant 0,75 × le reste.
 	const need = 30 / turns
 	const small = summonValue(worth, weights, { ...facts, missing: 30, bulbs: [living()] })
 	near(small.heal, weights.selfHeal * BULB_BEHAVIOR.heal * (need - BULB_BEHAVIOR.heal * need))
@@ -223,11 +223,15 @@ test("diminishing returns (fiche 133): the next bulb heals what the living bulbs
 })
 
 // Fiche 133, étape 4 : Kassbi perd environ 100 PV par tour (perte attendue de sa case), un bulbe vivant : le bulbe suivant a un terme de soin.
+// Fiche 171 (soin 0,75 au lieu de 0,48 ; réécrit) : cinq bulbes vivants ne prennent plus chacun un bandage entier, le reste se lit bulbe par
+// bulbe (avant : 100 − 5 × 0,48 × 29,72 = 28,7, chacun un bandage entier).
 test("next bulb (fiche 133): I lose about 100 HP a turn with a bulb already alive: its heal term is positive", () => {
 	const heal = (count) => summonValue(worth, weights, { ...facts, taken: 100, bulbs: Array.from({ length: count }, () => living()) }).heal
 	const full = weights.selfHeal * BULB_BEHAVIOR.heal * worth.heal
-	near(heal(1), full, "100 - 0.48 x 29.72 = 85.7 left: a whole bandage")
-	near(heal(5), weights.selfHeal * BULB_BEHAVIOR.heal * (100 - 5 * BULB_BEHAVIOR.heal * worth.heal), "five bulbs alive: 29.0 left")
+	near(heal(1), full, "100 - 0.75 x 29.72 = 77.7 left: a whole bandage")
+	let left = 100
+	for (let i = 0; i < 5; i++) left -= BULB_BEHAVIOR.heal * Math.min(worth.heal, left)
+	near(heal(5), weights.selfHeal * BULB_BEHAVIOR.heal * Math.min(worth.heal, left), `five bulbs alive: ${left.toFixed(1)} left`)
 	assert.ok(heal(1) > 0 && heal(5) < heal(1))
 })
 
@@ -286,19 +290,49 @@ test("pebble net of the target's shield (fiche 133): one cast like my shots; 0 u
 	// Valeur : le caillou de chacun de ses tours, net du bouclier de sa cible à ce tour (`pebbles`).
 	const valueOf = (pebbles) => summonValue(worth, weights, { ...facts, pebbles })
 	assert.equal(valueOf([0, 0, 0, 0]).pebble, 0, "a shield of 59 on all its turns: no pebble")
-	near(valueOf([at21, at21, at21, at21]).pebble, weights.attack * BULB_BEHAVIOR.pebble * at21)
+	near(valueOf([at21, at21, at21, at21]).pebble, weights.attack * worth.pebbleUse * at21)
 	near(valueOf([0, worth.pebble, worth.pebble, worth.pebble]).pebble,
-		weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * (BULB_SURVIVAL[1] + BULB_SURVIVAL[2] + BULB_SURVIVAL[3]) / turns, "the shield falls after its 1st turn")
-	near(valueOf(undefined).pebble, weights.attack * BULB_BEHAVIOR.pebble * worth.pebble, "no target read: the raw pebble")
+		weights.attack * worth.pebbleUse * worth.pebble * (BULB_SURVIVAL[1] + BULB_SURVIVAL[2] + BULB_SURVIVAL[3]) / turns, "the shield falls after its 1st turn")
+	near(valueOf(undefined).pebble, weights.attack * worth.pebbleUse * worth.pebble, "no target read: the raw pebble")
+})
+
+// Fiche 171 : taux d'usage du caillou par modèle de bulbe, mesuré sur l'archive (J9 à la version 20 ; caillou réalisé contre prédit, taux 1) :
+// chétif 0,04 (il suit son invocateur, 4 PT : soin, protéine ou casque), rocheux 0,21 ; un modèle que l'archive ne mesure pas garde 0,13.
+const rocky = () => chip(76, "rocky_bulb", 10, 5, [feature(14, 4, 4)], {
+	minRange: 1, maxRange: 3, needsLos: true, bulbChips: [
+		chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }), chip(7, "rock", 5, 1, [feature(1, 38, 39)], { needsLos: true, minRange: 2 }),
+		chip(32, "rockfall", 5, 1, [feature(1, 50, 58)], { needsLos: true, minRange: 5, maxRange: 7 }), chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 })
+	], bulbStats: { 0: [400, 600], 1: [4, 8], 2: [2, 3], 3: [0, 200], 4: [0, 100], 6: [0, 0], 12: [0, 0], 13: [0, 0] }
+})
+test("pebble use per bulb model (fiche 171): a puny bulb at contact 0.04, a rocky bulb 0.21, another model 0.13", () => {
+	const valueOf = (bulb) => summonValue(bulb, { attack: 1, selfHeal: 0 }, { ...facts, damage: 0, bulbContact: 0 })
+	const puny0 = valueOf(worth)
+	near(puny0.pebble, 0.04 * worth.pebble, "a puny bulb at contact, no shield: 0.04 x 20.98 = 0.84 per bulb turn (before: 0.13, 2.73)")
+	near(puny0.total, turns * 0.04 * worth.pebble, "over N_eff")
+	const stone = bulbWorthOf(bulbModelOf(rocky(), 49))
+	assert.ok(stone.pebble > worth.pebble, `its best cast, the rockfall: ${stone.pebble}`)
+	near(valueOf(stone).pebble, 0.21 * stone.pebble, "a rocky bulb: 0.21 of its best cast")
+	const other = bulbWorthOf(bulbModelOf({ ...puny(), id: 74, name: "fire_bulb" }, 49))
+	near(valueOf(other).pebble, 0.13 * other.pebble, "a model the archive does not measure: the common rate")
+})
+
+// Fiche 171 : taux d'usage du soin, mesuré sur l'archive (J9 à la version 20, 641 invocations du bulbe chétif, 161 combats ; soin du bulbe sur
+// son invocateur à ses tours 0 à 3 contre le soin prévu au taux 1, forme de V̄ comprise) : 0,747 [0,687 ; 0,821] ; avant : 0,48.
+test("heal use (fiche 171): a bulb heals 0.75 of its bandage on the need, the next bulb 0.75 of what the living bulbs leave", () => {
+	const heal = (extra) => summonValue(worth, { attack: 0, selfHeal: 1 }, { ...facts, ...extra }).heal
+	near(heal({ missing: 1000 }), 0.75 * worth.heal, "a whole bandage needed: 0.75 x 29.72 = 22.29 per bulb turn (before: 0.48, 14.27)")
+	near(heal({ taken: 100, bulbs: [living()] }), 0.75 * worth.heal, "100 - 22.29 = 77.71 left after the living bulb: a whole bandage")
+	near(heal({ taken: 30, bulbs: [living()] }), 0.75 * (30 - 0.75 * worth.heal), "30 - 22.29 = 7.71 left after the living bulb")
 })
 
 // Fiche 133, garde : sans autre bulbe vivant, la valeur d'avant (relevée sur le build 3f53290 ; fiche 142 : bandage × 1,0048 de critique
-// espéré, relevée de nouveau sur les cas où le bulbe soigne).
+// espéré, relevée de nouveau sur les cas où le bulbe soigne ; fiche 171 : caillou du chétif à 0,04 au lieu de 0,13, 3,95 de moins sur les deux
+// premiers cas, relevée de nouveau ; soin 0,75 au lieu de 0,48 : +8,40 et +8,77 sur les cas où le bulbe soigne, relevée de nouveau).
 test("first bulb (fiche 133, guard): no other bulb alive, the value of before", () => {
 	const at = (extra) => summonValue(worth, weights, { ...facts, ...extra })
-	assert.equal(at({}).total.toFixed(6), "24.361018")
-	assert.equal(at({ missing: 120, taken: 20 }).total.toFixed(6), "42.935743")
-	assert.equal(at({ missing: 300, taken: 100, contact: 3, regained: 5, bulbContact: 1, enemyLife: 40 }).total.toFixed(6), "47.858632")
+	assert.equal(at({}).total.toFixed(6), "20.408344")
+	assert.equal(at({ missing: 120, taken: 20 }).total.toFixed(6), "47.382502")
+	assert.equal(at({ missing: 300, taken: 100, contact: 3, regained: 5, bulbContact: 1, enemyLife: 40 }).total.toFixed(6), "54.577543")
 	assert.deepEqual(at({ bulbs: [] }), at({}), "an empty list: the first bulb")
 })
 
@@ -306,10 +340,10 @@ test("first bulb (fiche 133, guard): no other bulb alive, the value of before", 
 // 24,36 que le dernier ennemi ait 600, 30, 5 ou 0 PV. Le soin, lui, ne lit que mes PV manquants.
 test("enemy HP left: the damage terms never exceed what the living enemies can still lose; above it, today's value; the heal is untouched", () => {
 	const today = summonValue(worth, weights, facts)
-	assert.equal(today.total.toFixed(2), "24.36")
+	assert.equal(today.total.toFixed(2), "20.41", "fiche 171: the pebble of the puny bulb at 0.04 (24.36 at 0.13)")
 	const at = (enemyLife, extra = {}) => summonValue(worth, weights, { ...facts, ...extra, enemyLife })
 	near(at(600).total, today.total, "600 HP: more than the damage of the horizon, the value of today")
-	near(at(30).total, today.total, "30 HP: still more than 24.36 HP of damage")
+	near(at(30).total, today.total, "30 HP: still more than 20.41 HP of damage")
 	assert.ok(at(5).total < at(30).total && at(0).total < at(5).total, `${at(30).total} > ${at(5).total} > ${at(0).total}`)
 	assert.ok(at(5).total <= 5 + 1e-9, "intact (no heal): at most the 5 HP left, in points of attack 1")
 	assert.deepEqual([at(0).pebble, at(0).boost, at(0).total], [0, 0, 0], "0 HP: no damage term")

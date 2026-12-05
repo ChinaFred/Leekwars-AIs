@@ -23,7 +23,7 @@ const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 const { steadyHeal, probedHeal } = await import("./helpers/enemy-heal.mjs")
 const { packetAt } = await import("../dist/Classes/Context/HealModel.js")
-const { BULB_BEHAVIOR, BULB_SURVIVAL, FIGHT_ONGOING, effectiveBulbTurns, summonValue, valueWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { BULB_BEHAVIOR, BULB_PEBBLE_USE, BULB_SURVIVAL, FIGHT_ONGOING, effectiveBulbTurns, summonValue, valueWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -1963,6 +1963,8 @@ test("summon in the beam: its score rises with the average value and decides aga
 // (c) Soin : jamais au-delà de mes PV manquants (plus les dégâts que j'encaisse). Intact et sans exposition : 0. Bandage du bulbe : 29,58 × 1,0048
 // de critique espéré à son agilité 16 (fiche 142).
 const BULB_BANDAGE = 29.58 * 1.0048
+// Taux d'usage du caillou du bulbe chétif (fiche 171, `BULB_PEBBLE_USE` : celui de son modèle).
+const PUNY_PEBBLE_USE = BULB_PEBBLE_USE.get("puny_bulb")
 test("summon value: intact, no heal value; wounded, the heal follows what I miss; exposed, the damage to come counts", () => {
 	const turns = effectiveBulbTurns()
 	const heal = (options) => topSummon(summonBeam(15, options).run).summon.value.heal
@@ -2106,7 +2108,7 @@ test("summon value (fiche 133): with a bulb already alive, the second candidate 
 	assert.ok(second.heal > 0 && second.heal < first.heal)
 	assert.equal(top.summon.facts.bulbs.length, 1)
 	assert.equal(second.boost, 0, "its protein is ready (cooldown read 0): it casts it on the same turn, then every 3 turns")
-	near(second.pebble, BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no shield: the raw pebble, 18 x 1.16 x 1.0048")
+	near(second.pebble, PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048, "no shield: the raw pebble, 18 x 1.16 x 1.0048")
 	assert.ok(second.total < first.total)
 	// Dans l'enchaînement : la puce d'invocation ne revient pas avant 4 tours, une seconde puce d'un autre bulbe voit le premier (invoqué
 	// au tour 1, valorisé, non joué, lu prêt) : son soin vaut ce qui reste, sa protéine rien.
@@ -2126,7 +2128,7 @@ test("summon value (fiche 133): I lose about 100 HP a turn with a bulb alive: th
 	const value = topSummon(summonBeam(15, { danger: () => 200, bulbs: [[20, [5, 4]]] }).run).summon.value
 	near(value.heal, 0.5 * BULB_BEHAVIOR.heal * BULB_BANDAGE)
 	assert.equal(value.decoy, 0, "the living bulb is already the decoy")
-	assert.ok(value.total > effectiveBulbTurns() * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, `${value.total}: more than its pebble`)
+	assert.ok(value.total > effectiveBulbTurns() * PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048, `${value.total}: more than its pebble`)
 })
 
 // Fiche 133, étape 4 : le caillou est net du bouclier de sa cible à chacun de ses tours (`pebblesOf`, boucliers du tour, fiche 118 ; un
@@ -2140,7 +2142,7 @@ test("summon value (fiche 133): the pebble is net of its target's shield; under 
 	}
 	const plain = topSummon(summonBeam(15, { life: 200 }).run).summon.value
 	const first = topSummon(summonBeam(15, { life: 200, enemies: shielded }).run).summon.value
-	near(plain.pebble, BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no shield: unchanged")
+	near(plain.pebble, PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048, "no shield: unchanged")
 	assert.deepEqual([first.heal, first.boost, first.decoy], [plain.heal, plain.boost, plain.decoy], "the other terms do not read the shield")
 })
 
@@ -2171,14 +2173,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290) ; fiche 142 :
 // soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé. Fiche 150 : sous un danger de 200, chaque tour
 // mortel paie sa chance d'y mourir × (1 000 + excès) au lieu de 1 000 + excès : total relevé de nouveau (−1 074,4 → −733,9), valeur et
-// enchaînement inchangés.
+// enchaînement inchangés. Fiche 171 : caillou du bulbe chétif à 0,04 au lieu de 0,13, puis soin 0,75 au lieu de 0,48 : valeur et score relevés
+// de nouveau, enchaînement inchangé.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
-	assert.deepEqual(at({ life: 200 }), ["30.962615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.846919"])
-	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-733.947461"])
+	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.645492"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-728.148888"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
@@ -2197,7 +2200,7 @@ test("summon value (fiche 309): with a bulb alive and the enemy out of the bulb'
 	const contact = Math.ceil(gap(closer) / 6)
 	assert.equal(closer.summon.facts.bulbContact, contact, `gap ${gap(closer)} at 3 + 3 MP a turn`)
 	assert.ok(contact > 0 && contact < 4, `${contact}`)
-	near(closer.summon.value.total, BULB_SURVIVAL.slice(contact, 4).reduce((sum, s) => sum + s, 0) * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048)
+	near(closer.summon.value.total, BULB_SURVIVAL.slice(contact, 4).reduce((sum, s) => sum + s, 0) * PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048)
 })
 
 // (b) Protéine d'un bulbe sur moi : elle couvre 2 de mes tours (le moteur la fait tomber au début du tour du bulbe T + 2 : mes tours T + 1
@@ -2433,7 +2436,8 @@ test("summon with a follow-up (finish A, then hit B): the follow-up gives up its
 // l'identifiant x, donc une table des cases connues par identifiant lue par `x * 4096 + y` rendrait (y,0) pour (0,y). Valeurs relevées
 // avant la table par identifiant (fiche 104) : elles ne doivent pas changer. Fiche 307 (progrès en marche vers la zone de tir) : les deux
 // derniers nœuds perdent 3 (tour 2 sans tir sur (0,6), la case simulée de l'ennemi, qui n'est pas une case de tir : progrès +3 → -1, × 1,25
-// × 0,6) ; cases et ordre inchangés.
+// × 0,6) ; cases et ordre inchangés. Fiche 171 (caillou du bulbe chétif à 0,04 au lieu de 0,13) : valeurs relevées de nouveau, rangs 2 et 3,
+// 4 et 5 échangés ; cases inchangées.
 test("summon near the corner (1,1): the summon cells and the steps of my bulb are the cells read by coordinates", () => {
 	const w = world({ me: [1, 1], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[0, 9, 1000]] })
 	w.me.level = 49
@@ -2451,10 +2455,10 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 	// force sur mes deux tirs du tour 2) quand ce tour tire deux fois, + 0,4 x 18 avec un seul tir (invocation) ; rangs 2 à 5 relevés de nouveau.
 	assert.deepEqual(beam, [
 		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 214.988 bulbs 0,3",
-		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 171.552 bulbs 0,6 0,3",
-		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 170.927 bulbs 0,5 0,3",
-		"/50:50:-::0:0:S0@125/50:50:2:0x2:0:0 122.052 bulbs 0,5 0,3",
-		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 120.977 bulbs 0,5 0,3"
+		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 167.369 bulbs 0,5 0,3",
+		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 165.623 bulbs 0,6 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 117.419 bulbs 0,5 0,3",
+		"/50:50:-::0:0:S0@125/50:50:2:0x2:0:0 116.123 bulbs 0,5 0,3"
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
@@ -2981,7 +2985,7 @@ test("summon net of the enemy heal (fiche 124): the pebble of the summoned bulb 
 		assert.equal(node.steps[1].outcome.damage, 0, "out of my range on turn 2")
 		return node.steps[1].summon.value.pebble
 	}
-	near(pebbleAt(0), BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no heal: the pebble of every bulb turn")
+	near(pebbleAt(0), PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048, "no heal: the pebble of every bulb turn")
 	assert.equal(pebbleAt(1000), 0, "200 regained HP left after my turn: the pebble only removes them")
 })
 

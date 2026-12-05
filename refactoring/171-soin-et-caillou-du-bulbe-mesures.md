@@ -10,7 +10,7 @@ depend_de: [169, 124, 133, 309]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 171 · Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe
 

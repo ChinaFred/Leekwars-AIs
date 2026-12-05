@@ -33,12 +33,13 @@ test("profile weights (test reference): Poireautecteur heals at 2, the rest as K
 	assert.equal(profileLine(poireautecteur), KASSBI_PROFILE.replace("selfHeal 0.5, allyHeal 0.5", "selfHeal 2, allyHeal 2"))
 })
 
-test("summon value: bulb behaviour rates heal 0.48, boost 0.33, pebble 0.13", () => {
+// Fiche 171 : soin 0,48 → 0,75 (mesuré, `BookSummonValue.ts`) ; caillou 0,13 pour un modèle sans taux mesuré (`BULB_PEBBLE_USE`).
+test("summon value: bulb behaviour rates heal 0.75, boost 0.33, pebble 0.13", () => {
 	const value = summonValue(
 		{ heal: 30, boost: 100, cover: 2, cycle: 3, pebble: 20 }, { attack: 1, selfHeal: 1 },
 		{ missing: 1000, taken: 0, force: 0, boosted: false, damage: 100, hasBulb: false }
 	)
-	assert.ok(Math.abs(value.heal - 14.4) < 1e-9, `heal ${value.heal}`)
+	assert.ok(Math.abs(value.heal - 22.5) < 1e-9, `heal ${value.heal}`)
 	assert.ok(Math.abs(value.boost - 66) < 1e-9, `boost ${value.boost}`)
 	assert.ok(Math.abs(value.pebble - 2.6) < 1e-9, `pebble ${value.pebble}`)
 })

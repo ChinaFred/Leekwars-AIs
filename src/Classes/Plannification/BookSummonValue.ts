@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 18
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -17,9 +17,10 @@ import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
  *   V̄ = leurre + max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour, moins les soins attendus de mes autres bulbes vivants
  *   (fiche 133 : u_h × min(leur soin, ce qui reste), l'un après l'autre ; somme des soins ≤ manquants + dégâts × N_eff) ;
- *   caillou P̂ = u_p × Σ_{k ≥ c} S(k) × max(0, P_k − PV regagnés que sa cible garde après mon tour, `regained`) / N_eff, P_k = un
- *   lancer net des boucliers de sa cible à son tour k (fiche 133, `pebbles`, `pebbleNet` ; avant : brut, 42 invocations sur 45 de J6
- *   visaient un bouclier absolu ≥ 21), c = premier tour de bulbe où un ennemi est à portée (fiche 309, `bulbContact` ; avant : tous les
+ *   caillou P̂ = u_p × Σ_{k ≥ c} S(k) × max(0, P_k − PV regagnés que sa cible garde après mon tour, `regained`) / N_eff, u_p : taux de son
+ *   modèle (`BulbWorth.pebbleUse`, fiche 171 ; avant : 0,13 pour tous), P_k = un lancer net des boucliers de sa cible à son tour k (fiche
+ *   133, `pebbles`, `pebbleNet` ; avant : brut, 42 invocations sur 45 de J6 visaient un bouclier absolu ≥ 21), c = premier tour de bulbe
+ *   où un ennemi est à portée (fiche 309, `bulbContact` ; avant : tous les
  *   tours, même à 15 cases sans contact : 55129193, 8 bulbes à 8,8 chacun) ; protéine (fiche 124) B̂ = max_{t < R} S(t) ×
  *   Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ;
  *   g_j = son gain relu sur l'étape de ce tour quand l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire),
@@ -65,11 +66,27 @@ export const BULB_SURVIVAL: readonly number[] = [1, 0.88, 0.63, 0.63, 0.63, 0.63
 export const SUMMON_HORIZON = 4
 
 /**
- * Taux de comportement observés (10 bulbes de soutien, 3 combats) : part des tours de bulbe où l'effet a vraiment servi. Soin : 0,48 de
- * « blessé et bulbe à ≤ 6 cases → soin ». Protéine : 0,33 des tours boostés (l'ennemi absorbe : dégâts nets dans 3 tours boostés sur 9).
- * Caillou : 0,13 (2,6 PV par tour de bulbe de soutien pour 20,98 par lancer).
+ * Taux de comportement : part des tours de bulbe où l'effet a vraiment servi. Soin u_h : 0,75, MESURÉ (fiche 171) sur l'archive, J9 à la
+ * version 20, comme `BULB_PEBBLE_USE` (641 invocations du bulbe chétif, 161 combats) : soin du bulbe sur moi à ses tours 0 à 3 contre Ĥ prévu
+ * au taux 1 (besoin M̂ avec la perte attendue de ma case finale lue au journal, soins attendus de mes autres bulbes vivants, forme de V̄) :
+ * 0,747 [0,687 ; 0,821], erreur 0,88 fois celle de 0,48, 11 versions sur 14 ; seul 0,76, en équipe 0,70, premier bulbe 0,73, suivant 0,76.
+ * Avant : 0,48 de « blessé et bulbe à ≤ 6 cases → soin » (10 bulbes de soutien, 3 combats). Protéine : 0,33 des tours boostés (l'ennemi
+ * absorbe : dégâts nets dans 3 tours boostés sur 9). Caillou : 0,13 (2,6 PV par tour de bulbe de soutien pour 20,98 par lancer), taux d'un
+ * modèle de bulbe que `BULB_PEBBLE_USE` ne mesure pas.
  */
-export const BULB_BEHAVIOR = { heal: 0.48, boost: 0.33, pebble: 0.13 } as const
+export const BULB_BEHAVIOR = { heal: 0.75, boost: 0.33, pebble: 0.13 } as const
+
+/**
+ * Taux d'usage du caillou par modèle de bulbe (`BulbModel.name` : nom officiel du modèle, celui de la puce d'invocation et de l'entité),
+ * MESURÉ (fiche 171) sur l'archive, J9 à la version 20, hors combats internes (script hors dépôt, `fight.json` et journal) : par invocation,
+ * dégâts du bulbe sur les poireaux ennemis à ses tours 0 à 3 contre le caillou que `summonValue` prévoit au taux 1 (contact `bulbContactOf`,
+ * lancer net des boucliers que `shieldAt` projette, forme de V̄ ; contrôle : le caillou journalisé vaut ce calcul × le poids d'attaque) ;
+ * taux des moindres carrés, intervalle à 95 % par tirage des combats, validation croisée par version (erreur quadratique par invocation) contre
+ * 0,13. Chétif (Kassbi, 683 invocations, 161 combats) : 0,038 [0,014 ; 0,065], erreur 0,90 fois celle de 0,13, 13 versions sur 14 ; il suit
+ * son invocateur (au contact prévu, 62 % de ses tours sans poireau ennemi à 8 cases, 14 % ses 4 PT pris par la protéine ou le casque).
+ * Rocheux (GrosPoivreau, 313, 155) : 0,207 [0,170 ; 0,253], 0,97 fois, 7 sur 11 (seul 0,30, en équipe 0,14). Un modèle absent : 0,13.
+ */
+export const BULB_PEBBLE_USE: ReadonlyMap<string, number> = new Map([["puny_bulb", 0.04], ["rocky_bulb", 0.21]])
 
 /**
  * Part des dégâts ennemis qui pouvaient tomber sur moi et qu'un bulbe prend à ma place (leurre), MESURÉE le 30 novembre 2026 sur 62 combats
@@ -113,6 +130,8 @@ export interface BulbWorth {
 	readonly boostAid: BulbAid | null
 	/** Dégâts moyens d'un lancer de sa meilleure puce à dégâts (force du bulbe, critiques espérés), avant boucliers ennemis (`pebbleNet`). */
 	readonly pebble: number
+	/** Taux d'usage de son caillou, u_p : celui de son modèle (`BULB_PEBBLE_USE`, fiche 171) ; absent : `BULB_BEHAVIOR.pebble`. */
+	readonly pebbleUse?: number
 }
 
 /**
@@ -165,7 +184,7 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 		cycle = cycleOf(aid.chip.cooldown, cover)
 		boostAid = aid
 	}
-	return { heal, boost, cover, cycle, boostAid, pebble: pebbleNet(model, NO_SHIELD) }
+	return { heal, boost, cover, cycle, boostAid, pebble: pebbleNet(model, NO_SHIELD), pebbleUse: BULB_PEBBLE_USE.get(model.name) ?? BULB_BEHAVIOR.pebble }
 }
 
 /**
@@ -357,7 +376,7 @@ export function summonValue(
 	for (let k = Math.max(0, facts.bulbContact ?? 0); k < Math.floor(horizon); k++) {
 		reached += BULB_SURVIVAL[Math.min(k, BULB_SURVIVAL.length - 1)]! * Math.max(0, (facts.pebbles?.[k] ?? worth.pebble) - regained)
 	}
-	const stone = turns > 0 ? BULB_BEHAVIOR.pebble * reached / turns : 0
+	const stone = turns > 0 ? (worth.pebbleUse ?? BULB_BEHAVIOR.pebble) * reached / turns : 0
 	const boostWeight = weights.boost ?? weights.attack
 	const withBoost = boostWeight * lift >= heal + weights.attack * stone
 	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
