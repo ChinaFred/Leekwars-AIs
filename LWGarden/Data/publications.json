@@ -1943,5 +1943,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "7f0608b",
+  "number": 14,
+  "account": "Kassbi",
+  "published_at": 1796435088,
+  "published_at_iso": "2026-12-05T01:44:48Z",
+  "commit": "7f0608b926e0c899b281ef4e6b2aa072f5a2beb3",
+  "committed_at": 1796434919,
+  "subject": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA",
+  "message": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA\n\nDécision de l'éleveur (5 décembre) : « garde à 8 M ops pour toutes les IA ». Combat de test 55392951 (copie sans garde, autre session) :\n5 tours de Kassbi jusqu'à 5,1 M, aucun coupé par le jeu.\nVersion: La recherche peut aller jusqu'à 8 millions d'opérations par tour au lieu de 4 : le livre voit plus loin, surtout en équipe et quand le Saut est prêt.\nStratégie: OPS_BUDGET.TIME_GUARD 4 M -> 8 M ; livre arrêté à 7,33 M (garde - garde/12), carte à 4,8 M (0,6 x garde) ; Kassbi (7 M) borné par son maximum (6,42 M) ; 2,3 M au 1er tour d'un contexte inchangé. Risque : au pire rythme de J9 (0,85 µs/op), 8 M font 6,8 s, au-delà des 5 s du jeu (tour coupé, IA neutralisée au 3e) ; lignes COUPURE [jeu] à surveiller, surtout GrosPoivreau et AIcoleek (20 M).\nTests: tests/time-guard.test.mjs (garde 8 M, limites du livre à 7 M et 20 M, carte 4,8 M ; échoue sans le changement) ; tests/logging.test.mjs (ligne [Guard]) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "7f0608b",
+  "number": 14,
+  "account": "Kassbinette",
+  "published_at": 1796435114,
+  "published_at_iso": "2026-12-05T01:45:14Z",
+  "commit": "7f0608b926e0c899b281ef4e6b2aa072f5a2beb3",
+  "committed_at": 1796434919,
+  "subject": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA",
+  "message": "perf(garde): garde de temps à 8 M d'opérations pour toutes les IA\n\nDécision de l'éleveur (5 décembre) : « garde à 8 M ops pour toutes les IA ». Combat de test 55392951 (copie sans garde, autre session) :\n5 tours de Kassbi jusqu'à 5,1 M, aucun coupé par le jeu.\nVersion: La recherche peut aller jusqu'à 8 millions d'opérations par tour au lieu de 4 : le livre voit plus loin, surtout en équipe et quand le Saut est prêt.\nStratégie: OPS_BUDGET.TIME_GUARD 4 M -> 8 M ; livre arrêté à 7,33 M (garde - garde/12), carte à 4,8 M (0,6 x garde) ; Kassbi (7 M) borné par son maximum (6,42 M) ; 2,3 M au 1er tour d'un contexte inchangé. Risque : au pire rythme de J9 (0,85 µs/op), 8 M font 6,8 s, au-delà des 5 s du jeu (tour coupé, IA neutralisée au 3e) ; lignes COUPURE [jeu] à surveiller, surtout GrosPoivreau et AIcoleek (20 M).\nTests: tests/time-guard.test.mjs (garde 8 M, limites du livre à 7 M et 20 M, carte 4,8 M ; échoue sans le changement) ; tests/logging.test.mjs (ligne [Guard]) ; npm run typecheck, npm test, docs:check passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
