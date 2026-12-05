@@ -1863,5 +1863,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "d774c1c",
+  "number": 12,
+  "account": "Kassbi",
+  "published_at": 1796432392,
+  "published_at_iso": "2026-12-05T00:59:52Z",
+  "commit": "d774c1c0df485f105e459def85aab1817a40c32d",
+  "committed_at": 1796431408,
+  "subject": "fix(livre): phases d'une aide d'allié au poids de leur tour",
+  "message": "fix(livre): phases d'une aide d'allié au poids de leur tour\n\nPourquoi : depuis la 320, une protection d'allié lit chaque phase au danger de son tour, mais compte chaque phase à 1 dans l'étape du lancer. Le même tour couvert pesait 1 avec une protection posée maintenant et 0,6 posée au tour suivant : posée en avance (1re phase sans danger), elle valait plus qu'au tour de la menace. Rejeu des bulbes (v9, v3, v2) : 16 protections à 1re phase 0 ; 55283243:1, GrosPoivreau laissait son invocation pour casque et armure. Le boost d'un allié a le même biais, mesuré avant le changement : 13 boosts de bulbe sur 61 et 43 boosts de poireau sur 156 ont un 1er tour couvert sans gain.\nVersion: Une protection ou un boost d'allié compte chaque tour qu'il couvre au poids de ce tour, comme une invocation : l'aide part au tour de la menace plutôt qu'en avance.\nStratégie: au faisceau, la phase t d'une protection (guardCredit) et le tour t d'un boost (allyBoostGain) lancés au tour k pèsent TURN_WEIGHTS[min(k+t-1, 2)] / TURN_WEIGHTS[k] (laterWeight, la règle de l'invocation) ; la vie max, au poids de la phase qui l'entame. Objectif d'un suiveur et bulbe simulé inchangés (chaque tour à 1). Aucun seuil. Banc des poireaux 1fd73a7 -> 321 : 30 tours 1 changés en actions sur 7889 (fidèles 7) ; 55283243:1 invoque de nouveau, 55318223:1 n'invoque plus. Bulbes (v9, v3, v2, 2354 tours validés) : protections à 1re phase 0 16 -> 5, protections d'allié 259 -> 205, boosts d'allié 60 -> 48, tours vides avec une protection à T+1 232 -> 268, séries de 2 tours ou plus 21 -> 24 (fidèles 2 -> 1). Coût modélisé (v9) : poireaux -0,01 %, bulbes +0,08 %, maximum inchangé.\nTests: tests/guard-phases.test.mjs (3 tests 321 qui échouent sans le changement ; test principal 320 réécrit à 4 coups, sinon quasi-égalité tranchée par la survie du bulbe) ; tests/team-support.test.mjs (boost 321, échoue sans) ; valeurs relues au poids du tour : ally-guard, ally-aid-recharge, bulb-boost-targets, combats 55133601 et 55133582, team-support (Kassbi à 2 tirs de 150 au lieu de 100 pour que le boost d'allié l'emporte encore) ; npm run typecheck ; npm test (1513 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "d774c1c",
+  "number": 12,
+  "account": "Kassbinette",
+  "published_at": 1796432420,
+  "published_at_iso": "2026-12-05T01:00:20Z",
+  "commit": "d774c1c0df485f105e459def85aab1817a40c32d",
+  "committed_at": 1796431408,
+  "subject": "fix(livre): phases d'une aide d'allié au poids de leur tour",
+  "message": "fix(livre): phases d'une aide d'allié au poids de leur tour\n\nPourquoi : depuis la 320, une protection d'allié lit chaque phase au danger de son tour, mais compte chaque phase à 1 dans l'étape du lancer. Le même tour couvert pesait 1 avec une protection posée maintenant et 0,6 posée au tour suivant : posée en avance (1re phase sans danger), elle valait plus qu'au tour de la menace. Rejeu des bulbes (v9, v3, v2) : 16 protections à 1re phase 0 ; 55283243:1, GrosPoivreau laissait son invocation pour casque et armure. Le boost d'un allié a le même biais, mesuré avant le changement : 13 boosts de bulbe sur 61 et 43 boosts de poireau sur 156 ont un 1er tour couvert sans gain.\nVersion: Une protection ou un boost d'allié compte chaque tour qu'il couvre au poids de ce tour, comme une invocation : l'aide part au tour de la menace plutôt qu'en avance.\nStratégie: au faisceau, la phase t d'une protection (guardCredit) et le tour t d'un boost (allyBoostGain) lancés au tour k pèsent TURN_WEIGHTS[min(k+t-1, 2)] / TURN_WEIGHTS[k] (laterWeight, la règle de l'invocation) ; la vie max, au poids de la phase qui l'entame. Objectif d'un suiveur et bulbe simulé inchangés (chaque tour à 1). Aucun seuil. Banc des poireaux 1fd73a7 -> 321 : 30 tours 1 changés en actions sur 7889 (fidèles 7) ; 55283243:1 invoque de nouveau, 55318223:1 n'invoque plus. Bulbes (v9, v3, v2, 2354 tours validés) : protections à 1re phase 0 16 -> 5, protections d'allié 259 -> 205, boosts d'allié 60 -> 48, tours vides avec une protection à T+1 232 -> 268, séries de 2 tours ou plus 21 -> 24 (fidèles 2 -> 1). Coût modélisé (v9) : poireaux -0,01 %, bulbes +0,08 %, maximum inchangé.\nTests: tests/guard-phases.test.mjs (3 tests 321 qui échouent sans le changement ; test principal 320 réécrit à 4 coups, sinon quasi-égalité tranchée par la survie du bulbe) ; tests/team-support.test.mjs (boost 321, échoue sans) ; valeurs relues au poids du tour : ally-guard, ally-aid-recharge, bulb-boost-targets, combats 55133601 et 55133582, team-support (Kassbi à 2 tirs de 150 au lieu de 100 pour que le boost d'allié l'emporte encore) ; npm run typecheck ; npm test (1513 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
