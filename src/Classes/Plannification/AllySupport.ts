@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { BoostItem, Buff } from "./BookCatalog.js"
 import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
+import { laterWeight } from "./BeamTypes.js"
 
 /**
  * Valeur d'un BOOST lancé sur un poireau allié ou sur mon bulbe (option du tour 1 du livre, `BeamVariants.ts`, fiche 141 ; choix d'un bulbe simulé,
@@ -31,7 +32,10 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
  * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts ;
  * - lancé à mon tour simulé `later` (fiche 318) : ses effets du tour réel ont perdu `later` tours, les tours couverts sont ses tours `later` + 1 et
- *   suivants (tours prévus et contact décalés d'autant), et mes boosts de l'enchaînement encore actifs sur lui comptent comme les siens (`given`).
+ *   suivants (tours prévus et contact décalés d'autant), et mes boosts de l'enchaînement encore actifs sur lui comptent comme les siens (`given`) ;
+ * - au faisceau (`weighted`, fiche 321) : le tour couvert t compte au poids de son tour relatif à celui du lancer (`laterWeight(later, t − 1)`, la
+ *   règle de l'invocation et de la protection) : un même tour couvert pèse pareil, le boost lancé maintenant ou plus tard ; objectif d'un suiveur
+ *   et bulbe simulé : sans poids.
  * Boosts valorisés : force, PT, agilité. PM, résistance, sagesse : non valorisés (0).
  * Part servie (fiche 153, `served`, `AidShare.ts`) : la part PT du gain (PT en plus, PT épargnés d'un boost de PT) × la part PT apprise de l'allié,
  * la part dégâts (force et agilité, PT épargnés de leurs boosts) × sa part dégâts ; décomposition exacte : (a × b − 1) = (a − 1) + a × (b − 1).
@@ -146,10 +150,11 @@ export interface BoostCaster { readonly bulb: boolean }
 /**
  * Valeur d'une puce de boost (ses entrées du catalogue) lancée par `caster` sur `ally`, avec les dégâts prévus de `ally` ce tour s'ils
  * sont connus ; 0 si rien de valorisé ou caractéristique déjà boostée. `later` : mon tour simulé du lancer (fiche 318) ; `given` : les
- * caractéristiques que mes boosts de l'enchaînement lui donnent encore.
+ * caractéristiques que mes boosts de l'enchaînement lui donnent encore ; `weighted` : chaque tour couvert au poids de son tour (fiche 321).
  */
 export function allyBoostValue(
-	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, served: AidServed = FULL_SERVICE, later = 0, given?: ReadonlyArray<Buff["stat"]>
+	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, served: AidServed = FULL_SERVICE, later = 0, given?: ReadonlyArray<Buff["stat"]>,
+	weighted = false
 ): number {
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
 	const active = (stat: BoostItem["stat"], test: (type: number) => boolean): boolean =>
@@ -158,7 +163,7 @@ export function allyBoostValue(
 	// Mon bulbe joue juste après moi (moteur `Order.addSummon`) : sans plan de cette manche, celui de la précédente prévoit ses tours qui viennent
 	// (son 1er tour simulé est celui de cette manche, le 1er que mon boost couvre ; fiche 141).
 	const entry = plannedEntry(ally.id) ?? (isAllySummon(ally) && ally.summoner?.id === Fight.me?.id ? plannedEntry(ally.id, 1) : undefined)
-	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true, served, later)
+	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true, served, later, weighted)
 }
 
 /**
@@ -184,11 +189,11 @@ function contactTurn(ally: Entity): number {
  * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts) ;
  * `announced` : ils viennent de son annonce (fiche 130) : au-delà de ses tours, rien, le modèle de contact ne sert que sans annonce ;
  * `served` : part servie de ses aides (fiche 153), crédit entier par défaut ; `later` : mon tour simulé du lancer (fiche 318), les tours couverts
- * commencent à son tour `later` + 1.
+ * commencent à son tour `later` + 1 ; `weighted` (faisceau, fiche 321) : le tour couvert t à `laterWeight(later, t − 1)`, sinon à 1.
  */
 export function allyBoostGain(
 	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false,
-	served: AidServed = FULL_SERVICE, later = 0
+	served: AidServed = FULL_SERVICE, later = 0, weighted = false
 ): number {
 	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
@@ -214,7 +219,8 @@ export function allyBoostGain(
 	let contact = -1
 	let value = 0
 	for (let t = 1; t <= covered; t++) {
-		const survival = caster.bulb ? BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! : 1
+		// Survie du lanceur bulbe, et au faisceau le poids de ce tour relatif au lancer (fiche 321).
+		const weight = (caster.bulb ? BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! : 1) * (weighted ? laterWeight(later, t - 1) : 1)
 		const turn = turns?.[t - 1 + later]
 		if (turn !== undefined) {
 			// Caractéristique que l'allié se booste lui-même à ce tour : aucun gain pour elle (pas d'empilement supposé).
@@ -234,12 +240,12 @@ export function allyBoostGain(
 			}
 			const turnTp = turn.tp ?? baseTp
 			const damage = Math.max(0, turn.damage)
-			value += survival * (damage * Math.max(0, ratio) + (freed > 0 && turnTp > 0 ? damage / turnTp * freed : 0))
+			value += weight * (damage * Math.max(0, ratio) + (freed > 0 && turnTp > 0 ? damage / turnTp * freed : 0))
 			continue
 		}
 		if (announced) break
 		if (contact < 0) contact = contactTurn(ally)
-		if (t + later >= contact) value += survival * BULB_BEHAVIOR.boost * shotGain
+		if (t + later >= contact) value += weight * BULB_BEHAVIOR.boost * shotGain
 	}
 	return value
 }

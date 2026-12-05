@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-04 — Protection d'allié (320) : chaque phase couverte au danger de son tour ; v9 rejoué : tours vides avant une protection à T+1 58 → 46 ; ops poireaux +0,4 %, bulbes +1,9 %.
+- 2026-12-05 — Aides d'allié (320, 321) : chaque phase d'une protection au danger de son tour, chaque tour d'une protection ou d'un boost au poids de ce tour ; bulbes : protections en avance 16 → 5.
 - 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).
 - 2026-12-04 — Fuite sans tir (162) : pénalisée seulement si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas ; 55375825 T3 et 55375828 T4 : abri (danger 0).
 - 2026-12-04 — Aides aux tours simulés (318) : soin, boost, protection d'allié notés aussi aux tours 2 et 3 ; casques sur soi des bulbes (v2) 12 % → 7,8 % ; ops des bulbes +12,6 %.

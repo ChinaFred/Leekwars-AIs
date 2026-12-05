@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type GuardDanger, type GuardFacts, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import type { CareBase, CareStats } from "../Context/ItemCare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -14,7 +14,9 @@ import { shackledAfter, weakeningOf } from "./BeamShackle.js"
  * ma case finale du tour `k` (`enemiesAfter`, l'hypothèse de `nextState` ; mes tours suivants supposés sur cette case) ; au-delà, le danger de la
  * dernière lecture. Avant : toutes au danger de la 1re ; un casque posé maintenant, dont la 2e phase tombe au tour suivant où l'ennemi s'approche, y
  * valait moins que reporté (combat 55375835, bulbe #7, tours 1, 3 et 4). La valeur dépend donc de ma case finale : `BeamExpand` n'essaie une
- * protection qu'aux cases où elle vaut quelque chose, `stepOf` la lit à la case finale de l'étape.
+ * protection qu'aux cases où elle vaut quelque chose, `stepOf` la lit à la case finale de l'étape. Chaque phase compte au poids de son tour relatif
+ * à celui du lancer (fiche 321, `laterWeight`, l'étape du tour `k` étant pesée par `TURN_WEIGHTS[k]`) : la même phase pèse pareil, couverte par
+ * une protection posée maintenant ou au tour suivant.
  */
 
 /** Dangers des phases d'une protection lus pour un allié : la 1re (`first`), les suivantes (`later`). */
@@ -109,8 +111,8 @@ function phaseDangersOf(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnem
 /**
  * Protection `care` de la puce `chip` (règles de relance `relaunch`) sur l'allié `ally`, lancée par moi au tour `k` du faisceau depuis l'état
  * d'ennemis `enemies`, ma case finale `to`, aux statistiques `stats` du tour (résistance et sagesse boostées, critique) : `guardCredit` sur les
- * dangers de ses phases (en tête du fichier), avant le facteur de l'allié ; avec ces dangers s'ils diffèrent (la règle d'avant donnerait une autre
- * valeur). Rien sans faits lus sur l'allié.
+ * dangers de ses phases (en tête du fichier), chacune au poids de son tour relatif au tour `k`, avant le facteur de l'allié ; avec ces dangers
+ * s'ils diffèrent. Rien sans faits lus sur l'allié.
  */
 export function guardReadOf(
 	env: BeamEnv, enemies: readonly SimEnemy[], chip: Chip, care: CareBase, relaunch: { readonly stacks: boolean; readonly locked: boolean },
@@ -126,7 +128,7 @@ export function guardReadOf(
 	let read = values.get(key)
 	if (read === undefined) {
 		const { first, later } = phaseDangersOf(env, memo, enemies, care, ally, k, to)
-		const value = guardCredit({ chip, care, ...relaunch }, facts, first, stats, env.objective, isAllySummon(env.me), later)
+		const value = guardCredit({ chip, care, ...relaunch }, facts, first, stats, env.objective, isAllySummon(env.me), later, k)
 		read = later.some((next) => next.danger !== first.danger) ? { value, phases: [first.danger, ...later.map((next) => next.danger)] } : { value }
 		values.set(key, read)
 	}
