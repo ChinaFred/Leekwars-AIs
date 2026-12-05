@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -355,11 +355,25 @@ function splashSignature(
 		const info = infos[entry.item]!
 		const first = reachableLevel(entry, info, distance)
 		if (first === null) continue
+		// Fournisseur géométrique, item autre qu'un laser : `canHitAt` déroulé (portée, motif, ligne de vue), caractéristiques lues une fois.
+		const plain = geometric !== null && !isLaser(info)
+		const { minRange, maxRange, launchType, needsLos } = info
+		const shaped = launchType !== LAUNCH_TYPE.CIRCLE
 		search:
 		for (const level of entry.levels) {
 			if (level.distance < first.distance) continue
 			for (const { cell, x, y } of aimedCells(aims, info.area!, level, tx, ty)) {
-				if (geometric !== null ? geometric.canHitAt(from, fx, fy, cell, x, y, item, prepared.shooter) : provider.canHit(from, cell, item, prepared.shooter)) {
+				let hit: boolean
+				if (plain) {
+					const dx = x - fx
+					const dy = y - fy
+					const away = Math.abs(dx) + Math.abs(dy)
+					hit = away >= minRange && away <= maxRange && (!shaped || isCellInLaunchPattern(launchType, dx, dy)) &&
+						(!needsLos || geometric!.visibleAt(from, fx, fy, cell, x, y, prepared.shooter))
+				} else {
+					hit = geometric !== null ? geometric.canHitAt(from, fx, fy, cell, x, y, item, prepared.shooter) : provider.canHit(from, cell, item, prepared.shooter)
+				}
+				if (hit) {
 					extra += weights[level.index]!
 					hits[level.index] = true
 					break search
