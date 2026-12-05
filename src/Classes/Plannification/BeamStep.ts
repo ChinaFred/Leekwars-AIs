@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -342,12 +342,12 @@ export function stepBaseOf(env: BeamEnv, p: Plan, view?: CellView): StepBase {
 }
 
 /**
- * Étape du plan `p` : sa lecture sans soins ni boucliers (`stepBaseOf`), puis ses soins et boucliers sur moi (`Plan.supports`, aux statistiques du
- * tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes boucliers, la létalité et le score.
+ * Étape du plan `p` : sa lecture sans soins ni boucliers (`stepBaseOf`, ou `base` déjà lue pour un plan du même combo, fiche 165), puis ses soins
+ * et boucliers sur moi (`Plan.supports`, aux statistiques du tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes boucliers, la
+ * létalité et le score.
  */
-export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
+export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string, base: StepBase = stepBaseOf(env, p, view)): TurnStep {
 	const { state, variant } = p
-	const base = stepBaseOf(env, p, view)
 	const facts = base.facts
 	const danger = base.danger
 	const won = base.won
