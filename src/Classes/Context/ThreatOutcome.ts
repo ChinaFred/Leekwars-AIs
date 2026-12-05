@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -247,6 +247,56 @@ export function cellAt(cells: Map<number, Cell | null>, x: number, y: number): C
 	return cell
 }
 
+/** Case visée T d'un niveau d'éclaboussure (sur la carte, non obstacle) et ses coordonnées. */
+interface AimedCell { readonly cell: Cell; readonly x: number; readonly y: number }
+
+/**
+ * Cases visées d'une carte (fiche 219), rangées avec sa mémoire des cases (`cells`) : par (zone d'effet, niveau, case X de la carte), les
+ * cases T = X + décalage du niveau sur la carte et non obstacle, dans l'ordre des décalages ; praticabilité lue une fois par case (`free`).
+ * Elles ne dépendent ni de la case de tir ni du tireur : une liste sert à toutes les paires (S, X) de tous les ennemis.
+ */
+interface AimMemo {
+	readonly cells: Map<number, Cell | null>
+	readonly free: Map<number, Cell | null>
+	readonly aimed: Map<number, readonly AimedCell[]>
+}
+const aimMemos = new WeakMap<Map<number, Cell | null>, AimMemo>()
+
+function aimMemoOf(cells: Map<number, Cell | null>): AimMemo {
+	let memo = aimMemos.get(cells)
+	if (memo === undefined) aimMemos.set(cells, memo = { cells, free: new Map(), aimed: new Map() })
+	return memo
+}
+
+/** Case (x, y) si elle est sur la carte et praticable (`cell.obstacle`, accesseur facturé, lu une fois par carte) ; null sinon. */
+function freeCellAt(memo: AimMemo, x: number, y: number): Cell | null {
+	const key = x * 4096 + y
+	let cell = memo.free.get(key)
+	if (cell === undefined) {
+		cell = cellAt(memo.cells, x, y)
+		if (cell !== null && cell.obstacle) cell = null
+		memo.free.set(key, cell)
+	}
+	return cell
+}
+
+/** Cases visées du niveau `level` d'un item de zone `area` autour de la case (tx, ty) : voir `AimMemo`. */
+function aimedCells(memo: AimMemo, area: number, level: SplashLevel, tx: number, ty: number): readonly AimedCell[] {
+	const key = (area * 16 + level.distance) * 16777216 + tx * 4096 + ty
+	let found = memo.aimed.get(key)
+	if (found === undefined) {
+		const list: AimedCell[] = []
+		for (const [dx, dy] of level.offsets) {
+			const x = tx + dx
+			const y = ty + dy
+			const cell = freeCellAt(memo, x, y)
+			if (cell !== null) list.push({ cell, x, y })
+		}
+		memo.aimed.set(key, found = list)
+	}
+	return found
+}
+
 /**
  * Éclaboussure de la paire (S, X) : poids des niveaux qui touchent X, à ajouter à la signature directe `direct`. Pour chaque item
  * de zone qui ne touche pas X en direct, le premier niveau (distance croissante de T à X, facteur décroissant) où une case visée
@@ -255,11 +305,13 @@ export function cellAt(cells: Map<number, Cell | null>, x: number, y: number): C
  * meilleur niveau possible (`reachableLevel`) ; −1 si ce majorant ne bat pas le meilleur plan connu (`floor`, et `tieWins` : à
  * dégâts égaux la paire gagne-t-elle ?), 0 sans aucune case visée examinée si le tir direct atteint déjà ce majorant (à dégâts
  * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit. (fx, fy), (tx, ty) : coordonnées de S et X ;
- * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T calculées), null sinon (`provider.canHit`).
+ * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T connues), null sinon (`provider.canHit`). Cases T de
+ * chaque niveau : celles de la carte (`aimedCells`, fiche 219), lues une fois pour toutes les paires ; mêmes T dans le même ordre, donc
+ * mêmes appels à `canHit` et à `Field.lineOfSight`.
  */
 function splashSignature(
 	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, fx: number, fy: number, tx: number, ty: number,
-	provider: ShotCellsProvider, geometric: GeometricShotCells | null, cells: Map<number, Cell | null>, memoizable: boolean, floor: number,
+	provider: ShotCellsProvider, geometric: GeometricShotCells | null, aims: AimMemo, memoizable: boolean, floor: number,
 	tieWins: boolean
 ): number {
 	const { items, infos, splash, weights, hits } = prepared
@@ -280,17 +332,14 @@ function splashSignature(
 		for (const level of entry.levels) hits[level.index] = false
 		if (touches(entry.item)) continue
 		const item = items[entry.item]!
-		const first = reachableLevel(entry, infos[entry.item]!, distance)
+		const info = infos[entry.item]!
+		const first = reachableLevel(entry, info, distance)
 		if (first === null) continue
 		search:
 		for (const level of entry.levels) {
 			if (level.distance < first.distance) continue
-			for (const [dx, dy] of level.offsets) {
-				const cx = tx + dx
-				const cy = ty + dy
-				const center = cellAt(cells, cx, cy)
-				if (center !== null && !center.obstacle && (geometric !== null
-					? geometric.canHitAt(from, fx, fy, center, cx, cy, item, prepared.shooter) : provider.canHit(from, center, item, prepared.shooter))) {
+			for (const { cell, x, y } of aimedCells(aims, info.area!, level, tx, ty)) {
+				if (geometric !== null ? geometric.canHitAt(from, fx, fy, cell, x, y, item, prepared.shooter) : provider.canHit(from, cell, item, prepared.shooter)) {
 					extra += weights[level.index]!
 					hits[level.index] = true
 					break search
@@ -353,6 +402,7 @@ export function bestThreat(
 	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
 	const fast = provider instanceof GeometricShotCells ? provider : null
 	const geometric = memoizable ? fast : null
+	const aims = splash.length > 0 ? aimMemoOf(cells) : null
 
 	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
 	distances.length = 0
@@ -441,7 +491,7 @@ export function bestThreat(
 				}
 			}
 			if (splash.length > 0) {
-				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, cells, memoizable, best.damage, k < bestIndex)
+				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, aims!, memoizable, best.damage, k < bestIndex)
 				if (extra < 0) {
 					continue
 				}
