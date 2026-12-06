@@ -2583,5 +2583,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "8d17b57",
+  "number": 30,
+  "account": "Kassbi",
+  "published_at": 1796553467,
+  "published_at_iso": "2026-12-06T10:37:47Z",
+  "commit": "8d17b57dac1cd21b5e10721e196ad9b73952b051",
+  "committed_at": 1796506930,
+  "subject": "fix(livre): la mort de mon bulbe se compte à mes poids, comme son aide",
+  "message": "fix(livre): la mort de mon bulbe se compte à mes poids, comme son aide\n\nPourquoi : l'aide que mon bulbe m'apporte est chiffrée à mes poids partout dans le livre (`BeamSummon.bulbValue`, `summonValue` à l'invocation, son prix dans mes coups de zone depuis la 172), mais le coût de sa mort lu par une protection (`guardFactsOf` → `bulbLifeOf`) prenait les poids d'un allié (`lifeWeights`). Chez Kassbi (boost d'allié indifférent), sa protéine y valait 0 : prix × PV ne valait plus le coût de sa mort.\nVersion: Quand un poireau protège son propre bulbe, il compte ce que ce bulbe lui rapporte vraiment, soin et protéine compris, comme il le fait en l'invoquant.\nStratégie: une règle unique (`ownerReadingOf`, `BookEntities.ts`) pour sa mort et son prix en zone : bulbe invoqué par celui qui chiffre, ses poids (`valueWeights`, leurre toujours hors de `bulbLifeValue`) ; sinon `lifeWeights` (bulbe d'un allié ; bulbe qui chiffre sa propre vie, à son vrai tour comme à son tour simulé : inchangé). Chétif de Kassbi, 120 PV manquants, force 300 (déduit, test) : mort 0,427 → 1,891 par PV, prix en zone 1,891 inchangé. Banc depuis 698cafe : v20 0/129 tour changé, v15 0/169, v11 0/151 ; écart du meilleur enchaînement 0 ; unités de travail inchangées ; 0 PT déplacé entre tirs et protections. Rejeu instrumenté : 175 lectures de la mort de mon bulbe, toutes de GrosPoivreau (bulbe rocheux, sans protéine ni soin : même valeur) ; Kassbi n'a aucune puce de protection, Poireautecteur aucune invocation. Combats d'équipe exclus du banc (101 tours en v20).\nTests: living-bulb-value (d) nouveau, profil de Kassbi : mort = prix × PV, protéine comprise ; échoue sur 698cafe (38,42 contre 170,18) ; (b) et (c) réécrits avec la même intention (mort de mon bulbe à mes poids ; échouaient : 54,46 contre 83,84) ; friends-price-cost : référence `bulbLifeOf` avec l'id de celui qui chiffre ; npm run typecheck ; npm test (0 échec) ; tests touchés sous Node 24.22.3 (54 réussis).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8d17b57",
+  "number": 30,
+  "account": "Kassbinette",
+  "published_at": 1796553496,
+  "published_at_iso": "2026-12-06T10:38:16Z",
+  "commit": "8d17b57dac1cd21b5e10721e196ad9b73952b051",
+  "committed_at": 1796506930,
+  "subject": "fix(livre): la mort de mon bulbe se compte à mes poids, comme son aide",
+  "message": "fix(livre): la mort de mon bulbe se compte à mes poids, comme son aide\n\nPourquoi : l'aide que mon bulbe m'apporte est chiffrée à mes poids partout dans le livre (`BeamSummon.bulbValue`, `summonValue` à l'invocation, son prix dans mes coups de zone depuis la 172), mais le coût de sa mort lu par une protection (`guardFactsOf` → `bulbLifeOf`) prenait les poids d'un allié (`lifeWeights`). Chez Kassbi (boost d'allié indifférent), sa protéine y valait 0 : prix × PV ne valait plus le coût de sa mort.\nVersion: Quand un poireau protège son propre bulbe, il compte ce que ce bulbe lui rapporte vraiment, soin et protéine compris, comme il le fait en l'invoquant.\nStratégie: une règle unique (`ownerReadingOf`, `BookEntities.ts`) pour sa mort et son prix en zone : bulbe invoqué par celui qui chiffre, ses poids (`valueWeights`, leurre toujours hors de `bulbLifeValue`) ; sinon `lifeWeights` (bulbe d'un allié ; bulbe qui chiffre sa propre vie, à son vrai tour comme à son tour simulé : inchangé). Chétif de Kassbi, 120 PV manquants, force 300 (déduit, test) : mort 0,427 → 1,891 par PV, prix en zone 1,891 inchangé. Banc depuis 698cafe : v20 0/129 tour changé, v15 0/169, v11 0/151 ; écart du meilleur enchaînement 0 ; unités de travail inchangées ; 0 PT déplacé entre tirs et protections. Rejeu instrumenté : 175 lectures de la mort de mon bulbe, toutes de GrosPoivreau (bulbe rocheux, sans protéine ni soin : même valeur) ; Kassbi n'a aucune puce de protection, Poireautecteur aucune invocation. Combats d'équipe exclus du banc (101 tours en v20).\nTests: living-bulb-value (d) nouveau, profil de Kassbi : mort = prix × PV, protéine comprise ; échoue sur 698cafe (38,42 contre 170,18) ; (b) et (c) réécrits avec la même intention (mort de mon bulbe à mes poids ; échouaient : 54,46 contre 83,84) ; friends-price-cost : référence `bulbLifeOf` avec l'id de celui qui chiffre ; npm run typecheck ; npm test (0 échec) ; tests touchés sous Node 24.22.3 (54 réussis).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
