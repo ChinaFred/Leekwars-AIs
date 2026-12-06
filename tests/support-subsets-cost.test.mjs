@@ -240,6 +240,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 538 901 → 538 072 (graines 37 et 48). Fiche 171 (taux d'usage du soin du bulbe 0,48 → 0,75) : relevée de nouveau (aussi sous Node 24), les
 	// mêmes 24 mondes changés ; le meilleur enchaînement change dans 4 (graine 5 : une invocation au lieu d'un tir au tour 1 ; 17 et 48 :
 	// l'invocation revient ; 79 : invocation sur une autre case), les clés du faisceau dans 11 ; travail 538 072 → 539 226 (graine 48 : +1 117).
-	assert.equal(work, 539226)
-	assert.equal(hash.digest("hex").slice(0, 16), "40d724e7415a59a9")
+	// Fiche 175 (un soutien n'exempte la fuite sans tir que si l'étape le crédite) : relevée de nouveau (aussi sous Node 24), 3 mondes sur 80
+	// changés par les seuls candidats du tour 1 (graines 8 et 71 : casque sur une case à danger 0 ; 44 : casque sur une case dont le reste de
+	// bouclier actif couvre déjà le danger ; recul sans tir + casque crédité 0, pénalisé comme le recul seul) ; meilleur enchaînement et faisceau
+	// inchangés ; travail 539 226 → 539 316 (graine 71 : +90, autres étapes du tour 1 gardées).
+	assert.equal(work, 539316)
+	assert.equal(hash.digest("hex").slice(0, 16), "f8c970b76f5831a9")
 })

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-06 — Fuite sans tir (175) : un soutien n'exempte le recul que si l'étape le crédite (soin, bouclier lancé, aide, invocation) ; banc : 4 tours changés, 2 tirent.
 - 2026-12-06 — Journal (323) : `[Book] unchosen` donne d'abord le collatéral retiré au score quand il passe le coût de mort (avant : « lethal » seul) ; aucun changement de comportement.
 - 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).
@@ -188,12 +189,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
 - 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
-- 2026-11-28 — Version déployée loguée au tour 1 (`DEPLOYED_VERSION`, `src/DEPLOYED.ts`) ; piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal ; plus de fuite forcée.
+- 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
 - 2026-11-27 — Boosts de PM et d'agilité dans le plan (zone boostée lue, variante notée par le score) ; Motivation sans tir : crédit futur compté aussi avec les puces offensives (54991104).
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
-- 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
