@@ -2623,5 +2623,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5b0c33d",
+  "number": 31,
+  "account": "Kassbi",
+  "published_at": 1796557513,
+  "published_at_iso": "2026-12-06T11:45:13Z",
+  "commit": "5b0c33dba51dfb20fcd307029415fd055930d94a",
+  "committed_at": 1796557404,
+  "subject": "feat(profil): GrosPoivreau, 4 poids changés (#99)",
+  "message": "feat(profil): GrosPoivreau, 4 poids changés (#99)\n\nTicket #99 de Kass'leek HQ (« GrosPoivreau — profil : kill fort, allyHeal indifferent, allyBoost indifferent, progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de GrosPoivreau : kill fort (1), allyHeal indifferent (0), allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de GrosPoivreau_Book.ts réglés par l'éleveur : kill normal 0,5 -> fort 1 ; allyHeal accessoire 0,5 -> indifferent 0 ; allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5b0c33d",
+  "number": 31,
+  "account": "Kassbinette",
+  "published_at": 1796557540,
+  "published_at_iso": "2026-12-06T11:45:40Z",
+  "commit": "5b0c33dba51dfb20fcd307029415fd055930d94a",
+  "committed_at": 1796557404,
+  "subject": "feat(profil): GrosPoivreau, 4 poids changés (#99)",
+  "message": "feat(profil): GrosPoivreau, 4 poids changés (#99)\n\nTicket #99 de Kass'leek HQ (« GrosPoivreau — profil : kill fort, allyHeal indifferent, allyBoost indifferent, progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de GrosPoivreau : kill fort (1), allyHeal indifferent (0), allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de GrosPoivreau_Book.ts réglés par l'éleveur : kill normal 0,5 -> fort 1 ; allyHeal accessoire 0,5 -> indifferent 0 ; allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
