@@ -2703,5 +2703,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "151eb40",
+  "number": 33,
+  "account": "Kassbi",
+  "published_at": 1796569265,
+  "published_at_iso": "2026-12-06T15:01:05Z",
+  "commit": "151eb40af9425fdc74c2420f32a8d75b880e91cd",
+  "committed_at": 1796569155,
+  "subject": "docs(equipe): la cible du chef est le premier candidat du bulbe",
+  "message": "docs(equipe): la cible du chef est le premier candidat du bulbe\n\nPourquoi : le dernier commit de src/ (fusion de la fiche 175) ne décrit\npas la fiche 324 ; Garden publie ce commit-ci, qui décrit le delta depuis\nla version 32 (fc603c3). Changement propre : le commentaire de BulbTurn\ndit que la cible désignée est le premier candidat du tir (fiche 324).\n\nVersion: Les bulbes tirent aussi sur les bulbes ennemis qui les menacent quand leur score les place devant, et un recul ne se cache plus derrière un soin ou un bouclier inutile.\nStratégie: bulbes (324) : sous un ordre du chef, le tir se choisit parmi la cible désignée (prioritaire à valeur égale) et les ennemis dont les dégâts comptent (poireaux ; invocations gardées par la règle des cibles ou avec une part de danger sur la case du bulbe ou de son invocateur), par dégâts × attack + prime kill ; la cible d'un ordre entre dans le livre du bulbe ; banc 223/3 132 tours de bulbe changés, lancers sur bulbes ennemis 44 -> 211, sur poireaux 497 -> 479. Livre (175) : un soutien n'exempte un recul sans tir de la pénalité de fuite que si l'étape le crédite ; 4 tours changés à mémoire fidèle (55449964 T5 : vaccine à PV pleins -> tir de 357). Journal (323) : motif collatéral dans [Book] unchosen. Coût : tours de bulbe +3,4 %, livre +0,17 % (modélisé).\nTests: npm run typecheck (code 0) et npm test (1 609 tests, 0 échec) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "151eb40",
+  "number": 33,
+  "account": "Kassbinette",
+  "published_at": 1796569294,
+  "published_at_iso": "2026-12-06T15:01:34Z",
+  "commit": "151eb40af9425fdc74c2420f32a8d75b880e91cd",
+  "committed_at": 1796569155,
+  "subject": "docs(equipe): la cible du chef est le premier candidat du bulbe",
+  "message": "docs(equipe): la cible du chef est le premier candidat du bulbe\n\nPourquoi : le dernier commit de src/ (fusion de la fiche 175) ne décrit\npas la fiche 324 ; Garden publie ce commit-ci, qui décrit le delta depuis\nla version 32 (fc603c3). Changement propre : le commentaire de BulbTurn\ndit que la cible désignée est le premier candidat du tir (fiche 324).\n\nVersion: Les bulbes tirent aussi sur les bulbes ennemis qui les menacent quand leur score les place devant, et un recul ne se cache plus derrière un soin ou un bouclier inutile.\nStratégie: bulbes (324) : sous un ordre du chef, le tir se choisit parmi la cible désignée (prioritaire à valeur égale) et les ennemis dont les dégâts comptent (poireaux ; invocations gardées par la règle des cibles ou avec une part de danger sur la case du bulbe ou de son invocateur), par dégâts × attack + prime kill ; la cible d'un ordre entre dans le livre du bulbe ; banc 223/3 132 tours de bulbe changés, lancers sur bulbes ennemis 44 -> 211, sur poireaux 497 -> 479. Livre (175) : un soutien n'exempte un recul sans tir de la pénalité de fuite que si l'étape le crédite ; 4 tours changés à mémoire fidèle (55449964 T5 : vaccine à PV pleins -> tir de 357). Journal (323) : motif collatéral dans [Book] unchosen. Coût : tours de bulbe +3,4 %, livre +0,17 % (modélisé).\nTests: npm run typecheck (code 0) et npm test (1 609 tests, 0 échec) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
