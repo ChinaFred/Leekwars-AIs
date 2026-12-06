@@ -1,6 +1,8 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
+import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
+import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -22,7 +24,8 @@ const FILE = "src/Team/BulbTurn.ts"
  * calcule plus de plan pour lui, il n'en lit aucun) : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la
  * mémoire de l'invocateur), ordre du chef lu sur le tableau du module (`designatedOf` ; cible désignée vivante, sinon règle locale :
  * `designatedFocus`), objectif du tour (`followerOrder`, fiche 308, même règle qu'un poireau suiveur depuis la fiche 312 : l'action qui vaut
- * le plus selon ses poids, tir sur la cible désignée compris, seulement avec un ordre sur le tableau), puis le livre (`planWithBook`) avec SES
+ * le plus selon ses poids, seulement avec un ordre sur le tableau ; tir sur la cible désignée ou, fiche 324, sur tout ennemi que son score
+ * compte : `orderTargets`), puis le livre (`planWithBook`) avec SES
  * poids (`BULB_WEIGHTS`, soutien qui frappe), qui
  * choisit entre frapper, se soigner et soigner ou booster un poireau allié ; l'objectif s'y combine (`BookOptions.order`) : son action vaut
  * `LeekProfile.orderFactor` fois son poids ce tour et, soin ou boost, la marche vise la zone d'où sa puce atteint l'allié. La cible désignée
@@ -61,10 +64,12 @@ export function playBulbTurn(profile: LeekProfile): void {
 			// d'un allié (fiche 146) : danger de sa case sur ma carte du tour.
 			const threat = context.threat
 			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell)
-			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf)) ?? undefined
+			const chief = me.summoner ?? null
+			// Ordre de tir parmi tous les ennemis que mon score compte, la cible désignée d'abord (fiche 324).
+			const others = designated === null ? [] : guarded(FILE, "orderTargets", () => orderTargets(me, chief, threat)) ?? []
+			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf, others)) ?? undefined
 			// Sortie de mon invocateur (fiche 317) : sa carte de ce tour puis la mienne, à la fraction apprise des ennemis selon les poireaux vivants
 			// de mon camp.
-			const chief = me.summoner ?? null
 			const exit = chief === null ? null : guarded(FILE, "openChiefExit", () => {
 				const leeks = teamLeeks(chief, allies)
 				return openChiefExit(me, chief, enemyMemory.getThreatMap(), threat, (id) => enemyMemory.lossFraction(id, leeks))
@@ -92,4 +97,24 @@ export function playBulbTurn(profile: LeekProfile): void {
 		logBulbOperations(entry)
 		setBulbTurnLogging(false)
 	}
+}
+
+/**
+ * Ennemis vivants que l'ordre de tir d'un bulbe peut viser (fiche 324, décision de l'éleveur : un ordre par bulbe, choisi par le score, sans
+ * règle de cible à part), par `id` : ceux dont ses dégâts comptent au score de son livre. Un poireau toujours ; une invocation si la règle des
+ * cibles la garde (elle a touché mon invocateur, `teamTargetRule`) ou si elle a une part du danger sur ma case (ma carte du tour) ou sur celle
+ * de mon invocateur (sa carte du tour, `enemyMemory`) : la tuer retire ce danger à notre camp. Une invocation inoffensive n'a aucune part :
+ * jamais ordonnée. Coût : deux lectures de cartes déjà faites (`breakdownAt`).
+ */
+function orderTargets(me: Me, chief: Entity | null, threat: ThreatMap | null): Entity[] {
+	const threatening = new Set<number>()
+	const read = (map: ThreatMap | null, cell: Cell | null | undefined): void => {
+		if (map === null || !cell) return
+		for (const part of map.breakdownAt(cell)) if (part.damage > 0) threatening.add(part.enemyId)
+	}
+	read(threat, me.cell)
+	const chiefMap = enemyMemory.getThreatMap()
+	if (chief !== null && chiefMap !== null && chiefMap.turn === Fight.turn && chiefMap.entityId === chief.id) read(chiefMap, chief.cell)
+	return targetEnemies(aliveEnemies().filter((enemy) => enemy.life > 0), (id) => teamTargetRule(id) || threatening.has(id))
+		.sort((a, b) => a.id - b.id)
 }

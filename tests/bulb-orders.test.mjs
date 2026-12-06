@@ -78,3 +78,38 @@ test("fiche 324: the bulb follows the target its chief gives, even an enemy bulb
 		delete globalThis.Bulb
 	}
 })
+
+// Étape 2 : un ordre par bulbe, choisi par son score parmi les ennemis dont ses dégâts comptent (poireaux ; invocations que la règle des cibles
+// garde, ou qui ont une part du danger sur le bulbe ou son invocateur). Le chef désigne le poireau #41, blindé (60 de bouclier absolu : 0 à 10 par
+// stalactite). Le bulbe ennemi #42, armé (30 à 40 à 6 cases), menace mon bulbe : le tir sur lui (2 x 65 x 0,4) vaut plus, il est ordonné et le
+// bulbe lance sa stalactite sur lui. Avant (cible désignée seule) : objectif sur #41, aucun lancer sur #42.
+test("fiche 324: an enemy bulb that threatens the bulb is ordered when it is worth more than the designated leek", () => {
+	const world = ordersWorld({ leekId: 41, bulbId: 42, armed: true, leekShield: 60 })
+	try {
+		const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+		assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #42 value /)
+		assert.ok(world.actions.includes("stalactite:42"), `${world.actions.join(",")}\n${lines.join("\n")}`)
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
+// Garde-fous (passent aussi avant le changement) : sans arme, le bulbe ennemi n'a aucune part du danger et n'a touché personne ; il n'est jamais
+// ordonné, même seul à portée quand le poireau désigné est loin et blindé. Armé mais presque mort, il vaut moins que le poireau désigné, qui
+// reste ordonné.
+test("fiche 324: a harmless enemy bulb is never ordered, a leek worth more stays ordered", () => {
+	for (const [options, expected] of [
+		[{ armed: false, leekShield: 60 }, /^\[Team\] objective #9: (attack #41 value |none \(no value\))/],
+		[{ armed: false }, /^\[Team\] objective #9: attack #41 value /],
+		[{ armed: true, bulbLife: 30 }, /^\[Team\] objective #9: attack #41 value /]
+	]) {
+		const world = ordersWorld({ leekId: 41, bulbId: 42, ...options })
+		try {
+			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+			assert.match(objectiveLine(lines), expected, JSON.stringify(options))
+			if (!options.armed) assert.ok(!world.actions.includes("stalactite:42"), `${JSON.stringify(options)}: ${world.actions.join(",")}`)
+		} finally {
+			delete globalThis.Bulb
+		}
+	}
+})

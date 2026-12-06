@@ -93,7 +93,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
   si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
 - **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, fermé à sa fin et au tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` (`essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` est faux ailleurs.
-  Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
+  Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score ; bulbe, 324 : `<cible>` peut différer de la désignée), `none (no order)` (pas d'ordre du chef) ou `none (no value)` (rien ne vaut).
   Sortie du chef (fiche 317, `planning`, après l'exécution, si la case finale jouée la ferme) : `[Bulb] exit: final cell <c> closes the best exit of chief #<id>: <libre> loss <a> -> <sortie> loss <b> (+<b − a> HP); zone <n> cells, <r> final cells read, <o> ops` (`<o>` : ouverture et lectures). Faute d'opérations : `COUPURE [sortie du chef]`.
 - **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
   500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
@@ -379,7 +379,7 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
-(fiche 308, `followerOrder`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
+(fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
 (fiche 302 ; la cible d'un ordre de tir y entre, fiche 324), exécution comme ci-dessus (plan vide : immobile) ; plan B ; ligne `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal

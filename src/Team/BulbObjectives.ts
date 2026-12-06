@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
@@ -35,8 +35,10 @@ import { isAllySummon } from "./TeamRoles.js"
  * - le protéger (fiche 146, décision de l'éleveur, question 26) : puce de bouclier ou de vie max prête et payable dont un effet l'atteint
  *   (`guardCareOf`), la perte attendue qu'elle lui évite au poids `allyHeal` (`AllyGuard.guardCredit`, danger de sa case lu sur ma carte du tour,
  *   `dangerOf` ; à la part servie de ses gardes, fiche 153), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
- * - tirer sur la cible désignée : dégâts du meilleur combo sur elle à la meilleure distance, nets de ses boucliers (`contactDamage`), plafonnés
- *   à ses PV, au poids `attack` (et la prime de mise à mort s'il la tue). Sous un bouclier qui absorbe chaque coup, le tir ne vaut rien.
+ * - tirer sur la cible désignée, ou pour un bulbe sur tout ennemi que son score compte (fiche 324, `BulbTurn.ts` : poireau, ou invocation qui a
+ *   touché son invocateur ou a une part du danger sur lui ou son invocateur) : dégâts du meilleur combo sur lui à la meilleure distance, nets de
+ *   ses boucliers (`contactDamage`), plafonnés à ses PV, au poids `attack` (et la prime de mise à mort s'il le tue). Sous un bouclier qui absorbe
+ *   chaque coup, le tir ne vaut rien.
  */
 export type ObjectiveKind = OrderKind
 
@@ -108,13 +110,15 @@ function contactDamage(me: Me, target: Entity): number {
 }
 
 /**
- * Objectif de `me` à son tour : le meilleur des objectifs de valeur > 0 sur les poireaux alliés `allies` et la cible désignée `focus` ; à
- * valeur égale le premier trouvé (puces dans leur ordre, alliés dans leur ordre ; pour une puce et un allié : soin, boost, protection ; le tir en
- * dernier). Null si aucun ne vaut rien. `healing` : soin permis par le profil (`LeekProfile.allowHealing`) ; `dangerOf` : danger d'une case sur ma
- * carte du tour (`AllyGuard.mapGuardDanger`), absent : aucune protection.
+ * Objectif de `me` à son tour : le meilleur des objectifs de valeur > 0 sur les poireaux alliés `allies`, la cible désignée `focus` et les
+ * autres ennemis `others` (fiche 324 : ceux que le score d'un bulbe compte) ; à valeur égale le premier trouvé (puces dans leur ordre, alliés
+ * dans leur ordre ; pour une puce et un allié : soin, boost, protection ; le tir en dernier, la cible désignée d'abord). Null si aucun ne vaut
+ * rien. `healing` : soin permis par le profil (`LeekProfile.allowHealing`) ; `dangerOf` : danger d'une case sur ma carte du tour
+ * (`AllyGuard.mapGuardDanger`), absent : aucune protection.
  */
 export function followerObjective(
-	me: Me, allies: readonly Entity[], focus: Entity | null, objective: BookObjective, healing: boolean, dangerOf?: (cell: Cell) => GuardDanger | null
+	me: Me, allies: readonly Entity[], focus: Entity | null, objective: BookObjective, healing: boolean, dangerOf?: (cell: Cell) => GuardDanger | null,
+	others: readonly Entity[] = []
 ): FollowerObjective | null {
 	let best: FollowerObjective | null = null
 	const consider = (kind: ObjectiveKind, target: Entity, chip: Chip | null, outcome: Partial<TurnOutcome>): void => {
@@ -155,9 +159,10 @@ export function followerObjective(
 			if (guard > 0) consider("protect", ally, chip, { allyGuard: guard })
 		}
 	}
-	if (focus !== null && focus.life > 0) {
-		const damage = Math.min(focus.life, contactDamage(me, focus))
-		if (damage > 0) consider("attack", focus, null, { damage, kills: damage >= focus.life })
+	for (const enemy of focus === null ? others : [focus, ...others.filter((other) => other.id !== focus.id)]) {
+		if (!(enemy.life > 0)) continue
+		const damage = Math.min(enemy.life, contactDamage(me, enemy))
+		if (damage > 0) consider("attack", enemy, null, { damage, kills: damage >= enemy.life })
 	}
 	return best
 }
@@ -183,13 +188,14 @@ export function designatedOf(me: Me, leaderId: number): { readonly focus: Entity
  * (`designatedOf`, null : aucun) et ses poids ; ligne `[Team] objective #<moi>: …`. Rend l'ordre que son livre combine avec ses poids
  * (`BookOptions.order` : l'action vaut `profile.orderFactor` fois son poids au tour joué ; soin, boost ou protection, la marche de ce tour vise
  * la seule zone d'où sa puce atteint l'allié) ; undefined sans ordre ou sans objectif qui vaille. `dangerOf` : danger d'une case sur ma carte du
- * tour (protection, fiche 146).
+ * tour (protection, fiche 146). `others` : autres ennemis que mon tir peut viser (bulbe, fiche 324 ; poireau suiveur : aucun, la cible désignée seule).
  */
 export function followerOrder(
-	me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile, dangerOf?: (cell: Cell) => GuardDanger | null
+	me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile, dangerOf?: (cell: Cell) => GuardDanger | null,
+	others: readonly Entity[] = []
 ): BookOptions["order"] {
 	const objective = designated === null ? null
-		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf)
+		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf, others)
 	log(() => `[Team] objective #${me.id}: ${designated === null ? "none (no order)" : objective === null ? "none (no value)" : objectiveText(objective)}`,
 		LOG_CONTEXT.STRATEGY, { essential: true })
 	return objective === null ? undefined : { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: profile.orderFactor }

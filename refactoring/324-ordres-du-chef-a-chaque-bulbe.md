@@ -10,7 +10,7 @@ depend_de: [160, 302, 308, 323]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 324 · Ordres du chef à chaque bulbe : le chef choisit par son score l'ordre de chacun de ses bulbes, bulbes ennemis compris
 

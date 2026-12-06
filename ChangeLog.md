@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-06 — Ordre de chaque bulbe (324) : tir sur l'ennemi que son score place devant, bulbe ennemi menaçant compris ; banc : 223/3 132 tours changés, lancers sur bulbes ennemis 44 → 211.
 - 2026-12-06 — Ordre à un bulbe (324) : la cible d'un ordre de tir entre dans l'état de son livre, même invocation que la règle écarte (avant : l'ordre ne pesait rien).
 - 2026-12-06 — Journal (323) : `[Book] unchosen` donne d'abord le collatéral retiré au score quand il passe le coût de mort (avant : « lethal » seul) ; aucun changement de comportement.
 - 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
@@ -94,8 +95,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
 - 2026-11-30 — Livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes (hypothèse ; bulbes aussi, fiche 118).
 - 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
-- 2026-11-30 — Livre : la vulnérabilité que posent mes tirs (shotgun, shuriken, neutrino) relève mes coups suivants et ceux des tours qu'elle couvre (fiche 125).
-- 2026-11-30 — Livre : mes tirs ne comptent que sur les cibles de leurs effets (burning : invocations), selon mes PV (Punition), × cibles de la zone (Plasma) (fiche 125).
+- 2026-11-30 — Livre (125) : la vulnérabilité de mes tirs relève mes coups suivants ; mes tirs comptent sur les cibles de leurs effets, selon mes PV, × cibles de la zone.
 - 2026-11-30 — Livre (125) : les effets de mes tirs sur moi (dark_katana) me coûtent mes PV ; le poison de mes armes mixtes (double_gun) compte, à la magie.
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
 - 2026-11-30 — Carte de danger : coordonnées lues une fois par case (207, mêmes cartes, −21 % d'opérations sur J2) ; dégâts selon les PV du tireur (Punition), × cibles (Plasma), laser min 0 (208).
