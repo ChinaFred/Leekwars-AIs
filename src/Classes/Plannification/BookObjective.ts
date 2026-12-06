@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -97,6 +97,11 @@ export interface TurnOutcome {
 	 */
 	readonly killed?: number
 	readonly won: boolean
+	/**
+	 * Part tenue de mes dégâts et de ma mise à mort (fiche 174, `BeamFacts.openingShareOf`) : le score compte les termes attack et kill à cette
+	 * part (promesse d'ouverture au tour simulé 2, sans saut prêt). Absent : 1.
+	 */
+	readonly share?: number
 	/** Lus par aucun objectif (`weighted`) : `expandTurn` note une fois par case le candidat sans tir de toutes les variantes de boost. */
 	readonly tpSpent: number
 	readonly boostsCast: number
@@ -287,9 +292,10 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
 		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
-		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) +
+		// Part tenue (`share`, fiche 174) : × 1 exact sans elle, le score reste celui d'avant au bit près.
+		score: (o) => w.attack * (o.share ?? 1) * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) +
 			(o.allyGuard ?? 0) + w.shield * o.shield -
-			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) +
+			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.share ?? 1) * (o.killed ?? o.damage) : 0) +
 			w.progress * (o.damage > 0 ? o.progress - (o.shotProgress ?? o.progress) : o.progress) +
 			ordered * (o.ordered ?? 0),
 		sureLoss: (self) => w.defense * self

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 
 /**
@@ -195,9 +195,13 @@ export interface TurnRecord {
 export class ActionHistory {
 	private readonly turns: TurnRecord[] = []
 	private current: TurnRecord | null = null
+	private hit = false
 
 	/** Tours conservés, du plus ancien au plus récent (`HISTORY_TURNS` au plus). */
 	get records(): readonly TurnRecord[] { return this.turns }
+
+	/** Une de mes actions a déjà fait perdre des PV à sa cible dans ce combat (fiche 174, ouverture du livre : `BookOptions.opening`). */
+	get struck(): boolean { return this.hit }
 
 	/** Dégâts infligés par mes actions pendant le dernier tour enregistré (0 sans historique). */
 	get lastDealt(): number { return this.turns[this.turns.length - 1]?.dealt ?? 0 }
@@ -221,6 +225,7 @@ export class ActionHistory {
 		if (tpSpent > 0) record.tpUsed += tpSpent; else record.tp -= tpSpent
 		if (mpSpent > 0) record.mpUsed += mpSpent; else record.mp -= mpSpent
 		if (damage !== null) record.dealt += damage
+		if (damage !== null && damage > 0) this.hit = true
 		record.actions.push({ action, result, damage })
 		return result
 	}

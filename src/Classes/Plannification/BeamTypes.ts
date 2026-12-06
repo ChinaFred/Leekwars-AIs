@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -173,6 +173,11 @@ export interface SimState {
 	 * d'effets d'un ennemi vivant prête à cette phase (`BeamEnv.debuffers`, `debuffKeepOf`). Absent : 1.
 	 */
 	readonly debuff?: number
+	/**
+	 * Je n'ai encore infligé aucun dégât (fiche 174) : ni au combat avant le tour réel (`BookOptions.opening`), ni aux étapes de l'enchaînement
+	 * avant cet état (`nextState`). Lu par `BeamFacts.openingShareOf`. Absent : faux.
+	 */
+	readonly opening?: boolean
 }
 
 /** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */

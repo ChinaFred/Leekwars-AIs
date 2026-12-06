@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -15,7 +15,7 @@ import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
-	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
@@ -220,6 +220,8 @@ export interface CellView {
  */
 export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): (q: Plan) => TurnStep {
 	const { state, variant } = p
+	// Promesse d'ouverture (fiche 174) : part tenue de mes dégâts et de ma mise à mort au tour simulé 2, la même pour toute étape de cet état.
+	const share = openingShareOf(env, state, p.k)
 	// Entraves que les lancers du plan posent (fiche 143) : la phase adverse qui suit se lit sur les ennemis qui les portent (`phaseEnemiesOf`) :
 	// danger, coups sous mes boucliers, fraction de perte et soin des soigneurs.
 	const phase = phaseEnemiesOf(env, p)
@@ -413,7 +415,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		if (ticks !== null) for (const tick of ticks) pending += tick
 		let outcome: TurnOutcome = {
 			damage, heal: Math.min(heal + pending, unhealedOf(env, state)) + vitality, shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
-			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
+			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won, ...(share !== 1 ? { share } : {}),
 			progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
 			...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
 			...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),

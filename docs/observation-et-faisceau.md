@@ -36,7 +36,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    Saut et attraction prêts (fiche 144, `Movement.ts`, `ThreatPull.ts`) : une option par saut (cases qu'il ouvre hors de sa zone : marcher, sauter sur une case libre, marcher ; PT payés) et par Grappin (il m'amène sur sa ligne, frappe ma case d'arrivée ; ni collatéral ni corps tué d'abord) ; parts marquées ` leap`, ` pull` (`danger by enemy`).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des cibles (`targetEnemies`), les positions ceux de tous les vivants.
-7. **Historique** : ouvre la ligne du tour dans l'historique des actions.
+7. **Historique** : ouvre la ligne du tour dans l'historique des actions, qui retient aussi mon premier dégât du combat (`ActionHistory.struck`, fiche 174).
 
 Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case (`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
 des options ennemies (`PreparedEnemy.sx`, `sy`). Coût de la carte (fiche 219, résultat identique) : les cases visées d'une éclaboussure autour d'une case de la carte (sur la carte, non obstacle : `cell.obstacle`, 10 opérations, lu une fois par case) sont lues une fois par carte pour toutes les paires de tous les ennemis (`aimedCells`) ;
@@ -232,7 +232,7 @@ Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : dange
 **Carte coupée** (fiche 159, `BookCutMap.ts`) : chaque case non lue de ma zone entre dans les cases connues avec le danger, les parts et la carte de la case lue la plus dangereuse de l'anneau (lues voisines d'une non lue), ou de sa case lue la plus proche si elle l'est plus ; une case au-delà lit la non lue la plus proche. Relectures sans les corps et collatéral : rien sur une case non lue.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − P (`SimState.alive`, fiche 132) : le tour réel compte plus que
-les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
+les tours imaginés ; avant mon premier dégât, le tour simulé 2 sans saut prêt compte mes dégâts et ma mise à mort × 0,595 (`openingShareOf`, fiche 174). S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour
 aurait (0,4 au-delà du 3e), noté par mon objectif. Un enfant le remplace par son tour simulé et son propre crédit. Ni PM, ni résistance, ni

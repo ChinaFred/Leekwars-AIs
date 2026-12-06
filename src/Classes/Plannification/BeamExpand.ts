@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -12,7 +12,7 @@ import type {
 } from "./BeamTypes.js"
 import {
 	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure,
-	signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
+	openingShareOf, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
 import { NO_BOOST, boostVariants, prepareVariants } from "./BeamVariants.js"
@@ -292,15 +292,15 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	let richDamage = 0
 	let richScore = 0
 	const richer = (damage: number, score: number): boolean => damage > richDamage || (damage === richDamage && damage > 0 && score > richScore)
-	// Notation sans étape : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep`
-	// meilleurs ; `direct` : candidats du tour joué versés au puits quels qu'ils soient ; `arrival` : rang d'arrivée (soutiens d'allié compris).
+	// Notation sans étape : `scratch` (champs de `TurnOutcome`) et `probe` (rang), sans allocation ; `top` : les `keep`
+	// meilleurs ; `direct` : candidats du tour joué versés au puits ; `arrival` : rang d'arrivée (soutiens d'allié compris).
 	const scratch = {
 		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: false, won: false, progress: 0,
-		tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined, ordered: undefined as number | undefined
+		tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined, ordered: undefined as number | undefined, share: openingShareOf(env, state, k)
 	}
 	const followScratch = {
 		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: true, won: false, progress: 0,
-		tpSpent: 0, boostsCast: 0, killed: 0, regained: 0, ordered: undefined as number | undefined
+		tpSpent: 0, boostsCast: 0, killed: 0, regained: 0, ordered: undefined as number | undefined, share: scratch.share
 	}
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
 	const top: Pending[] = []
