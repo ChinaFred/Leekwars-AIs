@@ -9,8 +9,8 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 
 - **Déployé** : version 32 (`fc603c3`, tag `leek-20261206-1206`). Branche d'intégration `ccr-0456101e-5seoxz` : 323 intégrée (journal
   seulement), fiches 175, 176, 177 et 324 écrites.
-- **324 intégrée** (`401f4b8`, non déployée ; questions de l'agent à poser : calcul au tour du bulbe plutôt que par le chef, critère « part
-  de danger > 0 » d'une invocation ordonnable, lancers sur poireaux 497 -> 479, poireau suiveur).
+- **324 intégrée** (`401f4b8`, non déployée ; décisions de l'éleveur : calcul au tour du bulbe gardé, critère « part de danger > 0 » d'une
+  invocation ordonnable accepté, baisse des lancers sur poireaux 497 -> 479 acceptable à suivre en combat, poireau suiveur inchangé).
 - **Lancée dans la session précédente** (répertoire d'agent local, jamais poussé : perdu si le conteneur change) : 175 (recul exempté seulement par un soutien qui rapporte, base `3bb2167`). Si leur fiche est encore
   `etat: a-faire` ici et qu'aucune intégration n'est poussée : les relancer depuis le commit courant ; `commun` reconstitué avec les points de
   cette section (deux agents à la fois).
