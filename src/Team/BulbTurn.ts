@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
@@ -56,7 +56,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
 			const max = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
 			const context = { ...observeForBulb(me, bulbThreatMapFraction(entry, max)), hitMe: teamTargetRule }
-			// Ordre du chef sur le tableau (null : aucun) et sa cible désignée : cible du tir de l'objectif, aucun filtre du livre (fiche 302).
+			// Ordre du chef sur le tableau (null : aucun) et sa cible désignée : premier candidat du tir de l'objectif (fiche 324), aucun filtre du livre (302).
 			const designated = leaderId === null ? null : guarded(FILE, "designatedOf", () => designatedOf(me, leaderId)) ?? null
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${designated?.focus?.id ?? "none"}`, LOG_CONTEXT.STRATEGY, { essential: true })
 			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
