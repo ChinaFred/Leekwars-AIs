@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-129 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+130 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -148,6 +148,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [171](171-soin-et-caillou-du-bulbe-mesures.md) | Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe | P1 | Opus | `xhigh` | non | 169, 124, 133, 309 | M | fait (intégrée, c584a38, déployée en version 29 : soin 0,48 -> 0,75 ; caillou par modèle, chétif 0,13 -> 0,04, rocheux 0,21 ; banc 27 tours changés sur 449 ; décisions de l'éleveur : moindres carrés comme règle d'estimation, un seul taux pour le rocheux, modèle de contact du chétif selon son rôle attendu des combats de la version 29) |
 | [172](172-une-seule-lecture-d-un-bulbe-vivant.md) | Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits | P2 | Opus | `high` | non | 171, 170, 168, 132, 128 | S | fait (intégrée, 08e680c : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449 ; décisions de l'éleveur : leurre hors du prix et de la mort gardé ; poids de mon propre bulbe : fiche 173) |
 | [173](173-mort-de-mon-bulbe-a-mes-poids.md) | Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte | P2 | Opus | `high` | non | 172, 132 | S | fait (intégrée, 88b9e9b : mort de mon propre bulbe à mes poids ; banc 0 tour changé ; décision de l'éleveur : 172 et 173 déployées après les combats de test de la version 29) |
+| [174](174-promesses-d-ouverture-mesurees.md) | Promesses d'ouverture : les dégâts d'un tour simulé avant le premier coup comptent pour la part mesurée | P1 | Opus | `xhigh` | non | 167, 173, 214, 217, 223 | M | à faire (analyse des combats v29 ; décision de l'éleveur : ouvrir la fiche, lancée après la version 30) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |

@@ -1230,3 +1230,8 @@ _apres("172", id="173", slug="mort-de-mon-bulbe-a-mes-poids", couloir="FSC", pri
 _fiche("172")["etat"] = "fait (intégrée, 08e680c : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449 ; décisions de l'éleveur : leurre hors du prix et de la mort gardé ; poids de mon propre bulbe : fiche 173)"
 _fiche("173")["etat"] = "fait (intégrée, 88b9e9b : mort de mon propre bulbe à mes poids, bulbe chétif de Kassbi 0,427 -> 1,891 par PV ; banc 0 tour changé sur 449 (Kassbi sans puce de protection) ; question : déployer une version sans décision changée au banc)"
 _fiche("173")["etat"] = "fait (intégrée, 88b9e9b : mort de mon propre bulbe à mes poids ; banc 0 tour changé ; décision de l'éleveur : 172 et 173 déployées après les combats de test de la version 29)"
+_apres("173", id="174", slug="promesses-d-ouverture-mesurees", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Promesses d'ouverture : les dégâts d'un tour simulé avant le premier coup comptent pour la part mesurée",
+	par="Non : suit la 173 (mêmes tests d'empreinte) ; lancée après le déploiement de la version 30 (172 + 173).", dep=["167", "173", "214", "217", "223"],
+	etat="à faire (analyse des combats v29 ; décision de l'éleveur : ouvrir la fiche, lancée après la version 30)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
