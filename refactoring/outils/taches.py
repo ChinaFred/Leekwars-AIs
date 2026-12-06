@@ -1269,3 +1269,5 @@ _apres("176", id="177", slug="prime-de-mise-a-mort-sur-les-pv-de-la-cible", coul
 	par="Non : suit la 176 (même score du faisceau).", dep=["174", "176", "310", "319"],
 	etat="à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches ; commence par un rejeu)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("324")["etat"] = "fait (intégrée, 401f4b8 : sous un ordre du chef, chaque bulbe tire sur l'ennemi que son score place devant, cible du chef d'abord ; calcul au tour du bulbe ; banc 223 tours de bulbe changés sur 3 132, lancers sur bulbes ennemis 44 -> 211 ; questions à l'éleveur : calcul au tour du bulbe, critère « part de danger > 0 », baisse 497 -> 479 sur poireaux, poireau suiveur)"
+_fiche("175")["etat"] = "en cours (lancée sur 3bb2167, en parallèle de la 324)"
