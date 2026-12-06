@@ -46,6 +46,10 @@ version la confirme**, estimée par moindres carrés (règle de l'éleveur, fich
   - Exemple, 55428082 (défaite contre LeekBaume), tour 1 : `[431>431 - leap:jump@380>431 summon:puny_bulb@377 …] [445>445 stalactite
     boost:protein dmg 289.1 …]` (beam 252.8) préféré à `[380>380 - boost:protein summon:puny_bulb@326 …] [410>410 stalactite leap:jump@359>410
     …]` (196.4) ; LeekBaume avance de 4 cases par tour (26 → 21 → 17) ; tours 2 et 3 à 0 PT, protéine du bulbe perdue.
+- **Observé par l'orchestrateur** (combats de test du 6 décembre, version 30, un cas, pas une mesure) : GrosPoivreau perd ses 3 combats
+  contre le robot Betalpha au profil Offensif (il frappe puis recule, bottes de cuir). 55447566, tour 3 : `[213>213 - leap:jump@160>213 dmg
+  0.0 … s -164.5] [249>303 stalactite+iceberg dmg 820.8 … s 922.3 …]` ; au tour 4, 0 dégât infligé, 344 subis. Le même schéma sans saut au
+  tour 5 (0 PT, tir promis de 563,5, 486 réels au tour 6).
 - **Supposé** : au tour 1, l'ennemi n'est pas encore observé, la promesse suppose qu'il avance de tous ses PM ; depuis la garde de la version 26,
   le livre voit 3 tours dès le tour 1 (Kassbi seul : 12 sur 13 contre 3 sur 26), ce qui a probablement révélé l'écart.
 - Scripts du stratège (hors dépôt) : `open_jump.py`, `ind1.py`, `brief.sh` dans le dossier `v29` du scratchpad (chemin dans le bloc commun).
