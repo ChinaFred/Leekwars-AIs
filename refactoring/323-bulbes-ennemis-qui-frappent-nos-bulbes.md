@@ -10,7 +10,7 @@ depend_de: [157, 160, 174, 302]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 323 · Bulbes ennemis qui frappent nos bulbes : une invocation qui a blessé notre camp devient la cible de nos bulbes
 

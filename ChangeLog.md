@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-06 — Journal (323) : `[Book] unchosen` donne d'abord le collatéral retiré au score quand il passe le coût de mort (avant : « lethal » seul) ; aucun changement de comportement.
 - 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).
 - 2026-12-05 — Soin du bulbe (171) : taux mesuré 0,48 → 0,75 [0,69 ; 0,82] ; invoquer passe devant un tir sous 32 dégâts blessé (avant 21 ; 2 sain, inchangé).
@@ -175,14 +176,13 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
-- 2026-11-29 — Invocations : un bulbe armé à portée quand je perds des PV sans attribution redevient une cible (5 bulbes frappeurs sur 5 repérés, 3 faux suspects sur 51).
+- 2026-11-29 — Invocations : cible si elle m'a touché tant qu'un poireau ennemi vit (avant : 7 défaites sur 7), ou armée à portée d'une perte sans attribution (5 frappeurs sur 5, 3 faux sur 51).
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
 - 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
 - 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
 - 2026-11-29 — Carte de danger : éclaboussure des items de zone ennemis comptée (Éclair visé sur la case voisine × 0,8 ; 55082496 : 296 PV perdus sur des cases à danger 0).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Puces de zone jamais lancées de leur zone (Éclair au contact : 481 PV perdus pour 434, 6 combats) ; visée sur une case voisine si je suis dans sa zone ou la cible cachée (× 0,8).
-- 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.

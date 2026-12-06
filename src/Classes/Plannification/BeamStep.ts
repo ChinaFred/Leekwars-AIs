@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -432,19 +432,27 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		const judged = duel !== null && duel.riskScale !== 1
 			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-		let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit, chance) : 0) + (summon?.value.total ?? 0)
+		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
+		let death = lethal ? deathOf(env, state, bound - limit, chance) : 0
+		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)
 		if (self > 0) score -= env.objective.sureLoss(self)
 		if (friendly !== null) score -= friendly.loss
 		// Réduction d'effets lancée (fiche 152) : le poison qu'elle retire à sa cible, au prix de mes dégâts.
 		if (variant.release !== undefined) score -= releaseCost(env, variant.release.lost)
 		// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
-		if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
+		let collateral = 0
+		if (env.collateral !== undefined && p.k === 0 && !won) {
+			collateral = env.collateral(p.finalCell)
+			score -= collateral
+		}
 		// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
 		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts) ; rien d'autre.
 		if (env.end !== undefined && p.k === env.end.last) {
 			const standing = state.life + restored - self
 			const dying = self >= state.life + restored ? 1 : chanceOf(env, bound / standing)
-			score = endScore(env, facts, p) - (dying > 0 ? deathOf(env, state, Math.max(0, bound - standing), dying) : 0)
+			death = dying > 0 ? deathOf(env, state, Math.max(0, bound - standing), dying) : 0
+			score = endScore(env, facts, p) - death
+			collateral = 0
 		}
 		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 		const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
@@ -456,7 +464,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
 			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }),
-			retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit, score, fleePenalty: 0,
+			retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit,
+			deathCost: death, collateral, score, fleePenalty: 0,
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,
 			follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
