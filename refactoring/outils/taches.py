@@ -1238,3 +1238,10 @@ _apres("173", id="174", slug="promesses-d-ouverture-mesurees", couloir="FSC", pr
 _fiche("172")["etat"] = "fait (intégrée, 08e680c, déployée en version 30, leek-20261206-1037 : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449)"
 _fiche("173")["etat"] = "fait (intégrée, 88b9e9b, déployée en version 30, leek-20261206-1037 : mort de mon propre bulbe à mes poids ; banc 0 tour changé)"
 _fiche("174")["etat"] = "en cours (lancée après le déploiement de la version 30)"
+# ---------------------------------------------------------------- Retour de 174, analyse des tours inactifs des bulbes (6 décembre)
+_fiche("174")["etat"] = "fait (intégrée, 94a2dda : promesse au tour simulé 2, en ouverture et sans saut prêt, comptée × 0,595, IC95 [0,475 ; 0,728] ; banc 19 tours changés sur 816)"
+_apres("322", id="323", slug="bulbes-ennemis-qui-frappent-nos-bulbes", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Bulbes ennemis qui frappent nos bulbes : une invocation qui a blessé notre camp devient la cible de nos bulbes",
+	par="Non : lancée après l'intégration de la 174 (décision de l'éleveur).", dep=["157", "160", "174", "302"],
+	etat="à faire (analyse des tours inactifs des bulbes ; décision de l'éleveur : ouvrir la fiche, journal du collatéral ajouté)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
