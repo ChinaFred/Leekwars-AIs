@@ -1253,3 +1253,19 @@ _apres("323", id="324", slug="ordres-du-chef-a-chaque-bulbe", couloir="EQP", pri
 	par="Non : suit la 323 (mêmes combats, même faille).", dep=["160", "302", "308", "323"],
 	etat="à faire (décision de l'éleveur après la 323 : pas de règle codée, les bulbes suivent les ordres du chef ; obéissance « suivi »)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Analyse des combats classés v32 de GrosPoivreau (6 décembre)
+_apres("174", id="175", slug="recul-exempte-par-un-soutien-qui-rapporte", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Recul sans tir : seul un soutien qui rapporte au score exempte de la pénalité de fuite",
+	par="Oui : lancée pendant la 324 (fichiers distincts).", dep=["162", "130", "174"],
+	etat="à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches 175, 176, 177)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("175", id="176", slug="vie-des-tours-simules-a-la-fraction-apprise", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Vie des tours simulés : la perte retranchée suit ce que l'ennemi prend vraiment, sans compter deux fois son coup",
+	par="Non : après l'intégration de la 324 et de la 175.", dep=["132", "143", "150", "221", "175", "324"],
+	etat="à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches 175, 176, 177)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("176", id="177", slug="prime-de-mise-a-mort-sur-les-pv-de-la-cible", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts",
+	par="Non : suit la 176 (même score du faisceau).", dep=["174", "176", "310", "319"],
+	etat="à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches ; commence par un rejeu)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

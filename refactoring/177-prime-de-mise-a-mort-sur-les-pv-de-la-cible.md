@@ -1,0 +1,76 @@
+---
+id: "177"
+titre: "Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts"
+couloir: FSC
+priorite: P1
+moteur: opus
+reflexion: xhigh
+taille: M
+depend_de: [174, 176, 310, 319]
+parallele_avec_precedente: non
+autres_couloirs: []
+decision_eleveur: prise
+etat: a-faire
+---
+# 177 · Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts
+
+| | |
+|---|---|
+| Moteur | **Opus** |
+| Niveau de réflexion | **très élevé (`xhigh`)** |
+| Parallèle avec la fiche précédente | Non : suit la 176 (même score du faisceau, mêmes tours repères). |
+| Dépend de | 174 (part tenue `share`), 176, 310 et 319 (niveaux nommés du profil) |
+| Couloir | FSC — faisceau, score et coût de la recherche |
+| Priorité | P1 (analyse des combats classés v32 de GrosPoivreau, 6 décembre ; décision de l'éleveur : ouvrir les trois fiches 175, 176, 177 ; celle-ci commence par un rejeu) |
+| Taille | M |
+| Agents | `developpeur`, puis `testeur` |
+
+Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 310 et 319. Pas de déploiement sans l'accord de l'éleveur.
+
+## Ce qui est établi
+
+- **Code** (lu par l'orchestrateur, à relire) : le score ajoute `w.kill × share × (killed ?? damage)` quand l'étape tue (`BookObjective.ts`,
+  l. 296-298) ; `killed` est la part des dégâts **du tour** sur les cibles qu'il tue (`BeamStep.ts`, l. 421-424 ; suite `FollowUp` comprise ;
+  `docs/strategies.md` l. 52). Dans un enchaînement, deux chaînes qui tuent la même cible au même tour simulé reçoivent des primes différentes
+  selon la répartition des dégâts entre les tours : la chaîne qui garde ses dégâts pour le tour qui tue gagne. Au tour joué, le coup qui tue est
+  déjà plafonné aux PV de la cible.
+- Niveaux `KILL` (`WeightLevels.ts`, l. 52 et suivantes : nul 0, faible 0,2, normal 0,5, fort 1, prioritaire) décrits comme « un coup qui tue vaut
+  1,5 fois ses dégâts » ; textes `@simple` lus par HQ. GrosPoivreau est à `kill: fort` depuis la v31.
+- **Mesuré par le stratège** (rejeu instrumenté du build fc603c3, tours propres) : 6 tours dans 5 combats où la prime est le terme négatif dominant
+  et fait perdre seule le tir : classés 55449841 T6 (520 dégâts → 171 + regeneration ; au tour 2, la chaîne jouée tue avec 722, prime 468 × 0,6,
+  celle du tir avec 373, prime 119 × 0,6), 55449885 T16 (321 → 285) ; tests 55449746 T14 (600 → 539), 55449750 T7 (558 → 494), 55449750 T14
+  (177 → attente à 0 PT, ennemi à 37 %, aucun danger), 55449763 T7 (371 → 294 + cure). Environ 760 dégâts reportés au tour 1 [déduit].
+- Profil : au niveau normal, 4 reports sur 6 disparaissent, mais 55449543 T9 perd une mise à mort immédiate (axe + pebble tue avec 222) ; au niveau
+  prioritaire, −291 en test. Le correctif proposé ci-dessous **n'a pas été rejoué**.
+- Scripts du stratège (hors dépôt) : `replay.mjs`, `trace.py`, `decomp.py`, `clean.py`, `mkvar3.py`, `vout/p_kill_normal`, `vout/p_kill_nul`, dossier
+  `gp32` du scratchpad (chemin dans le bloc commun). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
+  compter que les tours d'avant.
+
+## Travail demandé
+
+1. **Rejouer d'abord** (prototype hors commit) : prime = `w.kill` × PV de la cible au tour réel (hors soin regagné) × poids du tour où elle meurt
+   (`TURN_WEIGHTS`, part `share` de la 174 comprise), indépendante de la répartition des dégâts. Sur les 6 tours repères, 55449543 T8 et T9, et le
+   banc des combats classés v32, v29, 20 et 15 et de test v29 à v32 : tours changés, dégâts au tour joué, mises à mort au tour joué gagnées et
+   perdues. **Si une mise à mort immédiate est perdue, ou si plus de tours se dégradent qu'il n'en est corrigé, ne code pas** : présente la mesure.
+2. **Changement** dans le calcul de `killed` (et de la suite `FollowUp`) ; aucun seuil nouveau. Réécrire le sens des niveaux `KILL` (commentaires
+   et `@simple`) sans changer leurs valeurs, choix de l'éleveur.
+3. **Tests** qui échouent sans le changement : état de 55449750 T14 (fixture comme `tests/fixtures/fights/55428082/`) : la chaîne 177 + 119 vaut au
+   moins la chaîne 0 + 296 ; 55449543 T9 tue toujours au tour joué.
+4. **Banc** `--from` l'état de départ : tours changés, dégâts ajoutés au tour joué, coût en opérations.
+5. **Docs** : `docs/strategies.md` (poids `kill` l. 52, « Achever puis entamer » l. 38), `WeightLevels.ts`, une ligne au ChangeLog (condenser, ne
+   jamais relever un budget). Prévenir dans la réponse que HQ lit les textes `@simple`.
+
+## Commits attendus
+
+- `fix(livre): …` avec `Version:`, `Stratégie:` (prime avant/après, tours changés au banc) et `Tests:` ; sinon rien, et la mesure présentée.
+
+## Hors périmètre
+
+- Les valeurs des niveaux `KILL` et le profil de GrosPoivreau (choix de l'éleveur, par HQ) ; `KILL_MARGIN` ; la vie des tours simulés (176) ;
+  `TURN_WEIGHTS` ; le repli gelé.
+
+## Critères de fin
+
+- Rejeu présenté avant tout code ; tests ; `npm run typecheck` et `npm test` passent ; empreintes vérifiées sous Node 24 si elles changent ; banc.
+- Indicateurs en combat : tours où la prime est le terme dominant d'un report (6 dans 14 combats v32) → 0 ; tours à 0 PT avec un ennemi sous 40 %
+  et sans danger. Garde-fou : mises à mort au tour joué, engagement aux tours simulés 2 et 3.

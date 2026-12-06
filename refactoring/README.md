@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-132 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+135 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -149,6 +149,9 @@ P3 : à décider sur mesures, gain non démontré.
 | [172](172-une-seule-lecture-d-un-bulbe-vivant.md) | Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits | P2 | Opus | `high` | non | 171, 170, 168, 132, 128 | S | fait (intégrée, 08e680c, déployée en version 30, leek-20261206-1037 : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449) |
 | [173](173-mort-de-mon-bulbe-a-mes-poids.md) | Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte | P2 | Opus | `high` | non | 172, 132 | S | fait (intégrée, 88b9e9b, déployée en version 30, leek-20261206-1037 : mort de mon propre bulbe à mes poids ; banc 0 tour changé) |
 | [174](174-promesses-d-ouverture-mesurees.md) | Promesses d'ouverture : les dégâts d'un tour simulé avant le premier coup comptent pour la part mesurée | P1 | Opus | `xhigh` | non | 167, 173, 214, 217, 223 | M | fait (intégrée, 94a2dda, déployée en version 32, leek-20261206-1206 : promesse au tour simulé 2, en ouverture et sans saut prêt, comptée × 0,595, IC95 [0,475 ; 0,728] ; banc 19 tours changés sur 816 ; décisions de l'éleveur : test 160 à mémoire forcée accepté, déployée avec l'annonce du profil, TURN_WEIGHTS et part par profil attendent les combats de la version 31) |
+| [175](175-recul-exempte-par-un-soutien-qui-rapporte.md) | Recul sans tir : seul un soutien qui rapporte au score exempte de la pénalité de fuite | P1 | Opus | `high` | oui | 162, 130, 174 | S | à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches 175, 176, 177) |
+| [176](176-vie-des-tours-simules-a-la-fraction-apprise.md) | Vie des tours simulés : la perte retranchée suit ce que l'ennemi prend vraiment, sans compter deux fois son coup | P1 | Opus | `xhigh` | non | 132, 143, 150, 221, 175, 324 | M | à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches 175, 176, 177) |
+| [177](177-prime-de-mise-a-mort-sur-les-pv-de-la-cible.md) | Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts | P1 | Opus | `xhigh` | non | 174, 176, 310, 319 | M | à faire (analyse des classés v32 de GrosPoivreau ; décision de l'éleveur : ouvrir les fiches ; commence par un rejeu) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
