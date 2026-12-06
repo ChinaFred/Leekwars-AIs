@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -350,7 +350,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
 			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
 			...(debuff === undefined ? {} : { debuff }),
-			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {}), ...(aidTargets === undefined ? {} : { aidTargets })
+			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {}), ...(aidTargets === undefined ? {} : { aidTargets }),
+			// Ouverture (fiche 174) : elle dure tant que mes étapes n'infligent aucun dégât.
+			...(state.opening === true && !(step.outcome.damage > 0) ? { opening: true } : {})
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}

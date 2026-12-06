@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-06 — Promesse d'ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 [0,475 ; 0,728] ; tours joués changés v29 13/367, v20 2/129, v15 3/169, v11 1/151.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).
 - 2026-12-05 — Soin du bulbe (171) : taux mesuré 0,48 → 0,75 [0,69 ; 0,82] ; invoquer passe devant un tir sous 32 dégâts blessé (avant 21 ; 2 sain, inchangé).
 - 2026-12-05 — Caillou du bulbe (171) : taux mesuré par modèle, chétif 0,13 → 0,04, rocheux 0,21 ; invoquer passe devant un tir sous 2 dégâts sains, 21 blessé (avant 7, 27).
@@ -167,8 +168,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
 - 2026-11-29 — Équipe : messages par `Network`, `Message.Type.CUSTOM` (avant, canal introuvable : ni ordre ni plan) ; Livre : booster un allié est une option (`allyBoost` : Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
-- 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %, livre 75 % / 70 % en duel) ; réserve d'exécution 1 % + 2 segments (avant 3 %).
-- 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).
+- 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef publie sa cible et envoie un plan à chaque allié (subalterne par message), guide de son plan ; les bulbes suivent la cible (avant : chacun pour soi).
 - 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre) ; le chef calcule leur plan complet en fin de tour, le bulbe l'exécute s'il vaut encore, sinon il cherche.

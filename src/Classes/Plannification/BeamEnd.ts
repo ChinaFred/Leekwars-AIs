@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 2
-import { type StateFacts, blowOf, factsOf, wins } from "./BeamFacts.js"
+// file version: 3
+import { type StateFacts, blowOf, factsOf, openingShareOf, wins } from "./BeamFacts.js"
 import type { BeamEnv, BeamResult, FreedParts, Plan, SimEnemy } from "./BeamTypes.js"
 import type { DeathCurve } from "./BookObjective.js"
 
@@ -155,7 +155,11 @@ export function endScore(env: BeamEnv, facts: StateFacts, p: Plan): number {
 	if (!(chance > 0)) return 0
 	// PV des cibles, sans ceux d'un bulbe de soutien (fiche 160 : sa mort ne vaut que ce qu'elle retire).
 	const killed = (p.target!.support === true ? 0 : p.target!.life) + (p.follow === undefined || p.follow.target.support === true ? 0 : p.follow.target.life)
-	return chance * env.objective.score({ damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: true, killed, won: true, tpSpent: 0, boostsCast: 0 })
+	// Promesse d'ouverture (fiche 174) : la mise à mort du tour simulé 2 à sa part tenue.
+	const share = openingShareOf(env, p.state, p.k)
+	return chance * env.objective.score({
+		damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: true, killed, won: true, tpSpent: 0, boostsCast: 0, ...(share !== 1 ? { share } : {})
+	})
 }
 
 /**

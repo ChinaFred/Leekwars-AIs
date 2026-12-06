@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 111
+// file version: 112
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -131,6 +131,8 @@ export interface BookOptions {
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
 	readonly standoff?: StandoffTracker
+	/** Aucun dégât de ma part avant ce tour (fiche 174, `ActionHistory.struck`) : `SimState.opening`. Absent : faux (bulbes, tests). */
+	readonly opening?: boolean
 	/** Impose ou interdit le niveau 2 (tests) ; sinon `worthDeepening`. */
 	readonly deepen?: boolean
 	/** Tour joué : chaque candidat construit en étape (tests, diagnostic complet, `BeamEnv.everyCandidate`) ; sinon ceux que la recherche lit. */
@@ -288,7 +290,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map(currentCooldownOf),
 		buffs: catalog.buffs, shields: catalog.shields, enemies: rootEnemies,
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs,
-		...(rootDebuff === undefined ? {} : { debuff: rootDebuff })
+		...(rootDebuff === undefined ? {} : { debuff: rootDebuff }), ...(options.opening === true ? { opening: true } : {})
 	}
 	const release = releaseFactsOf(releaseItems, releasables)
 	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue. Sous ma

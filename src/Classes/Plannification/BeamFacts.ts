@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -387,6 +387,27 @@ export function unhealedOf(env: BeamEnv, state: SimState): number {
 /** Ma vie max à cet état (`SimState.maxLife` : gains de vie max de l'enchaînement) : plafond de mes PV et de mes soins. */
 export function maxLifeOf(env: BeamEnv, state: SimState): number {
 	return state.maxLife ?? env.me.maxLife
+}
+
+/**
+ * Part tenue d'une promesse d'ouverture (fiche 174, `openingShareOf`) : mes dégâts promis au tour simulé 2, avant tout dégât de ma part et sans
+ * saut prêt à ce tour, × `TURN_WEIGHTS[1]`, valent les dégâts réellement infligés à ce tour. Mesuré sur l'archive v9 à v29 (tous nos poireaux,
+ * hors combats internes et de test) : 242 promesses (151 combats), part tenue 0,357 (moindres carrés), ρ = 0,357 / 0,6 = 0,595, IC95 [0,475 ;
+ * 0,728] par bootstrap sur les combats. Validation croisée par version (erreur quadratique par promesse) : 27 829 contre 32 240 pour les poids
+ * seuls (écart IC95 [−7 817 ; −1 174]) ; la même part sur toutes les étapes ou au tour 3 n'est pas confirmée ; saut prêt : 1,07 [0,80 ; 1,36].
+ */
+export const OPENING_SHOT_SHARE = 0.595
+
+/**
+ * Part tenue de mes dégâts et de ma mise à mort à l'étape du tour simulé `k` depuis `state` (`TurnOutcome.share`) : `OPENING_SHOT_SHARE` au tour
+ * simulé 2 (k = 1) tant que je n'ai infligé aucun dégât (`SimState.opening`) et qu'aucune de mes puces de saut n'y est prête (recharge 0 : sa
+ * marche est plus souple, la promesse tient comme les autres) ; 1 sinon (× 1 : score inchangé au bit près).
+ */
+export function openingShareOf(env: Pick<BeamEnv, "catalog">, state: SimState, k: number): number {
+	if (k !== 1 || state.opening !== true) return 1
+	const { leaps, chipIndex } = env.catalog
+	for (const leap of leaps) if (state.cooldowns[chipIndex.get(leap.chip)!] === 0) return 1
+	return OPENING_SHOT_SHARE
 }
 
 /**

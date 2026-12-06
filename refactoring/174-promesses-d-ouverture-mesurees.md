@@ -10,7 +10,7 @@ depend_de: [167, 173, 214, 217, 223]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 174 · Promesses d'ouverture : les dégâts d'un tour simulé avant le premier coup comptent pour la part mesurée
 

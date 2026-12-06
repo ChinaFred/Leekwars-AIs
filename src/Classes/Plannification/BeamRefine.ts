@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
 	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
-import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+import { type StateFacts, factsOf, finishedOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
@@ -287,6 +287,8 @@ export function refineGroups(
 	// Un groupe sans membre n'a rien à raffiner : la lecture de rechange de la somme de zone (`expandTurn`, fiche 145) crée le groupe de
 	// son combo avant de savoir s'il lance l'éclaboussure, et n'en note aucun candidat sinon (fiche 154).
 	const rated: Array<{ group: Group; tpUsed: number; ceiling: number }> = []
+	// Part tenue de mes dégâts à ce tour (fiche 174) : le plafond d'un candidat noté sans étape la lit comme son étape (`stepOf`).
+	const share = openingShareOf(env, state, k)
 	for (const group of groups) {
 		if (!prune) {
 			const stay = group.stay
@@ -306,7 +308,7 @@ export function refineGroups(
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
 				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
-				...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered })
+				...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {})
 			})
 		})
 	}

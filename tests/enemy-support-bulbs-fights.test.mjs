@@ -7,6 +7,7 @@ import { readFight } from "./helpers/fixture-fights.mjs"
 import { tablesFrom } from "../scripts/bench/items.mjs"
 import { causesOf, createReplay, nextTurn } from "../scripts/bench/replay-state.mjs"
 import { installWorld } from "../scripts/bench/world.mjs"
+import { actionHistory } from "../dist/Classes/Context/StagnationTracker.js"
 
 // Fiche 160 : les étapes qui visent d'abord un bulbe de soutien ne forment qu'un groupe de diversité (`supportGroupOf`), comme les réductions
 // d'effets de la fiche 152. Combat 55360498 (version 3, Kassbi contre CowReforged), rejoué par le banc du dépôt (`scripts/bench/` : état
@@ -16,8 +17,12 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // tir sur lui (spark x3, spark x4, suite) formait son groupe ; notés -75 à -92, trois prenaient trois des cinq places du niveau 1 et
 // chassaient l'attente en 134, qui porte le meilleur enchaînement (double_gun x3 au tour 2, 181,8 de dégâts, total 52,4) : le livre jouait
 // spark x4 en 187 (total 37,3). Fiche 171 (caillou du bulbe chétif à 0,04 au lieu de 0,13) : même enchaînement, total 52,2 (prochaine
-// invocation 0,1), relevé de nouveau.
+// invocation 0,1), relevé de nouveau. Fiche 174 : Kassbi n'a encore infligé aucun dégât et n'a pas de saut ; avec sa vraie mémoire, le
+// double_gun x3 promis au tour 4 compte à sa part tenue (0,595) et le tour 3 joue spark x4 en 187 (37,2 ; au combat, la promesse a tenu :
+// 177 dégâts au tour 4). Ce test garde les groupes de diversité : sa mémoire dit « déjà frappé » (`ActionHistory.struck`), score d'avant
+// au bit près.
 const items = tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55360498.json", import.meta.url), "utf8")))
+Object.defineProperty(actionHistory, "struck", { get: () => true })
 
 /** Lignes du tour `round` de Kassbi dans le combat `id`, ses tours d'avant et ceux de ses bulbes rejoués (sa mémoire est celle du combat). */
 async function kassbiTurn(id, round) {
