@@ -41,6 +41,12 @@ interface Entity {
 	 */
 	readonly farmerID?: number | null
 	/**
+	 * Nom de l'IA de l'entité (doc officielle `leekwars.d.ts` : `aiName`, getAIName, 15 opérations). Lu au tour 1 pour la ligne `Profil`
+	 * (`ProfileText.ts`). Valeur exacte en combat non vérifiée (nom donné à la création de l'IA, `Test_Offensif.ts` par le déploiement :
+	 * hypothèse). Optionnel : absent des mocks.
+	 */
+	readonly aiName?: string
+	/**
 	 * Rang dans l'ordre de jeu, de 1 à n (doc officielle `leekwars.d.ts` : `turnOrder`, getEntityTurnOrder, 30 opérations ; n = entités en
 	 * jeu). Moteur `Order.getEntityTurnOrder` : place dans la liste des vivants (`indexOf + 1`), invocations comprises, insérées juste
 	 * après leur invocateur et jouant dans la manche en cours (`Order.addSummon`, `State.createSummon`) ; une entité morte en sort et

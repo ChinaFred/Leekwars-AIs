@@ -73,9 +73,9 @@ Lignes écrites pendant l'observation :
 Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tour :
 
 - `=== KASSBI BOOK TURN START ===` et `END` (contexte `system`), puis, au tour 1 seulement, `Version : <numéro> (<commit>) — <ligne Version: du commit, sinon le sujet>` juste après le début (numéro 1, 2, 3… depuis le 3 décembre 2026 ; avant : `<commit> — …`) : la constante `DEPLOYED_VERSION` de `src/DEPLOYED.ts`, réécrite par `npm run deploy` (`locale (non déployée)` hors déploiement).
+- Puis, au tour 1, `Profil <IA> : attack offensif, kill normal, …` (`system`, `ProfileText.ts`) : nom de l'IA (`aiName`, `.ts` retiré), chaque poids par son niveau nommé (`WeightLevels.ts`), sinon son nombre, puis `orderFactor` et `leaderGuardFactor` hors de leur défaut.
 - `[Book] ...` et `[Tactical] ...` (contexte `planning`) : voir les parties 2 et 3.
-- `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>`
-  (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
+- `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>` (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour, toute dernière ligne du tour du poireau. Plus de ligne `RAM:`
   (fiche 313) : lire `System.usedRAM` fait parcourir au moteur le tas du contexte (~2 ms par Mo, 1 opération), calcul non payé qui use le budget de 15 s.
 - `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` (contexte `operations`, `logBulbOperations`) : seule ligne
