@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -597,6 +597,13 @@ export interface TurnStep {
 	readonly death?: number
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
 	readonly limit: number
+	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
+	readonly deathCost: number
+	/**
+	 * Prix du collatéral déjà retranché de `score` au tour joué (fiche 308, `BeamEnv.collateral` : perte attendue de mes entités amies sous les
+	 * coups de zone ennemis qui visent ma case finale) ; 0 : aucun. Journal (`unchosen`, fiche 323).
+	 */
+	readonly collateral: number
 	readonly score: number
 	/** Pénalité de fuite sans tir déjà retranchée de `score` (tour 1, `penalizeFleeNoShot`) ; 0 sinon. */
 	readonly fleePenalty: number
