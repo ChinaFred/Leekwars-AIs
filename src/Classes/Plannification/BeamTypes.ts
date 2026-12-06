@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -56,10 +56,9 @@ export const HIT_LOSS_FRACTION = 0.8
  */
 export const NODE_COST_MARGIN = 1.0
 /**
- * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (s'éloigne à vol d'oiseau de l'ennemi visé,
- * `TurnStep.retreat`) et ne lance ni soin ou bouclier, ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure
- * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419
- * tour 8 : recul + protein retenu à 158,4 contre un tir de 93,9 dégâts à 77,2. Valeur non calibrée.
+ * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (`TurnStep.retreat`) et ne lance aucun soutien que son
+ * score crédite (fiche 175 : un soin ou un bouclier crédité 0 n'exempte pas) perd ce poids × les dégâts de la meilleure étape NON létale du
+ * même tour qui tire (`penalizeFleeNoShot`). Combat 55028419 tour 8 : recul + protein à 158,4 contre un tir de 93,9 à 77,2. Non calibrée.
  */
 export const FLEE_NO_SHOT_WEIGHT = 1.0
 
@@ -563,6 +562,8 @@ export interface TurnStep {
 	readonly allyAid: AllyAid | null
 	/** Boucliers actifs pendant la phase adverse de ce tour (avant décompte des tours) : actifs + lancés, valeurs entières. */
 	readonly shields: readonly ShieldBuff[]
+	/** Danger évité en plus par mes boucliers LANCÉS (175) : `outcome.shield` moins le crédit des seuls actifs ; tour 1, recul sans dégâts. */
+	readonly castShield?: number
 	readonly tpGain: number
 	readonly tpUsed: number
 	/**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 110
+// file version: 111
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -43,10 +43,22 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 }
 
 /**
+ * Fiche 175 : l'étape lance un soutien que son score crédite, chaque terme lu sur l'étape, sans seuil : soin crédité (`outcome.heal`, mes PV
+ * manquants), danger évité par les boucliers qu'elle LANCE (`TurnStep.castShield`, pas `outcome.shield`, qui crédite aussi les boucliers déjà
+ * actifs), soutien d'allié crédité (`allyHeal`, `allyBoost`, `allyGuard`), invocation de valeur (`summon.value.total`). Combat 55449964, tour 5 :
+ * recul + vaccine à PV pleins (soin crédité 0) joué à −12,0, exempté d'une pénalité de 531,6.
+ */
+function creditsSupport(step: TurnStep): boolean {
+	const outcome = step.outcome
+	return outcome.heal > 0 || (step.castShield ?? 0) > 0 || (outcome.allyHeal ?? 0) > 0 || (outcome.allyBoost ?? 0) > 0 ||
+		(outcome.allyGuard ?? 0) > 0 || (step.summon !== null && step.summon.value.total > 0)
+}
+
+/**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
  * dégâts, en recul (`retreat`), qui ne tue rien (fiche 160 : la mort d'un bulbe de soutien, sans dégâts crédités, est une action) et ne lance
- * ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
- * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
+ * aucun soutien que son score crédite (`creditsSupport`, fiche 175 : un soin, un bouclier, une aide d'allié ou une invocation crédités 0
+ * laissent la pénalité entière). Sans étape non létale qui tire, la fuite est justifiée :
  * rien n'est changé. `floor` : dégâts du meilleur candidat non létal que le puits ne garde pas en étape (fiche 139, `expandTurn`).
  * Fiche 162 : la fuite ne paie le tempo perdu que si tirer valait mieux que rester sans tirer, c'est-à-dire si le meilleur score d'étape
  * d'un tir non létal du puits atteint celui de la meilleure étape sans tir qui ne recule pas (combat 55375825, tour 3 : tir à −114,0,
@@ -70,7 +82,7 @@ export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
 	if (penalty <= 0 || (shot > -Infinity && shot < stay)) return
 	for (let i = 0; i < sink.length; i++) {
 		const step = sink[i]!
-		if (step.outcome.damage === 0 && !step.outcome.kills && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+		if (step.outcome.damage === 0 && !step.outcome.kills && step.retreat && !creditsSupport(step)) {
 			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}

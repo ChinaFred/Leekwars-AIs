@@ -10,7 +10,7 @@ depend_de: [162, 130, 174]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 175 · Recul sans tir : seul un soutien qui rapporte au score exempte de la pénalité de fuite
 

@@ -1378,8 +1378,8 @@ test("flee without a shot loses against a non-lethal shot, wins when every shot 
 	assert.ok(flee.outcome.progress < 0 && flee.fleePenalty === 0, "fuite justifiée : aucune pénalité")
 })
 
-// L'exemption vaut pour une ACTION lancée ce tour (soin, bouclier, soutien d'allié, invocation), pas pour un reste de bouclier déjà actif
-// (`outcome.shield` crédite tous les boucliers actifs) : la pénalité lit `supports`, `allyAid` et `summon` de l'étape.
+// L'exemption vaut pour une ACTION lancée ce tour (soin, bouclier, soutien d'allié, invocation) que le score de l'étape crédite (fiche 175),
+// pas pour un reste de bouclier déjà actif (`outcome.shield` crédite tous les boucliers actifs ; le bouclier lancé se lit sur `castShield`).
 // Fiche 307 : le recul est `TurnStep.retreat` (plus loin à vol d'oiseau de l'ennemi visé), plus le signe du progrès, qui se mesure en
 // marche vers la zone de tir : quitter une case de tir pour une case plus proche de l'ennemi (progrès -3, sans recul) n'est pas une fuite.
 test("flee penalty: only a retreat without damage or protective action at turn 1", () => {
@@ -1388,8 +1388,8 @@ test("flee penalty: only a retreat without damage or protective action at turn 1
 	const back = (extra = {}) => ({ retreat: true, ...extra })
 	const shooter = step({ damage: 40 }, { score: 5 })
 	const sink = [step({ progress: -3 }, back()), step({ progress: 2 }), step({ progress: 0 }),
-		step({ progress: -3, heal: 20 }, back({ supports: [{}] })), step({ progress: -3, shield: 8 }, back({ supports: [{}] })),
-		step({ progress: -3 }, back({ allyAid: {} })), step({ progress: -3 }, back({ summon: {} })),
+		step({ progress: -3, heal: 20 }, back({ supports: [{}] })), step({ progress: -3, shield: 8 }, back({ supports: [{}], castShield: 8 })),
+		step({ progress: -3, allyHeal: 12 }, back({ allyAid: {} })), step({ progress: -3 }, back({ summon: { value: { total: 21.1 } } })),
 		step({ progress: -3, shield: 8 }, back()),
 		step({ progress: -3, damage: 5 }, back()), shooter, step({ progress: -3 }, back({ lethal: true })), step({ progress: -3 })]
 	penalizeFleeNoShot(sink)
@@ -1418,12 +1418,58 @@ test("flee penalty (fiche 162): due only when the best non-lethal shot is worth 
 	assert.deepEqual(penalties([step(-114, 81.1), step(-60, 20), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 81.1])
 	// Une étape qui ne recule pas avec une action (soin) compte ; un recul avec action, exempté, ne compte pas.
 	assert.deepEqual(penalties([step(-114, 81.1), step(-50, 0, { supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 0])
-	assert.deepEqual(penalties([step(-114, 81.1), step(50, 0, { retreat: true, supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 81.1],
+	const healing = { retreat: true, supports: [{}], outcome: { damage: 0, heal: 5, shield: 0, progress: 0 } }
+	assert.deepEqual(penalties([step(-114, 81.1), step(50, 0, healing), step(-8, 0, { retreat: true })]), [0, 0, 81.1],
 		"aucune étape sans tir qui ne recule pas : pénalité due")
 	// Un tir létal n'est pas le tir de référence.
 	assert.deepEqual(penalties([step(-114, 81.1), step(-20, 90, { lethal: true }), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 0])
 	// Plancher seul (fiche 139 : candidat non létal non construit) : la règle d'avant, pénalité due.
 	assert.deepEqual(penalties([step(-70.1, 0), step(-8, 0, { retreat: true })], 50), [0, 50])
+})
+
+// Fiche 175 (combat 55449964, tour 5 : recul + vaccine à PV pleins, soin crédité 0, joué à −12,0 contre −543,6 pour le recul seul) : un
+// soutien n'exempte la fuite que si l'étape le crédite. Soin crédité (`outcome.heal`), danger évité par un bouclier LANCÉ (`castShield`, pas
+// `outcome.shield`), soutien d'allié crédité (`allyHeal`, `allyBoost`, `allyGuard`), invocation de valeur (`summon.value.total`). Aucun seuil.
+test("flee penalty (fiche 175): a support exempts the retreat only when the step's score credits it", () => {
+	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, retreat: true, lethal: false, score: 10,
+		fleePenalty: 0, supports: [], allyAid: null, summon: null, ...extra })
+	const sink = [step({ damage: 40 }, { retreat: false, score: 50 }), step({}),
+		step({}, { supports: [{}] }), step({ heal: 12 }, { supports: [{}] }),
+		step({ shield: 8 }, { supports: [{}] }), step({ shield: 8 }, { supports: [{}], castShield: 3 }),
+		step({}, { allyAid: {} }), step({ allyHeal: 5 }, { allyAid: {} }), step({ allyBoost: 5 }, { allyAid: {} }), step({ allyGuard: 5 }, { allyAid: {} }),
+		step({}, { summon: { value: { total: 0 } } }), step({}, { summon: { value: { total: 21.1 } } })]
+	penalizeFleeNoShot(sink)
+	assert.deepEqual(sink.map((s) => s.fleePenalty), [0, 40, 40, 0, 40, 0, 40, 0, 0, 0, 40, 0],
+		"soutien crédité 0 (soin, bouclier sur un reste actif, aide d'allié, invocation sans valeur) : pénalité entière ; crédité > 0 : exempté")
+	assert.equal(sink[2].score, sink[1].score, "recul + soutien crédité 0 : même score que le recul pur")
+})
+
+// Fiche 175 : le danger qu'évite le bouclier LANCÉ (`castShield`) est `outcome.shield` moins le crédit des seuls boucliers actifs sur la même
+// case (`stepReaderOf`) : celui de la même étape sans lui.
+// Reste de bouclier actif 5 ; case de recul à danger 4 : le reste couvre tout, le casque lancé n'évite rien de plus et le recul paie ; à danger
+// 10 : le casque évite 5 de plus, le recul est exempté.
+test("flee penalty (fiche 175): a shield cast exempts only for the danger it avoids beyond the shields already on me", () => {
+	const helmet = () => chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)])
+	const retreats = (low) => {
+		const w = world({ me: [4, 5], chips: [helmet()], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? low : 150,
+			effects: [{ type: Effect.ABSOLUTE_SHIELD, value: 5, turns: 2 }] })
+		w.profile.allowHiding = false
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		const flee = run.trace.candidates.filter((step) => step.outcome.damage === 0 && step.retreat && step.allyAid === null && step.summon === null)
+		const cast = flee.find((step) => step.supports.some((support) => support.chip.name === "helmet"))
+		const plain = flee.find((step) => step.supports.length === 0 && step.finalCell === cast?.finalCell)
+		assert.ok(plain !== undefined && cast !== undefined, `retreats with and without the helmet on the same cell (${flee.length})`)
+		return { plain, cast }
+	}
+	const covered = retreats(4)
+	assert.equal(covered.cast.outcome.shield, 4, "the shield left on me already covers the danger")
+	assert.equal(covered.cast.castShield ?? 0, 0)
+	assert.ok(covered.plain.fleePenalty > 0)
+	assert.equal(covered.cast.fleePenalty, covered.plain.fleePenalty, "the helmet avoids nothing more: same penalty as the plain retreat")
+	const useful = retreats(10)
+	assert.equal(useful.cast.castShield, useful.cast.outcome.shield - useful.plain.outcome.shield)
+	assert.equal(useful.cast.castShield, 5)
+	assert.equal(useful.cast.fleePenalty, 0, "the helmet avoids 5 more danger: exempted")
 })
 
 // Reste de bouclier actif : il ne lève pas la pénalité de fuite, le tir reste retenu comme sans bouclier (aux profondeurs 1 et 3).

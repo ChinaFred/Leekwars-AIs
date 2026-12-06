@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -303,12 +303,15 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const moved = !won && damage > 0 && p.finalCell !== p.shotCell
 	const shotProgress = moved ? progressOf(walkOf(env, state, p.k), p.shotCell) : 0
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
+	const retreat = distance !== null && distance > p.startDistance
 	// Fraction de la perte attendue de la case finale (fiche 116) : celle des ennemis qui la menacent encore (sans les morts de l'état ni les
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.
 	const rate = won || env.lossRateAt === undefined ? undefined
 		: env.lossRateAt(p.finalCell, p.k, facts.enemies, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen])
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
+	// Fiche 175 : crédit des seuls boucliers actifs sur ma case finale (`activeCredit`), lu au plus une fois par lecture.
+	let bareCredit: number | undefined
 	// Ses soins et boucliers sur moi (`q.supports`, aux statistiques du tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes
 	// boucliers, son invocation (`q.summon`), la létalité et le score.
 	return (q: Plan): TurnStep => {
@@ -378,6 +381,12 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
 		let exposed = felt ?? bound
 		const credit = felt === null ? bounded : danger - felt
+		// Fiche 175 : au tour joué, une étape sans dégâts en recul qui lance un bouclier (relance comprise) : ce qu'il évite de plus que les boucliers
+		// actifs, lu par la pénalité de fuite (`TurnStep.castShield`) ; `outcome.shield` crédite les deux.
+		let castShield = 0
+		if (cast !== null && cast.length > 0 && p.k === 0 && damage === 0 && retreat) {
+			castShield = credit - (bareCredit ??= activeCredit(env, p, facts, danger, fallen))
+		}
 		// Ma vulnérabilité (`hurt`) relève l'exposition, coup par coup, et la borne létale (au moins l'exposition) ; le crédit de mes boucliers reste.
 		if (!won && hurt !== null && (hurt.absolute !== 0 || hurt.relative !== 0)) {
 			const weakAbsolute = absolute - hurt.absolute
@@ -463,8 +472,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		return {
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
-			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }),
-			retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit,
+			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }), castShield,
+			retreat, certain, lethal, ...(lethal ? { death: chance } : {}), limit,
 			deathCost: death, collateral, score, fleePenalty: 0,
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,
@@ -472,6 +481,18 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			...(zone === null ? {} : { zone: zone.hurts }), ...(guardPhases === undefined ? {} : { guardPhases })
 		}
 	}
+}
+
+/**
+ * Fiche 175 : danger qu'évitent les seuls boucliers actifs sur la case finale de `p` (le crédit `outcome.shield` d'une étape sans soin ni bouclier
+ * lancé, même calcul que `stepReaderOf`) : `TurnStep.castShield` en est l'écart.
+ */
+function activeCredit(env: BeamEnv, p: Plan, facts: StateFacts, danger: number, fallen: readonly number[]): number {
+	const absolute = facts.absolute
+	const relative = Math.min(100, facts.relative)
+	if (absolute === 0 && relative === 0) return 0
+	const felt = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
+	return felt === null ? Math.min(danger, absolute + danger * relative / 100) : danger - felt
 }
 
 /** Étape du plan `p` : sa lecture sans soins, boucliers ni invocation (`stepReaderOf`), finie sur `p` lui-même. */
