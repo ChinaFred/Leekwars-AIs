@@ -1248,3 +1248,8 @@ _apres("322", id="323", slug="bulbes-ennemis-qui-frappent-nos-bulbes", couloir="
 _fiche("174")["etat"] = _fiche("174")["etat"].replace("intégrée, 94a2dda", "intégrée, 94a2dda, déployée en version 32, leek-20261206-1206")
 _fiche("323")["etat"] = "en cours (lancée après l'intégration de la 174, sur d6da39f)"
 _fiche("323")["etat"] = "fait (intégrée, journal seulement : motif collatéral ; règle des cibles non codée, rappel 48,5 % sous la condition d'arrêt ; questions à l'éleveur)"
+_apres("323", id="324", slug="ordres-du-chef-a-chaque-bulbe", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Ordres du chef à chaque bulbe : le chef choisit par son score l'ordre de chacun de ses bulbes, bulbes ennemis compris",
+	par="Non : suit la 323 (mêmes combats, même faille).", dep=["160", "302", "308", "323"],
+	etat="à faire (décision de l'éleveur après la 323 : pas de règle codée, les bulbes suivent les ordres du chef ; obéissance « suivi »)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

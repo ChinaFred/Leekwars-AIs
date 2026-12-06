@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-131 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+132 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -211,6 +211,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [319](319-plus-de-niveaux-de-profil.md) | Plus de niveaux nommés pour chaque poids du profil, lisibles par HQ, sans changer aucun profil | P2 | Opus | `high` | oui | 310 | S | fait (intégrée, 8be88f5 : 5 à 7 niveaux par poids, lus par HQ ; aucun profil changé ; reste : commentaire de SURVIVAL, risque 0,24 remplacé par BULB_DEATH (150)) |
 | [322](322-tourelle-ennemie-hors-du-plafond-de-cibles.md) | Tourelle ennemie hors du plafond de cibles : en équipe, quatre poireaux et leur tourelle ne renvoient plus le livre au plan B | P1 | Opus | `xhigh` | oui | 157 | S | fait (intégrée, 7d5a507 : tourelle écartée après les invocations ; v20 rejeu : 36 tours rendus au livre, GrosPoivreau 54 -> 80 % des PT ; décision de l'éleveur : lire les combats d'équipe de la version 22 avant toute fiche « victoire par la tourelle ») |
 | [323](323-bulbes-ennemis-qui-frappent-nos-bulbes.md) | Bulbes ennemis qui frappent nos bulbes : une invocation qui a blessé notre camp devient la cible de nos bulbes | P1 | Opus | `xhigh` | non | 157, 160, 174, 302 | M | fait (intégrée, journal seulement : motif collatéral ; règle des cibles non codée, rappel 48,5 % sous la condition d'arrêt ; questions à l'éleveur) |
+| [324](324-ordres-du-chef-a-chaque-bulbe.md) | Ordres du chef à chaque bulbe : le chef choisit par son score l'ordre de chacun de ses bulbes, bulbes ennemis compris | P1 | Opus | `xhigh` | non | 160, 302, 308, 323 | M | à faire (décision de l'éleveur après la 323 : pas de règle codée, les bulbes suivent les ordres du chef ; obéissance « suivi ») |
 | [153](153-aides-apprises.md) | Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment | P1 | Opus | `xhigh` | oui | 116, 146, 308, 312 | M | fait (déployée : version 2, leek-20261204-0057) |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
