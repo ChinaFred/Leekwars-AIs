@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 58
+// file version: 59
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -10,6 +10,7 @@ import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, rec
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
+import { profileLine } from "../Classes/ProfileText.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
 import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
@@ -68,6 +69,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
+			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.
+			log(() => profileLine(leekProfile, me.aiName), LOG_CONTEXT.SYSTEM)
 		}
 		// Garde de temps du tour (fiche 147) : le compteur du poireau part de 0 ; module rechargé après le tour 1 : ligne `[Guard]`.
 		openTurnGuard(0, Fight.turn)

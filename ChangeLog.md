@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-06 — Promesse d'ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 [0,475 ; 0,728] ; tours joués changés v29 13/367, v20 2/129, v15 3/169, v11 1/151.
+- 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).
 - 2026-12-05 — Soin du bulbe (171) : taux mesuré 0,48 → 0,75 [0,69 ; 0,82] ; invoquer passe devant un tir sous 32 dégâts blessé (avant 21 ; 2 sain, inchangé).
 - 2026-12-05 — Caillou du bulbe (171) : taux mesuré par modèle, chétif 0,13 → 0,04, rocheux 0,21 ; invoquer passe devant un tir sous 2 dégâts sains, 21 blessé (avant 7, 27).
