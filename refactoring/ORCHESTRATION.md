@@ -11,9 +11,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   seulement), fiches 175, 176, 177 et 324 écrites.
 - **324 intégrée** (`401f4b8`, non déployée ; décisions de l'éleveur : calcul au tour du bulbe gardé, critère « part de danger > 0 » d'une
   invocation ordonnable accepté, baisse des lancers sur poireaux 497 -> 479 acceptable à suivre en combat, poireau suiveur inchangé).
-- **175 intégrée** (`450af4d`, non déployée) : un soutien n'exempte le recul que s'il rapporte ; questions de l'agent à poser : bouclier lu au tour
-  joué seulement ; banc (`scripts/bench/analysis.mjs`, `entriesOf`) qui rejoue GrosPoivreau avec Kassbi_Subordinate (aucun tour v32 validé sans
-  retouche locale `<nom>_Book`).
+- **175 intégrée** (`450af4d`, non déployée) : un soutien n'exempte le recul que s'il rapporte ; décisions de l'éleveur : bouclier lu au tour joué
+  seulement (à suivre : PV perdus quand un recul + bouclier devient une avance sans action) ; banc corrigé (`entriesOf` : chaque poireau
+  rejoué avec sa propre IA, GrosPoivreau compris). Prochaine étape : lancer la 176.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
