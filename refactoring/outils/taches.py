@@ -1237,3 +1237,4 @@ _apres("173", id="174", slug="promesses-d-ouverture-mesurees", couloir="FSC", pr
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("172")["etat"] = "fait (intégrée, 08e680c, déployée en version 30, leek-20261206-1037 : une seule lecture d'un bulbe vivant ; banc 1 tour changé sur 449)"
 _fiche("173")["etat"] = "fait (intégrée, 88b9e9b, déployée en version 30, leek-20261206-1037 : mort de mon propre bulbe à mes poids ; banc 0 tour changé)"
+_fiche("174")["etat"] = "en cours (lancée après le déploiement de la version 30)"
