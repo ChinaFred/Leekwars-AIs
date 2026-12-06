@@ -2663,5 +2663,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "fc603c3",
+  "number": 32,
+  "account": "Kassbi",
+  "published_at": 1796558804,
+  "published_at_iso": "2026-12-06T12:06:44Z",
+  "commit": "fc603c37067f4def2d4a99f2117360db278c4842",
+  "committed_at": 1796558683,
+  "subject": "chore(merge): Master dans la version 32 (profil de GrosPoivreau, #99)",
+  "message": "chore(merge): Master dans la version 32 (profil de GrosPoivreau, #99)\n\nVersion: Avant le premier coup, un tir promis au tour suivant sans saut prêt compte pour sa part tenue (0,595) ; chaque poireau écrit son profil au tour 1.\nStratégie: fiche 174 : avant le premier dégât d'un poireau, dégâts et mise à mort promis au tour simulé 2 pesés × 0,595 quand aucune puce de saut n'est prête (poids effectif 0,6 → 0,357 ; IC95 [0,475 ; 0,728]) ; banc v29, 20, 15, 11 : 19 tours changés sur 816. Ligne « Profil <IA> : … » au tour 1, sans changement de comportement. Reprend le profil de GrosPoivreau du ticket #99 (version 31 : kill fort, allyHeal et allyBoost indifferent, progress presse).\nTests: npm run typecheck (code 0) et npm test (code 0, aucun échec) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "fc603c3",
+  "number": 32,
+  "account": "Kassbinette",
+  "published_at": 1796558836,
+  "published_at_iso": "2026-12-06T12:07:16Z",
+  "commit": "fc603c37067f4def2d4a99f2117360db278c4842",
+  "committed_at": 1796558683,
+  "subject": "chore(merge): Master dans la version 32 (profil de GrosPoivreau, #99)",
+  "message": "chore(merge): Master dans la version 32 (profil de GrosPoivreau, #99)\n\nVersion: Avant le premier coup, un tir promis au tour suivant sans saut prêt compte pour sa part tenue (0,595) ; chaque poireau écrit son profil au tour 1.\nStratégie: fiche 174 : avant le premier dégât d'un poireau, dégâts et mise à mort promis au tour simulé 2 pesés × 0,595 quand aucune puce de saut n'est prête (poids effectif 0,6 → 0,357 ; IC95 [0,475 ; 0,728]) ; banc v29, 20, 15, 11 : 19 tours changés sur 816. Ligne « Profil <IA> : … » au tour 1, sans changement de comportement. Reprend le profil de GrosPoivreau du ticket #99 (version 31 : kill fort, allyHeal et allyBoost indifferent, progress presse).\nTests: npm run typecheck (code 0) et npm test (code 0, aucun échec) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
