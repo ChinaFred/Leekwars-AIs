@@ -1245,3 +1245,5 @@ _apres("322", id="323", slug="bulbes-ennemis-qui-frappent-nos-bulbes", couloir="
 	par="Non : lancée après l'intégration de la 174 (décision de l'éleveur).", dep=["157", "160", "174", "302"],
 	etat="à faire (analyse des tours inactifs des bulbes ; décision de l'éleveur : ouvrir la fiche, journal du collatéral ajouté)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("174")["etat"] = _fiche("174")["etat"].replace("intégrée, 94a2dda", "intégrée, 94a2dda, déployée en version 32, leek-20261206-1206")
+_fiche("323")["etat"] = "en cours (lancée après l'intégration de la 174, sur d6da39f)"
