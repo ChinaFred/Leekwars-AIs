@@ -43,7 +43,7 @@ Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 310 et 
 - Profil : au niveau normal, 4 reports sur 6 disparaissent, mais 55449543 T9 perd une mise à mort immédiate (axe + pebble tue avec 222) ; au niveau
   prioritaire, −291 en test. Le correctif proposé ci-dessous **n'a pas été rejoué**.
 - Scripts du stratège (hors dépôt) : `replay.mjs`, `trace.py`, `decomp.py`, `clean.py`, `mkvar3.py`, `vout/p_kill_normal`, `vout/p_kill_nul`, dossier
-  `gp32` du scratchpad (chemin dans le bloc commun). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
+  `gp32` du scratchpad, copiés dans `refactoring/sondes/grospoivreau-v32/` (build `fc603c3` instrumenté par `instr-BookBeam.js.patch`). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
   compter que les tours d'avant.
 
 ## Travail demandé

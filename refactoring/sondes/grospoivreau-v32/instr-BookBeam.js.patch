@@ -1,0 +1,64 @@
+--- src32/dist/Classes/Plannification/BookBeam.js	2026-12-06 12:38:56.830376482 +0000
++++ instr/dist/Classes/Plannification/BookBeam.js	2026-12-06 12:44:46.780008095 +0000
+@@ -1,6 +1,37 @@
+ // @version:5.8
+ // file version: 110
+ import { logSearchCut } from "../../Toolbox/Logger.js";
++import { appendFileSync as __append } from "node:fs";
++function __ser(env, step) {
++    if (!step) return null;
++    const items = env.catalog.book.items;
++    const names = (combo) => combo ? combo.items.map((i) => (items[i]?.ref?.name ?? ("#" + i)) + (items[i]?.splash ? "*" : "")).join("+") : "";
++    const o = step.outcome;
++    return {
++        k: step.plan?.k, cells: `${step.shotCell?.id}>${step.finalCell?.id}`, combo: names(step.combo), follow: step.follow ? names(step.follow.combo) : undefined,
++        leap: step.plan?.leap ? `${step.plan.leap.route.from.id}>${step.plan.leap.route.to.id}` : undefined,
++        boosts: step.boosts?.map((b) => b.chip.name), supports: step.supports?.map((x) => x.chip.name),
++        summon: step.summon ? { chip: step.summon.chip.name, total: step.summon.value?.total } : undefined,
++        startLife: step.plan?.state?.life, startCell: step.plan?.state?.cell?.id,
++        enemyLife: step.plan?.state?.enemies?.map((e) => [e.enemy?.id, e.life, e.regained]),
++        damage: o.damage, regained: o.regained, heal: o.heal, shield: o.shield, exposed: o.exposed, rate: o.rate, lossCap: o.lossCap,
++        kills: o.kills, killed: o.killed, won: o.won, share: o.share, progress: o.progress, shotProgress: o.shotProgress,
++        allyGuard: o.allyGuard, self: o.self, tp: o.tpSpent,
++        danger: step.danger, lethal: step.lethal, death: step.death, limit: step.limit, score: step.score, flee: step.fleePenalty,
++        keep: step.keep?.map((w) => ({ id: w.enemyId, p: w.p, score: w.score })), retreat: step.retreat, restored: step.restored
++    };
++}
++function __dump(env, level, nodes, kind) {
++    const file = process.env.BEAM_DUMP; if (!file) return;
++    const want = process.env.BEAM_TURNS ? process.env.BEAM_TURNS.split(",").map(Number) : null;
++    const turn = globalThis.Fight?.turn; const me = globalThis.Fight?.me?.id;
++    if (process.env.BEAM_ME !== undefined && String(me) !== process.env.BEAM_ME) return;
++    if (want && !want.includes(turn)) return;
++    if (process.env.BEAM_KINDS && !process.env.BEAM_KINDS.split(",").includes(kind)) return;
++    const data = kind === "sink" ? nodes.map((st) => __ser(env, st)) : nodes.map((n) => ({ score: n.score, beyond: n.beyond, nextSummon: n.nextSummon, summoned: n.summoned?.value?.total, steps: n.steps.map((st) => __ser(env, st)) }));
++    __append(file, JSON.stringify({ turn, me, level, kind, data }) + "\n");
++}
++
+ import { BookCut } from "./BookBudget.js";
+ import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js";
+ import { FIGHT_ONGOING, SUMMON_HORIZON, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js";
+@@ -317,6 +348,7 @@
+                             penalizeFleeNoShot(sink, flee.lost);
+                         penalized = true;
+                     }
++                    if (k === 0) __dump(env, 0, sink, "sink");
+                     const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, playedGroupOf) : selectTop(sink, width, betterStep, supportGroupOf);
+                     if (k === 0)
+                         chosen = kept;
+@@ -372,6 +404,7 @@
+         if (stopped)
+             logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`);
+         // Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
++        __dump(env, k, next, "next");
+         if (next.length === 0 || (stopped && complete < 2))
+             break;
+         beam = selectNodes(next, places);
+@@ -401,6 +434,7 @@
+     const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal);
+     if (reached === 1 && !shootable && !ending)
+         beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width);
++    __dump(env, 99, beam, "final");
+     return {
+         best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels,
+         ...(scout === null ? {} : { scout: { step: scout.steps[0], shot: scoutShot, dropped: scoutDropped } })

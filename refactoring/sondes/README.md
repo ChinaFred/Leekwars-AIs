@@ -29,3 +29,8 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 | `heuristiques/` | Règles à seuil hors du score : seuil de PV des boosts, approche passive, coffre, salutation |
 
 À supprimer avec le dossier `refactoring/` quand le plan est soldé.
+- `grospoivreau-v32/` (6 décembre, stratège, fiches 175 à 177) : rejeu instrumenté des combats de GrosPoivreau (`replay.mjs`, build de
+  `fc603c3` patché par `instr-BookBeam.js.patch`), tours propres (`clean.py`), variantes (`mkvar*.py`, `runvar.sh`). Chemins du scratchpad
+  de la session d'origine, à adapter.
+- `bulbes-ennemis/` (6 décembre, stratège, fiches 323 et 324) : tours inactifs de nos bulbes reconstruits depuis `fight.json` (`recon.py`,
+  `enemybulb.py`, `replay_json.mjs`, `batchvar.py`).

@@ -50,7 +50,7 @@ version la confirme**, estimée par moindres carrés (règle de l'éleveur, fich
     tests +36 → +59 ; rejeu propre : 55449885 T12 tire 419, aucun tour de test ne change. **Non retenue telle quelle** : la forme et l'échelle
     sont à mesurer ici. Écartée : 0,5 fixe (55449885 T6 de 400 à 137 dégâts, biais +143 en test).
 - Scripts du stratège (hors dépôt) : `lifecal.py`, `calib.py`, `replay.mjs`, `trace.py`, `clean.py`, `mkvar3.py`, `runvar.sh`, `instr/`, dossier
-  `gp32` du scratchpad (chemin dans le bloc commun). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
+  `gp32` du scratchpad, copiés dans `refactoring/sondes/grospoivreau-v32/` (build `fc603c3` instrumenté par `instr-BookBeam.js.patch`). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
   compter que les tours d'avant.
 
 ## Travail demandé

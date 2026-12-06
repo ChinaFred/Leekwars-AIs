@@ -41,7 +41,7 @@ Avant de commencer : lire `refactoring/CONTRAT.md` et la fiche 162. Pas de dépl
   - Rejeu d'une variante proche (règles de fuite existantes) : un seul tour change en classé (55449964 T5 → 357 dégâts), aucun en test. La
     forme exacte proposée ci-dessous n'a pas été rejouée.
 - Scripts du stratège (hors dépôt) : `replay.mjs`, `trace.py`, `clean.py`, `mkvar3.py`, `runvar.sh` et le dossier `instr/` dans le dossier
-  `gp32` du scratchpad (chemin dans le bloc commun) ; combat copié dans `LWGarden/Data/hq-fights/55449964`. Attention : dans un rejeu de
+  `gp32` du scratchpad, copiés dans `refactoring/sondes/grospoivreau-v32/` (build `fc603c3` instrumenté par `instr-BookBeam.js.patch`) ; combat copié dans `LWGarden/Data/hq-fights/55449964`. Attention : dans un rejeu de
   variante, la fraction de perte apprise diverge dès le premier tour qui change ; ne compter que les tours d'avant.
 
 ## Travail demandé
