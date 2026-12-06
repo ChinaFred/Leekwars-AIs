@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { readFileSync } from "node:fs"
-import { compareRuns, decisionOf, depthsOf, journalTurns, judge, versionOf } from "../scripts/bench/analysis.mjs"
+import { compareRuns, decisionOf, depthsOf, entriesOf, journalTurns, judge, versionOf } from "../scripts/bench/analysis.mjs"
 import { tablesFrom } from "../scripts/bench/items.mjs"
 import { cooldownOf, createReplay, nextTurn, totalOf, tpOf, turnStates } from "../scripts/bench/replay-state.mjs"
 import { installWorld } from "../scripts/bench/world.mjs"
@@ -169,4 +169,13 @@ test("versionOf: the commit of the fight, from the old `Version : <commit>` line
 	assert.equal(versionOf(journal("Version : 12 (abcdef0) — x")), "abcdef0")
 	assert.equal(versionOf(journal("Version : locale (non déployée)")), "locale")
 	assert.equal(versionOf({ 1: [[0, 1, "[Book] chosen"]] }), null)
+})
+
+test("entriesOf: each leek is replayed with its own AI first, then the subordinate, then Kassbi_Book", () => {
+	assert.deepEqual(entriesOf("Kassbi"), ["Kassbi_Book"])
+	assert.deepEqual(entriesOf("Poireautecteur"), ["Poireautecteur_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("GrosPoivreau"), ["GrosPoivreau_Book", "Kassbi_Subordinate", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("PsyKeDiLeek"), ["Psykedeleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("AIcoleek"), ["Alcoleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("Inconnu"), ["Kassbi_Subordinate", "Kassbi_Book"])
 })
