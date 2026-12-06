@@ -1247,3 +1247,4 @@ _apres("322", id="323", slug="bulbes-ennemis-qui-frappent-nos-bulbes", couloir="
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("174")["etat"] = _fiche("174")["etat"].replace("intégrée, 94a2dda", "intégrée, 94a2dda, déployée en version 32, leek-20261206-1206")
 _fiche("323")["etat"] = "en cours (lancée après l'intégration de la 174, sur d6da39f)"
+_fiche("323")["etat"] = "fait (intégrée, journal seulement : motif collatéral ; règle des cibles non codée, rappel 48,5 % sous la condition d'arrêt ; questions à l'éleveur)"
