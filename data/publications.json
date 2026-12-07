@@ -2903,5 +2903,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "af86abb",
+  "number": 38,
+  "account": "Kassbi",
+  "published_at": 1796681381,
+  "published_at_iso": "2026-12-07T22:09:41Z",
+  "commit": "af86abb523230d2f2375911844f25a03b60f380f",
+  "committed_at": 1796681254,
+  "subject": "docs(bulbes): version 38, le contact d'un bulbe se mesure",
+  "message": "docs(bulbes): version 38, le contact d'un bulbe se mesure\n\nCommit de description de la version 38 (fiche 183, intégrée en 69a2ae9) : le commentaire du contact d'un bulbe le relie au tir de son objectif (fiche 327). Aucun changement de code.\n\nVersion: Un bulbe ne compte ses dégâts qu'à partir du tour où il peut vraiment tirer, à l'invocation comme une fois vivant.\nStratégie: depuis la version 37 : (183) contact d'un bulbe mesuré, 0 s'il tire ce tour (case à ses PM, portée, vue, zone), sinon 1 + max(1, ⌈écart / (PM bulbe + PM ennemi)⌉) (avant : ⌈écart / vitesse⌉, 0 dès l'écart comblé, sans vue) ; lu à l'invocation et par la vie du bulbe vivant (mort, prix de ses PV, protection) ; rejeu v33 à v35 : invocations 396 -> 375, aucune victoire perdue, lancers des bulbes à bulbes égaux 504 -> 506, ops +0,2 % poireaux et +0,6 % bulbes (modélisé), lignes de coupure 1 648 -> 1 660.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, bulb-contact, bulb-contact-fight-55489061 (7/7) ; suite complète sur l'arbre 327 + 183 (1 échec corrigé : attente du test 55489061) ; Node 24 43/43.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "af86abb",
+  "number": 38,
+  "account": "Kassbinette",
+  "published_at": 1796681412,
+  "published_at_iso": "2026-12-07T22:10:12Z",
+  "commit": "af86abb523230d2f2375911844f25a03b60f380f",
+  "committed_at": 1796681254,
+  "subject": "docs(bulbes): version 38, le contact d'un bulbe se mesure",
+  "message": "docs(bulbes): version 38, le contact d'un bulbe se mesure\n\nCommit de description de la version 38 (fiche 183, intégrée en 69a2ae9) : le commentaire du contact d'un bulbe le relie au tir de son objectif (fiche 327). Aucun changement de code.\n\nVersion: Un bulbe ne compte ses dégâts qu'à partir du tour où il peut vraiment tirer, à l'invocation comme une fois vivant.\nStratégie: depuis la version 37 : (183) contact d'un bulbe mesuré, 0 s'il tire ce tour (case à ses PM, portée, vue, zone), sinon 1 + max(1, ⌈écart / (PM bulbe + PM ennemi)⌉) (avant : ⌈écart / vitesse⌉, 0 dès l'écart comblé, sans vue) ; lu à l'invocation et par la vie du bulbe vivant (mort, prix de ses PV, protection) ; rejeu v33 à v35 : invocations 396 -> 375, aucune victoire perdue, lancers des bulbes à bulbes égaux 504 -> 506, ops +0,2 % poireaux et +0,6 % bulbes (modélisé), lignes de coupure 1 648 -> 1 660.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, bulb-contact, bulb-contact-fight-55489061 (7/7) ; suite complète sur l'arbre 327 + 183 (1 échec corrigé : attente du test 55489061) ; Node 24 43/43.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
