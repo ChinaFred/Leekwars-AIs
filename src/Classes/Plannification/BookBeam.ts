@@ -1,13 +1,14 @@
 // @version:5.8
-// file version: 113
+// file version: 114
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
 import {
-	BEAM_DEPTH, BEAM_WIDTH, type BeamEnv, type BeamLevel, type BeamMeter, type BeamNode, type BeamResult, FLEE_NO_SHOT_WEIGHT, NODE_COST_MARGIN,
+	BEAM_DEPTH, BEAM_WIDTH, type BeamLevel, type BeamMeter, type BeamNode, type BeamResult, FLEE_NO_SHOT_WEIGHT, NODE_COST_MARGIN,
 	type SimState, type SummonCredit, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { NO_DEAD, eatenOf } from "./BeamFacts.js"
 import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
 import { betterPlayedStep, betterStep, finished, scoutOf, selectNodes, selectTop } from "./BeamRank.js"

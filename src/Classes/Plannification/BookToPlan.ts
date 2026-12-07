@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -9,7 +9,7 @@ import { otherCells } from "./BookZoneSum.js"
 import type { Buff, Catalog } from "./BookCatalog.js"
 import { netDamage } from "./TacticalScore.js"
 import { type TacticalPlan, type WeaponSegment, weaponSegmentsOf } from "./TacticalTypes.js"
-import type { BeamRun } from "./BookPlanner.js"
+import type { BeamRun } from "./BookOptions.js"
 
 /** Plan exécutable du tour tiré du meilleur enchaînement du faisceau (`toPlan`) : actions, tirs laser vérifiés, tours suivants. */
 

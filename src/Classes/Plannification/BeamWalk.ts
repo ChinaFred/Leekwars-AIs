@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -9,7 +9,8 @@ import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.j
 import { launchAllowed } from "../Context/ItemReach.js"
 import { healAt } from "../Context/ItemCare.js"
 import { infoOf } from "../Context/ShotPlan.js"
-import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
+import type { AllyAid, AllyTarget, SimEnemy, SimState } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 
 /**
  * Marche du faisceau : progrès d'une case vers les zones de l'état (`walkOf`, `progressOf`), pesé par ce que chaque zone rapporte (fiche

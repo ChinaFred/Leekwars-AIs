@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
@@ -11,7 +11,7 @@ import { aidServed } from "../Classes/Context/AidShare.js"
 import { guardFactsOf } from "../Classes/Plannification/BookEntities.js"
 import { boostItemsOf, bookFor, currentCooldownOf, guardCareOf, pureHealOf, relaunchOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
-import type { BookOptions } from "../Classes/Plannification/BookPlanner.js"
+import type { BookOptions } from "../Classes/Plannification/BookOptions.js"
 import { ANY, type CombatBook, NONE, SHAPE } from "../Classes/Plannification/CombatBook.js"
 import { criticalChanceOf } from "../Classes/Plannification/BookDamage.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"

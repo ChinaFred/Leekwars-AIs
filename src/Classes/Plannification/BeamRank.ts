@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 5
-import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
+// file version: 6
+import type { BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { blowOf } from "./BeamFacts.js"
 
 /** Rang des étapes et des candidats du faisceau (`betterStep`, `selectTop`) et choix des nœuds gardés à chaque niveau. */

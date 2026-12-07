@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { LOG_CONTEXT, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { type StateFacts, boundExposure, factsOf, shieldedExposure, stateDanger } from "./BeamFacts.js"
-import { type BeamEnv, type BeamNode, type Plan, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep, type Zone } from "./BeamTypes.js"
+import { type BeamNode, type Plan, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep, type Zone } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { moveEnemy } from "./BeamNext.js"
 import { debuffAt, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
 

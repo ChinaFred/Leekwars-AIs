@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type Boost, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { keptCellOf } from "./BookEnemyModel.js"
 import { selfGainOf } from "./BookItem.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
-import type { BeamEnv, BeamNode, KeptWorld, Plan, SimEnemy, SimState, TurnStep, Variant } from "./BeamTypes.js"
+import type { BeamNode, KeptWorld, Plan, SimEnemy, SimState, TurnStep, Variant } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { nearestAlive, targetOf, wisdomOf } from "./BeamFacts.js"
 import { stepOf } from "./BeamStep.js"
 import { bestReadyBoost } from "./BeamVariants.js"

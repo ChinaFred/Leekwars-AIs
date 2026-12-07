@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import type { ReachableCell, ReachableCells } from "../Context/ReachableCells.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import { nextTurnStats } from "../Context/ThreatInputs.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import type { BeamEnv } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { pureHealOf } from "./BookCatalog.js"
 
 /**

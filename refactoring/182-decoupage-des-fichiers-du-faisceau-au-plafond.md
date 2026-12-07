@@ -10,7 +10,7 @@ depend_de: [134, 216, 181]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 182 · Découper les fichiers du faisceau arrivés au plafond de 50 000 octets avant la prime de mise à mort
 

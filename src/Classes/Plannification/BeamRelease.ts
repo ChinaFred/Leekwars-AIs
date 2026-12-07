@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featuresOf, infoOf } from "../Context/ShotPlan.js"
 import { DEBUFF_ID, MODIFIER_IRREDUCTIBLE, TOTAL_DEBUFF_ID, type EffectStat, statEffectOf } from "../Context/StatEffects.js"
@@ -7,7 +7,8 @@ import { CRITICAL_FACTOR, type Shield } from "./BookDamage.js"
 import type { Catalog } from "./BookCatalog.js"
 import type { ShieldReading } from "./BookEnemyModel.js"
 import type { TurnOutcome } from "./BookObjective.js"
-import type { BeamEnv, PreparedVariant, ShackleMark, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { PreparedVariant, ShackleMark, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 
 /**
  * Réduction d'effets lancée sur un ennemi (fiche 152 : libération) : un candidat du faisceau au tour joué, noté par le score. Moteur

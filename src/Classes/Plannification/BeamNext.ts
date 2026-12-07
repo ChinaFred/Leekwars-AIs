@@ -1,13 +1,13 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
 import { type Boost, CRITICAL_FACTOR, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
-import {
-	type BeamEnv, type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
+import { type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import {
 	type StateFacts, type TwoWorlds, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"

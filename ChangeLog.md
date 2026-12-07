@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Découpage (182) : `BeamExpand`, `BeamTypes`, `BookPlanner`, `EnemyMemory` sous 40 Ko (5 modules) ; aucun changement de comportement, banc v33 0/1 276, v32 0/136 changés.
 - 2026-12-07 — Mort du tour simulé (181) : deux mondes, touché (p = perte attendue / (0,713 × exposé)) ou intact ; Brier du drapeau 0,085 → 0,065 ; banc v33 : 16/1 276 changés, dégâts classés −1,1 %.
 - 2026-12-07 — Faisceau (180) : un seul enchaînement fini (plus d'ennemi vivant) par tour 1, le meilleur ; 55452070 T4 : rockfall* + régénération (807,7 > 701,7) ; banc v33 : 2/1 276 changés.
 - 2026-12-07 — Survie (178) : chaque tour simulé × ma chance d'y arriver vivant, poireau et bulbe (avant : bulbe au 1er tour mortel) ; banc v33 : 8/1 276 changés, létaux 9 → 10 (bulbes 768 → 711).
@@ -190,9 +191,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
 - 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
-- 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
+- 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
-- 2026-11-27 — Boosts de PM et d'agilité dans le plan (zone boostée lue, variante notée par le score) ; Motivation sans tir : crédit futur compté aussi avec les puces offensives (54991104).
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.

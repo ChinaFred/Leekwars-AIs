@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type GuardDanger, type GuardFacts, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import type { CareBase, CareStats } from "../Context/ItemCare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import { type AllyTarget, BEAM_DEPTH, type BeamEnv, type SimEnemy } from "./BeamTypes.js"
+import { type AllyTarget, BEAM_DEPTH, type SimEnemy } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { moveEnemy } from "./BeamNext.js"
 import { shackledAfter, weakeningOf } from "./BeamShackle.js"
 

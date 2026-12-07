@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type GuardFacts, posedShields } from "./AllyGuard.js"
 import { type CareBase, careAt } from "../Context/ItemCare.js"
 import type { Buff } from "./BookCatalog.js"
 import type { SimBulb } from "./BookSummon.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import type { BeamEnv, SimState, TurnStep } from "./BeamTypes.js"
+import type { SimState, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { careStatsOf } from "./BeamFacts.js"
 import { allyAidsOf } from "./BeamVariants.js"
 

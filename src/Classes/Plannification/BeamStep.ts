@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -12,7 +12,8 @@ import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
-import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, finishedOf, maxLifeOf,
 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
