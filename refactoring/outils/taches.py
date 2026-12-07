@@ -1329,3 +1329,13 @@ _fiche("180")["etat"] = "en cours (lancée sur 1f108f7, version 35)"
 _fiche("180")["etat"] = "fait (intégrée, 6681c1f : selectNodes ne garde que la meilleure copie finie de chaque tour 1 ; banc v33 classés 2/423 changés, 55452070 T4 gagne au tour 3, 807,7 contre 701,7 ; COUPURE Kassbi 294 -> 297, pics inchangés ; questions tranchées par les recommandations : victoire plus tard acceptée quand le score le dit, 55452080 T4 laissé, diversité complète trop chère)"
 _fiche("181")["etat"] = "en cours (lancée sur la fiche 180 intégrée)"
 _fiche("181")["etat"] = "fait (intégrée, 8d5dc84 : deux mondes pour le tour simulé suivant du poireau, p = perte attendue / (0,713 × exposition) ; Brier hors version 0,085 -> 0,065 ; banc v33 classés 15/423 changés, dégâts -1,1 %, équipe 109/1 964, -1,6 % ; COUPURE 416 -> 419, pics inchangés ; questions à l'éleveur : baisse de dégâts, bulbes après la 179, taille de BeamExpand.ts et BeamTypes.ts au plafond de 50 000 octets)"
+# ---------------------------------------------------------------- Version 36 déployée (7 décembre) : 180 et 181
+_fiche("180")["etat"] = _fiche("180")["etat"].replace("intégrée, 6681c1f", "intégrée, 6681c1f, déployée en version 36, leek-20261207-1616")
+_fiche("181")["etat"] = "fait (intégrée, 8d5dc84, déployée en version 36, leek-20261207-1616 : deux mondes pour le tour simulé suivant du poireau ; Brier hors version 0,085 -> 0,065 ; banc v33 classés 15/423 changés, dégâts -1,1 %, équipe -1,6 %, acceptés par l'éleveur ; COUPURE 416 -> 419, pics inchangés, lu comme du bruit ; taille des fichiers : fiche 182 ; question restante : deux mondes pour les bulbes après la 179)"
+_apres("181", id="182", slug="decoupage-des-fichiers-du-faisceau-au-plafond", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Découper les fichiers du faisceau arrivés au plafond de 50 000 octets avant la prime de mise à mort",
+	par="Non : après le déploiement de la version 36, avant la 177.", dep=["134", "216", "181"],
+	etat="en cours (question 4 de l'agent de la 181 ; décision de l'éleveur : petite fiche de découpage avant la 177 ; lancée sur la version 36)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["174", "176", "178", "180", "181", "182", "310", "319"]
+_fiche("177")["par"] = "Non : suit la 182 (découpage), après la 181 (même score du faisceau)."
