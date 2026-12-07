@@ -1326,3 +1326,5 @@ _fiche("325")["etat"] = _fiche("325")["etat"].replace("questions à l'éleveur :
 _fiche("178")["etat"] = "fait (intégrée, c2c2636 : survie multipliée, poireau et bulbes, crédits d'invocation compris ; banc v33 classés 6/423 changés, +595, mortels 8 -> 9 accepté, bulbes mortels 768 -> 711 ; coût +202 opérations par tour ; questions tranchées par les recommandations : 55451887 T3 gardé (même coup sur la mémoire réelle), correction de protéine à a_k acceptée, 55452059 T2 et 55451489 T11 acceptés)"
 _fiche("178")["etat"] = _fiche("178")["etat"].replace("intégrée, c2c2636", "intégrée, c2c2636, déployée en version 35, leek-20261207-1228")
 _fiche("180")["etat"] = "en cours (lancée sur 1f108f7, version 35)"
+_fiche("180")["etat"] = "fait (intégrée, 6681c1f : selectNodes ne garde que la meilleure copie finie de chaque tour 1 ; banc v33 classés 2/423 changés, 55452070 T4 gagne au tour 3, 807,7 contre 701,7 ; COUPURE Kassbi 294 -> 297, pics inchangés ; questions tranchées par les recommandations : victoire plus tard acceptée quand le score le dit, 55452080 T4 laissé, diversité complète trop chère)"
+_fiche("181")["etat"] = "en cours (lancée sur la fiche 180 intégrée)"
