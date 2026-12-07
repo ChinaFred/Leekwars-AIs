@@ -10,7 +10,7 @@ depend_de: [174, 176, 178, 180, 181, 182, 310, 319]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 177 · Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts
 
