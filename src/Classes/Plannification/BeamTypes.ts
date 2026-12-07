@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
+import type { TwoWorlds } from "./BeamFacts.js"
 import type { BoostItem, Buff, Catalog, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { LeapRoute } from "../Context/Movement.js"
 import type { EnemyMover } from "./BookEnemyModel.js"
@@ -160,6 +161,7 @@ export interface SimState {
 	 * Absent : aucun tour mortel avant, 1.
 	 */
 	readonly alive?: number
+	readonly worlds?: TwoWorlds
 	/**
 	 * PV que les poireaux alliés soigneurs m'ont rendus dans l'enchaînement, en espérance (fiche 136, `allyHealAfter`), déjà dans `life` : journal
 	 * seulement (`[Book] beam … ally heal`). Absent : 0.
@@ -594,9 +596,9 @@ export interface TurnStep {
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	readonly lethal: boolean
-	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150), au coût de mort et au journal (« mortel probable »). */
+	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150 ; 181 : deux mondes), au coût de mort et au journal. */
 	readonly death?: number
-	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
+	/** Limite létale appliquée (PV + soin, × acceptation du duel ; 181 : PV touchés) : pour le journal. */
 	readonly limit: number
 	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
 	readonly deathCost: number

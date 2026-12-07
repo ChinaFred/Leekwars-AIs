@@ -254,6 +254,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// dans 2, à un score plus haut : graine 41 (198,02 → 200,93 : invocation au tour 1 au lieu d'un tir, niveau 3 développé sur un autre tour 1)
 	// et 49 (même tour 1, 284,80 → 291,08 : le niveau 3 s'ouvre) ; profondeur 2 → 3 dans 2 (11 : copies recopiées sans travail ; 49) ;
 	// candidats du tour 1 inchangés ; travail 539 316 → 542 395 (graines 26, 41, 49).
+	// Fiche 181 (un tour simulé qui suit une phase adverse juge sa mort sur deux mondes : touché à 0,713 × l'exposition, ou non) : relevée de
+	// nouveau, 25 mondes sur 80 changés, hachages des étapes seuls (`step.limit` des tours simulés : celle du monde où il touche). Meilleur
+	// enchaînement, clés et scores du faisceau, profondeurs, candidats du tour 1, comptes et travail inchangés partout.
 	assert.equal(work, 542395)
-	assert.equal(hash.digest("hex").slice(0, 16), "ca58b5b5732b0c97")
+	assert.equal(hash.digest("hex").slice(0, 16), "c69a1663b062aceb")
 })

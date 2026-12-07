@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -14,7 +14,7 @@ import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, finishedOf, maxLifeOf,
 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
@@ -198,6 +198,16 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 	return hurts === null ? null : { damage, hurts }
 }
 
+/**
+ * Ma mort à mon dernier tour du combat (fiche 156) quand je le commence à `life` PV et que mon tour m'en rend `restored` : chance sur la borne
+ * `bound` / mes PV de fin de tour (sans l'acceptation du duel ; sûre si mes tirs `self` me tuent), coût `deathOf` sur l'excès.
+ */
+function lastDeath(env: BeamEnv, life: number, restored: number, self: number, bound: number): number {
+	const standing = life + restored - self
+	const dying = self >= life + restored ? 1 : chanceOf(env, bound / standing)
+	return dying > 0 ? deathOf(env, Math.max(0, bound - standing), dying) : 0
+}
+
 /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
 export interface CellView {
 	readonly facts: StateFacts
@@ -316,6 +326,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// boucliers, son invocation (`q.summon`), la létalité et le score.
 	return (q: Plan): TurnStep => {
 		let heal = 0
+		// Mon soin et mon vol de vie avant le plafond de mes PV manquants : plafonnés dans chaque monde (fiche 181, `fateIn`).
+		let want = 0
 		let absolute: number
 		let relative: number
 		let supportCost = aidCost
@@ -359,6 +371,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 				supportCost += support.cost
 				supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
 			}
+			want = heal
 			heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
 			for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
 			// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
@@ -370,7 +383,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		const hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(maxLifeOf(env, state) + lifted, state.life + heal + vitality), absolute, relative) : null
 		const self = hurt === null ? 0 : hurt.damage
 		// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
-		if (steal > 0) heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal)
+		if (steal > 0) { heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal); want += steal }
 		// PV de mon tour : soin et vol de vie (au plus mes PV manquants), plus les PV de mes gains de vie max, qui ne rendent aucun PV manquant.
 		const restored = heal + vitality
 		// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
@@ -412,11 +425,33 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus. Mes tirs qui me blessent
 		// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
 		const duel = facts.duel
-		const limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
-		const lethal = won ? self > 0 && self >= state.life + restored
-			: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
-		// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
-		const chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
+		const worlds = state.worlds
+		let limit: number
+		let lethal: boolean
+		let chance: number
+		let death: number
+		let hitRestored = restored
+		let missRestored = restored
+		if (worlds === undefined) {
+			limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
+			lethal = won ? self > 0 && self >= state.life + restored
+				: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
+			// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
+			chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
+			death = lethal ? deathOf(env, bound - limit, chance) : 0
+		} else {
+			// Deux mondes de la phase adverse d'avant (fiche 181, `SimState.worlds`) : la même règle dans chacun (`fateIn`), sur ses PV, mon soin
+			// plafonné à ses PV manquants ; mortel s'il l'est dans un monde (celui où il touche), chance et coût pesés par la chance de chaque monde.
+			const top = maxLifeOf(env, state)
+			hitRestored = Math.min(Math.max(0, top - worlds.hit), want) + vitality
+			missRestored = Math.min(Math.max(0, top - worlds.miss), want) + vitality
+			const hit = fateIn(env, duel, won, worlds.hit, hitRestored, self, bound)
+			const miss = fateIn(env, duel, won, worlds.miss, missRestored, self, bound)
+			limit = hit.limit
+			lethal = hit.lethal || miss.lethal
+			chance = worlds.chance * hit.chance + (1 - worlds.chance) * miss.chance
+			death = worlds.chance * hit.death + (1 - worlds.chance) * miss.death
+		}
 		// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130), soin sur la durée compris (crédité
 		// au lancer, comme mon poison ; il rend ses PV aux tours suivants, `nextState`) ; `heal` reste ce que l'état regagne. Les PV d'un gain de vie
 		// max comptent en entier, comme un soin : ils me gardent face au danger sans rendre de PV manquant.
@@ -442,7 +477,6 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
-		let death = lethal ? deathOf(env, bound - limit, chance) : 0
 		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)
 		if (self > 0) score -= env.objective.sureLoss(self)
 		if (friendly !== null) score -= friendly.loss
@@ -455,11 +489,10 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			score -= collateral
 		}
 		// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
-		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts) ; rien d'autre.
+		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts ; deux mondes, fiche 181) ; rien d'autre.
 		if (env.end !== undefined && p.k === env.end.last) {
-			const standing = state.life + restored - self
-			const dying = self >= state.life + restored ? 1 : chanceOf(env, bound / standing)
-			death = dying > 0 ? deathOf(env, Math.max(0, bound - standing), dying) : 0
+			death = worlds === undefined ? lastDeath(env, state.life, restored, self, bound)
+				: worlds.chance * lastDeath(env, worlds.hit, hitRestored, self, bound) + (1 - worlds.chance) * lastDeath(env, worlds.miss, missRestored, self, bound)
 			score = endScore(env, facts, p) - death
 			collateral = 0
 		}

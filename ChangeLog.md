@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Mort du tour simulé (181) : deux mondes, touché (p = perte attendue / (0,713 × exposé)) ou intact ; Brier du drapeau 0,085 → 0,065 ; banc v33 : 16/1 276 changés, dégâts classés −1,1 %.
 - 2026-12-07 — Faisceau (180) : un seul enchaînement fini (plus d'ennemi vivant) par tour 1, le meilleur ; 55452070 T4 : rockfall* + régénération (807,7 > 701,7) ; banc v33 : 2/1 276 changés.
 - 2026-12-07 — Survie (178) : chaque tour simulé × ma chance d'y arriver vivant, poireau et bulbe (avant : bulbe au 1er tour mortel) ; banc v33 : 8/1 276 changés, létaux 9 → 10 (bulbes 768 → 711).
 - 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,2 %.
@@ -98,8 +99,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
 - 2026-11-30 — Livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes (hypothèse ; bulbes aussi, fiche 118).
 - 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
-- 2026-11-30 — Livre (125) : la vulnérabilité de mes tirs relève mes coups suivants ; mes tirs comptent sur les cibles de leurs effets, selon mes PV, × cibles de la zone.
-- 2026-11-30 — Livre (125) : les effets de mes tirs sur moi (dark_katana) me coûtent mes PV ; le poison de mes armes mixtes (double_gun) compte, à la magie.
+- 2026-11-30 — Livre (125) : mes tirs sur moi (dark_katana) coûtent mes PV, leur vulnérabilité relève mes coups suivants ; poison des armes mixtes à la magie ; cibles des effets, × zone.
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
 - 2026-11-30 — Carte de danger : coordonnées lues une fois par case (207, mêmes cartes, −21 % d'opérations sur J2) ; dégâts selon les PV du tireur (Punition), × cibles (Plasma), laser min 0 (208).
 - 2026-11-30 — Livre (124) : dégâts du bulbe sur les PV regagnés d'abord ; au-delà des tours simulés, la prochaine invocation compte quand sa puce est prête (invoquer tôt la libère).
