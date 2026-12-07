@@ -53,3 +53,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   par tour 1, S étapes classées sur ce qu'elles ajoutent au nœud, D jamais unanime, W une copie finie par tour 1, retenue ; vidage du faisceau), banc et lecture (`bench180.mjs`,
   `run-fight.mjs`, `ana180.py`, `band.mjs`), coût (`opsana.py`, `opsleek.py`, `journal-stats.mjs`), tours repères (`landmarks.sh`, `probe.mjs`,
   `lmsum.py`). Chemins du scratchpad, à adapter.
+- `bulbes-inactifs/` (7 décembre, orchestrateur et stratège) : taux d'inactivité de nos bulbes par version (`taux.py`), reconstruction
+  des tours de bulbe et tir possible ou non (`recon.py`, `classify.py`), rejeux du livre du bulbe et grille de poids (`probe.mjs`,
+  `probe_grid.mjs`, `patch_bulb.py`, `patch_grid.py`, `runall*.sh`), causes et questions de la 325 (`bcause.py`, `q1b.py`, `budget.py`,
+  `anal_grid2.py`). Chemins du scratchpad, à adapter.

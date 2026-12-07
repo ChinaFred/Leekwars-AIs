@@ -71,6 +71,15 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   Avis de l'éleveur : `BULB_WEIGHTS` (attaque appoint 0,4, mise à mort faible, survie important ; « non calibrés ») est mal réglé, surtout
   pour un bulbe d'attaque : moins de poids à la survie, plus aux frappes. Le stratège mesure des variantes en niveaux nommés (avec et sans
   la fraction de la 179) et dit si un profil propre aux bulbes d'attaque (glacé, rocheux) se justifie. Décision après son brief.
+- **Brief du stratège sur les bulbes inactifs** (7 décembre ; scripts `refactoring/sondes/bulbes-inactifs/`). Mesuré, classés v34 et v35 :
+  95 à 97 % des tours inactifs de glacés et rocheux n'avaient aucun tir de 5 dégâts nets possible (hors de portée 43 à 69 %, hors de vue
+  8 à 34 %, boucliers 14 à 20 % ; recharge et PT jamais) ; tir possible non pris : 2 (v34), 16 (v35). Causes de ces derniers : invocation
+  ennemie touchable hors de `orderTargets` (faille 1), collatéral à 0,5 (faille 2, vrai levier de la 179 : `defense` vaut 0 pour un bulbe) ;
+  ni coût de mort, ni ordre, ni budget. Grille de poids (606 tours fidèles) : au mieux offensif, normal, téméraire, +7 tirs (+2,5 % de dégâts
+  prévus) avec la 179, tours mortels 269 -> 258 ; monter l'attaque seule rend le bulbe plus prudent (`lifeWeights` lit l'attaque). 325 :
+  Q1 non (pas d'« atteignable »), Q2 non (bulbe à 14-19 % du plafond en médiane). Recommandation : 177 avant 179 ; corriger la 179
+  (`defense` nul, collatéral, test 55489073 T3). Piste non analysée : bulbes à 15 cases de l'ennemi en médiane, 43 % des tours hors de
+  portée dans les 4 premiers tours de vie (moment et case d'invocation). Questions à l'éleveur une à une.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
