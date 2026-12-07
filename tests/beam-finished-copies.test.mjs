@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { readFileSync } from "node:fs"
 import { readFight } from "./helpers/fixture-fights.mjs"
+import { decisionOf } from "../scripts/bench/analysis.mjs"
 import { tablesFrom } from "../scripts/bench/items.mjs"
 import { causesOf, createReplay, nextTurn } from "../scripts/bench/replay-state.mjs"
 import { installWorld } from "../scripts/bench/world.mjs"
@@ -67,7 +68,9 @@ test("fight 55452070, turn 4 of GrosPoivreau: winning copies of one turn 1 no lo
 		const chosen = lines.find((line) => line.startsWith("[Book] chosen: "))
 		if (now.round < 4) {
 			const real = fight.turns.find((turn) => turn.start === now.start).lines.find((line) => line.startsWith("[Book] chosen: "))
-			assert.equal(chosen, real, `turn ${now.round} replays the fight`)
+			// Même choix que le combat (clé du banc, sans les valeurs : la fiche 183 change la valeur de l'invocation du tour 1, pas le tour).
+			const key = (line) => decisionOf({ lines: line === undefined ? [] : [line], calls: [] }).key
+			assert.equal(key(chosen), key(real), `turn ${now.round} replays the fight: ${chosen} / ${real}`)
 		} else played = { causes, lines: [...lines] }
 	}
 	assert.ok(played !== null)
@@ -78,5 +81,7 @@ test("fight 55452070, turn 4 of GrosPoivreau: winning copies of one turn 1 no lo
 	const chosen = played.lines.find((line) => line.startsWith("[Book] chosen: "))
 	assert.match(chosen, /\[256>272 rockfall\* support:regeneration dmg /, chosen)
 	const best = Number(/^\[Book\] beam (-?[\d.]+):/.exec(played.lines.find((line) => line.startsWith("[Book] beam ")))[1])
-	assert.ok(best > 800, `best chain ${best}`)
+	// Fiche 183 : 807,7 → 787,3, seule la prochaine invocation au-delà de l'horizon change (64,1 → 43,7 : contact du bulbe à venir mesuré) ;
+	// mêmes étapes, même ordre du faisceau (destroyer × 2 : 787,4 → 767,0), même choix.
+	assert.ok(best > 780, `best chain ${best}`)
 })

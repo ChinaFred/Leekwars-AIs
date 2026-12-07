@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -10,6 +10,7 @@ import type { LeekProfile } from "../LeekProfile.js"
 import type { AllyAid, AllyTarget, SimEnemy } from "./BeamTypes.js"
 import { allyAidsOf } from "./BeamVariants.js"
 import { type SimBulb, bulbModelOfEntity } from "./BookSummon.js"
+import { type BulbBody, livingContactOf } from "./BulbContact.js"
 import {
 	type BulbLifeFacts, type LivingBulb, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, valueWeights
 } from "./BookSummonValue.js"
@@ -69,10 +70,12 @@ export function poisonedOf(enemy: SimEnemy, effects: readonly Effect[]): SimEnem
  * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
  * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), ce que vaut sa vie (`bulbLifeValue`, la lecture de
  * sa mort, fiche 172 : faits de son invocateur `summonerFactsOf`, sa puce de boost, les autres bulbes vivants du même invocateur, moi compris si
- * je suis l'un d'eux, fiche 133, les PV des ennemis visés `enemyLife`) divisé par ses PV, aux poids de sa mort (`ownerReadingOf`, fiche 173). Mes
- * bulbes gardent le modèle et les recharges de l'état (`rootBulbs`).
+ * je suis l'un d'eux, fiche 133, les PV des ennemis visés `enemyLife`, son contact depuis sa case sur les ennemis visés `foes`, fiche 183, absents :
+ * 0) divisé par ses PV, aux poids de sa mort (`ownerReadingOf`, fiche 173). Mes bulbes gardent le modèle et les recharges de l'état (`rootBulbs`).
  */
-export function friendsOf(me: Me, objective: BookObjective, rootBulbs: readonly SimBulb[], enemyLife: number): FriendBody[] {
+export function friendsOf(
+	me: Me, objective: BookObjective, rootBulbs: readonly SimBulb[], enemyLife: number, foes?: readonly Entity[]
+): FriendBody[] {
 	const alive = Fight.getAllies().filter((ally) => ally.life > 0)
 	const friends = alive.filter((ally) => ally.id !== me.id)
 	if (friends.length === 0) return []
@@ -82,12 +85,13 @@ export function friendsOf(me: Me, objective: BookObjective, rootBulbs: readonly 
 	// Fiche 315 : chaque bulbe lu une fois (modèle, recharge de sa protéine), les faits de chaque invocateur une fois ; avant, chaque bulbe
 	// refaisait le modèle des autres bulbes de son invocateur (n² modèles pour n bulbes : 348 000 opérations modélisées à 8 bulbes, combat
 	// 55324901).
-	const living = new Map<number, LivingBulb | null>(summoned.map((bulb) => [bulb.id, null]))
-	const livingOf = (entity: Entity): LivingBulb => {
+	const living = new Map<number, BulbReading | null>(summoned.map((bulb) => [bulb.id, null]))
+	const readingOf = (entity: Entity): BulbReading => {
 		let bulb = living.get(entity.id)
-		if (bulb == null) living.set(entity.id, bulb = livingBulbOfEntity(entity, rootBulbs))
+		if (bulb == null) living.set(entity.id, bulb = bulbReadingOf(entity, rootBulbs))
 		return bulb
 	}
+	const livingOf = (entity: Entity): LivingBulb => readingOf(entity).living
 	// Lecture de chaque invocateur (faits et poids), une fois ; -1 : mort ou inconnu.
 	const owners = new Map<number, OwnerReading>()
 	return friends.map((entity) => {
@@ -96,10 +100,13 @@ export function friendsOf(me: Me, objective: BookObjective, rootBulbs: readonly 
 		const owner = summoner !== null && summoner.life > 0 ? summoner : null
 		let reading = owners.get(owner === null ? -1 : owner.id)
 		if (reading === undefined) owners.set(owner === null ? -1 : owner.id, reading = ownerReadingOf(owner, me.id, objective))
-		const self = livingOf(entity)
+		const self = readingOf(entity)
 		const others = owner === null ? [] : summoned.filter((other) => other.id !== entity.id && other.summoner?.id === owner.id)
-		const value = bulbLifeValue(self.worth, reading.weights,
-			{ ...reading.facts, ready: self.ready, ...(others.length > 0 ? { bulbs: others.map(livingOf) } : {}), enemyLife })
+		const contact = foes === undefined ? 0 : livingContactOf(self.body, foes)
+		const value = bulbLifeValue(self.living.worth, reading.weights, {
+			...reading.facts, ready: self.living.ready, ...(others.length > 0 ? { bulbs: others.map(livingOf) } : {}), enemyLife,
+			...(contact > 0 ? { bulbContact: contact } : {})
+		})
 		return bodyOf(entity, true, entity.life > 0 ? Math.max(0, value) / entity.life : 0)
 	})
 }
@@ -154,19 +161,23 @@ function summonerFactsOf(owner: Entity): SummonerFacts {
 /**
  * Ce que vaut la vie du bulbe vivant `bulb` (fiche 132, `BeamEnv.death`, `SimBulb.death`) pour l'entité `planner`, aux poids de son objectif
  * `objective` et lu sur l'invocateur `summoner` du bulbe (`ownerReadingOf`, fiche 173 : mon bulbe à mes poids, un autre aux poids d'un allié ;
- * `bulbLifeValue`), les autres bulbes vivants du même invocateur `others` (fiche 133) et les PV des ennemis `enemies` ; sa chance d'en mourir sur
- * une case mortelle est lue au coût de mort (`BookObjective.BULB_DEATH`, fiche 150). Même lecture à son vrai tour (`planner` : le bulbe), à son
- * tour simulé par son invocateur (le bulbe aussi, objectif des bulbes), pour une protection (`planner` : le lanceur) et pour le prix d'un de ses
- * PV dans mes coups de zone (`friendsOf`, fiche 172). Invocateur mort ou inconnu : rien de lui (il reste le caillou).
+ * `bulbLifeValue`), les autres bulbes vivants du même invocateur `others` (fiche 133), les PV des ennemis `enemies` et son contact depuis sa case
+ * `body` sur eux (fiche 183, `livingContactOf` : 0 s'il tire à son prochain tour, sinon son caillou commence plus tard ; absent : 0, la lecture
+ * d'avant) ; sa chance d'en mourir sur une case mortelle est lue au coût de mort (`BookObjective.BULB_DEATH`, fiche 150). Même lecture à son vrai
+ * tour (`planner` : le bulbe), à son tour simulé par son invocateur (le bulbe aussi, objectif des bulbes), pour une protection (`planner` : le
+ * lanceur) et pour le prix d'un de ses PV dans mes coups de zone (`friendsOf`, fiche 172). Invocateur mort ou inconnu : rien de lui (il reste le
+ * caillou).
  */
 export function bulbLifeOf(
-	bulb: LivingBulb, summoner: Entity | null, planner: number, objective: BookObjective, enemies: readonly Entity[], others: readonly LivingBulb[]
+	bulb: LivingBulb, summoner: Entity | null, planner: number, objective: BookObjective, enemies: readonly Entity[], others: readonly LivingBulb[],
+	body?: BulbBody
 ): LifeValue {
 	const owner = summoner !== null && summoner.life > 0 ? summoner : null
 	const { facts, weights } = ownerReadingOf(owner, planner, objective)
+	const contact = body === undefined ? 0 : livingContactOf(body, enemies)
 	const value = bulbLifeValue(bulb.worth, weights, {
 		...facts, ready: bulb.ready, ...(owner !== null && others.length > 0 ? { bulbs: others } : {}),
-		enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
+		enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0), ...(contact > 0 ? { bulbContact: contact } : {})
 	})
 	return { value }
 }
@@ -189,12 +200,21 @@ export function siblingsOf(me: Entity, rootBulbs: readonly SimBulb[] = []): Livi
  * prête au suivant, même lecture).
  */
 export function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[]): LivingBulb {
+	return bulbReadingOf(entity, rootBulbs).living
+}
+
+/** Un bulbe vivant lu une fois : ce que sa valeur lit (`livingBulbOfEntity`) et ce que son contact lit (fiche 183 : id, case, modèle). */
+export interface BulbReading { readonly living: LivingBulb; readonly body: BulbBody }
+
+/** `livingBulbOfEntity` avec le modèle qu'il lit et sa case : son contact se lit sur le même modèle (`livingContactOf`). */
+export function bulbReadingOf(entity: Entity, rootBulbs: readonly SimBulb[]): BulbReading {
 	const own = rootBulbs.find((bulb) => bulb.id === entity.id)
-	if (own !== undefined) return livingBulbOf(bulbWorthOf(own.model), own.cooldowns)
-	const worth = bulbWorthOf(bulbModelOfEntity(entity))
+	if (own !== undefined) return { living: livingBulbOf(bulbWorthOf(own.model), own.cooldowns), body: own }
+	const model = bulbModelOfEntity(entity)
+	const worth = bulbWorthOf(model)
 	const chip = worth.boostAid?.chip
 	const left = chip !== undefined && typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
-	return { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }
+	return { living: { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }, body: { id: entity.id, cell: entity.cell, model } }
 }
 
 /** Issue vide : le prix d'une sortie fermée se lit par `objective.score` (fiche 317). */
@@ -274,8 +294,8 @@ export function bulbAidTargets(
  * Ce qu'une protection lit d'un allié au tour réel (fiche 146, `AllyGuard.GuardFacts`) : ses PV, ses boucliers actifs (`shieldBuffsOf`, effets
  * lus une fois ; mon bulbe joue juste après moi, avant la phase adverse : ce qu'il s'est posé perd un tour avant elle) et, pour un bulbe, ce que
  * vaut sa vie en points de MON objectif (`bulbLifeOf`, fiche 132 : son invocateur, les autres bulbes vivants du même invocateur, les PV des
- * ennemis `enemies` ; mon bulbe à mes poids, fiche 173), lue seulement si une phase lui est mortelle (une lecture : modèles de bulbe) ; mes bulbes de l'état
- * (`rootBulbs`) gardent leur modèle ; pour un poireau, la part servie de ses gardes (fiche 153, `AidShare.aidServed`). `me` : l'entité qui planifie.
+ * ennemis `enemies` et son contact sur eux, fiche 183 ; mon bulbe à mes poids, fiche 173), lue seulement si une phase lui est mortelle (une
+ * lecture : modèles de bulbe) ; mes bulbes de l'état (`rootBulbs`) gardent leur modèle ; pour un poireau, la part servie de ses gardes (fiche 153, `AidShare.aidServed`). `me` : l'entité qui planifie.
  */
 export function guardFactsOf(
 	entity: Entity, me: Entity, objective: BookObjective, enemies: readonly Entity[], rootBulbs: readonly SimBulb[] = []
@@ -286,7 +306,11 @@ export function guardFactsOf(
 	let life: LifeValue | null = null
 	return {
 		life: entity.life, shields,
-		death: () => life ??= bulbLifeOf(livingBulbOfEntity(entity, rootBulbs), entity.summoner ?? null, me.id, objective, enemies, siblingsOf(entity, rootBulbs))
+		death: () => {
+			if (life !== null) return life
+			const reading = bulbReadingOf(entity, rootBulbs)
+			return life = bulbLifeOf(reading.living, entity.summoner ?? null, me.id, objective, enemies, siblingsOf(entity, rootBulbs), reading.body)
+		}
 	}
 }
 

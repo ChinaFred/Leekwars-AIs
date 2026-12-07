@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import { posedShields } from "./AllyGuard.js"
@@ -10,6 +10,7 @@ import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingB
 import { type AllyAid, type Plan, type SimEnemy, type SimState, type SummonStep, type TurnStep, laterWeight } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+import { bulbContactOf } from "./BulbContact.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
 
@@ -109,8 +110,11 @@ function sceneOf(
 	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead), allies }
 }
 
-/** Case d'invocation mémoïsée par état simulé : (case finale, ennemis encore vivants, puce). Elle ne lit ni mes PV ni mes boosts. */
-const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
+/**
+ * Case d'invocation et contact du bulbe depuis elle (`bulbContactOf`, fiche 183), mémoïsés par état simulé : (case finale, ennemis encore vivants,
+ * puce). Ils ne lisent ni mes PV ni mes boosts ; null : aucune case.
+ */
+const summonCellsMemo = new WeakMap<SimState, Map<string, { readonly cell: Cell; readonly contact: number } | null>>()
 
 /**
  * Invocation de `p.summon` depuis ma case finale : case valide comme le moteur (portée, motif, ligne de vue, libre : ni ma case
@@ -124,8 +128,9 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
  * relativement à ce tour (`laterWeight`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
- * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
- * (`bulbContactOf`), net des boucliers de sa cible à chacun de ses tours (fiche 133, `pebblesOf`).
+ * Caillou (fiche 309) : compté à partir du premier tour du bulbe où il peut tirer sur un ennemi vivant depuis la case d'invocation
+ * (`bulbContactOf`, forme mesurée de la fiche 183 : 0 s'il tire dès ce tour, sinon un tour de retard), net des boucliers de sa cible à chacun de
+ * ses tours (fiche 133, `pebblesOf`).
  */
 export function summonOf(
 	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number
@@ -142,24 +147,26 @@ export function summonOf(
 	const key = `${from.id}|${lives.map((life) => life > 0 ? 1 : 0).join("")}|${option.chipIdx}`
 	let memo = summonCellsMemo.get(state)
 	if (memo === undefined) summonCellsMemo.set(state, memo = new Map())
-	let cell = memo.get(key)
-	if (cell === undefined) {
+	let placed = memo.get(key)
+	if (placed === undefined) {
 		const tracked = new Set<number>([env.me.id, ...state.enemies.map((enemy) => enemy.enemy.id), ...state.bulbs.map((bulb) => bulb.id)])
 		const free = (at: Cell): boolean => !at.obstacle && at.id !== from.id &&
 			!state.enemies.some((enemy, i) => lives[i]! > 0 && enemy.cell.id === at.id) && !state.bulbs.some((bulb) => bulb.cell.id === at.id) &&
 			(at.entity === null || at.entity === undefined || tracked.has(at.entity.id))
 		const cells = summonCells(option.chip, from, summon.cellAt, free)
 		env.budget.tick(cells.length + 1)
-		cell = null
+		let chosen: Cell | null = null
 		if (cells.length > 0) {
 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
 			const foes = state.enemies.filter((_, i) => aims[i]! > 0).map((enemy) => enemy.cell)
-			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
+			chosen = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
 				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
 		}
-		memo.set(key, cell)
+		placed = chosen === null ? null : { cell: chosen, contact: bulbContactOf(option.model, chosen, state.enemies, aims, 0, env) }
+		memo.set(key, placed)
 	}
-	if (cell === null) return null
+	if (placed === null) return null
+	const cell = placed.cell
 	const boosted = strengthTurns(state.buffs, p.variant.buffs)
 	let force = env.catalog.base.strength
 	for (const buff of state.buffs) if (buff.stat === "strength") force += buff.value
@@ -174,7 +181,7 @@ export function summonOf(
 	const facts: SummonFacts = {
 		missing: Math.max(0, maxLifeOf(env, state) - Math.min(maxLifeOf(env, state), state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
 		contact: contactOf(env, state.enemies, aims, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
-		bulbContact: bulbContactOf(option.model, cell, state.enemies, aims, 0), ...(regained > 0 ? { regained } : {}),
+		bulbContact: placed.contact, ...(regained > 0 ? { regained } : {}),
 		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, state.enemies[aimed]!.enemy, k) })
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
@@ -243,26 +250,6 @@ export function contactOf(env: BeamEnv, enemies: readonly SimEnemy[], lives: rea
 		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
 		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
 		first = Math.min(first, gap <= 0 ? 1 : speed > 0 ? Math.max(1, Math.ceil(gap / speed)) : Number.POSITIVE_INFINITY)
-	})
-	return first
-}
-
-/**
- * Premier tour du bulbe `model` (0 : celui de l'invocation, il joue juste après moi) où un ennemi vivant (`lives`) est à portée de ses puces
- * à dégâts depuis `from` (fiche 309), même modèle de contact que `contactOf` : l'écart (distance − portée max de ses puces à dégâts − ses
- * PM, `closer` en moins) se ferme de ses PM et des PM de l'ennemi à chaque tour suivant ; le plus tôt sur les ennemis vivants (il vise la
- * cible désignée seulement s'il l'atteint ce tour). `closer` : portée de la puce d'invocation quand la case n'est pas encore choisie
- * (invocation future, `laterSummonValues`). Infini sans ennemi qui puisse être rejoint.
- */
-export function bulbContactOf(model: BulbModel, from: Cell, enemies: readonly SimEnemy[], lives: readonly number[], closer: number): number {
-	const mp = Math.max(0, model.mp)
-	const reach = model.book.maxDistance + mp + Math.max(0, closer)
-	let first = Number.POSITIVE_INFINITY
-	enemies.forEach((enemy, i) => {
-		if (!(lives[i]! > 0)) return
-		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
-		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
-		first = Math.min(first, gap <= 0 ? 0 : speed > 0 ? Math.ceil(gap / speed) : Number.POSITIVE_INFINITY)
 	})
 	return first
 }
