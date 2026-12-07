@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -20,8 +20,8 @@ import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
  *   caillou P̂ = u_p × Σ_{k ≥ c} S(k) × max(0, P_k − PV regagnés que sa cible garde après mon tour, `regained`) / N_eff, u_p : taux de son
  *   modèle (`BulbWorth.pebbleUse`, fiche 171 ; avant : 0,13 pour tous), P_k = un lancer net des boucliers de sa cible à son tour k (fiche
  *   133, `pebbles`, `pebbleNet` ; avant : brut, 42 invocations sur 45 de J6 visaient un bouclier absolu ≥ 21), c = premier tour de bulbe
- *   où un ennemi est à portée (fiche 309, `bulbContact` ; avant : tous les
- *   tours, même à 15 cases sans contact : 55129193, 8 bulbes à 8,8 chacun) ; protéine (fiche 124) B̂ = max_{t < R} S(t) ×
+ *   où il peut tirer (fiche 309, `bulbContact`, forme mesurée de la fiche 183, `BulbContact.ts` ; avant la 309 : tous les tours, même à 15 cases
+ *   sans contact : 55129193, 8 bulbes à 8,8 chacun) ; protéine (fiche 124) B̂ = max_{t < R} S(t) ×
  *   Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ;
  *   g_j = son gain relu sur l'étape de ce tour quand l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire),
  *   sinon le modèle de contact de la fiche 109,
@@ -281,9 +281,9 @@ export interface SummonFacts {
 	 */
 	readonly regained?: number
 	/**
-	 * Premier tour du bulbe (0 : celui de l'invocation, juste après mon tour) où un ennemi vivant est à portée de ses puces à dégâts (fiche
-	 * 309, même modèle de contact que la protéine : chaque camp avance de ses PM, `BookBeam.ts` `bulbContactOf`) : son caillou ne compte qu'à
-	 * partir de ce tour. Infini : jamais. Absent : 0.
+	 * Premier tour du bulbe (0 : son prochain, celui de l'invocation pour un bulbe invoqué, juste après mon tour) où il peut tirer sur un ennemi
+	 * vivant (fiches 309 et 183, `BulbContact.ts` : 0 s'il tire ce tour, sinon un tour de retard sur la fermeture de l'écart par ses PM et ceux de
+	 * l'ennemi) : son caillou ne compte qu'à partir de ce tour. Infini : jamais. Absent : 0.
 	 */
 	readonly bulbContact?: number
 }
@@ -397,8 +397,8 @@ export function summonValue(
 	return { turns, perTurn, heal, boost, pebble, decoy, total: turns * perTurn }
 }
 
-/** Ce que la valeur d'un bulbe vivant lit de son invocateur et de sa puce de boost (mêmes champs que `SummonFacts`). */
-export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "boosted" | "ready" | "bulbs" | "enemyLife">
+/** Ce que la valeur d'un bulbe vivant lit de son invocateur, de sa puce de boost et de sa case (contact, fiche 183) : mêmes champs que `SummonFacts`. */
+export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "boosted" | "ready" | "bulbs" | "enemyLife" | "bulbContact">
 
 /**
  * Ce que vaut encore un bulbe vivant (fiches 132 et 172), en points des poids `weights` (fiche 173, `BookEntities.ownerReadingOf` : le bulbe de
@@ -407,7 +407,8 @@ export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "
  * prix de PV perdu : mourir sous les coups est ce que le leurre paie). La seule lecture d'un bulbe vivant : le coût de sa mort et le prix d'un
  * de ses PV dans mes coups de zone (cette valeur divisée par ses PV, `BookEntities.friendsOf`). Avec d'autres bulbes vivants (`bulbs`), ce que
  * sa mort retire : le besoin de soin qu'ils laissent et les tours que leur protéine ne couvre pas (fiche 133 ; avant : son caillou seul, une
- * mort presque gratuite). Caillou brut (sa cible n'est pas connue ici). Sa protéine (fiche 172) : lancée une fois le bonus de force de son
+ * mort presque gratuite). Caillou brut (sa cible n'est pas connue ici), à partir de son contact lu depuis sa case (`bulbContact`, fiche 183 :
+ * `BookEntities.bulbLifeOf` ; avant : dès ce tour, où qu'il soit). Sa protéine (fiche 172) : lancée une fois le bonus de force de son
  * invocateur tombé (`boosted`, tours restants, règle de la fiche 168) et sa puce prête (`ready`). Avant : `boosted` 0 et puce prête à son prochain
  * tour, même quand sa propre protéine était en cours. Les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur ses
  * PV manquants, minorant ; ni ma carte de danger au tour réel ni celle du bulbe ne sont celles de son invocateur).

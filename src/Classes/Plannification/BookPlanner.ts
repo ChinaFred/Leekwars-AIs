@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 113
+// file version: 114
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -41,7 +41,7 @@ import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
-import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, livingBulbOfEntity, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
+import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, bulbReadingOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, logBeamInputs, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
@@ -129,10 +129,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
 		slots = limit - summons.length
 		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel, chiffré par le bulbe lui-même aux poids des bulbes (fiche
-		// 173 : poids d'un allié, comme à son vrai tour) : son coût de mort simulé.
+		// 173 : poids d'un allié, comme à son vrai tour) : son coût de mort simulé ; son caillou compte depuis son contact à sa case (fiche 183).
 		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
-		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(living[i]!, me, bulb.id, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
+		rootBulbs = mine.map((bulb, i) => ({
+			...bulb, death: bulbLifeOf(living[i]!, me, bulb.id, bulbObjective, foes, living.filter((_, j) => j !== i), bulb)
+		}))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -387,7 +389,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une. Mêmes entités et prix pour
 	// les coups de zone ennemis sur ma case finale qui les toucheraient (fiche 308, `BookOptions.collateral`).
 	const fire = friendlyFireOf(catalog.book.items)
-	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, rootBulbs, foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0))
+	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, rootBulbs, foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0), foes)
 	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
 	if (bodies.length > 0) {
@@ -411,8 +413,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		: allyHealersOf(me, options.allies ?? [], options.reachableOf, lineOfSight, (units) => budget.tick(units))
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
-	// Ses autres bulbes vivants passent avant moi (fiche 133).
-	const death = isAllySummon(me) ? bulbLifeOf(livingBulbOfEntity(me, []), me.summoner ?? null, me.id, objective, foes, siblingsOf(me)) : undefined
+	// Ses autres bulbes vivants passent avant moi (fiche 133) ; mon caillou compte depuis mon contact à ma case (fiche 183).
+	const reading = isAllySummon(me) ? bulbReadingOf(me, []) : null
+	const death = reading === null ? undefined
+		: bulbLifeOf(reading.living, me.summoner ?? null, me.id, objective, foes, siblingsOf(me), reading.body)
 	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).
 	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
 	if (options.ownerHealOf !== undefined) {

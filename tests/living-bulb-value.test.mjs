@@ -147,3 +147,38 @@ test("(d) Kassbi_Book: the death of my own puny bulb costs its price per PV x it
 	near(other.death, byHand(ally, lifeWeights(KASSBI), facts), "an ally's bulb: ally weights")
 	near(other.price * other.life, other.death, "price per PV x PV, the same reading")
 })
+
+// Fiche 183 : la valeur d'un bulbe vivant lit son contact depuis sa case (`bulbLifeOf`, `livingContactOf`) : son caillou ne compte qu'à partir
+// du premier de ses tours où il peut tirer, dans les deux lectures (sa mort, lue par une protection, et le prix de ses PV). Bulbe au seul caillou
+// (portée 5, 3 PM), ennemi à 3 PM : à 8 cases il tire ce tour (contact 0) ; à 14, écart 6 fermé en un tour, plus le retard mesuré (contact 2) :
+// sa valeur × 1,26 / 3,14 (poids S(2) + S(3) contre S(0) à S(3)) ; à 20, contact 3 : × 0,63 / 3,14 ; sans vue, à 8 cases : contact 2. Avant :
+// le caillou comptait dès ce tour, où qu'il soit (rapport 1).
+test("contact (fiche 183): a living bulb counts its pebble from its contact read from its cell, in its death and its price", () => {
+	const cells = new Map()
+	const cellOf = (x, y) => {
+		const key = `${x},${y}`
+		if (!cells.has(key)) cells.set(key, Math.abs(x) > 30 || Math.abs(y) > 30 ? null : { id: (x + 40) * 81 + y + 40, x, y, obstacle: false, entity: null })
+		return cells.get(key)
+	}
+	const me = leek(1, { life: 1000, strength: 0 })
+	const stone = { ...bulb(2, me), chips: [chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 })], cell: cellOf(0, 0) }
+	const at = (x, sight = true) => {
+		globalThis.Field = { cellFromXY: cellOf, lineOfSight: () => sight }
+		globalThis.Fight = { getAllies: () => [me, stone] }
+		const enemies = [{ id: 99, life: ENEMY_LIFE, mp: 3, cell: cellOf(x, 0) }]
+		const price = friendsOf(me, OBJECTIVE, [], ENEMY_LIFE, enemies).find((body) => body.id === stone.id).price
+		return { price, death: guardFactsOf(stone, me, OBJECTIVE, enemies, []).death().value }
+	}
+	const now = at(8)
+	assert.ok(now.death > 0 && now.price > 0, `${now.death} ${now.price}`)
+	near(now.death, now.price * stone.life, "one reading: price per PV x PV")
+	const weight = (from) => BULB_SURVIVAL.slice(from, SUMMON_HORIZON).reduce((sum, s) => sum + s, 0)
+	near(weight(2) / weight(0), 1.26 / 3.14, "S(2) + S(3) over S(0) to S(3)")
+	for (const [x, sight, contact] of [[14, true, 2], [20, true, 3], [8, false, 2]]) {
+		const far = at(x, sight)
+		near(far.death / now.death, weight(contact) / weight(0), `death, enemy at ${x}${sight ? "" : " without sight"}: contact ${contact}`)
+		near(far.price / now.price, weight(contact) / weight(0), `price, enemy at ${x}${sight ? "" : " without sight"}: contact ${contact}`)
+	}
+	// Ennemis sans case (lecture d'avant) : contact 0.
+	near(guardFactsOf(stone, me, OBJECTIVE, ENEMIES, []).death().value, now.death, "no enemy cell: contact 0")
+})

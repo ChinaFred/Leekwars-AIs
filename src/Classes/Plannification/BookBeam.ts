@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 114
+// file version: 115
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -10,7 +10,8 @@ import {
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { NO_DEAD, eatenOf } from "./BeamFacts.js"
-import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
+import { contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
+import { bulbContactOf } from "./BulbContact.js"
 import { betterPlayedStep, betterStep, finished, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
 import { releaseGroupOf } from "./BeamRelease.js"
 import { supportGroupOf } from "./BookSupportBulbs.js"
@@ -123,8 +124,8 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
  * Valeur d'une invocation future de chaque puce d'invocation (`env.summon.options`, même rang), pour le crédit au-delà de l'horizon
  * (`nextSummonCredit`, fiche 124) : la valeur moyenne d'un bulbe (`summonValue`) sur l'état du tour réel, mes bonus tombés (force de base,
  * non boostée), dégâts encaissés lus sur ma case (perte attendue, au plus mes PV : fiche 131), contact depuis elle (caillou : `bulbContactOf`,
- * la case d'invocation à la portée de la puce), mes bulbes du tour réel avant lui (fiche 133 ; leur protéine lue prête : leurs recharges au tour,
- * inconnu, de cette invocation ne sont pas celles d'aujourd'hui) et son caillou net des boucliers de l'ennemi le plus proche. La même pour
+ * la case d'invocation à la portée de la puce, inconnue : sans test du tir, un tour de retard, fiche 183), mes bulbes du tour réel avant lui
+ * (fiche 133 ; leur protéine lue prête : leurs recharges au tour, inconnu, de cette invocation ne sont pas celles d'aujourd'hui) et son caillou net des boucliers de l'ennemi le plus proche. La même pour
  * tout enchaînement. Vide sans puce d'invocation ni place d'équipe.
  */
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
@@ -143,9 +144,9 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	}
 	// Caillou net des boucliers de l'ennemi vivant le plus proche de ma case (fiche 133), à partir du tour réel.
 	const aimed = nearestIdx(root.enemies, lives, root.cell)
-	// Contact du caillou (fiche 309) depuis ma case, la case d'invocation au plus à la portée de la puce plus près.
+	// Contact du caillou (fiches 309 et 183) depuis ma case, la case d'invocation au plus à la portée de la puce plus près (inconnue : sans test du tir).
 	return summon.options.map((option) => summonValue(option.worth, summon.weights, {
-		...facts, bulbContact: bulbContactOf(option.model, root.cell, root.enemies, lives, option.chip.maxRange),
+		...facts, bulbContact: bulbContactOf(option.model, root.cell, root.enemies, lives, option.chip.maxRange, null),
 		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, root.enemies[aimed]!.enemy, 0) })
 	}).total)
 }

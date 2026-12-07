@@ -1,11 +1,13 @@
 // Tour d'un de nos poireaux rejoué sur un combat des fixtures (fiche 181), par le banc du dépôt (`scripts/bench/`) et le build testé (`dist/`) :
 // le livre joue avec le profil écrit au journal du combat, pas celui de `Main/` (réglé par l'éleveur, remplacé par un profil de référence
 // pendant les tests). Table des items `tests/data/items-<combat>.json` (table publique du jeu, réduite aux puces, armes et invocations du
-// combat). Chaque tour d'avant doit redonner le choix du combat : le tour visé part de l'état et de la mémoire du combat. Le code garde de la
-// mémoire au niveau des modules : un seul combat par fichier de test.
+// combat). Chaque tour d'avant doit redonner le choix du combat : le tour visé part de l'état et de la mémoire du combat. Le choix est la clé
+// du banc (`decisionOf` : ligne `[Book] chosen` sans ses valeurs) : la valeur d'une invocation peut changer sans changer le tour (fiche 183,
+// contact du bulbe mesuré). Le code garde de la mémoire au niveau des modules : un seul combat par fichier de test.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { readFight } from "./fixture-fights.mjs"
+import { decisionOf } from "../../scripts/bench/analysis.mjs"
 import { tablesFrom } from "../../scripts/bench/items.mjs"
 import { causesOf, createReplay, nextTurn } from "../../scripts/bench/replay-state.mjs"
 import { installWorld } from "../../scripts/bench/world.mjs"
@@ -55,13 +57,16 @@ export function journalTurn(id, name, round) {
 		const chosen = lines.find((text) => text.startsWith("[Book] chosen: "))
 		if (now.round < round) {
 			const real = turns.find((turn) => turn.start === now.start).lines.find((text) => text.startsWith("[Book] chosen: "))
-			assert.equal(chosen, real, `turn ${now.round} of ${id} replays the fight`)
+			assert.equal(choiceOf(chosen), choiceOf(real), `turn ${now.round} of ${id} replays the fight: ${chosen} / ${real}`)
 		} else played = { causes, lines: [...lines] }
 	}
 	assert.ok(played !== null, `${name} plays turn ${round} of ${id}`)
 	assert.deepEqual(played.causes, [], `turn ${round} of ${id} starts from a certain state`)
 	return played.lines
 }
+
+/** Choix d'une ligne `[Book] chosen` : sa clé de décision au banc, sans les valeurs (invocation, aide, dégâts, score). */
+export const choiceOf = (line) => decisionOf({ lines: line === undefined ? [] : [line], calls: [] }).key
 
 /** Ligne `[Book] chosen` du tour, ou tout le tour si elle manque (message d'échec). */
 export const chosenOf = (lines) => lines.find((line) => line.startsWith("[Book] chosen: ")) ?? lines.join("\n")

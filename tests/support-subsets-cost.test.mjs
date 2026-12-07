@@ -257,6 +257,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 181 (un tour simulé qui suit une phase adverse juge sa mort sur deux mondes : touché à 0,713 × l'exposition, ou non) : relevée de
 	// nouveau, 25 mondes sur 80 changés, hachages des étapes seuls (`step.limit` des tours simulés : celle du monde où il touche). Meilleur
 	// enchaînement, clés et scores du faisceau, profondeurs, candidats du tour 1, comptes et travail inchangés partout.
-	assert.equal(work, 542395)
-	assert.equal(hash.digest("hex").slice(0, 16), "c69a1663b062aceb")
+	// Fiche 183 (contact du bulbe mesuré : 0 s'il tire ce tour, sinon 1 tour de retard + l'écart à combler ; invocation à venir sur une case
+	// inconnue) : relevée de nouveau (aussi sous Node 24), 24 mondes sur 80 changés (valeur de la prochaine invocation au-delà de l'horizon,
+	// valeur des invocations du tour 1 dans 6 : graines 6, 13, 36, 39, 42, 77). Meilleur enchaînement et clés du faisceau inchangés partout,
+	// scores un peu plus bas ; profondeurs et comptes inchangés ; travail 542 395 → 543 155 (graines 6 : +143, 29 : +108, 36 : +99).
+	assert.equal(work, 543155)
+	assert.equal(hash.digest("hex").slice(0, 16), "2ce745d8a032084b")
 })

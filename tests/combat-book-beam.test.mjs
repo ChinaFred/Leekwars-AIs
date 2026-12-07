@@ -2355,30 +2355,33 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // lieu de 0,8 × 200 : leurs tours mortels le sont moins ; total relevé de nouveau (−728,1 → −461,9), valeur et enchaînement inchangés. Fiche 178 :
 // le tour 3, la correction de protéine qu'il relit et la prochaine invocation sont pesés par ma chance d'être en vie après le tour 2 mortel ;
 // total relevé de nouveau (−461,9 → −383,6), valeur et enchaînement inchangés. Fiche 181 : les tours 2 et 3 jugent leur mort dans les deux
-// mondes de la phase adverse d'avant : total relevé de nouveau (−383,6 → −385,1), valeur et enchaînement inchangés.
+// mondes de la phase adverse d'avant : total relevé de nouveau (−383,6 → −385,1), valeur et enchaînement inchangés. Fiche 183 : la prochaine
+// invocation au-delà de l'horizon (case inconnue) compte son caillou un tour plus tard (retard mesuré, `BULB_CONTACT_DELAY`) : total relevé de
+// nouveau (183,65 → 183,48 ; −385,09 → −385,14), valeur et enchaînement inchangés.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
-	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.645492"])
-	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-385.093514"])
+	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.475413"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-385.139980"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
 // caillou à 5) ne l'atteint qu'à son 5e tour, au-delà de l'horizon : le candidat « invoquer » vaut 0 (avant : 3,1 × 2,73 = 8,6, combat
 // 55129193 : un 8e bulbe à 15 cases valait 8,8, plus que rester). Au contact (monde par défaut, ennemi à 4 cases) : test (d), inchangé.
+// Fiche 183 : hors de tir à l'invocation, le contact a un tour de retard mesuré (`BULB_CONTACT_DELAY`) : 1 + ⌈écart / vitesse⌉ (avant : sans).
 test("summon value (fiche 309): with a bulb alive and the enemy out of the bulb's reach over the horizon, the candidate is worth 0", () => {
 	const { run } = summonBeam(15, { me: [0, 0], enemies: [[24, 0, 1000, { mp: 0 }]], bulbs: [[20, [0, 1]]], depth: 1 })
 	const top = topSummon(run)
 	assert.ok(top !== undefined, "the summon is a candidate of turn 1")
 	assert.deepEqual([top.summon.value.heal, top.summon.value.boost, top.summon.value.pebble, top.summon.value.total], [0, 0, 0, 0])
 	const gap = (step) => Math.abs(24 - step.summon.cell.x) + Math.abs(0 - step.summon.cell.y) - 5 - 3
-	assert.equal(top.summon.facts.bulbContact, Math.ceil(gap(top) / 3), `gap ${gap(top)} at 3 MP a turn`)
+	assert.equal(top.summon.facts.bulbContact, 1 + Math.ceil(gap(top) / 3), `gap ${gap(top)} at 3 MP a turn, one turn of delay`)
 	assert.ok(top.summon.facts.bulbContact >= 4, "beyond the horizon of 4 bulb turns")
 	// Ennemi qui avance de 3 PM : l'écart se ferme de 6 par tour, le caillou compte à partir de ce tour (survies S(k) au-delà).
 	const closer = topSummon(summonBeam(15, { me: [0, 0], enemies: [[24, 0, 1000]], bulbs: [[20, [0, 1]]], depth: 1 }).run)
-	const contact = Math.ceil(gap(closer) / 6)
+	const contact = 1 + Math.ceil(gap(closer) / 6)
 	assert.equal(closer.summon.facts.bulbContact, contact, `gap ${gap(closer)} at 3 + 3 MP a turn`)
 	assert.ok(contact > 0 && contact < 4, `${contact}`)
 	near(closer.summon.value.total, BULB_SURVIVAL.slice(contact, 4).reduce((sum, s) => sum + s, 0) * PUNY_PEBBLE_USE * 18 * 1.16 * 1.0048)
