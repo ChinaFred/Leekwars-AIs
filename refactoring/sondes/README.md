@@ -49,3 +49,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `survie-178/` (7 décembre, développeur de la fiche 178) : variantes de survie aux tours simulés (`variant.mjs` : B référence, M survie
   multipliée, O règle « une fois », MB bulbes), banc et lecture (`bench178.mjs`, `run-fight.mjs`, `ana178.py`), tours repères sur la mémoire
   réelle (`landmarks.sh`, `probe.mjs`, `fulllines.mjs`), test unitaire préparé non lancé (`unit-test-draft.mjs`). Chemins du scratchpad, à adapter.
+- `faisceau-180/` (7 décembre, développeur de la fiche 180) : variantes de sélection du faisceau (`variant.mjs`, `patch-variant*.py` : A diversité
+  par tour 1, S étapes classées sur ce qu'elles ajoutent au nœud, D jamais unanime, W une copie finie par tour 1, retenue ; vidage du faisceau), banc et lecture (`bench180.mjs`,
+  `run-fight.mjs`, `ana180.py`, `band.mjs`), coût (`opsana.py`, `opsleek.py`, `journal-stats.mjs`), tours repères (`landmarks.sh`, `probe.mjs`,
+  `lmsum.py`). Chemins du scratchpad, à adapter.
