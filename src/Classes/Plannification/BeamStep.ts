@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -442,7 +442,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
-		let death = lethal ? deathOf(env, state, bound - limit, chance) : 0
+		let death = lethal ? deathOf(env, bound - limit, chance) : 0
 		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)
 		if (self > 0) score -= env.objective.sureLoss(self)
 		if (friendly !== null) score -= friendly.loss
@@ -459,7 +459,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		if (env.end !== undefined && p.k === env.end.last) {
 			const standing = state.life + restored - self
 			const dying = self >= state.life + restored ? 1 : chanceOf(env, bound / standing)
-			death = dying > 0 ? deathOf(env, state, Math.max(0, bound - standing), dying) : 0
+			death = dying > 0 ? deathOf(env, Math.max(0, bound - standing), dying) : 0
 			score = endScore(env, facts, p) - death
 			collateral = 0
 		}

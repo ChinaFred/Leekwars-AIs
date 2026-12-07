@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 111
+// file version: 112
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -92,24 +92,27 @@ export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
  * Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré, l'étape comptée dans
  * les mondes où un ennemi que le tour joué a pressé garde sa distance (`keptScore`, fiche 217). Le crédit au-delà du
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
- * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiche 132) : ce tour est pesé par ma chance d'être encore en vie à son
- * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant. Mon dernier tour du combat (fiche 156, `BeamEnv.end`) : l'étape
+ * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiches 132 et 178) : ce tour (son coût de mort compris) et la correction
+ * de mon invocation qu'il relit sont pesés par ma chance d'être encore en vie à son début (`SimState.alive` du parent), le crédit au-delà et la
+ * prochaine invocation par celle de l'état suivant. Mon dernier tour du combat (fiche 156, `BeamEnv.end`) : l'étape
  * seule (son issue), sans mes bulbes, crédit au-delà, correction d'invocation ni prochaine invocation : le combat s'arrête.
  */
 function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later: readonly number[]): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
 	const leaf = env.end?.last === k
-	const beyond = !leaf && after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
+	const alive = node.state.alive ?? 1
+	const survives = after.state.alive ?? 1
+	const beyond = !leaf && after.beyond > 0 ? survives * env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
 	const summoned = leaf ? { delta: 0, ...(node.summoned === undefined ? {} : { credit: node.summoned }) } : summonCredit(env, node, step, k)
 	const steps = [...node.steps, step]
-	const nextSummon = leaf ? 0 : nextSummonCredit(env, after.state, steps, later)
+	const nextSummon = leaf ? 0 : survives * nextSummonCredit(env, after.state, steps, later)
 	return {
 		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
-		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + (leaf ? 0 : after.allies)) + beyond +
-			summoned.delta + nextSummon,
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * alive * (keptScore(step) + (leaf ? 0 : after.allies)) + beyond +
+			alive * summoned.delta + nextSummon,
 		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
 		...(nextSummon !== 0 ? { nextSummon } : {})
 	}
@@ -151,7 +154,8 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
  * fiche 123) : pour chaque puce d'invocation, sa valeur future (`later`) au tour r où elle est prête (r = tours de `steps` + recharge restante
  * dans l'état `after`), au poids de ce tour (`TURN_WEIGHTS`, le 3e au-delà) × la probabilité que le combat dure encore r tours
  * (`FIGHT_ONGOING`). Tout enchaînement la reçoit, qu'il invoque ou non : invoquer tôt libère la puce plus tôt, ne pas invoquer la garde prête.
- * Aucun crédit sans place d'équipe, ni pour une puce une fois par combat déjà lancée (recharge infinie, `cooldownAfterCast`).
+ * Aucun crédit sans place d'équipe, ni pour une puce une fois par combat déjà lancée (recharge infinie, `cooldownAfterCast`). `childOf` le pèse
+ * par ma chance d'être encore en vie après le dernier tour (fiche 178).
  */
 function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnStep[], later: readonly number[]): number {
 	const summon = env.summon
@@ -173,8 +177,9 @@ function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnSte
  * protéine ouvre la correction (valeur de l'étape, aucun gain relu) ; un bulbe suivant aussi (fiche 133 : sa protéine vaut les tours que celle
  * de mes bulbes vivants ne couvre pas), et ma force déjà boostée (fiche 168 : les tours d'après). Ensuite, tant qu'un lancer de sa protéine
  * peut couvrir le tour (avant R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de
- * contact : la valeur est relue (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Ma force boostée à tous
- * ses tours de bulbe (`SummonFacts.boosted` ≥ R) : pas de protéine, rien à corriger.
+ * contact : la valeur est relue (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`) ; `childOf` le pèse par ma
+ * chance d'être en vie au début de ce tour k, comme l'étape relue (fiche 178). Ma force boostée à tous ses tours de bulbe
+ * (`SummonFacts.boosted` ≥ R) : pas de protéine, rien à corriger.
  */
 function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): { credit?: SummonCredit; delta: number } {
 	const credit = node.summoned

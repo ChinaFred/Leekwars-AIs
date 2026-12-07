@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -419,13 +419,12 @@ export function chanceOf(env: BeamEnv, ratio: number): number {
 }
 
 /**
- * Coût de mort d'une étape mortelle depuis `state`, `excess` : ce que l'exposition dépasse ma limite létale ; `chance` : celle d'y mourir
- * (`chanceOf`). Sans prix de ma vie (un poireau) : `deathCost` à chaque tour mortel. Ma vie a un prix (un bulbe, `BeamEnv.death`, fiche 132) :
- * compté au premier tour mortel de l'enchaînement, rien aux suivants (`SimState.alive` posé : ils sont déjà pesés par la chance d'être encore en vie).
+ * Coût de mort d'une étape mortelle (`deathCost`), `excess` : ce que l'exposition dépasse ma limite létale ; `chance` : celle d'y mourir
+ * (`chanceOf`). Ma vie : un poireau, `LETHAL_PENALTY` + excès ; un bulbe, sa valeur (`BeamEnv.death`, fiche 132). Chaque tour mortel le paie, et
+ * le faisceau pèse ce tour par ma chance d'y arriver vivant (`SimState.alive`, `childOf`, fiche 178 ; avant, un bulbe ne le payait qu'au premier).
  */
-export function deathOf(env: BeamEnv, state: SimState, excess: number, chance: number): number {
-	return env.death === undefined ? deathCost(env.objective, excess, chance)
-		: state.alive === undefined ? deathCost(env.objective, excess, chance, env.death) : 0
+export function deathOf(env: BeamEnv, excess: number, chance: number): number {
+	return deathCost(env.objective, excess, chance, env.death)
 }
 
 /**

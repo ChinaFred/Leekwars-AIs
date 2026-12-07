@@ -170,7 +170,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
-     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × P × ma vie, sans rang (129) ; P, chance mesurée d'y mourir (150, `chanceOf`, `TurnStep.death`) ; poireau, P × (1000 + excès) à chaque tour mortel ; bulbe (132, `BeamEnv.death`), P × sa valeur, au 1er tour mortel seulement (`deathOf`). Un tour gagné n'est létal que si mes tirs me tuent ;
+     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × P × ma vie, sans rang (129) ; P, chance mesurée d'y mourir (150, `chanceOf`, `TurnStep.death`) ; poireau, P × (1000 + excès) ; bulbe (132, `BeamEnv.death`), P × sa valeur ; à chaque tour mortel (`deathOf`, 178 : avant, le bulbe au 1er seulement). Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition, un bouclier brut sur moi (épée) la baisse.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) + protection d'un allié (allyGuard, en points, 146) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
@@ -231,7 +231,7 @@ un ennemi resté sur sa case garde sa part de la carte, lue sur la case connue l
 Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
 **Carte coupée** (fiche 159, `BookCutMap.ts`) : chaque case non lue de ma zone entre dans les cases connues avec le danger, les parts et la carte de la case lue la plus dangereuse de l'anneau (lues voisines d'une non lue), ou de sa case lue la plus proche si elle l'est plus ; une case au-delà lit la non lue la plus proche. Relectures sans les corps et collatéral : rien sur une case non lue.
 
-Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − P (`SimState.alive`, fiche 132) : le tour réel compte plus que
+Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`), chacun (coût de mort et protéine relue compris) × ma chance d'y arriver vivant, produit des 1 − P des tours mortels d'avant, poireau comme bulbe (`SimState.alive`, fiches 132, 178) : le tour réel compte plus que
 les tours imaginés ; avant mon premier dégât, le tour simulé 2 sans saut prêt compte mes dégâts et ma mise à mort × 0,595 (`openingShareOf`, fiche 174). S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour
@@ -239,7 +239,7 @@ aurait (0,4 au-delà du 3e), noté par mon objectif. Un enfant le remplace par s
 sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant). Avec une puce d'invocation et une place d'équipe, s'y ajoute
 la prochaine invocation (`BeamNode.nextSummon`, fiche 124, hypothèse de modèle) : la valeur moyenne d'un bulbe sur l'état du tour réel, la
 même pour tout enchaînement, au tour r où la puce est prête (tours simulés + recharge restante ; jamais une fois par combat lancée), au poids de ce tour × la probabilité
-mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par chaque enfant comme le crédit des bonus.
+mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) × ma chance d'être en vie après le dernier tour, comme le crédit des bonus (178) ; remplacée par chaque enfant comme lui.
 
 ### Profondeur et budget
 

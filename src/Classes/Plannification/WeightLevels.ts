@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -209,9 +209,8 @@ export const PROGRESS = {
 /**
  * Survie (`survival`) : poids du coût de mort d'un tour mortel, retranché de son score (`deathCost`, `BookObjective.ts`, fiches 129 et 150) :
  * poids × chance d'y mourir (`deathChance` : `LEEK_DEATH` pour un poireau, `BULB_DEATH` pour un bulbe) × ce que vaut ma vie. Un poireau :
- * `LETHAL_PENALTY` 1 000 + excès de l'exposé sur ma limite, à chaque tour mortel. Un bulbe (fiche 132) : ce qu'il vaut encore (sa valeur
- * moyenne avec ses poids, sans leurre), au premier tour mortel de l'enchaînement, les tours suivants pesés par la chance d'être encore en vie.
- * Aucun tri à part du score.
+ * `LETHAL_PENALTY` 1 000 + excès de l'exposé sur ma limite. Un bulbe (fiche 132) : ce qu'il vaut encore (sa valeur moyenne avec ses poids,
+ * sans leurre). À chaque tour mortel, chaque tour simulé pesé par la chance d'y arriver vivant (fiche 178). Aucun tri à part du score.
  * @simple À quel point il craint de mourir.
  */
 export const SURVIVAL = {

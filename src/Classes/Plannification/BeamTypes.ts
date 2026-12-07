@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -155,9 +155,9 @@ export interface SimState {
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
 	/**
-	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − sa chance d'y mourir après le premier tour mortel de
-	 * l'enchaînement, qui a payé ma mort une fois ; elle pèse les tours suivants (`childOf`), qui ne la paient plus (`deathOf`). Absent : aucun
-	 * tour mortel avant (ou ma vie n'a pas de prix) : 1.
+	 * Chance d'être encore en vie à cet état (fiches 132 et 178, poireau comme bulbe) : produit des 1 − chance d'y mourir (`TurnStep.death`) des
+	 * tours mortels d'avant dans l'enchaînement. Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
+	 * Absent : aucun tour mortel avant, 1.
 	 */
 	readonly alive?: number
 	/**
@@ -246,8 +246,8 @@ export interface BeamEnv {
 	readonly objective: BookObjective
 	/**
 	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte sa chance (`BULB_DEATH`) ×
-	 * cette valeur au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
-	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : chance (`LEEK_DEATH`) × (`LETHAL_PENALTY` + excès) à chaque tour mortel.
+	 * cette valeur (`deathOf`). Absent (un poireau) : chance (`LEEK_DEATH`) × (`LETHAL_PENALTY` + excès). Chaque tour mortel le paie, pesé par la
+	 * chance d'y arriver vivant (`SimState.alive`, `childOf` ; fiche 178 : avant, un bulbe ne le payait qu'au premier).
 	 */
 	readonly death?: LifeValue
 	readonly budget: BookBudget

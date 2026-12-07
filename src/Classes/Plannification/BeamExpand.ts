@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -499,7 +499,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
 							scratch.ordered = read.ordered
 							score = env.objective.score(scratch) -
-								(atLethal ? deathOf(env, state, cellExposed - (state.life + heal) * accept, chanceOf(env, cellExposed / (state.life + heal))) : 0)
+								(atLethal ? deathOf(env, cellExposed - (state.life + heal) * accept, chanceOf(env, cellExposed / (state.life + heal))) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							if (!shot) idleScore = score
 						} else score = idleScore
@@ -666,7 +666,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (facts.regaining) followScratch.regained = followRead.regained
 						followScratch.ordered = followRead.ordered
 						let score = env.objective.score(followScratch) -
-							(atLethal ? deathOf(env, state, bare - (state.life + heal) * accept, chanceOf(env, bare / (state.life + heal))) : 0)
+							(atLethal ? deathOf(env, bare - (state.life + heal) * accept, chanceOf(env, bare / (state.life + heal))) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)
 						if (played && !atLethal && followRead.damage > fleeing.lost) fleeing.lost = followRead.damage
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = arrival

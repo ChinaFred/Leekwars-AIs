@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -331,9 +331,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	}
 	const carriedBuffs = hobbled.length === 0 ? buffs : [...buffs, ...hobbled]
 	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)
-	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − sa chance d'y mourir
-	// (`TurnStep.death`, fiche 150) ; une fois.
-	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - (step.death ?? 0) : undefined)
+	// Ma vie a un prix (fiches 132 et 178, poireau comme bulbe) : chance d'être encore en vie au début du tour suivant, produit des 1 − chance d'y
+	// mourir (`TurnStep.death`, fiche 150) des tours mortels de l'enchaînement. Elle pèse le tour suivant et ses crédits (`childOf`).
+	const alive = step.lethal ? (state.alive ?? 1) * (1 - (step.death ?? 0)) : state.alive
 	// Mes PV du tour suivant perdent la perte attendue du score (fiche 176 : fraction apprise de la case × exposition et poison qui tombe,
 	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels.
 	// Limite connue (brief du stratège, archive v20+) : c'est une vie moyenne ; l'ennemi touche dans 56 % des tours exposés et prend alors
