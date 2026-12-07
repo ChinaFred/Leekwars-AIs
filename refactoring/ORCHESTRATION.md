@@ -41,7 +41,8 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   325 Q1 (`contactDamage` atteignable) et Q2 (coût du livre du bulbe) ; règle des bulbes : au retour de la 178.
 - **Faille 2 : fiche 181** (deux mondes pour le tour suivant), décidée après la 180. **178 intégrée** (`9b6ddfa`, mesurée, non codée : la
   survie multipliée retient un tour mortel de plus en classés v33, 55452076 T7 ; règle d'arrêt). Ordre du couloir FSC : 180, 181, 177, 179.
-  Questions à poser : 178 Q1 (retenir M malgré tout), Q2 (même règle aux bulbes), Q3 (invocations non pesées) ; 325 Q1 et Q2.
+  Décisions de l'éleveur sur la 178 : coder M, bulbes compris, crédits d'invocation pondérés aussi ; second passage lancé (branche
+  `refactoring/178-survie-multipliee`), avant la 180. Restent à poser : 325 Q1 et Q2.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

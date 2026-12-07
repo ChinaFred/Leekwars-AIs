@@ -1321,3 +1321,4 @@ _apres("180", id="181", slug="tour-suivant-sur-deux-mondes", couloir="FSC", prio
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("177")["dep"] = ["174", "176", "178", "180", "181", "310", "319"]
 _fiche("177")["par"] = "Non : suit la 181, après la 180 (même score du faisceau)."
+_fiche("178")["etat"] = "en cours (second passage, lancé sur 4cd4b30 : décisions de l'éleveur après la mesure : coder la survie multipliée M pour le poireau et les bulbes, invocations pondérées aussi ; premier passage 9b6ddfa mesuré, non codé)"

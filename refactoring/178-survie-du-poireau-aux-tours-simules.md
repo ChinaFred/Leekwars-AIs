@@ -10,7 +10,7 @@ depend_de: [132, 150, 176]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: fait
+etat: a-faire
 ---
 # 178 · Ma vie a un prix pour un poireau aussi : après un tour mortel, les tours simulés suivants pèsent ma chance d'y être encore en vie
 
@@ -87,6 +87,21 @@ validation croisée par version la confirme (règle de l'éleveur, fiche 171). P
 - Le banc v33 de la 176 se relit avec `brief-176/recount.py` : `analyse.py` ne lisait pas 55451887 T3 (tir sur allié) ; dégâts +1,2 %, 25 tours
   plus forts, 14 plus faibles.
 
+## Décisions de l'éleveur après la mesure (7 décembre, second passage)
+
+- Premier passage (`9b6ddfa`, mesuré, non codé ; scripts `refactoring/sondes/survie-178/`) : la survie multipliée M retient un tour mortel de
+  plus en classés validés v33 (55452076 T7, où toutes les chaînes ont un tour 2 mortel à 0,56 à 0,63) ; total des tours mortels retenus
+  67 → 66, mises à mort égales (+1 en équipe), dégâts classés +595 ; 55452070 T10 tire 281 ; 55183452 T3 revient à la fuite sans tir.
+- **Décisions** : (1) **coder M** (espérance : chaque tour pesé par la survie à son début, coût de mort de chaque tour mortel aussi) ; la règle
+  d'arrêt de l'étape 2 est levée pour 55452076 T7 seulement : un autre tour mortel ajouté ou une mise à mort immédiate perdue se présente avant
+  de conclure. (2) **Même règle pour les bulbes** (fiche 132 : la mort n'y est plus comptée « une fois » ; mesure MB : v33 142/1 730 tours de
+  bulbe changés, tours mortels 754 → 698, mises à mort 36 → 38, dégâts −0,4 % ; v32 mortels 58 → 52, mises à mort 6 → 5). (3) **Pondérer aussi
+  par la survie** le crédit de la prochaine invocation (`nextSummon`) et la correction de l'invocation lancée (`summoned.delta`), et mesurer
+  ce que cela change.
+- Tests : le test unitaire préparé (`refactoring/sondes/survie-178/unit-test-draft.mjs`) à faire échouer sans le changement ; 55452070 T10 tire ;
+  55183452 T3 (fixture J8) suit M ; non-régression 55449885 T6, 55456007 T3, 55452080 T4, 55452112 T2 ; un test de bulbe (fiche 132 :
+  55154091 T2, 55133582 T2) reste vert ou change pour une raison dite.
+
 ## Commits attendus
 
 - `fix(livre): …` avec `Version:`, `Stratégie:` (pondération avant/après, tours changés et tours létaux au banc) et `Tests:` ; sinon
@@ -94,7 +109,7 @@ validation croisée par version la confirme (règle de l'éleveur, fiche 171). P
 
 ## Hors périmètre
 
-- La courbe `LEEK_DEATH`, la valeur de `LETHAL_PENALTY` et les poids `survival` des profils (choix de l'éleveur) ; la règle des bulbes (132) ;
+- La courbe `LEEK_DEATH`, la valeur de `LETHAL_PENALTY` et les poids `survival` des profils (choix de l'éleveur) ; la valeur de vie d'un bulbe (132) ;
   la vie des tours simulés (176) ; la prime de mise à mort (177) ; `TURN_WEIGHTS` ; le repli gelé.
 
 ## Critères de fin
