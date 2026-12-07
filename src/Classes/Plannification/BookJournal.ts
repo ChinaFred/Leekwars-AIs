@@ -1,18 +1,26 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
-import { type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type ScoutTrace, type SimState, type SummonEnv, type TurnStep } from "./BeamTypes.js"
+import {
+	type AllyAid, type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type ScoutTrace, type SimState, type TurnStep
+} from "./BeamTypes.js"
+import type { SummonEnv } from "./BeamEnv.js"
 import type { SummonValue } from "./BookSummonValue.js"
 import type { Catalog } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
+import { ALLY_HEAL_CHANCE, type AllyHealer } from "./BeamAllyHeal.js"
+import { type EnemyHeal, healPhasesText } from "../Context/HealModel.js"
+import { type SupportBulb, supportLine } from "./BookSupportBulbs.js"
+import type { ShieldReading } from "./BookEnemyModel.js"
+import type { Shield } from "./BookDamage.js"
 
 /**
  * Journal du livre : enchaînements (`describe`), aides d'allié aux tours simulés (`logLaterAids`), invocation, danger par ennemi, prévision du
- * tour 2, étapes non choisies (`unchosen`) et éclaireur (`scoutLine`).
+ * tour 2, étapes non choisies (`unchosen`), éclaireur (`scoutLine`) et entrées de la recherche (`logBeamInputs`).
  */
 
 export function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
@@ -232,4 +240,44 @@ export function scoutLine(scout: ScoutTrace, beam: readonly BeamNode[], items: C
 		: `turn-2 shot ${describe({ state: shot.plan.state, score: shot.score, steps: [shot], key: "", group: "" }, items)} healed ${(shot.outcome.regained ?? 0).toFixed(1)} ` +
 			`exposed ${shot.outcome.exposed.toFixed(1)}`
 	return `[Book] scout: ${head}; ${fate}; ${second}`
+}
+
+/**
+ * Lignes des entrées de la recherche, écrites avant le faisceau (`planBeam`, sorties de lui par la fiche 182) : alliés soigneurs, marche de
+ * soutien, soin des ennemis et de leurs bulbes soigneurs, bulbes de soutien gardés, boucliers ennemis par tour.
+ */
+export function logBeamInputs(
+	allyHealers: readonly AllyHealer[], needy: readonly AllyAid[], heals: ReadonlyMap<number, EnemyHeal>, enemies: readonly Entity[], depth: number,
+	nurses: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>, eligible: readonly Entity[], living: readonly Entity[],
+	supports: ReadonlyMap<number, SupportBulb>, root: SimState, shieldReadings: ReadonlyMap<number, ShieldReading>, shieldsAt: (enemy: Entity, k: number) => Shield
+): void {
+	if (allyHealers.length > 0) {
+		log(() => `[Book] ally healers (chance ${ALLY_HEAL_CHANCE}): ${allyHealers.map((healer) => `${healer.entity.name} #${healer.entity.id} ` +
+			`${healer.heals.map((heal) => `${heal.chip.name} ${heal.heal.toFixed(1)}${heal.first > 0 ? ` from turn ${heal.first + 1}` : ""}`).join("+")} ` +
+			`from ${healer.zone.length} cells`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
+	const patients = [...new Set(needy.filter((aid) => aid.kind === "heal").map((aid) => aid.ally))]
+	if (patients.length > 0) {
+		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
+	if (heals.size > 0) {
+		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
+			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, depth)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
+	if (nurses.size > 0) {
+		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
+			LOG_CONTEXT.PLANNING)
+	}
+	if (eligible.length < living.length) log(() => supportLine(living, eligible, supports, nurses), LOG_CONTEXT.PLANNING)
+	// Ennemis protégés à l'un des tours de la recherche : `absolu/relatif` à chacun (fiche 118 ; la ligne se compare au journal des tours suivants).
+	const shielded = root.enemies.filter((enemy) => {
+		const reading = shieldReadings.get(enemy.enemy.id)
+		return reading !== undefined && (reading.absolute !== 0 || reading.relative !== 0 || reading.casts.length > 0)
+	})
+	if (shielded.length > 0) {
+		const value = (amount: number): string => Number.isInteger(amount) ? `${amount}` : amount.toFixed(1)
+		log(() => `[Book] enemy shields by turn: ${shielded.map(({ enemy }) => `${enemy.name} #${enemy.id} ` +
+			Array.from({ length: depth }, (_, k) => { const shield = shieldsAt(enemy, k); return `${value(shield.absolute)}/${value(shield.relative)}` }).join(" > ")).join(", ")}`,
+			LOG_CONTEXT.PLANNING)
+	}
 }

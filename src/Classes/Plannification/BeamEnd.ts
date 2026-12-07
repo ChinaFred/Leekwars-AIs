@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type StateFacts, blowOf, factsOf, openingShareOf, wins } from "./BeamFacts.js"
-import type { BeamEnv, BeamResult, FreedParts, Plan, SimEnemy } from "./BeamTypes.js"
+import type { BeamResult, FreedParts, Plan, SimEnemy } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import type { DeathCurve } from "./BookObjective.js"
 
 /**

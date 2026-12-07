@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -10,7 +10,8 @@ import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { type Released, releasedShield } from "./BeamRelease.js"
-import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
+import type { DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 
 /**
  * Faits d'un état simulé du faisceau : coup d'un combo sur un ennemi (`blowOf`), mise à mort et victoire, boucliers d'une cible

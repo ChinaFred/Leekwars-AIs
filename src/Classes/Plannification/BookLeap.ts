@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type LeapCells, computeLeapCells } from "../Context/Movement.js"
-import type { BeamEnv, SimState, Zone, ZoneCell } from "./BeamTypes.js"
+import type { SimState, Zone, ZoneCell } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { KnownDanger } from "./BookEnemyModel.js"

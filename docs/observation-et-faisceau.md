@@ -109,8 +109,8 @@ Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`sc
 ## 2. Construction du faisceau et choix du plan
 
 Le « faisceau » (beam) est une recherche qui garde seulement les 5 meilleures suites d'actions à chaque niveau, au lieu
-d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; entités, boucliers, journal et plan dans `BookEntities.ts`,
-`BookShieldReading.ts`, `BookJournal.ts`, `BookToPlan.ts`), `BookBeam.ts` (recherche, ses étapes dans `Beam*.ts`), `BookObjective.ts` (score), `CombatBook.ts` (table de combos ; items dans `BookItem.ts`, dégâts d'un lancer dans `BookDamage.ts`).
+d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; options dans `BookOptions.ts`, invocation dans `BookSummonEnv.ts` ; entités, boucliers, journal
+et plan dans `BookEntities.ts`, `BookShieldReading.ts`, `BookJournal.ts`, `BookToPlan.ts`), `BookBeam.ts` (recherche, ses étapes dans `Beam*.ts` ; environnement dans `BeamEnv.ts`, candidats d'un tour dans `BeamExpand.ts` et `BeamExpandReads.ts`), `BookObjective.ts` (score), `CombatBook.ts` (table de combos ; items dans `BookItem.ts`, dégâts d'un lancer dans `BookDamage.ts`).
 
 ### Préparation
 

@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
-	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
+	type AllyAid, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, factsOf, finishedOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"

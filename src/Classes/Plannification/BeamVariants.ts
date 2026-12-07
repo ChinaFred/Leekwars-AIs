@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -8,8 +8,9 @@ import { allyBoostValue } from "./AllySupport.js"
 import { aidServed } from "../Context/AidShare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
-	type AllyAid, type AllyTarget, type BeamEnv, type PreparedVariant, type SimEnemy, type SimState, type Variant
+	type AllyAid, type AllyTarget, type PreparedVariant, type SimEnemy, type SimState, type Variant
 } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { wisdomOf } from "./BeamFacts.js"
 
 /**

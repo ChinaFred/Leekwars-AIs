@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { EnemySteal } from "../Context/HealModel.js"
 import { factsOf, finishedOf } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
-import type { BeamEnv, BeamNode, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { BeamNode, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 
 /**
  * Vol de vie de l'ennemi à la phase adverse simulée (fiche 218) : ce qu'il regagne par ses coups sur moi, en plus de son soin (fiche 149, `phaseGains`).

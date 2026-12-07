@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
 import { castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
 import type { Buff } from "./BookCatalog.js"
 import type { BookItem } from "./BookItem.js"
 import { criticalChanceOf } from "./BookDamage.js"
-import { type BeamEnv, HIT_LOSS_FRACTION, type Plan, type ShackleMark, type SimEnemy } from "./BeamTypes.js"
+import { HIT_LOSS_FRACTION, type Plan, type ShackleMark, type SimEnemy } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { deathMarksOf } from "./BookSupportBulbs.js"
 
 /**

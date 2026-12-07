@@ -1,50 +1,48 @@
 // @version:5.8
-// file version: 112
+// file version: 113
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
-import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
+import { computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { aliveChests } from "../Context/Targets.js"
-import type { BodyRef, EnemyPart } from "../Context/ThreatMap.js"
+import type { BodyRef } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
 import {
-	type AllyTarget, BEAM_DEPTH, BEAM_WIDTH, type BeamEnv, type BeamMeter, type BeamResult, type BeamTrace, type DuelState, type FreedParts,
-	type SimEnemy, type SimState, type SummonEnv, type Zone
+	BEAM_DEPTH, BEAM_WIDTH, type BeamMeter, type BeamTrace, type DuelState, type FreedParts,
+	type SimEnemy, type SimState, type Zone
 } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { bestReadyBoost } from "./BeamVariants.js"
-import { ALLY_HEAL_CHANCE, allyHealersOf } from "./BeamAllyHeal.js"
+import { allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
 import { logRetreatExit } from "./BeamRetreatExit.js"
-import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
-import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
+import { type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { bulbWorthOf, livingBulbOf } from "./BookSummonValue.js"
 import { type FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
 import { ZoneSum, zoneSumOf } from "./BookZoneSum.js"
 import { criticalHealOf, invincibleEnd } from "../Context/RareEffects.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
-import { aidServed } from "../Context/AidShare.js"
+import { notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
-import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
+import { catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
-import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
-import { healPhasesText } from "../Context/HealModel.js"
-import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
+import type { EnemyHeal } from "../Context/EnemyMemory.js"
+import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import {
-	type EnemyMover, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
+	type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceTowardMe,
 	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
-import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
-import type { StandoffTracker } from "./BookStandoff.js"
+import { objectiveOf } from "./BookObjective.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
-import { bookEnemiesOf, supportLine } from "./BookSupportBulbs.js"
+import { bookEnemiesOf } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, livingBulbOfEntity, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
-import { checkForecast, dangerByEnemy, describe, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { checkForecast, dangerByEnemy, describe, logBeamInputs, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
@@ -52,6 +50,8 @@ import { leapsOf } from "./BookLeap.js"
 import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
 import { stealLine, stealsOf } from "./BeamSteal.js"
 import { cutMapLine, readCutMap } from "./BookCutMap.js"
+import type { BeamRun, BookOptions } from "./BookOptions.js"
+import { summonEnvOf } from "./BookSummonEnv.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -59,108 +59,9 @@ import { cutMapLine, readCutMap } from "./BookCutMap.js"
  * de PM, bond, approche, boost, protection, aide aux alliés, équipement, puces, tirs, suite, déplacement, invocation en dernier) ;
  * on replanifie à chaque tour (horizon glissant).
  */
-export interface BookOptions {
-	readonly objective?: BookObjective
-	readonly width?: number
-	readonly depth?: number
-	/** Hypothèse de déplacement de l'ennemi aux tours simulés (`BookEnemyModel.ts`). */
-	readonly mover?: EnemyMover
-	/**
-	 * Avance nette moyenne observée de l'ennemi (`EnemyStanceReport.advance`, null sans tour observé) : sans `mover`, il avance d'autant à
-	 * chaque tour simulé (`BookEnemyModel.moverByAdvance`). Absente : tous ses PM.
-	 */
-	readonly advanceOf?: (enemyId: number) => number | null
-	/**
-	 * Chance que l'ennemi garde sa distance quand mon tour le presse (fiche 217, `EnemyMemory.keepOf`) : l'étape du tour simulé suivant est
-	 * aussi notée dans ce monde (`BeamKeep.ts`). Absente : un seul monde.
-	 */
-	readonly keepOf?: (enemyId: number) => number
-	/**
-	 * Soin de l'ennemi à ses phases adverses simulées (fiche 149, `EnemyMemory.healOf` : puces de soin, PT, recharges en cours), lu une fois par
-	 * ennemi de l'état (`BeamEnv.heals`) ; null ou défaut : aucun soin.
-	 */
-	readonly healOf?: (enemy: Entity) => EnemyHeal | null
-	/**
-	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur et cet invocateur (`EnemyMemory.ownerHealOf`, fiche 142), ajouté au soin de son
-	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
-	 */
-	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
-	/** Vol de vie de l'ennemi à ses phases simulées (fiche 218, `EnemyMemory.stealOf`), lu une fois par ennemi de l'état (`BeamEnv.steals`). */
-	readonly stealOf?: (enemy: Entity) => EnemySteal | null
-	/**
-	 * Puces d'effet d'un ennemi face à moi (fiche 143, `EnemyMemory.effectChipsOf`) : antidote (mon poison sur lui vaut moins) et réduction d'effets
-	 * (mes boucliers valent moins), avec la première phase où chacune est prête. Défaut : aucune.
-	 */
-	readonly effectChipsOf?: (enemy: Entity, me: Entity) => EffectChips | null
-	/**
-	 * Fraction de ma perte attendue sous les coups de l'ennemi (fiche 116, `EnemyMemory.lossFraction`, apprise pendant le combat) : la fraction
-	 * d'une case est la moyenne de celles des ennemis vivants qui la menacent, pondérée par leur part (`BeamEnv.lossRateAt`). Absente : la
-	 * fraction de l'objectif partout (`DAMAGE_TAKEN_FRACTION`).
-	 */
-	readonly lossRateOf?: (enemyId: number) => number
-	/**
-	 * Poireaux alliés vivants (sans invocations ni moi) : au tour 1 du livre, chacun peut recevoir un soin (s'il est blessé et que le
-	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
-	 */
-	readonly allies?: readonly Entity[]
-	/** Chef élu de l'équipe (`TeamRoles.electLeader`) : sa protection vaut `LeekProfile.leaderGuardFactor` fois (`alliesOf`). Absent : aucun. */
-	readonly leaderId?: number | null
-	/**
-	 * Zone atteignable d'un allié calculée à l'observation de ce tour (`EnemyMemory.getReachable`, ses PM du prochain tour) : un poireau allié de
-	 * `allies` qui a une puce de soin pur me soigne depuis elle après mes tours simulés (fiche 136, `BeamEnv.allyHealers`). Absent : aucun.
-	 */
-	readonly reachableOf?: (entityId: number) => ReachableCells | null
-	/**
-	 * Objectif du bulbe pour ce tour (fiche 308, `Team/BulbObjectives.ts`) : l'action demandée (soin ou boost du poireau allié `target` avec la
-	 * puce `chip`, tir sur l'ennemi `target`) ; son crédit au tour joué compte `factor` fois son poids (`LeekProfile.orderFactor`, `objectiveOf`),
-	 * l'action reste jugée par le score avec les autres ; un soin ou un boost : la marche vise la zone d'où sa puce atteint l'allié (`BeamEnv.order`).
-	 * Absent : le profil seul.
-	 */
-	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly chip: Chip | null; readonly factor: number }
-	/**
-	 * Compter, au tour joué, la perte attendue de mes entités amies sous les coups de zone des ennemis qui me visent sur ma case finale (fiche
-	 * 308, `BeamEnv.collateral`) : le tour d'un bulbe (`Team/BulbTurn.ts`). Absent : non comptée.
-	 */
-	readonly collateral?: boolean
-	/**
-	 * Profil des bulbes que j'invoque (`Main/`) : leurs poids choisissent leurs actions dans le faisceau (`BookSummon.ts`). Absent :
-	 * mon profil.
-	 */
-	readonly bulbProfile?: LeekProfile
-	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
-	readonly workLimit?: number
-	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
-	readonly standoff?: StandoffTracker
-	/** Aucun dégât de ma part avant ce tour (fiche 174, `ActionHistory.struck`) : `SimState.opening`. Absent : faux (bulbes, tests). */
-	readonly opening?: boolean
-	/** Impose ou interdit le niveau 2 (tests) ; sinon `worthDeepening`. */
-	readonly deepen?: boolean
-	/** Tour joué : chaque candidat construit en étape (tests, diagnostic complet, `BeamEnv.everyCandidate`) ; sinon ceux que la recherche lit. */
-	readonly everyCandidate?: boolean
-	/** Budget fourni (tests : opérations simulées) ; sinon créé ici avec la part de `BOOK_SEARCH_FRACTION` ou du duel. */
-	readonly budget?: BookBudget
-}
 
 /** Aucun item de zone lu sur les autres ennemis (un seul ennemi). */
 const NO_ZONE = new ZoneSum([])
-
-export interface BeamRun {
-	readonly result: BeamResult
-	readonly catalog: Catalog
-	readonly work: number
-	readonly trace: BeamTrace
-	readonly ops: { readonly prepare: number; readonly beam: number }
-	/** Part du total d'opérations accordée au faisceau (`BOOK_SEARCH_FRACTION`, `BOOK_DUEL_SEARCH_FRACTION` en duel). */
-	readonly budgetFraction: number
-	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
-	readonly aimCell: (shot: Cell, enemy: Cell, index: number, others?: readonly Cell[]) => Cell | null
-	/** Parts du danger par ennemi de la case connue de `cell` (`ThreatMap.breakdownAt`, zone du boost de PM comprise) : journal. */
-	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
-	/** Objectif de la recherche (perte attendue de la case finale retenue : journal). */
-	readonly objective: BookObjective
-	/** Ennemis de l'état : les cibles, sous le plafond (fiche 157, `capTargets`). */
-	readonly targets: Entity[]
-}
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
@@ -481,60 +382,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const criticalHeal = criticalHealOf(me.weapons ?? [])
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : seulement avec un item de zone au livre et deux ennemis au moins.
 	const zone = enemies.length > 1 ? zoneSumOf(catalog.book.items) : NO_ZONE
-	// Cases d'invocation et pas du bulbe : une case de la zone du tour (déjà lue) évite l'appel natif ; sinon `Field.cellFromXY`, une
-	// fois par case pour tout le faisceau. Déplacements du bulbe (`moveToward` : pas de `advanceTowardMe`) mémoïsés. `known` est indexé
-	// par identifiant de case : sa table par coordonnées est bâtie au premier appel, sur les coordonnées rangées dans ses entrées.
-	const summonCellsAt = new Map<number, Cell | null>()
-	let knownAt: Map<number, Cell> | null = null
-	const cellAt = (x: number, y: number): Cell | null => {
-		if (knownAt === null) {
-			knownAt = new Map()
-			for (const entry of known.values()) knownAt.set(entry.x * 4096 + entry.y, entry.cell)
-		}
-		const zoned = knownAt.get(x * 4096 + y)
-		if (zoned !== undefined) return zoned
-		const id = (x + 2048) * 4096 + y + 2048
-		let cell = summonCellsAt.get(id)
-		if (cell === undefined) { budget.tick(1); summonCellsAt.set(id, cell = Field.cellFromXY(x, y)) }
-		return cell
-	}
-	const bulbMoves = new Map<number, Cell>()
-	// Boost d'une puce de bulbe sur moi (hors « déjà boosté », jugé sur l'état simulé) ou sur un poireau allié : une fois par puce et allié.
-	const BULB_CASTER = { bulb: true }
-	const leaderBoosts = new Map<Chip, number>()
-	const allyBoosts = new Map<string, number>()
-	// Mes dégâts par tour à PT pleins (D̂ de la valeur moyenne d'un bulbe invoqué, `BookSummonValue.ts`) : une fois par force.
-	const turnDamages = new Map<number, number>()
-	const summon: SummonEnv | null = summonChips.length === 0 ? null : {
-		options: summonOptions, slots, rootBulbs: rootBulbs.length, cellAt, weights: valueWeights(objective),
-		damageAt: (force: number) => {
-			let value = turnDamages.get(force)
-			if (value === undefined) { budget.tick(1); turnDamages.set(force, value = allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility)) }
-			return value
-		},
-		world: {
-			lineOfSight, tick: (units) => budget.tick(units), objective: bulbObjective,
-			move: (from, to, mp) => {
-				const id = (from.id * 4096 + to.id) * 128 + mp
-				let cell = bulbMoves.get(id)
-				if (cell === undefined) { budget.tick(mp); bulbMoves.set(id, cell = advanceToward({ cell: from, mp }, to, cellAt)) }
-				return cell
-			}
-		},
-		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact. Boosts
-		// sur moi ou un allié : à la part servie de ses aides (fiche 153).
-		leaderBoost: (aid: BulbAid) => {
-			let value = leaderBoosts.get(aid.chip)
-			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER, null, false, aidServed(me.id))) }
-			return value
-		},
-		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
-			const id = `${ally.entity.id}:${aid.chip.id}`
-			let value = allyBoosts.get(id)
-			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER, aidServed(ally.entity.id))) }
-			return value
-		}
-	}
+	// Invocation (`BookSummonEnv.ts`) : cases d'invocation, pas et boosts de bulbe mémoïsés ; null sans puce d'invocation.
+	const summon = summonEnvOf(me, catalog, objective, bulbObjective, budget, known, lineOfSight, summonChips, summonOptions, slots, rootBulbs)
 	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une. Mêmes entités et prix pour
 	// les coups de zone ennemis sur ma case finale qui les toucheraient (fiche 308, `BookOptions.collateral`).
 	const fire = friendlyFireOf(catalog.book.items)
@@ -626,35 +475,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}),
 		summoners: summonersOf(enemies)
 	}, end)
-	if (allyHealers.length > 0) {
-		log(() => `[Book] ally healers (chance ${ALLY_HEAL_CHANCE}): ${allyHealers.map((healer) => `${healer.entity.name} #${healer.entity.id} ` +
-			`${healer.heals.map((heal) => `${heal.chip.name} ${heal.heal.toFixed(1)}${heal.first > 0 ? ` from turn ${heal.first + 1}` : ""}`).join("+")} ` +
-			`from ${healer.zone.length} cells`).join(", ")}`, LOG_CONTEXT.PLANNING)
-	}
-	const patients = [...new Set(needy.filter((aid) => aid.kind === "heal").map((aid) => aid.ally))]
-	if (patients.length > 0) {
-		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
-	}
-	if (heals.size > 0) {
-		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
-			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, depth)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
-	}
-	if (nurses.size > 0) {
-		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
-			LOG_CONTEXT.PLANNING)
-	}
-	if (eligible.length < living.length) log(() => supportLine(living, eligible, supports, nurses), LOG_CONTEXT.PLANNING)
-	// Ennemis protégés à l'un des tours de la recherche : `absolu/relatif` à chacun (fiche 118 ; la ligne se compare au journal des tours suivants).
-	const shielded = root.enemies.filter((enemy) => {
-		const reading = shieldReadings.get(enemy.enemy.id)
-		return reading !== undefined && (reading.absolute !== 0 || reading.relative !== 0 || reading.casts.length > 0)
-	})
-	if (shielded.length > 0) {
-		const value = (amount: number): string => Number.isInteger(amount) ? `${amount}` : amount.toFixed(1)
-		log(() => `[Book] enemy shields by turn: ${shielded.map(({ enemy }) => `${enemy.name} #${enemy.id} ` +
-			Array.from({ length: depth }, (_, k) => { const shield = shieldsAt(enemy, k); return `${value(shield.absolute)}/${value(shield.relative)}` }).join(" > ")).join(", ")}`,
-			LOG_CONTEXT.PLANNING)
-	}
+	logBeamInputs(allyHealers, needy, heals, enemies, depth, nurses, eligible, living, supports, root, shieldReadings, shieldsAt)
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, depth)
 	// Fin du combat dans l'horizon : ligne essentielle sous le quota du journal (fiche 159), sauf au tour d'un bulbe (fiche 309).

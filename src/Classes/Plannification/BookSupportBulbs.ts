@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { statEffectOf } from "../Context/StatEffects.js"
 import { isSummon } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { blowOf } from "./BeamFacts.js"
-import type { BeamEnv, Plan, ShackleMark, SimEnemy, TurnStep } from "./BeamTypes.js"
+import type { Plan, ShackleMark, SimEnemy, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
 import { shieldKindOf } from "./BookShieldReading.js"
 import { bookStateTargets } from "./BookTargetCap.js"
 
