@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 112
+// file version: 113
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -10,7 +10,7 @@ import {
 } from "./BeamTypes.js"
 import { NO_DEAD, eatenOf } from "./BeamFacts.js"
 import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
-import { betterPlayedStep, betterStep, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
+import { betterPlayedStep, betterStep, finished, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
 import { releaseGroupOf } from "./BeamRelease.js"
 import { supportGroupOf } from "./BookSupportBulbs.js"
 import { expandTurn } from "./BeamExpand.js"
@@ -307,7 +307,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				// Garde par parent (k ≥ 1) : le reste ne couvre plus le parent le plus cher déjà développé, le niveau s'arrête là, sans coupure.
 				if (complete > 0 && env.budget.remainingOps() < dearest) { stopped = true; break }
 				const before = env.budget.ops()
-				if (!node.state.enemies.some((enemy) => enemy.life > 0)) next.push(node)
+				if (finished(node)) next.push(node)
 				else {
 					sink = []
 					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1

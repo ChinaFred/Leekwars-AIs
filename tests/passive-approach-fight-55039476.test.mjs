@@ -119,14 +119,22 @@ test("exposure preference (fight 55085902): a safe cell wins although closer cel
 // quand ses tirs des tours suivants la paient (ennemi qui avance, modèle par défaut) ; contre l'ennemi du combat, qui tient sa distance
 // (posture lue en mémoire par `turn()`), il attend. C'est le cas du facteur de passivité de la fiche 307 (poids du danger réduit après des
 // tours passifs), que l'éleveur a choisi de ne pas ajouter tant que le banc ne montre pas un livre passif.
-test("exposed band: crossed by the book when its later shots pay; against an enemy that keeps its distance, the book waits", async () => {
+// Fiche 180 : le score traverse la bande au tour simulé 2, non plus au tour joué. Avant, les 5 nœuds du niveau 2 étaient des copies finies
+// de « traverser tout de suite, gagner au tour 2 » (9,0) : « unanimous turn 1 », niveau 3 jamais ouvert. Une copie finie par tour 1 : le
+// niveau 3 développe « attendre sur ma case, traverser au tour 2, gagner au tour 3 » (17,5 : l'exposition du tour 2 pèse 0,6, celle du tour
+// joué 1). Le plan traverse toujours, payé par le tir d'un tour suivant ; traverser tout de suite reste au faisceau, en dessous.
+test("exposed band: crossed by the book's chain when its later shots pay (fiche 180: at the next turn, the score's call); against an enemy that keeps its distance, the book waits", async () => {
 	const tracker = passive(4)
 	const band = (cell) => cell.id === KASSBI_STUCK ? null : 100
 	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: band })
 	const walk = walkOf(OTHER)
-	const best = quiet(() => planBeam(w.me, w.context, KASSBI, {})).result.best
-	assert.ok(walk.get(best.steps[0].finalCell.id) < walk.get(KASSBI_STUCK) && best.steps[0].danger === 100, "the band is crossed")
+	const { best, beam } = quiet(() => planBeam(w.me, w.context, KASSBI, {})).result
+	const crosses = (step) => walk.get(step.finalCell.id) < walk.get(KASSBI_STUCK) && step.danger >= 100
+	assert.equal(best.steps[0].finalCell.id, KASSBI_STUCK, "the played turn waits on its safe cell")
+	assert.ok(best.steps.slice(1).some(crosses), "the band is crossed at a simulated turn")
 	assert.ok(best.score > 0 && best.steps.slice(1).some((step) => step.outcome.damage > 0), "paid by a later shot")
+	const now = beam.find((node) => crosses(node.steps[0]))
+	assert.ok(now !== undefined && now.score > 0 && now.score < best.score, "crossing now stays in the beam, below")
 	const native = ThreatMap.prototype.dangerAt
 	ThreatMap.prototype.dangerAt = function (cell) { const value = native.call(this, cell); return value === null ? null : cell.id === Fight.me.cell.id ? value : 100 }
 	try {

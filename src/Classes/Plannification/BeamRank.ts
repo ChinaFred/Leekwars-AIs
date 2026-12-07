@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import { blowOf } from "./BeamFacts.js"
 
@@ -145,16 +145,38 @@ export function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): T
 }
 
 /**
- * Nœuds classés : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
+ * Rang des nœuds : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
  * mortel y porte son coût de mort, `deathOf` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
  * rien lancer l'emporte sur un lancer sans valeur). Deux tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score
  * d'un soin inutile rendrait la tête au jet le plus faible).
  */
+function betterNode(a: BeamNode, b: BeamNode): number {
+	const first = a.steps[0]
+	const second = b.steps[0]
+	return Number(winsFight(second)) - Number(winsFight(first)) || (winsFight(first) ? betterWin(first!, second!)
+		: b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0) || (first?.tpUsed ?? 0) - (second?.tpUsed ?? 0))
+}
+
+/** Enchaînement fini : aucun ennemi vivant après son dernier tour ; `runBeam` ne le développe plus, son score est final. */
+export function finished(node: BeamNode): boolean {
+	return !node.state.enemies.some((enemy) => enemy.life > 0)
+}
+
+/**
+ * Les `width` meilleurs nœuds (`betterNode`, diversité de `selectTop`). Fiche 180 : un enchaînement fini (`finished`) ne garde qu'une copie par
+ * tour 1, la mieux classée. Une autre copie ne peut ni passer devant elle (score final) ni donner un autre plan (même tour 1, `planWithBook`) :
+ * elle prendrait la place d'un autre enchaînement. Combat 55452070, tour 4 : quatre copies de destroyer × 2 gagnantes au tour simulé 2
+ * remplissaient le faisceau avec une cinquième du même tour 1 ; niveau 3 jamais ouvert (`unanimous turn 1`), rockfall* + régénération
+ * (807,7 au tour 3) jamais vu. Les copies non finies restent : leurs tours suivants peuvent encore différer.
+ */
 export function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
-	return selectTop(nodes, width, (a, b) => {
-		const first = a.steps[0]
-		const second = b.steps[0]
-		return Number(winsFight(second)) - Number(winsFight(first)) || (winsFight(first) ? betterWin(first!, second!)
-			: b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0) || (first?.tpUsed ?? 0) - (second?.tpUsed ?? 0))
-	})
+	let best: Map<string, BeamNode> | null = null
+	for (const node of nodes) {
+		if (!finished(node)) continue
+		const first = node.steps[0]?.key ?? ""
+		const held = (best ??= new Map()).get(first)
+		if (held === undefined || betterNode(node, held) < 0) best.set(first, node)
+	}
+	const kept = best === null ? nodes : nodes.filter((node) => !finished(node) || best!.get(node.steps[0]?.key ?? "") === node)
+	return selectTop(kept, width, betterNode)
 }
