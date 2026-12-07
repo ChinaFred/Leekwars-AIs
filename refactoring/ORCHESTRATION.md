@@ -152,6 +152,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   l'équipe, mesurée et validée par version) après la 119. Ordre du couloir FSC : 119 (lancée), 185, puis la 177 rejouée. Questions de
   l'agent de la 179 encore ouvertes : fraction de perte d'un bulbe apprise par combat, `BULB_DEATH` en v35 ; l'exposition des bulbes
   (+2,1 % de tours exposés) se jugera à la grille du profil des bulbes, rejouée après la 183 et la 179.
+- **Questions de la 179 tranchées** (7 décembre) : fraction de perte d'un bulbe apprise par combat, pas maintenant (gain 4 à 6 PV d'erreur,
+  calibrage instable, nouvelle mémoire) ; vérifier d'abord sur les combats v39 que 0,051 prédit les pertes réelles, et revenir vers
+  l'éleveur sinon. `BULB_DEATH` : remesurée par version quand la v39 aura une vingtaine de combats copiés, gardée seulement si la validation
+  croisée la confirme.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
