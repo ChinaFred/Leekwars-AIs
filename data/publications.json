@@ -2863,5 +2863,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "3b03cd8",
+  "number": 37,
+  "account": "Kassbi",
+  "published_at": 1796680153,
+  "published_at_iso": "2026-12-07T21:49:13Z",
+  "commit": "3b03cd8c64218650d7e207dca0d34cef07d1b810",
+  "committed_at": 1796679983,
+  "subject": "docs(bulbes): version 37, cibles des bulbes et tir lu depuis leur zone",
+  "message": "docs(bulbes): version 37, cibles des bulbes et tir lu depuis leur zone\n\nCommit de description de la version 37 (fiches 182, 326 et 327, intégrées en 2e03e2f, b47bf50 et c354bed) : le commentaire de l'objectif d'un bulbe dit que son tir se lit depuis sa zone atteignable. Aucun changement de code.\n\nVersion: Les bulbes visent aussi les invocations qui soutiennent l'ennemi, et donnent leur ordre de tir à l'ennemi qu'ils peuvent toucher ce tour.\nStratégie: depuis la version 36 : (182) livre découpé en modules, sans changement de comportement ; (326) un bulbe compte aussi les invocations ennemies de soutien et celles qui soignent leur invocateur compté ; (327) tir de son objectif lu depuis sa zone atteignable, 0 hors d'atteinte ce tour (avant : à la meilleure distance) ; rejeu de tous les tours de bulbe v33 à v36 : lancers sur poireaux 196 -> 197, sur invocations 187 -> 198, tours inactifs 1 873 -> 1 862, dégâts prévus 33 073 -> 34 561, mises à mort prévues 43 -> 47 (aucune perdue), coupures 48 -> 47, ops des tours de bulbe +2,4 % et +1,7 % (modélisé), tours du chef inchangés.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, follower-objective, bulb-orders, bulb-reach-order-fight-55489072 (16/16) ; suite complète de la 327 sur le même code (1 627 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 5,
+   "updated": 30,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "3b03cd8",
+  "number": 37,
+  "account": "Kassbinette",
+  "published_at": 1796680191,
+  "published_at_iso": "2026-12-07T21:49:51Z",
+  "commit": "3b03cd8c64218650d7e207dca0d34cef07d1b810",
+  "committed_at": 1796679983,
+  "subject": "docs(bulbes): version 37, cibles des bulbes et tir lu depuis leur zone",
+  "message": "docs(bulbes): version 37, cibles des bulbes et tir lu depuis leur zone\n\nCommit de description de la version 37 (fiches 182, 326 et 327, intégrées en 2e03e2f, b47bf50 et c354bed) : le commentaire de l'objectif d'un bulbe dit que son tir se lit depuis sa zone atteignable. Aucun changement de code.\n\nVersion: Les bulbes visent aussi les invocations qui soutiennent l'ennemi, et donnent leur ordre de tir à l'ennemi qu'ils peuvent toucher ce tour.\nStratégie: depuis la version 36 : (182) livre découpé en modules, sans changement de comportement ; (326) un bulbe compte aussi les invocations ennemies de soutien et celles qui soignent leur invocateur compté ; (327) tir de son objectif lu depuis sa zone atteignable, 0 hors d'atteinte ce tour (avant : à la meilleure distance) ; rejeu de tous les tours de bulbe v33 à v36 : lancers sur poireaux 196 -> 197, sur invocations 187 -> 198, tours inactifs 1 873 -> 1 862, dégâts prévus 33 073 -> 34 561, mises à mort prévues 43 -> 47 (aucune perdue), coupures 48 -> 47, ops des tours de bulbe +2,4 % et +1,7 % (modélisé), tours du chef inchangés.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, follower-objective, bulb-orders, bulb-reach-order-fight-55489072 (16/16) ; suite complète de la 327 sur le même code (1 627 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 5,
+   "updated": 30,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
