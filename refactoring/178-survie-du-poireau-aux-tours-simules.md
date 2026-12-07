@@ -10,7 +10,7 @@ depend_de: [132, 150, 176]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 178 · Ma vie a un prix pour un poireau aussi : après un tour mortel, les tours simulés suivants pèsent ma chance d'y être encore en vie
 
