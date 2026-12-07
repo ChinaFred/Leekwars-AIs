@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -337,7 +337,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Mes PV du tour suivant perdent la perte attendue du score (fiche 176 : fraction apprise de la case × exposition et poison qui tombe,
 	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels.
 	// Limite connue (brief du stratège, archive v20+) : c'est une vie moyenne ; l'ennemi touche dans 56 % des tours exposés et prend alors
-	// 0,72 × l'exposition, si bien que le tour suivant peut être jugé sûr dans le monde où il touche (Brier du drapeau mortel : 0,083).
+	// 0,72 × l'exposition, si bien que le tour suivant peut être jugé sûr dans le monde où il touche (Brier du drapeau mortel : 0,083 ;
+	// deux mondes, 0,064 hors ligne : fiche 181).
 	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received -
 		env.objective.expectedLoss(step.outcome.exposed + due, step.outcome.rate)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
