@@ -98,6 +98,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   Décision de l'éleveur : fiche 183 (contact des bulbes mesuré, lu par la vie), après la 177, avant la 179.
   Profil des bulbes gardé, rejoué après la 183 et la 179 (éleveur). Recalibration de `BULB_DEATH` par version ajoutée à la 179 (éleveur).
   Ordre du couloir FSC : 177 (en cours), 183, 179 ; EQP : 326 (en cours) ; ordre protect du rocheux (faille 3) : plus tard.
+- **Consigne de l'éleveur pour la version 37** (7 décembre) : déployer 182 + 326 (+ 177 si elle code) dès que les deux fiches en cours sont
+  intégrées et testées, questions tranchées par les recommandations ; arrêt et question seulement sur un signal rouge (mise à mort immédiate
+  perdue, coût ou COUPURE en hausse nette, tirs des bulbes sur les poireaux en baisse) ; compte rendu après le déploiement.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
