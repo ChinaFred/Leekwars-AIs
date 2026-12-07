@@ -10,11 +10,12 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // Fiche 325, monde de combat. Combat 55451385 (test, version 33, 151eb40 : GrosPoivreau #0 et ses bulbes rocheux #2 et glacé #4 contre Domingo
 // #1, qui invoque le glacé #3 et du maïs), rejoué par le banc du dépôt (`scripts/bench/`) avec le build testé (`dist/`) ; table des items
 // `data/items-55451385.json` (table publique du jeu lue par le banc, réduite aux puces, armes et invocations du combat). Manche 3, tour du glacé
-// #4 : le chef désigne Domingo #1, hors de portée ; l'ordre du bulbe reste sur #1 (`attack #1 value 61.3` : la cible du chef passe d'abord). Le
+// #4 : le chef désigne Domingo #1, hors de portée ; au combat, l'ordre du bulbe reste sur #1 (`attack #1 value 61.3` : la cible du chef passe d'abord). Le
 // glacé ennemi #3 n'a pas touché GrosPoivreau (la règle des cibles l'écarte) mais menace notre camp : il est parmi les cibles de l'ordre
 // (`orderTargets`, fiche 324). Au combat, le livre du bulbe ne le voyait pas (cibles : règle des cibles et cible ordonnée) : le bulbe restait
 // sur place sans tirer. Fiche 325 : le livre voit toutes les cibles de l'ordre ; le bulbe lance sa stalactite sur #3
-// (au combat, possible sans bouger : 151 prévus selon le stratège ; le score choisit sa case, ici la case 30).
+// (au combat, possible sans bouger : 151 prévus selon le stratège ; le score choisit sa case, ici la case 30). Fiche 327 (comportement attendu
+// changé) : le tir de l'objectif est lu depuis la zone du bulbe ; Domingo #1, hors d'atteinte, ne vaut rien ce tour, l'ordre va sur #3 (61,3).
 const BULB_TURN = 54
 const fight = readFight("55451385")
 const leek = fight.leeks.find((entry) => entry.name === "GrosPoivreau")
@@ -55,7 +56,7 @@ test("fight 55451385, round 3, bulb #4: its book sees the enemy iced bulb #3 its
 	assert.ok(found !== null, "the bulb turn is replayed")
 	assert.deepEqual([found.entity, found.round], [4, 3], "bulb #4, round 3")
 	assert.deepEqual(found.causes, [], "state without known doubt")
-	// La cible du chef reste l'ordre (garde-fou de la fiche 324) : le livre en juge, avec les autres cibles de l'ordre.
-	assert.ok(found.lines.includes("[Team] objective #4: attack #1 value 61.3"), found.lines.join("\n"))
+	// Fiche 327 : l'ordre va sur la cible touchable ce tour, #3 (avant : Domingo #1, hors d'atteinte, au même 61,3 à la meilleure distance).
+	assert.ok(found.lines.includes("[Team] objective #4: attack #3 value 61.3"), found.lines.join("\n"))
 	assert.ok(found.calls.includes(`stalactite@${found.target}`), `${found.calls.join(", ")}\n${found.lines.join("\n")}`)
 })

@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
+import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -12,7 +13,7 @@ import { guardFactsOf } from "../Classes/Plannification/BookEntities.js"
 import { boostItemsOf, bookFor, currentCooldownOf, guardCareOf, pureHealOf, relaunchOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
 import type { BookOptions } from "../Classes/Plannification/BookOptions.js"
-import { ANY, type CombatBook, NONE, SHAPE } from "../Classes/Plannification/CombatBook.js"
+import { ANY, type CombatBook, NONE, SHAPE, shapeOf } from "../Classes/Plannification/CombatBook.js"
 import { criticalChanceOf } from "../Classes/Plannification/BookDamage.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { boardOrders, designatedFocus } from "./TeamOrders.js"
@@ -82,14 +83,17 @@ function countsAround(book: CombatBook, me: Me, target: Entity): number[] | null
 }
 
 /**
- * Dégâts du meilleur combo de `me` sur `target` à portée, exacts pour tout item (fiche 312) : table de son livre (`bookFor`, celui du
- * faisceau d'un tour précédent) à ses statistiques (force, magie, critique, PV pour un coup selon les PV), boucliers relatif et absolu de la
- * cible retirés à chaque coup (moteur `EffectDamage`), sa sorte (invocation) et, pour un coup multiplié, les cibles de sa zone
- * (`countsAround`) ; lue en ligne, avec vue, avec ses PT, ses puces prêtes et son arme en main (en changer coûte 1 PT), à chaque distance
- * dont les items utilisables ne sont pas tous utilisables à une autre (sinon le meilleur combo n'y fait pas mieux : lecture évitée, chaque
- * ensemble d'items lu coûte une ligne de la table).
+ * Dégâts du meilleur combo de `me` sur `target`, exacts pour tout item (fiche 312) : table de son livre (`bookFor`, celui du faisceau d'un
+ * tour précédent) à ses statistiques (force, magie, critique, PV pour un coup selon les PV), boucliers relatif et absolu de la cible retirés à
+ * chaque coup (moteur `EffectDamage`), sa sorte (invocation) et, pour un coup multiplié, les cibles de sa zone (`countsAround`) ; lue avec
+ * ses PT, ses puces prêtes et son arme en main (en changer coûte 1 PT). Avec sa zone atteignable `reach` (bulbe, fiche 327) : ce qu'il peut
+ * tirer ce tour, seul tour où son livre crédite l'ordre (`BookOptions.order`), lu comme le tour joué de son livre (`expandTurn` : `geometry`
+ * puis `readClass`) à chaque case de la zone : distance, forme, ligne de vue lue seulement si elle change les items prêts utilisables, une
+ * lecture par classe de case ; 0 si aucune case ne le touche. Sans zone (poireau suiveur) : en ligne, avec vue, à chaque distance dont les
+ * items utilisables ne sont pas tous utilisables à une autre (sinon le meilleur combo n'y fait pas mieux : lecture évitée, chaque ensemble
+ * d'items lu coûte une ligne de la table).
  */
-function contactDamage(me: Me, target: Entity): number {
+function contactDamage(me: Me, target: Entity, reach?: ReachableCells | null): number {
 	const book = bookFor(me)
 	if (book.items.length === 0) return 0
 	const mask = book.maskOf((item) => item.isWeapon || currentCooldownOf(item.ref as Chip) === 0)
@@ -99,9 +103,32 @@ function contactDamage(me: Me, target: Entity): number {
 		...(counts === null ? {} : { counts })
 	})
 	const held = me.weapon ? book.items.findIndex((item) => item.ref === me.weapon) : NONE
+	let best = 0
+	if (reach) {
+		const to = target.cell
+		const tx = to.x
+		const ty = to.y
+		const read = new Set<number>()
+		for (const entry of reach.entries()) {
+			const dx = tx - entry.x
+			const dy = ty - entry.y
+			const distance = Math.abs(dx) + Math.abs(dy)
+			if (distance > book.maxDistance) continue
+			const shape = shapeOf(dx, dy)
+			const seen = book.usableAt(distance, true, shape) & mask
+			if (seen === 0) continue
+			const blind = book.usableAt(distance, false, shape) & mask
+			const los = seen !== blind && Field.lineOfSight(entry.cell, to)
+			if (!los && blind === 0) continue
+			const key = (distance * 2 + (los ? 1 : 0)) * 3 + shape
+			if (read.has(key)) continue
+			read.add(key)
+			best = Math.max(best, table.read({ distance, los, shape, tp: me.tp, mask, held, weapon: ANY }).total)
+		}
+		return best
+	}
 	const sets: number[] = []
 	for (let distance = 0; distance <= book.maxDistance; distance++) sets.push(book.usableAt(distance, true, SHAPE.LINE) & mask)
-	let best = 0
 	sets.forEach((set, distance) => {
 		if (set === 0 || sets.some((other, at) => at !== distance && (other & set) === set && (other !== set || at < distance))) return
 		best = Math.max(best, table.read({ distance, los: true, shape: SHAPE.LINE, tp: me.tp, mask, held, weapon: ANY }).total)
@@ -114,11 +141,12 @@ function contactDamage(me: Me, target: Entity): number {
  * autres ennemis `others` (fiche 324 : ceux que le score d'un bulbe compte) ; à valeur égale le premier trouvé (puces dans leur ordre, alliés
  * dans leur ordre ; pour une puce et un allié : soin, boost, protection ; le tir en dernier, la cible désignée d'abord). Null si aucun ne vaut
  * rien. `healing` : soin permis par le profil (`LeekProfile.allowHealing`) ; `dangerOf` : danger d'une case sur ma carte du tour
- * (`AllyGuard.mapGuardDanger`), absent : aucune protection.
+ * (`AllyGuard.mapGuardDanger`), absent : aucune protection. `reach` : ma zone atteignable du tour (bulbe, fiche 327) : le tir vaut ce que je
+ * peux tirer ce tour depuis elle (`contactDamage`), seul tour où mon livre crédite l'ordre ; absente : à la meilleure distance.
  */
 export function followerObjective(
 	me: Me, allies: readonly Entity[], focus: Entity | null, objective: BookObjective, healing: boolean, dangerOf?: (cell: Cell) => GuardDanger | null,
-	others: readonly Entity[] = []
+	others: readonly Entity[] = [], reach?: ReachableCells | null
 ): FollowerObjective | null {
 	let best: FollowerObjective | null = null
 	const consider = (kind: ObjectiveKind, target: Entity, chip: Chip | null, outcome: Partial<TurnOutcome>): void => {
@@ -161,7 +189,7 @@ export function followerObjective(
 	}
 	for (const enemy of focus === null ? others : [focus, ...others.filter((other) => other.id !== focus.id)]) {
 		if (!(enemy.life > 0)) continue
-		const damage = Math.min(enemy.life, contactDamage(me, enemy))
+		const damage = Math.min(enemy.life, contactDamage(me, enemy, reach))
 		if (damage > 0) consider("attack", enemy, null, { damage, kills: damage >= enemy.life })
 	}
 	return best
@@ -189,13 +217,14 @@ export function designatedOf(me: Me, leaderId: number): { readonly focus: Entity
  * (`BookOptions.order` : l'action vaut `profile.orderFactor` fois son poids au tour joué ; soin, boost ou protection, la marche de ce tour vise
  * la seule zone d'où sa puce atteint l'allié) ; undefined sans ordre ou sans objectif qui vaille. `dangerOf` : danger d'une case sur ma carte du
  * tour (protection, fiche 146). `others` : autres ennemis que mon tir peut viser (bulbe, fiche 324 ; poireau suiveur : aucun, la cible désignée seule).
+ * `reach` : ma zone atteignable du tour (bulbe, fiche 327 ; poireau suiveur : aucune, tir à la meilleure distance).
  */
 export function followerOrder(
 	me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile, dangerOf?: (cell: Cell) => GuardDanger | null,
-	others: readonly Entity[] = []
+	others: readonly Entity[] = [], reach?: ReachableCells | null
 ): BookOptions["order"] {
 	const objective = designated === null ? null
-		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf, others)
+		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf, others, reach)
 	log(() => `[Team] objective #${me.id}: ${designated === null ? "none (no order)" : objective === null ? "none (no value)" : objectiveText(objective)}`,
 		LOG_CONTEXT.STRATEGY, { essential: true })
 	return objective === null ? undefined : { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: profile.orderFactor }

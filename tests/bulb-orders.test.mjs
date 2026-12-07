@@ -95,15 +95,15 @@ test("fiche 324: an enemy bulb that threatens the bulb is ordered when it is wor
 })
 
 // Garde-fous (passent aussi avant le changement) : sans arme, le bulbe ennemi n'a aucune part du danger et n'a touché personne ; il n'est jamais
-// ordonné, même seul à portée quand le poireau désigné est loin et blindé. Armé mais presque mort, il vaut moins que le poireau désigné, qui
-// reste ordonné.
+// ordonné, même seul à portée quand le poireau désigné est blindé. Armé mais presque mort, il vaut moins que le poireau désigné, qui reste
+// ordonné. Fiche 327 : le poireau est à 7 cases, touchable ce tour (à 20 cases, son tir ne vaut plus rien au tour joué, seul tour où l'ordre pèse).
 test("fiche 324: a harmless enemy bulb is never ordered, a leek worth more stays ordered", () => {
 	for (const [options, expected] of [
 		[{ armed: false, leekShield: 60 }, /^\[Team\] objective #9: (attack #41 value |none \(no value\))/],
 		[{ armed: false }, /^\[Team\] objective #9: attack #41 value /],
 		[{ armed: true, bulbLife: 30 }, /^\[Team\] objective #9: attack #41 value /]
 	]) {
-		const world = ordersWorld({ leekId: 41, bulbId: 42, ...options })
+		const world = ordersWorld({ leekId: 41, bulbId: 42, leekAt: [12, 5], ...options })
 		try {
 			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
 			assert.match(objectiveLine(lines), expected, JSON.stringify(options))
@@ -116,15 +116,18 @@ test("fiche 324: a harmless enemy bulb is never ordered, a leek worth more stays
 
 // Fiche 325 : le livre du bulbe voit tous les ennemis que son ordre compte (`orderTargets`), pas seulement la règle des cibles et la cible
 // ordonnée. Le chef désigne le poireau #41, à 20 cases (hors d'atteinte) ; le bulbe ennemi #42, armé, à 3 cases, menace mon bulbe mais n'a pas
-// touché mon invocateur. Le tir sur lui vaut autant que le tir sur #41 (mêmes dégâts lus à la meilleure distance) : la cible du chef passe
-// d'abord, l'ordre reste sur #41. Avant : #42 hors de l'état du livre, le bulbe ne tirait pas. Après : le score le compte, stalactite sur #42.
-// Garde-fou (fiche 324) : sans arme, #42 n'a aucune part du danger, il reste hors du livre et n'est jamais visé.
-test("fiche 325: with an order on an out-of-range leek, the bulb's book sees the threatening enemy bulb in range and shoots it", () => {
-	for (const [armed, shot] of [[true, true], [false, false]]) {
+// touché mon invocateur. Avant : #42 hors de l'état du livre, le bulbe ne tirait pas. Après : le score le compte, stalactite sur #42.
+// Garde-fou (fiche 324) : sans arme, #42 n'a aucune part du danger, il reste hors du livre et n'est jamais visé. Fiche 327 (comportement
+// attendu changé) : l'ordre ne restait sur #41 que parce que son tir était lu à la meilleure distance ; lu depuis la zone du bulbe, il ne vaut
+// rien ce tour : l'ordre va sur #42 armé, et il n'y a plus d'ordre quand #42 est sans arme (aucune cible touchable comptée).
+test("fiche 325: with the chief's target out of range, the bulb sees the threatening enemy bulb in range and shoots it", () => {
+	for (const [armed, shot, expected] of [
+		[true, true, /^\[Team\] objective #9: attack #42 value /], [false, false, /^\[Team\] objective #9: none \(no value\)$/]
+	]) {
 		const world = ordersWorld({ leekId: 41, bulbId: 42, armed })
 		try {
 			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
-			assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #41 value /, `armed ${armed}`)
+			assert.match(objectiveLine(lines), expected, `armed ${armed}`)
 			assert.equal(world.actions.includes("stalactite:42"), shot, `armed ${armed}: ${world.actions.join(",")}\n${lines.join("\n")}`)
 		} finally {
 			delete globalThis.Bulb
@@ -139,6 +142,8 @@ test("fiche 325: with an order on an out-of-range leek, the bulb's book sees the
 // hors des cibles de l'ordre, le livre du bulbe le gardait en bulbe de soutien, son tir sans mise à mort y valait 0 : le bulbe ne tirait pas.
 // Après : il compte parmi les cibles de l'ordre ; l'objectif et le livre choisissent, le bulbe lance sa stalactite sur #42. Garde-fou (fiche
 // 160) : sans effet ni soin, le bulbe inoffensif reste hors des cibles et n'est jamais visé (test de la fiche 325 ci-dessus, sans arme).
+// Fiche 327 (comportement attendu changé) : #41, hors d'atteinte, ne vaut rien ce tour ; l'ordre va sur #42 compté, et sans soutien il n'y a
+// plus d'ordre (avant : `attack #41`, inerte au tour joué).
 const { enemyMemory } = await import("../dist/Brain/TurnObservation.js")
 test("fiche 326: an enemy support bulb whose death the book values is counted by the bulb's order and shot; a harmless one is not", () => {
 	for (const kind of ["shield", "nurse", "none"]) {
@@ -151,11 +156,30 @@ test("fiche 326: an enemy support bulb whose death the book values is counted by
 		if (kind === "nurse") enemyMemory.ownerHealOf = (id) => id === 42 ? { owner: 41, heal: 30 } : null
 		try {
 			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
-			assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #4[12] value /, kind)
+			assert.match(objectiveLine(lines), kind === "none" ? /^\[Team\] objective #9: none \(no value\)$/ : /^\[Team\] objective #9: attack #42 value /, kind)
 			assert.equal(world.actions.includes("stalactite:42"), kind !== "none", `${kind}: ${world.actions.join(",")}\n${lines.join("\n")}`)
 		} finally {
 			enemyMemory.ownerHealOf = ownerHealOf
 			delete globalThis.Bulb
 		}
+	}
+})
+
+// Fiche 327 (signal rouge de la version 37 : lancers des bulbes sur les poireaux 196 -> 193 avec la fiche 326) : le tir de l'objectif vaut ce que
+// le bulbe peut tirer ce tour depuis sa zone atteignable (3 PM, stalactite à 5 cases avec vue), seul tour où son livre crédite l'ordre. Le chef
+// désigne le poireau #41, à 7 cases : touchable ce tour après 2 pas, mais sous le bouclier de 20 que lui a posé son bulbe #42 (65 - 20 = 45 par
+// stalactite). Le bulbe ennemi #42, à 20 cases, hors d'atteinte ce tour, est compté par la fiche 326 (bulbe de soutien) et vaut plus à la
+// meilleure distance (65). Avant : l'ordre allait sur #42, qu'aucune case de la zone ne touche ; il ne valait rien au tour joué et le poireau
+// touchable perdait le facteur de l'ordre. Après : l'objectif vise #41 et le bulbe lance sa stalactite sur lui.
+test("fiche 327: the leek the bulb can hit this turn keeps the order against a support bulb out of reach worth more at the best distance", () => {
+	const world = ordersWorld({ leekId: 41, bulbId: 42, leekAt: [12, 5], bulbAt: [25, 5] })
+	world.leek.effects.push({ type: Effect.ABSOLUTE_SHIELD, value: 20, caster: world.bulb, turns: 3, item: 20, critical: false, target: world.leek, modifiers: 0 })
+	world.leek.absoluteShield = 20
+	try {
+		const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+		assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #41 value /)
+		assert.ok(world.actions.includes("stalactite:41"), `${world.actions.join(",")}\n${lines.join("\n")}`)
+	} finally {
+		delete globalThis.Bulb
 	}
 })
