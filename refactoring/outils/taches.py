@@ -1342,3 +1342,10 @@ _fiche("177")["par"] = "Non : suit la 182 (découpage), après la 181 (même sco
 _fiche("179")["dep"] = ["132", "150", "176", "178", "181", "221"]
 _fiche("179")["etat"] = "à faire (question 3 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche, après la 178 ; question 2 de l'agent de la 181 : mesurer aussi les deux mondes pour les bulbes, codés seulement si la validation croisée les confirme)"
 _fiche("181")["etat"] = _fiche("181")["etat"].replace("question restante : deux mondes pour les bulbes après la 179", "deux mondes pour les bulbes : mesurés dans la 179 (décision de l'éleveur)")
+# ---------------------------------------------------------------- Bulbes inactifs : brief du stratège (7 décembre)
+_fiche("325")["etat"] = _fiche("325")["etat"].replace("décisions de l'éleveur : contactDamage « atteignable ce tour » et coût du livre du bulbe, attendre les combats v34", "questions tranchées par le stratège sur les combats v34 et v35 : contactDamage « atteignable ce tour » non (aucun tir créé), coût du livre du bulbe non (14 à 19 % du plafond en médiane)")
+_apres("325", id="326", slug="les-bulbes-visent-les-invocations-de-soutien", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Nos bulbes comptent aussi les invocations ennemies de soutien dont la mort a une valeur au livre",
+	par="Non : après l'intégration de la 182 (découpage de BookPlanner.ts).", dep=["160", "324", "325", "182"],
+	etat="à faire (brief du stratège sur les bulbes inactifs, faille 1 ; décision de l'éleveur : élargir le critère de la 324, petite fiche après la 182)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

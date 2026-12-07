@@ -81,6 +81,8 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   (`defense` nul, collatéral, test 55489073 T3). Piste non analysée : bulbes à 15 cases de l'ennemi en médiane, 43 % des tours hors de
   portée dans les 4 premiers tours de vie (moment et case d'invocation). Questions à l'éleveur une à une.
   Décision de l'éleveur : diagnostic de la distance confié au stratège (moment, case d'invocation, approche), en parallèle de la 182.
+  Profil des bulbes : décidé avec le diagnostic de la distance (éleveur). Faille 1 : fiche 326 (les bulbes comptent les invocations de
+  soutien dont la mort a une valeur au livre), après la 182.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
