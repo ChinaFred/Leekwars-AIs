@@ -10,7 +10,7 @@ depend_de: [132, 171, 172, 177, 182]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 183 · Le contact d'un bulbe se mesure, et sa vie le lit : le chef n'invoque plus trop tôt, le bulbe vivant ne se croit plus déjà au contact
 

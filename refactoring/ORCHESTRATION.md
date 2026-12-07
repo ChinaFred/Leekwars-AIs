@@ -111,6 +111,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   (`followerObjective`) ignore la portée, l'ordre va à une invocation hors de portée et le poireau touchable perd le bonus d'ordre ×1,5.
   Questions de l'agent : (1) objectif qui lit la portée (fiche à part, terrain de la 324) ; (2) part du danger lue sur la zone ou la case
   finale du bulbe (55489074 T2). Version 37 suspendue : question à l'éleveur.
+- **Décision de l'éleveur sur le signal rouge** (7 décembre) : corriger d'abord. Fiche 327 (EQP : l'ordre d'un bulbe lit ce qu'il peut
+  toucher ce tour ; question 2 de la 326 incluse, mesurée d'abord, tranchée par la recommandation), puis version 37 = 182 + 326 + 327 si
+  les lancers sur les poireaux ne baissent plus. 327 et 183 lancées en parallèle (couloirs EQP et FSC, fichiers distincts).
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

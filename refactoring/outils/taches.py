@@ -1368,3 +1368,10 @@ _fiche("179")["etat"] = "à faire (corrigée après les deux briefs du stratège
 _fiche("177")["etat"] = "fait (mesurée, non codée : règle d'arrêt, une mise à mort immédiate perdue en 55449543 T9 ; banc Kc 15 mises à mort perdues pour 2 gagnées ; cause : chaîne finie sans marge qui paie encore le danger de la cible morte ; recommandation : fiche sur la valeur d'une mise à mort sans marge, puis rejouer)"
 _fiche("326")["etat"] = "fait (intégrée b47bf50, non déployée : inactifs devenus tirs 11 et 7, lancers sur invocations 187 -> 197, sur poireaux 196 -> 193, signal rouge ; cause : objectif sans portée)"
 _fiche("183")["etat"] = "à faire (brief du stratège sur la distance des bulbes, faille 1 ; après la 177, intégrée ; avant la 179)"
+# ---------------------------------------------------------------- Version 37 : signal rouge de la 326, décision de l'éleveur (7 décembre)
+_apres("326", id="327", slug="l-ordre-d-un-bulbe-lit-ce-qu-il-peut-toucher", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="L'ordre d'un bulbe lit ce qu'il peut toucher ce tour : le poireau touchable garde son ordre face à une invocation hors de portée",
+	par="Oui, avec la 183 (couloir FSC, autres fichiers : contact et vie d'un bulbe).", dep=["324", "325", "326"],
+	etat="en cours (signal rouge de la version 37 : lancers des bulbes sur les poireaux 196 -> 193 avec la 326 ; décision de l'éleveur : corriger d'abord, puis déployer 182, 326 et 327 ensemble ; question 2 de la 326 incluse, mesurée d'abord)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("183")["etat"] = "en cours (lancée avec la 327, couloir FSC)"
