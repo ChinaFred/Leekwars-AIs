@@ -1283,3 +1283,5 @@ _apres("324", id="325", slug="le-livre-du-bulbe-voit-les-cibles-de-son-ordre", c
 	etat="en cours (analyse des combats v33 ; décision de l'éleveur : ouvrir la fiche, lancée avec la 176)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("176")["etat"] = "en cours (lancée avec la 325 après le déploiement de la version 33 ; mesure v33 : biais −43 seul, −214 en équipe)"
+_fiche("325")["etat"] = "fait (intégrée, 158afbf : le livre du bulbe voit tout ennemi que l'ordre compte ; banc 242 tours de bulbe changés sur 5 111, 149 inactifs tirent ; coût +17 % en test v33, +1,6 % en classé ; questions à l'éleveur : contactDamage « atteignable ce tour », fiche de coût du livre du bulbe)"
+_fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276 ; questions à l'éleveur : survie au tour joué pour un poireau, 55449885 T6, fraction des bulbes, test 55183452 réécrit)"

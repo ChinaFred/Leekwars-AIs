@@ -20,6 +20,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   livre aveugle aux autres cibles) : fiche 325, lancée avec la 176. 176 confirmée surtout en équipe (biais −214, seul −43) ; 177 : 14 cas en
   classé équipe. PsyKeDiLeek seul (14 nuls de test contre le robot soigneur, profil d'appoint) : décision de l'éleveur, mesurer
   après la 325 et la 176 (stratège : rejeu des 16 tests avec des poids d'attaque et d'avance plus forts, tours d'avant divergence), puis il choisit.
+- **325 et 176 intégrées** (7 décembre, `158afbf` et `ffcd9a2`, non déployées). Questions des agents à poser : 325 (`contactDamage` atteignable
+  ce tour ; fiche de coût du livre du bulbe), 176 (survie au tour joué pour un poireau ; 55449885 T6 400 -> 137 ; fraction des bulbes 0,5 contre
+  0,04 à 0,07 mesurés ; test 55183452 réécrit). Ensuite : 177, puis la mesure de PsyKeDiLeek.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
