@@ -79,3 +79,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   (`contact_data.py`, `fit*.py`, `groups.py`, `table.py`, `scan.py`), rejeu complet v33 à v35 avant/après et lecture (`run183.mjs`,
   `run183l.mjs`, `cmp183.mjs`, `instr.mjs`, `ana183.py`, `ana183b.py`), tours repères (`probe.mjs`, `trial.mjs`, `make_items.py`), empreinte de
   la 165 et combats d'équipe (`fp/`). Chemins du scratchpad, à adapter.
+- `fraction-179/` (7 décembre, développeur de la fiche 179) : fraction de perte de nos bulbes mesurée sur l'archive (`extract.mjs`, `fit.py`),
+  deux mondes du bulbe (`worlds.py`), `BULB_DEATH` remesurée (`deathfit.py`), banc complet avant/après (`bench.sh`, `run179.mjs`,
+  `cmp179.mjs`, `instrument.mjs`), lecture (`ana179.py`, `before179.py`, `extra179.py`, `leeks179.py`, `kills179.py` : mises à mort perdues ou
+  gagnées avec les lignes choisies), repère (`probe.mjs`, `make_fixture.py`). Chemins du scratchpad, à adapter.

@@ -1389,3 +1389,4 @@ _fiche("327")["etat"] = "fait (intégrée c354bed, version 37 : lancers sur poir
 _fiche("183")["etat"] = "fait (intégrée 69a2ae9, non déployée : forme mesurée, retard 1 ; rejeu v33 à v35 : invocations 396 -> 375, coupures 1 648 -> 1 660 ; questions à l'éleveur : comparaison du journal par clé de décision, seuils de tests relevés, 5 % d'invocations en moins, version 38)"
 _fiche("183")["etat"] = "fait (intégrée 69a2ae9, déployée en version 38, tag leek-20261207-2209 ; tests réécrits acceptés par l'éleveur)"
 _fiche("179")["etat"] = "en cours (lancée le 7 décembre sur fde0853 : version 37 + 183)"
+_fiche("179")["etat"] = "fait (intégrée 4396678, non déployée : fraction de perte d'un bulbe 0,5 -> 0,051 ; lancers sur poireaux 216 -> 224 ; signal rouge : 3 mises à mort prévues perdues sur des invocations ennemies (9, 6, 48 PV), 4 gagnées ; BULB_DEATH remesurée, gardée ; deux mondes du bulbe non confirmés)"
