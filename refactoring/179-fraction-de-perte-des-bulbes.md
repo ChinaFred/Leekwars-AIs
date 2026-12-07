@@ -6,7 +6,7 @@ priorite: P1
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [132, 150, 176, 178, 221]
+depend_de: [132, 150, 176, 178, 181, 221]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
@@ -19,7 +19,7 @@ etat: a-faire
 | Moteur | **Opus** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
 | Parallèle avec la fiche précédente | Non : lancée après l'intégration de la 178 (même score du faisceau, mesures à ne pas mêler). |
-| Dépend de | 132 (mort d'un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 178, 221 (fraction de perte apprise) |
+| Dépend de | 132 (mort d’un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 178, 181 (deux mondes du poireau), 221 (fraction de perte apprise) |
 | Couloir | FSC — faisceau, score et coût de la recherche (touche le jeu des bulbes : EQP) |
 | Priorité | P1 (question 3 de l'agent de la 176, 7 décembre ; décision de l'éleveur : ouvrir la fiche, après la 178 ; la 176 et la 325 peuvent être déployées sans elle) |
 | Taille | M |
@@ -42,6 +42,15 @@ version la confirme, estimée par moindres carrés (règle de l'éleveur, fiche 
 - Scripts : `refactoring/sondes/vie-simulee/` (`fit.py`, `groups.py` : vie prévue contre vie réelle ; `lethal.py`), `refactoring/sondes/v33/`
   (tours de bulbe reconstruits depuis `fight.json` : `bulbes/idle33b.py`, `bulbes/objexec.py` ; rejeu de variante `rep2.mjs`, `runvar.py`,
   `cmpvar.py`). Chemins du scratchpad d'origine, à adapter. Dans un rejeu de variante, ne compter que les tours d'avant la première divergence.
+
+## Décision de l'éleveur (7 décembre, question 2 de l'agent de la 181)
+
+- La 181 (version 36) juge la mort du tour simulé suivant d'un **poireau** dans deux mondes : l'ennemi touche, à p = perte attendue /
+  (0,713 × exposition), et prend alors 0,713 × l'exposition (`LOSS_HIT_SHARE`), ou ne touche pas (`SimState.worlds`, `deathAt`, `fateIn`).
+  Les bulbes n'en ont pas (`env.death` présent : pas de mondes), p et r ayant été mesurés sur nos poireaux.
+- **Décision** : mesurer dans cette fiche, sur les mêmes données, la chance qu'un bulbe soit touché et la part prise quand il l'est (par
+  version, seul et en équipe), et ne coder les deux mondes pour les bulbes que si la validation croisée par version les confirme (Brier du
+  drapeau mortel et erreur de la chance de mort, comme la 181). Sinon, le dire et garder une seule perte attendue.
 
 ## Travail demandé
 

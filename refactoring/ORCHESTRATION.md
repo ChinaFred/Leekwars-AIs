@@ -62,7 +62,8 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Version 36 déployée** (7 décembre, dernier commit de src `cd3be2c`, tag `leek-20261207-1616`, Master `1e7793a`) : fiches 180 et 181.
   Décisions de l'éleveur sur la 181 : (1) baisse de dégâts acceptée, déployer ; (4) petite fiche de découpage avant la 177 : fiche 182
   (BeamExpand, BeamTypes, BookPlanner, EnemyMemory, tous à moins de 1 Ko du plafond ; morceaux sous 40 000 octets), lancée sur `1e7793a`.
-  (3) COUPURE : lu comme du bruit par l'orchestrateur. Reste (2) : deux mondes pour les bulbes après la 179. Suite du couloir FSC : 182, 177, 179.
+  (3) COUPURE : lu comme du bruit par l'orchestrateur. (2) Deux mondes pour les bulbes : mesurés dans la 179, codés seulement si la
+  validation croisée les confirme (décision de l'éleveur). Suite du couloir FSC : 182 (en cours), 177, 179.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

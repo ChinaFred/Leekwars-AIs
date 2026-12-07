@@ -1339,3 +1339,6 @@ _apres("181", id="182", slug="decoupage-des-fichiers-du-faisceau-au-plafond", co
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("177")["dep"] = ["174", "176", "178", "180", "181", "182", "310", "319"]
 _fiche("177")["par"] = "Non : suit la 182 (découpage), après la 181 (même score du faisceau)."
+_fiche("179")["dep"] = ["132", "150", "176", "178", "181", "221"]
+_fiche("179")["etat"] = "à faire (question 3 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche, après la 178 ; question 2 de l'agent de la 181 : mesurer aussi les deux mondes pour les bulbes, codés seulement si la validation croisée les confirme)"
+_fiche("181")["etat"] = _fiche("181")["etat"].replace("question restante : deux mondes pour les bulbes après la 179", "deux mondes pour les bulbes : mesurés dans la 179 (décision de l'éleveur)")
