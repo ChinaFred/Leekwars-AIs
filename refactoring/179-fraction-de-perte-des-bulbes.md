@@ -6,7 +6,7 @@ priorite: P1
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [132, 150, 176, 178, 181, 221]
+depend_de: [132, 150, 176, 177, 178, 181, 221]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
@@ -18,8 +18,8 @@ etat: a-faire
 |---|---|
 | Moteur | **Opus** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente | Non : lancée après l'intégration de la 178 (même score du faisceau, mesures à ne pas mêler). |
-| Dépend de | 132 (mort d’un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 178, 181 (deux mondes du poireau), 221 (fraction de perte apprise) |
+| Parallèle avec la fiche précédente | Non : après la 177 et le diagnostic de la distance des bulbes (même score du faisceau, mesures à ne pas mêler). |
+| Dépend de | 132 (mort d’un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 177, 178, 181 (deux mondes du poireau), 221 (fraction de perte apprise) |
 | Couloir | FSC — faisceau, score et coût de la recherche (touche le jeu des bulbes : EQP) |
 | Priorité | P1 (question 3 de l'agent de la 176, 7 décembre ; décision de l'éleveur : ouvrir la fiche, après la 178 ; la 176 et la 325 peuvent être déployées sans elle) |
 | Taille | M |
@@ -52,6 +52,21 @@ version la confirme, estimée par moindres carrés (règle de l'éleveur, fiche 
   version, seul et en équipe), et ne coder les deux mondes pour les bulbes que si la validation croisée par version les confirme (Brier du
   drapeau mortel et erreur de la chance de mort, comme la 181). Sinon, le dire et garder une seule perte attendue.
 
+## Brief du stratège sur les bulbes inactifs et décision de l'éleveur (7 décembre)
+
+- **Prémisse corrigée** (vérifié dans le code) : `BULB_WEIGHTS` met `defense` à `DEFENSE.indifferent` (0) : le terme de perte de PV du bulbe
+  vaut 0. La fraction 0,5 n'agit que par (a) le **collatéral** de ses amis (`BookEntities.collateralOf` : prix d'un PV ami × fraction ×
+  collatéral ; prix 2 par PV d'un poireau ami, `allyHeal` prioritaire), (b) ses PV aux tours simulés (176 ; au rejeu, `lethal 0.95` à `0.98`
+  au tour simulé 2 dans presque tous les enchaînements), (c) les vols de vie. Sa mort au tour joué suit `BULB_DEATH`.
+- **Mesuré** (classés v34 et v35 ; scripts `refactoring/sondes/bulbes-inactifs/`) : 95 à 97 % des tours inactifs n'ont aucun tir possible
+  (distance, vue, boucliers) ; parmi les tirs possibles non pris, le collatéral en explique 3 sur 11 en v35 (6 sur 26 en v33) ; la fraction
+  0,05 seule fait tirer dans 3 de ces 9 tours. Grille sur 606 tours fidèles : fraction 0,05 seule, +2 tirs, dégâts prévus +1,1 %, aides des
+  chétifs −1,6 % (19 à 20 perdues pour 10 à 12 gagnées). Repère : **55489073 T3** (v35, copie `fights36`), glacé #5 : `unchosen [272>272 ice
+  dmg 42.7 …] reason: collateral 93.6 > death cost 2.6` ; avec 0,05, il tire (42,7). Aussi 55489068 T29 (rockfall 69,9).
+- **Décision** : corriger la fiche (collatéral dans le périmètre, `defense` nul), la garder après la 177 et le diagnostic de la distance
+  des bulbes (qui peut changer son périmètre). Raison du stratège [déduit] : un ami ne perd ces PV que si l'ennemi vise le bulbe ; la bonne
+  probabilité est celle du bulbe.
+
 ## Travail demandé
 
 1. **Lire et dire** ce que mesure le danger de la case d'un bulbe (meilleur plan ennemi contre lui, part des ennemis qui le visent) et pourquoi
@@ -60,12 +75,14 @@ version la confirme, estimée par moindres carrés (règle de l'éleveur, fiche 
 2. **Mesurer avant de coder** : par moindres carrés sur l'archive, par version (v15, v20, v29 à v33 ; seul et en équipe ; par type de bulbe si
    la mesure le demande) : fraction perdue / danger, erreur de la perte prévue contre la perte réelle pour 0,5 et pour la forme proposée,
    validation croisée par version. Garder la forme que la validation confirme ; sinon ne rien changer et le dire.
-3. **Changement** : le livre du bulbe reçoit cette fraction pour son terme `defense` et ses PV simulés ; `BULB_DEATH`, la valeur de la vie d'un
+3. **Changement** : l'objectif du bulbe reçoit cette fraction pour son collatéral et ses PV simulés (son terme `defense` est nul) ; `BULB_DEATH`, la valeur de la vie d'un
    bulbe (132) et la fraction des poireaux (221) ne changent pas. Aucun seuil.
 4. **Tests** qui échouent sans le changement : test unitaire (perte attendue d'un bulbe à la fraction mesurée) ; rejeu d'un tour de bulbe où la
-   fraction 0,5 lui fait poser un casque sur lui ou fuir sa case de tir (à choisir au banc ; fixture comme `tests/fixtures/fights/55446392/`).
-5. **Banc** `--from` l'état de départ sur les tours de bulbe v33 et v32 (tests et classés) : tours changés, tirs ajoutés, casques sur soi, tours
-   retenus avec une chance de mort, coût des tours de bulbe (unités de travail, opérations, lignes COUPURE).
+   fraction 0,5 lui fait renoncer à un tir par le collatéral : **55489073 T3** (le glacé #5 lance ice, 42,7 ; fixture comme
+   `tests/fixtures/fights/55446392/`).
+5. **Banc** `--from` l'état de départ sur les tours de bulbe v33 à v35 (tests et classés ; rejeu complet de `refactoring/sondes/decoupage-182/`,
+   le banc officiel ne compare pas les tours de bulbe) : tours changés, tirs ajoutés, aides des chétifs perdues, éclaboussures sur nos poireaux
+   quand l'ennemi visait un bulbe, tours retenus avec une chance de mort, coût des tours de bulbe (unités de travail, opérations, lignes COUPURE).
 6. **Docs** : `docs/strategies.md` (« Tours simulés », bulbes), `docs/observation-et-faisceau.md` si le journal change, une ligne au ChangeLog
    (condenser, ne jamais relever un budget).
 

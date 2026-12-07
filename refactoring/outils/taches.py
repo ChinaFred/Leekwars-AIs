@@ -1352,3 +1352,6 @@ _apres("325", id="326", slug="les-bulbes-visent-les-invocations-de-soutien", cou
 _fiche("182")["etat"] = "fait (intégrée, e37dd3f : BeamExpand, BeamTypes, BookPlanner et EnemyMemory découpés sous 40 000 octets ; banc 0 tour changé, rejeu complet 0 tour différent (poireaux et bulbes) ; +527 opérations par tour, +0,03 % ; questions tranchées par les recommandations : code de liaison et héritage EnemyAttribution acceptés (rejeu complet identique), pas de garde à 40 000 octets (la règle reste 50 000))"
 _fiche("177")["etat"] = "en cours (lancée sur fb8cd00 : version 36 + 182 ; en parallèle de la 326)"
 _fiche("326")["etat"] = "en cours (lancée sur fb8cd00, en parallèle de la 177)"
+_fiche("179")["dep"] = ["132", "150", "176", "177", "178", "181", "221"]
+_fiche("179")["par"] = "Non : après la 177 et le diagnostic de la distance des bulbes."
+_fiche("179")["etat"] = "à faire (corrigée après le brief du stratège sur les bulbes inactifs : defense nul pour un bulbe, collatéral dans le périmètre, repère 55489073 T3 ; deux mondes des bulbes mesurés ici ; décision de l'éleveur : après la 177)"
