@@ -64,3 +64,10 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   moment et contact prévu de l'invocation (`timing.py`, `moment.py`, `moment_cmp.py`, `probe_moment.mjs`), approche du bulbe et variantes
   (`walk*.py`, `hold.py`, `probe_dist.mjs`, `probe_lifec.mjs` : la vie lit le contact, `probe_focus.mjs`), `patch_dist.py`, `run_*.sh`.
   Chemins du scratchpad, à adapter.
+- `prime-177/` (7 décembre, développeur de la fiche 177) : prototype de la prime de mise à mort (`prototype-177.patch` : variantes K et Kc),
+  banc et lecture (`bench177.mjs`, `run-fight.mjs`, `run-fight-all.mjs`, `compare-all.mjs`, `ana177.py`, `sum177.py`, `kills.py` : mises à
+  mort gagnées et perdues), tours repères (`landmarks.sh`, `probe.mjs`, `lmsum.py`), lots (`run.sh`, `run2.sh`, `build.mjs`, `index.mjs`,
+  `old.mjs`). Chemins du scratchpad, à adapter.
+- `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
+  `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
+  rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

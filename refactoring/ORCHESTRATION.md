@@ -101,6 +101,16 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Consigne de l'éleveur pour la version 37** (7 décembre) : déployer 182 + 326 (+ 177 si elle code) dès que les deux fiches en cours sont
   intégrées et testées, questions tranchées par les recommandations ; arrêt et question seulement sur un signal rouge (mise à mort immédiate
   perdue, coût ou COUPURE en hausse nette, tirs des bulbes sur les poireaux en baisse) ; compte rendu après le déploiement.
+- **177 et 326 intégrées** (7 décembre, `86d6186` et `b47bf50`, non déployées). 177 : règle d'arrêt déclenchée, mesurée et non codée ;
+  prototype (prime = w.kill × part × PV de la cible × poids du tour de sa mort, variantes K et Kc) : 55449543 T9 perd sa mise à mort immédiate
+  (hache + caillou 222 -> 94,4) ; banc Kc 202 tours changés, +121/-42, Δ +9 881, 15 mises à mort perdues pour 2 gagnées ; cause : une chaîne
+  finie sans marge `KILL_MARGIN` 1,1 paie encore le danger de la cible morte (584), sans rang « gagné » ni tour suivant. Recommandation de
+  l'agent : d'abord une fiche sur la valeur d'une mise à mort sans marge qui finit le combat, puis rejouer la 177. 326 : codée (`orderTargets`
+  compte les invocations de soutien et celles qui soignent leur invocateur compté) ; rejeu v33 | v34-36 : tours de bulbe changés 109 | 96,
+  inactifs devenus tirs 11 | 7, lancers sur invocations 187 -> 197, **sur poireaux 196 -> 193 (signal rouge)** ; cause : l'objectif
+  (`followerObjective`) ignore la portée, l'ordre va à une invocation hors de portée et le poireau touchable perd le bonus d'ordre ×1,5.
+  Questions de l'agent : (1) objectif qui lit la portée (fiche à part, terrain de la 324) ; (2) part du danger lue sur la zone ou la case
+  finale du bulbe (55489074 T2). Version 37 suspendue : question à l'éleveur.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

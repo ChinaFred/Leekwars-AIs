@@ -1364,3 +1364,7 @@ _apres("182", id="183", slug="le-contact-d-un-bulbe-se-mesure", couloir="FSC", p
 _fiche("179")["dep"] = ["132", "150", "176", "177", "178", "181", "183", "221"]
 _fiche("179")["par"] = "Non : après la 183 (contact des bulbes), qui change sa base."
 _fiche("179")["etat"] = "à faire (corrigée après les deux briefs du stratège sur les bulbes : defense nul, collatéral dans le périmètre, repère 55489073 T3, deux mondes des bulbes mesurés ici, recalibration de BULB_DEATH par version si la validation la confirme ; après la 183 ; profil des bulbes inchangé, rejoué après la 183 et la 179)"
+# ---------------------------------------------------------------- 177 et 326 intégrées (7 décembre)
+_fiche("177")["etat"] = "fait (mesurée, non codée : règle d'arrêt, une mise à mort immédiate perdue en 55449543 T9 ; banc Kc 15 mises à mort perdues pour 2 gagnées ; cause : chaîne finie sans marge qui paie encore le danger de la cible morte ; recommandation : fiche sur la valeur d'une mise à mort sans marge, puis rejouer)"
+_fiche("326")["etat"] = "fait (intégrée b47bf50, non déployée : inactifs devenus tirs 11 et 7, lancers sur invocations 187 -> 197, sur poireaux 196 -> 193, signal rouge ; cause : objectif sans portée)"
+_fiche("183")["etat"] = "à faire (brief du stratège sur la distance des bulbes, faille 1 ; après la 177, intégrée ; avant la 179)"

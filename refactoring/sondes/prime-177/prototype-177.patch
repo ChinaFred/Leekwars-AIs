@@ -1,0 +1,320 @@
+diff --git a/src/Classes/Plannification/BeamEnd.ts b/src/Classes/Plannification/BeamEnd.ts
+index ba9ec8a..b323983 100644
+--- a/src/Classes/Plannification/BeamEnd.ts
++++ b/src/Classes/Plannification/BeamEnd.ts
+@@ -1,6 +1,6 @@
+ // @version:5.8
+-// file version: 4
+-import { type StateFacts, blowOf, factsOf, openingShareOf, wins } from "./BeamFacts.js"
++// file version: 5
++import { type StateFacts, blowOf, factsOf, killBaseOf, openingShareOf, wins } from "./BeamFacts.js"
+ import type { BeamResult, FreedParts, Plan, SimEnemy } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+ import type { DeathCurve } from "./BookObjective.js"
+@@ -154,8 +154,8 @@ export function winChance(env: BeamEnv, facts: StateFacts, p: Plan): number {
+ export function endScore(env: BeamEnv, facts: StateFacts, p: Plan): number {
+ 	const chance = winChance(env, facts, p)
+ 	if (!(chance > 0)) return 0
+-	// PV des cibles, sans ceux d'un bulbe de soutien (fiche 160 : sa mort ne vaut que ce qu'elle retire).
+-	const killed = (p.target!.support === true ? 0 : p.target!.life) + (p.follow === undefined || p.follow.target.support === true ? 0 : p.follow.target.life)
++	// PV des cibles au tour réel (fiche 177, `killBaseOf`), sans ceux d'un bulbe de soutien (fiche 160 : sa mort ne vaut que ce qu'elle retire).
++	const killed = killBaseOf(env, p.target!) + (p.follow === undefined ? 0 : killBaseOf(env, p.follow.target))
+ 	// Promesse d'ouverture (fiche 174) : la mise à mort du tour simulé 2 à sa part tenue.
+ 	const share = openingShareOf(env, p.state, p.k)
+ 	return chance * env.objective.score({
+diff --git a/src/Classes/Plannification/BeamEnv.ts b/src/Classes/Plannification/BeamEnv.ts
+index 1801520..d3bb804 100644
+--- a/src/Classes/Plannification/BeamEnv.ts
++++ b/src/Classes/Plannification/BeamEnv.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 1
++// file version: 2
+ import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
+ import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
+ import type { AllyHealer } from "./BeamAllyHeal.js"
+@@ -123,6 +123,11 @@ export interface BeamEnv {
+ 	 * du terrain à ce tour (`sceneOf`). `gone` : lanceurs morts dans l'état (fiche 160). Absente : la valeur lue sur l'entité, à tous les tours.
+ 	 */
+ 	shieldAt?(enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield
++	/**
++	 * PV de chaque ennemi au tour réel, par identifiant (fiche 177, `planBeam`) : base de la prime de mise à mort (`BeamFacts.killBaseOf`). Absent
++	 * (environnement bâti par un test) : ses PV de l'état.
++	 */
++	readonly lives?: ReadonlyMap<number, number>
+ 	/** Bulbes de soutien ennemis de l'état, par identifiant (fiche 160, `BookSupportBulbs.ts`). Absent : aucun. */
+ 	readonly supports?: ReadonlyMap<number, SupportBulb>
+ 	/** Mes réductions d'effets et ce qu'elles trouvent sur chaque ennemi (fiche 152, `BeamRelease.ts`). Absent : aucune à lancer. */
+diff --git a/src/Classes/Plannification/BeamExpand.ts b/src/Classes/Plannification/BeamExpand.ts
+index c2b3790..db13167 100644
+--- a/src/Classes/Plannification/BeamExpand.ts
++++ b/src/Classes/Plannification/BeamExpand.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 26
++// file version: 27
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { BookCut } from "./BookBudget.js"
+ import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+@@ -334,7 +334,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 							scratch.kills = read.kills
+ 							scratch.won = read.won
+ 							scratch.progress = progress
+-							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
++							if (facts.regaining) scratch.regained = read.regained
++							scratch.killed = read.killed
+ 							scratch.ordered = read.ordered
+ 							score = env.objective.score(scratch) -
+ 								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal) : 0)
+diff --git a/src/Classes/Plannification/BeamExpandReads.ts b/src/Classes/Plannification/BeamExpandReads.ts
+index b61e6e6..30c0f33 100644
+--- a/src/Classes/Plannification/BeamExpandReads.ts
++++ b/src/Classes/Plannification/BeamExpandReads.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 1
++// file version: 2
+ import type { BookBudget } from "./BookBudget.js"
+ import type { Catalog, LeapItem } from "./BookCatalog.js"
+ import type { Shield } from "./BookDamage.js"
+@@ -8,7 +8,7 @@ import { KILL_MARGIN } from "./TacticalScore.js"
+ import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+ import {
+-	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
++	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, killBaseOf, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
+ } from "./BeamFacts.js"
+ import { walkOf } from "./BeamWalk.js"
+ import { boostVariants, prepareVariants } from "./BeamVariants.js"
+@@ -121,13 +121,15 @@ export function expandReaders(
+ 		const kills = blow.before >= target.life
+ 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
+ 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
++		// Prime de mise à mort sur les PV de la cible au tour réel (fiche 177, `killBaseOf`), comme `stepOf`.
++		const killed = kills ? { killed: killBaseOf(env, target) } : {}
+ 		if (target.regained === undefined) {
+-			return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}) }
++			return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...killed, ...(ordered ? { ordered: damage } : {}) }
+ 		}
+-		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
++		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord, sans crédit.
+ 		const regained = eatenOf(target, damage)
+ 		return {
+-			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
++			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...killed,
+ 			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {})
+ 		}
+ 	}
+diff --git a/src/Classes/Plannification/BeamFacts.ts b/src/Classes/Plannification/BeamFacts.ts
+index 7977b45..8dd1e6e 100644
+--- a/src/Classes/Plannification/BeamFacts.ts
++++ b/src/Classes/Plannification/BeamFacts.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 17
++// file version: 18
+ import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
+@@ -237,6 +237,15 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
+ 	}
+ }
+ 
++/**
++ * Base de la prime de mise à mort de `enemy` (fiche 177, `TurnOutcome.killed`) : ses PV au tour réel (`BeamEnv.lives`), au tour simulé où il
++ * meurt comme au tour joué, quels que soient les dégâts que l'enchaînement lui a déjà retirés et le soin simulé qu'il a regagné ; le tour
++ * où il meurt la pèse (`TURN_WEIGHTS` × ma survie, `childOf`). Bulbe de soutien ennemi (fiche 160) : 0, sa mort ne vaut que ce qu'elle retire.
++ */
++export function killBaseOf(env: BeamEnv, enemy: { readonly enemy: Entity; readonly life: number; readonly support?: true }): number {
++	return enemy.support === true ? 0 : env.lives?.get(enemy.enemy.id) ?? enemy.life
++}
++
+ /** PV regagnés par le soin simulé (`SimEnemy.regained`) que `damage` dégâts utiles retirent à `enemy` : retirés d'abord, sans crédit. */
+ export function eatenOf(enemy: SimEnemy, damage: number): number {
+ 	const regained = enemy.regained
+diff --git a/src/Classes/Plannification/BeamFollow.ts b/src/Classes/Plannification/BeamFollow.ts
+index c4b6195..1480c8b 100644
+--- a/src/Classes/Plannification/BeamFollow.ts
++++ b/src/Classes/Plannification/BeamFollow.ts
+@@ -1,12 +1,12 @@
+ // @version:5.8
+-// file version: 6
++// file version: 7
+ import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+ import type { Shield } from "./BookDamage.js"
+ import { selfGainOf } from "./BookItem.js"
+ import { KILL_MARGIN } from "./TacticalScore.js"
+ import type { ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+-import { type StateFacts, blowOf, critHealOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
++import { type StateFacts, blowOf, critHealOf, eatenOf, killBaseOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
+ import { carries } from "./BookSupportBulbs.js"
+ 
+ /**
+@@ -179,8 +179,8 @@ export function followReaders(
+ 			const target = alive[a]!
+ 			const other = alive[b]!
+ 			const net = combo.total * resolved.netFactor
+-			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
+-			// victoire si rien d'autre ne reste (`wins`).
++			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les PV au tour réel des cibles tuées (fiche 177, `killBaseOf`),
++			// PV regagnés retirés d'abord sans crédit, victoire si rien d'autre ne reste (`wins`).
+ 			const finished = blowOf(target, finisher.combo, finisher.net)
+ 			const first = finished.damage
+ 			const blow = blowOf(other, combo, net)
+@@ -191,7 +191,7 @@ export function followReaders(
+ 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
+ 			found = {
+ 				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
+-				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
++				killed: killBaseOf(env, target) + (blow.before >= other.life ? killBaseOf(env, other) : 0), followSure,
+ 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
+ 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
+ 					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
+diff --git a/src/Classes/Plannification/BeamStep.ts b/src/Classes/Plannification/BeamStep.ts
+index c1f4074..38355e5 100644
+--- a/src/Classes/Plannification/BeamStep.ts
++++ b/src/Classes/Plannification/BeamStep.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 28
++// file version: 29
+ import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
+ import type { TurnOutcome } from "./BookObjective.js"
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+@@ -15,7 +15,7 @@ import { KILL_MARGIN } from "./TacticalScore.js"
+ import type { Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+ import {
+-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, finishedOf, maxLifeOf,
++	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, finishedOf, killBaseOf, maxLifeOf,
+ 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+ } from "./BeamFacts.js"
+ import { guardReadOf } from "./BeamGuard.js"
+@@ -291,8 +291,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
+ 		steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
+ 			critHealOf(env, p.combo, critical) + critHealOf(env, follow?.combo, critical)
+ 	}
+-	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
+-	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
++	// Dégâts utiles : chaque cible plafonnée par ses PV. Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`),
++	// sans crédit (`TurnOutcome.regained`).
+ 	const first = blow === null ? 0 : blow.damage
+ 	const second = followBlow === null ? 0 : followBlow.damage
+ 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
+@@ -300,6 +300,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
+ 	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
+ 	const kills = blow !== null && blow.before >= p.target!.life
+ 	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
++	// Prime de mise à mort (fiche 177, `TurnOutcome.killed`) : les PV au tour réel des seules cibles tuées (`killBaseOf`), sans dépendre des dégâts
++	// que l'enchaînement leur a déjà retirés.
++	const killed = (kills ? killBaseOf(env, p.target!) : 0) + (followKills ? killBaseOf(env, follow!.target) : 0)
+ 	const regained = !facts.regaining ? 0
+ 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+ 	// Objectif du bulbe (fiche 308), tour joué seulement : crédit de l'action demandée, compté une fois de plus au poids de l'ordre.
+@@ -463,17 +466,10 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
+ 			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won, ...(share !== 1 ? { share } : {}),
+ 			progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
+ 			...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
+-			...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
+-			...(regained > 0 ? {
+-				regained, ...(kills || followKills ? {
+-					killed: (kills ? first - (p.target!.regained ?? 0) : 0) + (followKills ? second - (follow!.target.regained ?? 0) : 0)
+-				} : {})
+-			} : {})
++			...(kills || followKills ? { killed } : {}), ...(regained > 0 ? { regained } : {})
+ 		}
+ 		if (self > 0) outcome = { ...outcome, self }
+ 		if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
+-		// Somme de zone (fiche 145) : la prime de mise à mort reste sur les cibles tuées, pas sur les PV retirés aux autres ennemis.
+-		if (zone !== null && outcome.kills && outcome.killed === undefined) outcome = { ...outcome, killed: first }
+ 		const judged = duel !== null && duel.riskScale !== 1
+ 			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
+ 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
+diff --git a/src/Classes/Plannification/BeamSummon.ts b/src/Classes/Plannification/BeamSummon.ts
+index 8222eea..7c09801 100644
+--- a/src/Classes/Plannification/BeamSummon.ts
++++ b/src/Classes/Plannification/BeamSummon.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 11
++// file version: 12
+ import type { Buff } from "./BookCatalog.js"
+ import { careAt } from "../Context/ItemCare.js"
+ import { posedShields } from "./AllyGuard.js"
+@@ -9,7 +9,7 @@ import {
+ import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
+ import { type AllyAid, type Plan, type SimEnemy, type SimState, type SummonStep, type TurnStep, laterWeight } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+-import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
++import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killBaseOf, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+ 
+ /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
+ 
+@@ -17,7 +17,8 @@ import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killSummonsOfDead, m
+  * Valeur pour moi (MES poids, `env.objective`) d'un tour d'un bulbe du terrain, comme si c'étaient mes actions : dégâts plafonnés et
+  * prime de mise à mort, soin sur moi (poids du soin personnel), soin et boost d'un autre poireau allié (poids des alliés). Un boost sur
+  * moi vaut par mes tours suivants (bonus ajouté à l'état simulé, `bulbsRound`), pas ici. Soin ennemi simulé, même règle que mes tours :
+- * ses dégâts retirent d'abord les `left` PV regagnés qui restent à sa cible, sans crédit ni prime (`TurnOutcome.regained`).
++ * ses dégâts retirent d'abord les `left` PV regagnés qui restent à sa cible, sans crédit (`TurnOutcome.regained`) ; sa mise à mort vaut la
++ * prime sur les PV de la cible au tour réel (fiche 177, `killBaseOf`).
+  */
+ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number): number {
+ 	let heal = 0
+@@ -34,7 +35,7 @@ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number)
+ 	return env.objective.score({
+ 		damage: turn.damage, heal, shield: 0, exposed: 0, progress: 0, kills, won: false,
+ 		tpSpent: 0, boostsCast: 0, ...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
+-		...(regained > 0 ? { regained } : {}), ...(kills && regained > 0 ? { killed: turn.damage - regained } : {})
++		...(regained > 0 ? { regained } : {}), ...(kills ? { killed: killBaseOf(env, scene.foes[turn.target]!) } : {})
+ 	})
+ }
+ 
+diff --git a/src/Classes/Plannification/BeamWalk.ts b/src/Classes/Plannification/BeamWalk.ts
+index 26e2a49..ef7f29d 100644
+--- a/src/Classes/Plannification/BeamWalk.ts
++++ b/src/Classes/Plannification/BeamWalk.ts
+@@ -1,10 +1,10 @@
+ // @version:5.8
+-// file version: 10
++// file version: 11
+ import { SHAPE, shapeOf } from "./CombatBook.js"
+ import { type Boost, criticalChanceOf } from "./BookDamage.js"
+ import type { TurnOutcome } from "./BookObjective.js"
+ import { WalkField, WalkGrid } from "./BookWalk.js"
+-import { targetOf, unhealedOf } from "./BeamFacts.js"
++import { killBaseOf, targetOf, unhealedOf } from "./BeamFacts.js"
+ import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
+ import { launchAllowed } from "../Context/ItemReach.js"
+ import { healAt } from "../Context/ItemCare.js"
+@@ -280,7 +280,9 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fired: readon
+ 		}
+ 		for (const enemy of fired) {
+ 			const shot = shots.get(enemy.enemy.id) ?? 0
+-			values.push(shot > 0 ? objective.score({ ...NOTHING, damage: Math.min(enemy.life, shot), kills: shot >= enemy.life }) : 0)
++			// Mise à mort : la prime sur ses PV au tour réel (fiche 177, `killBaseOf`), comme l'étape qui le tuerait.
++			const kills = shot >= enemy.life
++			values.push(shot > 0 ? objective.score({ ...NOTHING, damage: Math.min(enemy.life, shot), kills, ...(kills ? { killed: killBaseOf(env, enemy) } : {}) }) : 0)
+ 		}
+ 	}
+ 	let wisdom = catalog.base.wisdom
+diff --git a/src/Classes/Plannification/BookPlanner.ts b/src/Classes/Plannification/BookPlanner.ts
+index 1a6d8ae..411775c 100644
+--- a/src/Classes/Plannification/BookPlanner.ts
++++ b/src/Classes/Plannification/BookPlanner.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 113
++// file version: 114
+ import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
+ import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+ import { computeReachableCells } from "../Context/ReachableCells.js"
+@@ -449,6 +449,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 			return zone
+ 		},
+ 		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }), ...(supports.size === 0 ? {} : { supports }),
++		// Prime de mise à mort (fiche 177) : les PV de chaque ennemi au tour réel, lus une fois (`rootEnemies`).
++		lives: new Map(rootEnemies.map((enemy) => [enemy.enemy.id, enemy.life])),
+ 		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
+ 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
+ 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
