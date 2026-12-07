@@ -37,3 +37,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `v33/` (7 décembre, stratège, fiches 325, 176, 177) : combats de la version 33 ; indicateurs des fiches 324 et 175 (`bulbes/ind324.py`,
   `ind175.py`), tours inactifs des bulbes et objectifs exécutés (`bulbes/idle33b.py`, `bulbes/objexec.py`), rejeu de variante des tours de
   bulbe (`rep2.mjs`, `runvar.py`, `cmpvar.py`, `instr.patch`), mesures de GrosPoivreau (`gpmetrics.py`) et de PsyKeDiLeek (`psy.py`).
+- `vie-simulee/` (7 décembre, développeur de la fiche 176, reprise par les fiches 177 et 178) : vie prévue au tour 2 contre vie réelle
+  (`fit.py`, `dumps.py`, `groups.py`, `variant.py`), régime létal (`lethal.py`), banc avant/après avec plan non retenu par tour validé
+  (`bench176.mjs`, `run-fight.mjs`, lu par `analyse.py`, coût `ops.py`), rejeu d'un tour (`turn.mjs`, `rl.mjs`) et enchaînements sondés
+  (`chain.py`, sur un dump `BEAM_DUMP`). Chemins du scratchpad de la session d'origine, à adapter.

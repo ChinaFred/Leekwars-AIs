@@ -23,6 +23,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **325 et 176 intégrées** (7 décembre, `158afbf` et `ffcd9a2`, non déployées). Questions des agents à poser : 325 (`contactDamage` atteignable
   ce tour ; fiche de coût du livre du bulbe), 176 (survie au tour joué pour un poireau ; 55449885 T6 400 -> 137 ; fraction des bulbes 0,5 contre
   0,04 à 0,07 mesurés ; test 55183452 réécrit). Ensuite : 177, puis la mesure de PsyKeDiLeek.
+- **Décisions de l'éleveur sur la 176** (7 décembre) : Q1, ouvrir la fiche 178 (survie du poireau aux tours simulés : tours suivants × chance
+  d'y être en vie, comme les bulbes) **avant tout déploiement** : 176 et 325 partent avec elle ; la 177 suit la 178. Q2 (55449885 T6) : brief du
+  stratège d'abord (ce tour et les 13 tours plus faibles du banc v33, cause de chaque bascule) ; ses tours repères complètent la 178 avant son
+  lancement. Restent à poser : 176 Q3 (fraction des bulbes), Q4 (test 55183452), 325 Q1 et Q2.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

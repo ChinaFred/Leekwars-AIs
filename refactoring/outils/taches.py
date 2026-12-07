@@ -1285,3 +1285,12 @@ _apres("324", id="325", slug="le-livre-du-bulbe-voit-les-cibles-de-son-ordre", c
 _fiche("176")["etat"] = "en cours (lancée avec la 325 après le déploiement de la version 33 ; mesure v33 : biais −43 seul, −214 en équipe)"
 _fiche("325")["etat"] = "fait (intégrée, 158afbf : le livre du bulbe voit tout ennemi que l'ordre compte ; banc 242 tours de bulbe changés sur 5 111, 149 inactifs tirent ; coût +17 % en test v33, +1,6 % en classé ; questions à l'éleveur : contactDamage « atteignable ce tour », fiche de coût du livre du bulbe)"
 _fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276 ; questions à l'éleveur : survie au tour joué pour un poireau, 55449885 T6, fraction des bulbes, test 55183452 réécrit)"
+# ---------------------------------------------------------------- Décisions de l'éleveur sur la 176 (7 décembre)
+_apres("176", id="178", slug="survie-du-poireau-aux-tours-simules", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Ma vie a un prix pour un poireau aussi : après un tour mortel, les tours simulés suivants pèsent ma chance d'y être encore en vie",
+	par="Non : suit la 176 (même score du faisceau) ; la 177 attend celle-ci.", dep=["132", "150", "176"],
+	etat="à faire (question 1 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche, avant tout déploiement de la 176 et de la 325 ; tours repères du brief du stratège à ajouter avant le lancement)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["174", "176", "178", "310", "319"]
+_fiche("177")["par"] = "Non : suit la 178, après la 176 (même score du faisceau)."
+_fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276 ; décisions de l'éleveur : survie du poireau aux tours simulés, fiche 178, avant déploiement ; 55449885 T6 : brief du stratège d'abord ; questions restantes : fraction des bulbes, test 55183452 réécrit)"
