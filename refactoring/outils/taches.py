@@ -1363,3 +1363,4 @@ _apres("182", id="183", slug="le-contact-d-un-bulbe-se-mesure", couloir="FSC", p
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("179")["dep"] = ["132", "150", "176", "177", "178", "181", "183", "221"]
 _fiche("179")["par"] = "Non : après la 183 (contact des bulbes), qui change sa base."
+_fiche("179")["etat"] = "à faire (corrigée après les deux briefs du stratège sur les bulbes : defense nul, collatéral dans le périmètre, repère 55489073 T3, deux mondes des bulbes mesurés ici, recalibration de BULB_DEATH par version si la validation la confirme ; après la 183 ; profil des bulbes inchangé, rejoué après la 183 et la 179)"
