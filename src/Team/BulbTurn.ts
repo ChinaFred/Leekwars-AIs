@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { aliveEnemies, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
@@ -69,7 +69,8 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const chief = me.summoner ?? null
 			// Ordre de tir parmi tous les ennemis que mon score compte, la cible désignée d'abord (fiche 324).
 			const others = designated === null ? [] : guarded(FILE, "orderTargets", () => orderTargets(me, chief, threat)) ?? []
-			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf, others)) ?? undefined
+			// Fiche 327 : le tir de l'objectif vaut ce que je peux tirer ce tour depuis ma zone atteignable, seul tour où mon livre crédite l'ordre.
+			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf, others, context.reachable)) ?? undefined
 			// Sortie de mon invocateur (fiche 317) : sa carte de ce tour puis la mienne, à la fraction apprise des ennemis selon les poireaux vivants
 			// de mon camp.
 			const exit = chief === null ? null : guarded(FILE, "openChiefExit", () => {

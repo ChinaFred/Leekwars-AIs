@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Objectif des bulbes (327) : le tir vaut ce que sa zone touche ce tour, seul tour où l'ordre pèse ; banc v33 à v36 : lancers sur poireaux 193 → 197 (196 avant la 326).
 - 2026-12-07 — Ordres des bulbes (326) : comptent l'invocation qui soutient un ennemi compté (effet lu, soin) ; banc v33 à v36 : 205/4 005 tours de bulbe changés, inactifs −15, tirs sur poireaux −3.
 - 2026-12-07 — Découpage (182) : `BeamExpand`, `BeamTypes`, `BookPlanner`, `EnemyMemory` sous 40 Ko (5 modules) ; aucun changement de comportement, banc v33 0/1 276, v32 0/136 changés.
 - 2026-12-07 — Mort du tour simulé (181) : deux mondes, touché (p = perte attendue / (0,713 × exposé)) ou intact ; Brier du drapeau 0,085 → 0,065 ; banc v33 : 16/1 276 changés, dégâts classés −1,1 %.
@@ -183,9 +184,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
 - 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
 - 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
-- 2026-11-29 — Carte de danger : éclaboussure des items de zone ennemis comptée (Éclair visé sur la case voisine × 0,8 ; 55082496 : 296 PV perdus sur des cases à danger 0).
+- 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
-- 2026-11-29 — Puces de zone jamais lancées de leur zone (Éclair au contact : 481 PV perdus pour 434, 6 combats) ; visée sur une case voisine si je suis dans sa zone ou la cible cachée (× 0,8).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.

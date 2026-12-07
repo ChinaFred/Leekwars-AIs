@@ -10,7 +10,7 @@ depend_de: [324, 325, 326]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 327 · L'ordre d'un bulbe lit ce qu'il peut toucher ce tour : le poireau touchable garde son ordre face à une invocation hors de portée
 

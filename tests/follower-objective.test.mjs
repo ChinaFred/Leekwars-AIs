@@ -67,6 +67,37 @@ test("fiche 312: the shot of the objective is exact for any item: weapon in hand
 	near(shotValue(shotWorld({ tp: 9, chips: [plasma], enemies: [[8, 5], [9, 5]] })), 2 * 38, "a second enemy in its zone")
 })
 
+// Fiche 327 : avec la zone atteignable du tour (`reach`, celle d'un bulbe), le tir de l'objectif vaut ce que je peux tirer ce tour depuis
+// elle, seul tour où le livre crédite l'ordre ; sans zone (poireau suiveur), à la meilleure distance comme avant. Moi en (5,5), 3 PM (zone :
+// losange de rayon 3), pistolet 20 à 25, portée 1 à 6, 4 PT : un tir. Le poireau désigné #2, en (14,5) sous un bouclier absolu de 10, est
+// touchable de (8,5) (12,5 par tir) ; l'invocation de soutien #3, en (20,5), vaut plus à la meilleure distance (22,5) mais aucune case de la
+// zone n'est à 6 cases d'elle. Sans zone : l'objectif vise #3 ; avec la zone : #2, et #3 seul ne vaut rien ce tour (aucun objectif).
+const { ReachableCells, cellKey } = await import("../dist/Classes/Context/ReachableCells.js")
+test("fiche 327: with the reachable zone, the shot of the objective is what I can hit this turn: the touchable leek before a summon out of reach", () => {
+	globalThis.Bulb = class Bulb {}
+	try {
+		const world = shotWorld({ tp: 4, weapons: [gun()], enemies: [[14, 5, { absoluteShield: 10 }], [20, 5]] })
+		const summon = Object.setPrototypeOf(world.foes[1], Bulb.prototype)
+		const zone = new Map()
+		for (let x = 2; x <= 8; x++) for (let y = 2; y <= 8; y++) {
+			const cost = Math.abs(x - 5) + Math.abs(y - 5)
+			if (cost <= 3) zone.set(cellKey(x, y), { cell: Field.cellFromXY(x, y), cost, x, y })
+		}
+		const reach = new ReachableCells(world.me.id, world.me.cell, 3, 1, zone, false)
+		const objective = (others, zoneOf) => followerObjective(world.me, [], world.foes[0], objectiveOf(HEALER), true, undefined, others, zoneOf)
+		const far = objective([summon], undefined)
+		assert.equal(far?.target.id, 3, "at the best distance: the summon")
+		near(far.value, 22.5, "the summon at the best distance")
+		const now = objective([summon], reach)
+		assert.equal(now?.target.id, 2, "this turn: the touchable leek")
+		near(now.value, 12.5, "the leek through its shield")
+		const ordered = followerObjective(world.me, [], summon, objectiveOf(HEALER), true, undefined, [], reach)
+		assert.equal(ordered, null, "the summon alone, out of reach this turn: no objective")
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
 // ---- Tour de Poireautecteur, suiveur de Kassbi -----------------------------------------------------------------------------------------
 
 const ORDERS = "kassbi-orders-1"
