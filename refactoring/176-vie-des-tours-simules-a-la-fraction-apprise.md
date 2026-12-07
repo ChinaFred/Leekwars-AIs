@@ -10,7 +10,7 @@ depend_de: [132, 143, 150, 221, 175, 324]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 176 · Vie des tours simulés : la perte retranchée suit ce que l'ennemi prend vraiment, sans compter deux fois son coup
 

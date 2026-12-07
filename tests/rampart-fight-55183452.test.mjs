@@ -30,9 +30,14 @@ test("fight 55183452, turn 3 of GrosPoivreau: rampart is no shield on me, the da
 	assert.equal(run.unplayable, undefined, run.unplayable)
 	const third = run.turns.find((turn) => turn.round === 3)
 	assert.deepEqual(third.causes, [], "turn 3 starts from a certain state")
-	const chosen = STEP.exec(third.lines.find((line) => line.startsWith("[Book] chosen:")))
+	const line = third.lines.find((text) => text.startsWith("[Book] chosen:"))
+	const chosen = STEP.exec(line)
 	assert.ok(!/rampart/.test(chosen[0]), `no rampart in the plan: ${chosen[0]}`)
-	assert.ok(Number(chosen[6]) < 747, `a cell whose danger my 747 HP survive: ${chosen[0]}`)
+	// Fiche 176 : mes PV du tour simulé 2 perdent la perte attendue (0,503 × 781,5 exposés = 393,4, 353,6 PV) et non plus 0,8 × 781,5 (121,8 PV).
+	// L'enchaînement qui tire sur la case 60 (stalactite + rockfall, 586,6, mort 0,39 au tour joué) puis achève Maignant au tour 2 vaut -79,2 :
+	// il passe devant la fuite sans tir (-113,7), seule retenue avant la fiche. La case 60 reste mortelle sans Rempart : un tour retenu sur une
+	// case dont le danger atteint mes 747 PV porte sa chance de mort (garde létale), il n'y est plus jugé sûr.
+	if (Number(chosen[6]) >= 747) assert.match(line, / lethal 0\.\d+\]$/, `a cell whose danger reaches my 747 HP is judged lethal: ${line}`)
 	// Aucun enchaînement du faisceau ne pose Rempart sur moi, ni ne garde la case 60 comme non mortelle grâce à lui.
 	for (const line of third.lines.filter((text) => text.startsWith("[Book] beam "))) assert.ok(!/support:[^ \]]*rampart/.test(line), line)
 	assert.ok(!third.lines.some((line) => line.includes("chip unavailable")), "no cast refused by the game")

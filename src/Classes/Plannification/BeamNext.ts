@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
 import { type Boost, CRITICAL_FACTOR, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import {
-	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
+	type BeamEnv, type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
 import {
 	type StateFacts, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
@@ -299,7 +299,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
-	// (perte s'il tire, `HIT_LOSS_FRACTION`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
+	// (à la perte attendue, fiche 176), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
@@ -334,7 +334,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − sa chance d'y mourir
 	// (`TurnStep.death`, fiche 150) ; une fois.
 	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - (step.death ?? 0) : undefined)
-	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due)))
+	// Mes PV du tour suivant perdent la perte attendue du score (fiche 176 : fraction apprise de la case × exposition et poison qui tombe,
+	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels.
+	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received -
+		env.objective.expectedLoss(step.outcome.exposed + due, step.outcome.rate)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
 	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
 	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)

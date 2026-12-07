@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,9 %.
 - 2026-12-07 — Livre d'un bulbe (325) : il voit tous les ennemis que son ordre compte (invocation qui menace notre camp) ; banc test v33 : 84/413 tours changés, 48 inactifs tirent.
 - 2026-12-06 — Fuite sans tir (175) : un soutien n'exempte le recul que si l'étape le crédite (soin, bouclier lancé, aide, invocation) ; banc : 4 tours changés, 2 tirent.
 - 2026-12-06 — Ordre de chaque bulbe (324) : tir sur l'ennemi que son score place devant, bulbe ennemi menaçant compris ; banc : 223/3 132 tours changés, lancers sur bulbes ennemis 44 → 211.
@@ -11,8 +12,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-06 — Journal (323) : `[Book] unchosen` donne d'abord le collatéral retiré au score quand il passe le coût de mort (avant : « lethal » seul) ; aucun changement de comportement.
 - 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).
-- 2026-12-05 — Soin du bulbe (171) : taux mesuré 0,48 → 0,75 [0,69 ; 0,82] ; invoquer passe devant un tir sous 32 dégâts blessé (avant 21 ; 2 sain, inchangé).
-- 2026-12-05 — Caillou du bulbe (171) : taux mesuré par modèle, chétif 0,13 → 0,04, rocheux 0,21 ; invoquer passe devant un tir sous 2 dégâts sains, 21 blessé (avant 7, 27).
+- 2026-12-05 — Bulbe (171) : caillou par modèle (chétif 0,13 → 0,04, rocheux 0,21), soin 0,48 → 0,75 [0,69 ; 0,82] ; invoquer passe devant un tir sous 2 dégâts sain, 32 blessé (avant 7, 27).
 - 2026-12-05 — Protéine du bulbe après la mienne (168) : comptée sur mes tours que ma force boostée ne couvre plus (avant : 0) ; banc v20, v15, v11 : 0 tour changé, bulbe seul encore devant.
 - 2026-12-05 — Boost de force sans tir (167) : tours couverts moins 1er tir en recharge, chances mesurées (v9 à v20) ; protéine 0,75 → 0,11 × gain ; tour 1 : 8/19 changés, bulbe sans protéine (banc).
 - 2026-12-05 — Garde de temps 4 M → 8 M puis 20 M, temporaire (éleveur) : moitié au 1er tour (10 M) ; après une coupure du jeu, repli à 4 M (2 M au tour qui recharge) jusqu'à la fin du combat.
