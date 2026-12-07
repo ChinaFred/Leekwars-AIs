@@ -57,3 +57,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   des tours de bulbe et tir possible ou non (`recon.py`, `classify.py`), rejeux du livre du bulbe et grille de poids (`probe.mjs`,
   `probe_grid.mjs`, `patch_bulb.py`, `patch_grid.py`, `runall*.sh`), causes et questions de la 325 (`bcause.py`, `q1b.py`, `budget.py`,
   `anal_grid2.py`). Chemins du scratchpad, à adapter.
+- `decoupage-182/` (7 décembre, développeur de la fiche 182) : rejeu complet avant/après de tous les tours, poireaux et bulbes, combats
+  d'équipe compris, journal et actions comparés, hasard à graine fixe (`compare-all.mjs`, `run-fight-all.mjs`) : ce que le banc officiel ne
+  compare pas. Chemins du scratchpad, à adapter.
