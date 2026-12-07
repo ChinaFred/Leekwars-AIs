@@ -10,7 +10,7 @@ depend_de: [160, 324, 325, 182]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 326 · Nos bulbes comptent aussi les invocations ennemies de soutien dont la mort a une valeur au livre
 

@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
-import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
+import { aliveEnemies, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { supportBulbsOf } from "../Classes/Plannification/BookSupportBulbs.js"
 import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
@@ -25,7 +26,7 @@ const FILE = "src/Team/BulbTurn.ts"
  * mémoire de l'invocateur), ordre du chef lu sur le tableau du module (`designatedOf` ; cible désignée vivante, sinon règle locale :
  * `designatedFocus`), objectif du tour (`followerOrder`, fiche 308, même règle qu'un poireau suiveur depuis la fiche 312 : l'action qui vaut
  * le plus selon ses poids, seulement avec un ordre sur le tableau ; tir sur la cible désignée ou, fiche 324, sur tout ennemi que son score
- * compte : `orderTargets`), puis le livre (`planWithBook`) avec SES
+ * compte : `orderTargets`, dont, fiche 326, l'invocation qui soutient un ennemi compté), puis le livre (`planWithBook`) avec SES
  * poids (`BULB_WEIGHTS`, soutien qui frappe), qui
  * choisit entre frapper, se soigner et soigner ou booster un poireau allié ; l'objectif s'y combine (`BookOptions.order`) : son action vaut
  * `LeekProfile.orderFactor` fois son poids ce tour et, soin ou boost, la marche vise la zone d'où sa puce atteint l'allié. La cible désignée
@@ -107,8 +108,12 @@ export function playBulbTurn(profile: LeekProfile): void {
  * Ennemis vivants que l'ordre de tir d'un bulbe peut viser (fiche 324, décision de l'éleveur : un ordre par bulbe, choisi par le score, sans
  * règle de cible à part), par `id` : ceux dont ses dégâts comptent au score de son livre. Un poireau toujours ; une invocation si la règle des
  * cibles la garde (elle a touché mon invocateur, `teamTargetRule`) ou si elle a une part du danger sur ma case (ma carte du tour) ou sur celle
- * de mon invocateur (sa carte du tour, `enemyMemory`) : la tuer retire ce danger à notre camp. Une invocation inoffensive n'a aucune part :
- * jamais ordonnée. Coût : deux lectures de cartes déjà faites (`breakdownAt`).
+ * de mon invocateur (sa carte du tour, `enemyMemory`) : la tuer retire ce danger à notre camp. Fiche 326 (décision de l'éleveur : élargir ce
+ * critère, par le score) : aussi une invocation dont la mort a déjà une valeur au livre, soutien d'un ennemi compté : effet actif que le
+ * faisceau lit, posé sur lui (`supportBulbsOf`, fiche 160 : bouclier, boost de force, magie, PT ou PM), ou soin de son invocateur compté
+ * (`ownerHealOf`, fiche 142). Une invocation inoffensive, sans part, ni effet, ni soin, n'est jamais ordonnée (garde-fou de la fiche 160).
+ * Coût : deux lectures de cartes déjà faites (`breakdownAt`), les effets de chaque ennemi compté (`getEffects`) et l'invocateur d'une lanceuse
+ * (`getSummoner`) quand une invocation reste écartée.
  */
 function orderTargets(me: Me, chief: Entity | null, threat: ThreatMap | null): Entity[] {
 	const threatening = new Set<number>()
@@ -119,6 +124,16 @@ function orderTargets(me: Me, chief: Entity | null, threat: ThreatMap | null): E
 	read(threat, me.cell)
 	const chiefMap = enemyMemory.getThreatMap()
 	if (chief !== null && chiefMap !== null && chiefMap.turn === Fight.turn && chiefMap.entityId === chief.id) read(chiefMap, chief.cell)
-	return targetEnemies(aliveEnemies().filter((enemy) => enemy.life > 0), (id) => teamTargetRule(id) || threatening.has(id))
-		.sort((a, b) => a.id - b.id)
+	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+	const counted = targetEnemies(living, (id) => teamTargetRule(id) || threatening.has(id))
+	if (counted.length < living.length) {
+		const ids = new Set(counted.map((enemy) => enemy.id))
+		const supports = supportBulbsOf(living, counted, (enemy) => enemy.effects ?? []).map((support) => support.bulb)
+		for (const enemy of living) {
+			if (ids.has(enemy.id) || !isSummon(enemy)) continue
+			const nurse = enemyMemory.ownerHealOf(enemy.id)
+			if (supports.includes(enemy) || (nurse !== null && ids.has(nurse.owner))) counted.push(enemy)
+		}
+	}
+	return counted.sort((a, b) => a.id - b.id)
 }

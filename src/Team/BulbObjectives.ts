@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
@@ -36,7 +36,7 @@ import { isAllySummon } from "./TeamRoles.js"
  *   (`guardCareOf`), la perte attendue qu'elle lui évite au poids `allyHeal` (`AllyGuard.guardCredit`, danger de sa case lu sur ma carte du tour,
  *   `dangerOf` ; à la part servie de ses gardes, fiche 153), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
  * - tirer sur la cible désignée, ou pour un bulbe sur tout ennemi que son score compte (fiche 324, `BulbTurn.ts` : poireau, ou invocation qui a
- *   touché son invocateur ou a une part du danger sur lui ou son invocateur) : dégâts du meilleur combo sur lui à la meilleure distance, nets de
+ *   touché son invocateur, a une part du danger sur lui ou son invocateur ou, fiche 326, soutient un ennemi compté) : dégâts du meilleur combo sur lui à la meilleure distance, nets de
  *   ses boucliers (`contactDamage`), plafonnés à ses PV, au poids `attack` (et la prime de mise à mort s'il le tue). Sous un bouclier qui absorbe
  *   chaque coup, le tir ne vaut rien.
  */
