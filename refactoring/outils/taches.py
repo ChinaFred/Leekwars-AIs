@@ -1387,3 +1387,5 @@ _fiche("177")["etat"] = "fait (mesurée, non codée : la prime révèle le jugem
 # ---------------------------------------------------------------- 327 et 183 faites (7 décembre)
 _fiche("327")["etat"] = "fait (intégrée c354bed, version 37 : lancers sur poireaux 196 -> 193 (326) -> 197, inactifs devenus tirs 20, coupures 48 -> 47, mises à mort prévues 46 -> 47 ; question 2 de la 326 mesurée, variante C2 non gardée)"
 _fiche("183")["etat"] = "fait (intégrée 69a2ae9, non déployée : forme mesurée, retard 1 ; rejeu v33 à v35 : invocations 396 -> 375, coupures 1 648 -> 1 660 ; questions à l'éleveur : comparaison du journal par clé de décision, seuils de tests relevés, 5 % d'invocations en moins, version 38)"
+_fiche("183")["etat"] = "fait (intégrée 69a2ae9, déployée en version 38, tag leek-20261207-2209 ; tests réécrits acceptés par l'éleveur)"
+_fiche("179")["etat"] = "en cours (lancée le 7 décembre sur fde0853 : version 37 + 183)"
