@@ -60,3 +60,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `decoupage-182/` (7 décembre, développeur de la fiche 182) : rejeu complet avant/après de tous les tours, poireaux et bulbes, combats
   d'équipe compris, journal et actions comparés, hasard à graine fixe (`compare-all.mjs`, `run-fight-all.mjs`) : ce que le banc officiel ne
   compare pas. Chemins du scratchpad, à adapter.
+- `bulbes-distance/` (7 décembre, stratège) : pourquoi nos bulbes sont hors de portée : répartition moment, approche, case (`split2.py`),
+  moment et contact prévu de l'invocation (`timing.py`, `moment.py`, `moment_cmp.py`, `probe_moment.mjs`), approche du bulbe et variantes
+  (`walk*.py`, `hold.py`, `probe_dist.mjs`, `probe_lifec.mjs` : la vie lit le contact, `probe_focus.mjs`), `patch_dist.py`, `run_*.sh`.
+  Chemins du scratchpad, à adapter.

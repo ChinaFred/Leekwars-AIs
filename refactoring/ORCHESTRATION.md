@@ -88,6 +88,13 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   40 000). Suite : 326 (EQP) et 177 (FSC) ; la 179 attend la décision de l'éleveur (corrections du brief) ; distance des bulbes en cours.
   177 et 326 lancées en parallèle sur `fb8cd00` (couloirs FSC et EQP, fichiers distincts).
   Fiche 179 corrigée (éleveur : collatéral dans le périmètre, `defense` nul, repère 55489073 T3), après la 177 et le diagnostic de la distance.
+- **Brief du stratège sur la distance des bulbes** (7 décembre ; scripts `refactoring/sondes/bulbes-distance/`). Tours hors de portée :
+  moment de l'invocation 51 à 75 % en v33 et v34, 32 à 39 % en v35 ; approche 55 à 61 % en v35 ; case d'invocation jamais seule. (1) Contact
+  trop optimiste : `bulbContactOf` (Manhattan, PM de l'ennemi qui vient) prévoit l'âge 1, premier tir réel à l'âge 3 (glacé v35) ; la vie
+  d'un bulbe vivant ne lit pas son contact (`BulbLifeFacts`). Au contact +2 : invocations v35 51 -> 42, bulbes plus près 29, tirs au tour
+  suivant 12 -> 15, Σp +4,2. Fiche proposée : mesurer le contact (moindres carrés, validation par version) et le faire lire par la vie.
+  (2) Approche retenue par un coût de mort surtout légitime : tous les leviers de poids sur la même frontière (+1 tir pour +1,4 à +2 morts
+  prévues) ; `BULB_DEATH` sur-prédit en v35 (glacé Σp 27,8 pour 17 morts). (3) Ordre protect qui retient le rocheux : gain faible, plus tard.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
