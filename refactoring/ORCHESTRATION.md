@@ -64,6 +64,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   (BeamExpand, BeamTypes, BookPlanner, EnemyMemory, tous à moins de 1 Ko du plafond ; morceaux sous 40 000 octets), lancée sur `1e7793a`.
   (3) COUPURE : lu comme du bruit par l'orchestrateur. (2) Deux mondes pour les bulbes : mesurés dans la 179, codés seulement si la
   validation croisée les confirme (décision de l'éleveur). Suite du couloir FSC : 182 (en cours), 177, 179.
+- **Bulbes « qui n'en font pas assez »** (éleveur, 7 décembre). Mesuré par l'orchestrateur (combats classés, nos bulbes, tour sans puce
+  ni arme) : glacé inactif 77 % (v33), 79 % (v34), 76 % (v35) ; rocheux 70 %, 60 %, 64 %. La version 36 ne change rien aux bulbes.
+  Décision : le stratège diagnostique les tours inactifs v34 et v35 (tir possible ou non ; sinon peur, ordre du chef ou budget) et
+  répond aux questions 1 et 2 de la 325 ; si la peur domine, la 179 passe avant la 177. Copie des combats v34 à v36 hors dépôt.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
