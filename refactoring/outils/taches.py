@@ -1390,3 +1390,9 @@ _fiche("183")["etat"] = "fait (intégrée 69a2ae9, non déployée : forme mesur�
 _fiche("183")["etat"] = "fait (intégrée 69a2ae9, déployée en version 38, tag leek-20261207-2209 ; tests réécrits acceptés par l'éleveur)"
 _fiche("179")["etat"] = "en cours (lancée le 7 décembre sur fde0853 : version 37 + 183)"
 _fiche("179")["etat"] = "fait (intégrée 4396678, non déployée : fraction de perte d'un bulbe 0,5 -> 0,051 ; lancers sur poireaux 216 -> 224 ; signal rouge : 3 mises à mort prévues perdues sur des invocations ennemies (9, 6, 48 PV), 4 gagnées ; BULB_DEATH remesurée, gardée ; deux mondes du bulbe non confirmés)"
+# ---------------------------------------------------------------- 179 : signal rouge, décision de l'éleveur (7 décembre) : diagnostiquer d'abord
+_apres("183", id="184", slug="un-bulbe-garde-son-coup-de-grace", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Un bulbe garde son coup de grâce : les mises à mort perdues par la 179 se lisent terme par terme et se corrigent par le score",
+	par="Non : elle reprend la 179, intégrée et non déployée.", dep=["132", "176", "178", "179", "181", "183"],
+	etat="en cours (signal rouge de la 179 : 3 mises à mort prévues perdues sur des invocations, dont 2 coups de grâce gratuits ; décision de l'éleveur : diagnostiquer d'abord, puis version 39 = 179 + correction si les mises à mort reviennent sans perdre les tirs gagnés)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -138,6 +138,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   poireau à 15 PV). Hypothèse de l'orchestrateur, non vérifiée : la valeur d'une mise à mort pour un bulbe passe par le danger qu'elle lui ôte,
   à 0,051, alors que l'invocation menace aussi nos poireaux. `BULB_DEATH` remesurée, non confirmée hors version, gardée ; deux mondes du bulbe
   non confirmés. Questions de l'agent : fraction apprise par combat (fiche ?), `BULB_DEATH` en v35 (6 fois trop de morts sur 18), exposition.
+- **Décision de l'éleveur sur la 179** (7 décembre) : diagnostiquer d'abord. Fiche 184 (FSC : décomposer les coups de grâce perdus terme
+  par terme, corriger par le score si un terme lit la mauvaise fraction), puis version 39 = 179 + 184 sans redemander si, au banc, aucune
+  mise à mort prévue n'est perdue contre `fde0853` et les lancers sur poireaux restent au moins à 224. Questions de l'agent de la 179 en attente.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
