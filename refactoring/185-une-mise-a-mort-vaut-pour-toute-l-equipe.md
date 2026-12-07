@@ -1,0 +1,82 @@
+---
+id: "185"
+titre: "Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités"
+couloir: FSC
+priorite: P1
+moteur: opus
+reflexion: xhigh
+taille: M
+depend_de: [119, 128, 146, 176, 178, 179, 181, 184]
+parallele_avec_precedente: non
+autres_couloirs: [EQP]
+decision_eleveur: prise
+etat: a-faire
+---
+# 185 · Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités
+
+| | |
+|---|---|
+| Moteur | **Opus** |
+| Niveau de réflexion | **très élevé (`xhigh`)** |
+| Parallèle avec la fiche précédente | Non : après la 119 (certitude d'une mise à mort sur les jets), avant de rejouer la 177 (même terme du score). |
+| Dépend de | 119 (certitude d'une mise à mort), 128 (prix d'un PV ami), 146 (protection d'un allié), 176 (PV des tours simulés), 178 (survie), 179 (fraction de perte d'un bulbe), 181 (deux mondes), 184 (diagnostic des coups de grâce) |
+| Couloir | FSC — faisceau, score et coût de la recherche (touche le jeu des bulbes : EQP) |
+| Priorité | P1 (question 2 de l'agent de la 184, 7 décembre ; décision de l'éleveur : ouvrir la fiche, après la 119, puis rejouer la 177) |
+| Taille | M |
+| Agents | `developpeur`, puis `testeur` |
+
+Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 119, 177, 179 et 184. Une valeur n'est gardée que si la validation croisée par
+version la confirme, estimée par moindres carrés (règle de l'éleveur, fiche 171). Pas de déploiement sans l'accord de l'éleveur.
+
+## Ce qui est établi
+
+- **Prime de mise à mort** (`objectiveOf`, `BookObjective.ts`) : `w.kill × part × PV ôtés aux cibles tuées` (`TurnOutcome.killed`) ; `KILL`
+  (`WeightLevels.ts`), un bulbe au niveau `faible` (0,2). Elle ne dépend ni du danger de la cible ni de qui la cible menace.
+- **Ce qu'une mise à mort ôte au planificateur lui-même** est déjà compté : aux tours simulés, l'ennemi mort ne frappe plus, et ma perte
+  attendue, mes PV simulés et ma chance de mort se lisent à ma fraction (poireau : apprise par ennemi, fiche 116 ; bulbe : `BULB_LOSS_FRACTION`
+  0,051, fiche 179).
+- **Ce qui n'est pas compté** (fiche 184, version 39) : ce que l'ennemi tué ne fera plus à **nos autres entités** (poireaux alliés, autres
+  bulbes, mon invocateur). Pour un bulbe, tuer une invocation à 6 ou 9 PV ne vaut que 1,2 à 1,8 point (prime) ; avant la 179, ses morts
+  simulées imaginaires (fraction 0,5) le poussaient à l'achever. Cas repères (v33, archive `hq-fights`) : **55451518 T25** (glacé #4,
+  invocation #6 à 9 PV épargnée : elle inflige ensuite 213 PV, dont 149 au rocheux #8 et 42 à GrosPoivreau), **55451566 T24** (invocation #14
+  à 6 PV épargnée : 90 PV au glacé #16), **55451566 T11** (48 PV). Écarts à combler : 1,2 à 4,9 points. Outils :
+  `refactoring/sondes/coup-de-grace-184/` (`dec184.py` décompose un tour, `after.py` lit ce que fait un ennemi épargné).
+- **Lectures existantes à réutiliser** : la part du danger de chaque ennemi par case (`ThreatMap`, `breakdownAt`, carte du chef et du bulbe),
+  la protection d'un allié (`AllyGuard` : chaque perte à la fraction de celui qui la subit), le prix d'un PV ami (`friendsOf`, fiche 128), le
+  poids des tours (`TURN_WEIGHTS`) et la survie (178).
+
+## Travail demandé
+
+1. **Mesurer** sur l'archive (v15 et plus, par version) ce qu'un ennemi vivant inflige ensuite à nos entités autres que le planificateur,
+   rapporté à sa part du danger sur leurs cases au tour de la décision : moindres carrés, validation croisée par version. Chercher la forme la
+   plus simple que la validation confirme (une fraction par victime, poireau ou bulbe ; un horizon en tours). Si aucune ne tient, ne rien
+   changer et le dire.
+2. **Changement**, par le score : la valeur d'une mise à mort (planificateur poireau ou bulbe) ajoute ce que l'ennemi tué ne fera plus à nos
+   autres entités, chaque perte lue à la fraction de celui qui la subit, au prix d'un de ses PV, pesée par les tours et la certitude de la
+   mise à mort (la 119). Pas de double compte avec ma propre perte (déjà dans mes tours simulés) ni avec la protection d'allié. Aucun seuil,
+   aucune règle « achève d'abord ». Mesurer le coût : Kassbi est à 91 % de ses opérations.
+3. **Tests** qui échouent sans le changement : rejeu de 55451518 T25 (le glacé achève l'invocation #6, si le score le confirme), un test
+   unitaire du terme (une invocation qui menace un allié vaut plus à tuer qu'une qui ne menace personne), et un cas où le terme ne change
+   rien (ennemi sans danger sur nos autres entités).
+4. **Banc** (rejeu complet de tous les tours, poireaux et bulbes, v33 à v38 selon les combats copiés), contre l'état de départ : mises à mort
+   prévues perdues et gagnées, lancers des bulbes sur les poireaux et les invocations, dégâts prévus, chance de mort, tours de poireau changés,
+   ops (pics et médiane) et lignes COUPURE.
+5. **Docs** : `docs/strategies.md` (score : valeur d'une mise à mort), `docs/observation-et-faisceau.md` si le journal change, une ligne au
+   ChangeLog (condenser, ne jamais relever un budget).
+
+## Commits attendus
+
+- `feat(score): …` avec `Version:`, `Stratégie:` (forme mesurée, valeurs avant/après, mises à mort et lancers au banc) et `Tests:` ; ou aucun
+  commit de code si la mesure ne confirme aucune forme.
+
+## Hors périmètre
+
+- La certitude d'une mise à mort (`KILL_MARGIN`, 119) ; la prime de la 177, rejouée après cette fiche ; `BULB_LOSS_FRACTION`, `BULB_DEATH`,
+  `BULB_WEIGHTS` et les profils (choix de l'éleveur) ; le repli gelé.
+
+## Critères de fin
+
+- Forme mesurée et confirmée hors version, ou absence de forme dite, chiffres à l'appui.
+- Signaux rouges de l'éleveur mesurés au banc : aucune mise à mort immédiate perdue, lancers des bulbes sur les poireaux sans baisse, ops et
+  COUPURE sans hausse nette. Sinon, le dire en tête du compte rendu.
+- `npm run typecheck` et `npm test` passent ; documents au budget.

@@ -1397,3 +1397,14 @@ _apres("183", id="184", slug="un-bulbe-garde-son-coup-de-grace", couloir="FSC", 
 	etat="en cours (signal rouge de la 179 : 3 mises à mort prévues perdues sur des invocations, dont 2 coups de grâce gratuits ; décision de l'éleveur : diagnostiquer d'abord, puis version 39 = 179 + correction si les mises à mort reviennent sans perdre les tirs gagnés)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("184")["etat"] = "fait (diagnostic, aucun code : la chaîne qui tue garde sa valeur, la concurrente monte car la chance de mort simulée du bulbe se lit sur ses PV à sa fraction mesurée ; aucun terme à la mauvaise fraction ; manque au modèle : la valeur d'une mise à mort pour nos autres entités ; signal rouge de la 179 toujours allumé)"
+# ---------------------------------------------------------------- Version 39 déployée ; valeur d'une mise à mort pour l'équipe (7 décembre)
+_apres("119", id="185", slug="une-mise-a-mort-vaut-pour-toute-l-equipe", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités",
+	par="Non : après la 119 (certitude d'une mise à mort), avant de rejouer la 177 (même terme du score).", dep=["119", "128", "146", "176", "178", "179", "181", "184"],
+	etat="à faire (question 2 de l'agent de la 184 ; décision de l'éleveur : ouvrir, après la 119, puis rejouer la 177)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("179")["etat"] = "fait (intégrée 4396678, déployée en version 39, tag leek-20261207-2249, malgré 3 mises à mort prévues perdues sur des invocations : décision de l'éleveur après le diagnostic de la 184)"
+_fiche("119")["etat"] = "en cours (lancée le 7 décembre sur la version 39 ; puis 185, puis la 177 rejouée)"
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119 et la 185 (même terme du score)."
+_fiche("177")["etat"] = "fait (mesurée, non codée ; décision de l'éleveur : la 119, puis la 185 (valeur d'une mise à mort pour l'équipe), puis rejouer la 177)"
