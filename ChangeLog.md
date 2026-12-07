@@ -4,11 +4,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Survie (178) : chaque tour simulé × ma chance d'y arriver vivant, poireau et bulbe (avant : bulbe au 1er tour mortel) ; banc v33 : 8/1 276 changés, létaux 9 → 10 (bulbes 768 → 711).
 - 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,2 %.
 - 2026-12-07 — Livre d'un bulbe (325) : il voit tous les ennemis que son ordre compte (invocation qui menace notre camp) ; banc test v33 : 84/413 tours changés, 48 inactifs tirent.
 - 2026-12-06 — Fuite sans tir (175) : un soutien n'exempte le recul que si l'étape le crédite (soin, bouclier lancé, aide, invocation) ; banc : 4 tours changés, 2 tirent.
-- 2026-12-06 — Ordre de chaque bulbe (324) : tir sur l'ennemi que son score place devant, bulbe ennemi menaçant compris ; banc : 223/3 132 tours changés, lancers sur bulbes ennemis 44 → 211.
-- 2026-12-06 — Ordre à un bulbe (324) : la cible d'un ordre de tir entre dans l'état de son livre, même invocation que la règle écarte (avant : l'ordre ne pesait rien).
+- 2026-12-06 — Ordres aux bulbes (324) : la cible d'un ordre de tir entre dans leur livre, chacun vise l'ennemi que son score place devant (bulbe menaçant compris) ; banc : 223/3 132 changés.
 - 2026-12-06 — Journal (323) : `[Book] unchosen` donne d'abord le collatéral retiré au score quand il passe le coût de mort (avant : « lethal » seul) ; aucun changement de comportement.
 - 2026-12-06 — Ouverture (174) : avant mon 1er dégât, tir promis au tour simulé 2 sans saut prêt × 0,595 ; banc 19/816 tours changés. Profil écrit au tour 1.
 - 2026-12-05 — Bulbe vivant (172) : prix en zone = sa mort / ses PV, sur son invocateur, sans leurre, protéine après bonus et recharge ; v20 : 1/129 changé (zone sur son bulbe).

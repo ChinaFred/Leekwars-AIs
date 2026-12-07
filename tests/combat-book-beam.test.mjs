@@ -1258,10 +1258,11 @@ test("the measured death curves give back the measured death rates over the arch
 
 // Fiche 132. Je suis un bulbe (`summoned`) : ma vie a un prix, ce que je vaux encore pour mon invocateur (`bulbLifeValue`, ses PV manquants
 // et sa force, avec les poids de MON objectif) × la chance mesurée d'en mourir (fiche 150, `BULB_DEATH` : à 10 fois ses PV, 0,33 ; avant :
-// 0,24 partout). Tout est mortel (danger 1 000, 0 PM) : le premier tour mortel de l'enchaînement paie cette perte attendue, une fois ; le tour
-// suivant, mortel lui aussi, ne la paie plus et compte à la chance d'être encore en vie (1 − chance). Avant la fiche 132 : survie 0, la mort ne
-// coûtait rien ; à survie 1, elle coûtait 1 000 + excès à chaque tour.
-test("a bulb's death costs what it is still worth x its chance of dying, once per chain; the next turn weighs the chance of being alive (fiche 132)", async () => {
+// 0,24 partout). Tout est mortel (danger 1 000, 0 PM) : chaque tour mortel paie cette perte attendue à sa propre chance, et le tour suivant
+// compte à la chance d'être encore en vie (1 − chance du tour 1), son coût de mort compris (fiche 178 : survie multipliée, comme un poireau ;
+// avant, règle « une fois » de la fiche 132 : le tour 2 ne payait plus sa mort). Avant la fiche 132 : survie 0, la mort ne coûtait rien ; à
+// survie 1, elle coûtait 1 000 + excès à chaque tour.
+test("a bulb's death costs what it is still worth x its chance of dying, on each lethal turn; the next turn weighs the chance of being alive (fiches 132, 178)", async () => {
 	const { bulbLifeValue, bulbWorthOf, lifeWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 	const { BULB_DEATH } = await import("../dist/Classes/Plannification/BookObjective.js")
 	const { bulbModelOfEntity } = await import("../dist/Classes/Plannification/BookSummon.js")
@@ -1286,10 +1287,37 @@ test("a bulb's death costs what it is still worth x its chance of dying, once pe
 		const cost = chance * value
 		assert.ok(one.lethal && two.lethal, "every turn is lethal")
 		assert.ok(Math.abs(one.death - chance) < 1e-9, `its chance is journaled: ${one.death}`)
-		assert.ok(Math.abs(one.score - (objective.score(one.outcome) - cost)) < 1e-9, `turn 1 pays its death once: ${one.score}`)
-		assert.ok(Math.abs(two.score - objective.score(two.outcome)) < 1e-9, `turn 2 does not pay it again: ${two.score}`)
+		assert.ok(Math.abs(one.score - (objective.score(one.outcome) - cost)) < 1e-9, `turn 1 pays its death: ${one.score}`)
+		assert.ok(Math.abs(two.death - chanceOf(two)) < 1e-9 && two.death > 0, `turn 2 has its own chance: ${two.death}`)
+		assert.ok(Math.abs(two.score - (objective.score(two.outcome) - two.death * value)) < 1e-9, `turn 2 pays its death too: ${two.score}`)
 		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - chance) * two.score
 		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn 2 at the chance of being alive: ${node.score} vs ${expected}`)
+	}
+})
+
+// Fiche 178. Je suis un poireau : chaque tour mortel paie son coût de mort (chance × (1 000 + excès)), et chaque tour simulé compte à ma
+// chance d'y arriver vivant, produit des (1 − P) des tours mortels d'avant (`SimState.alive`). Tout est mortel (danger 400 sur 300 PV, 0 PM) :
+// tour 1 à P1 (x = 1,33 : 0,45), tour 2 à P2 (PV simulés 300 − 0,5 × 400 = 100, x = 4 : 0,74), tour 3 à 1 PV. Avant : chaque tour comptait en
+// entier (un tour 2 qui suit un tour mortel valait comme si j'étais sûr d'y être) ; la règle « une fois » (fiche 132) ne pèserait le tour 3
+// qu'à 1 − P1, sans son coût de mort. Deux ennemis à la même distance : le faisceau garde deux tours 1, le 3e tour simulé s'ouvre.
+test("a leek's simulated turns weigh its chance of still being alive, the product of 1 − P over the lethal turns before; each pays its death (fiche 178)", () => {
+	const w = world({ mp: 0, life: 300, chips: [rock()], enemies: [[10, 5, 1000], [2, 5, 1000]], danger: () => 400 })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	assert.ok(run.result.depth === 3 && run.result.beam.length > 0, "three simulated turns")
+	for (const node of run.result.beam) {
+		const steps = node.steps
+		assert.ok(steps.every((step) => step.lethal), "every turn is lethal")
+		for (const step of steps) {
+			const cost = step.death * (1000 + step.outcome.exposed - step.limit)
+			assert.ok(Math.abs(step.death - leekDeath(step.outcome.exposed / step.limit)) < 1e-9, `${step.key}: ${step.death}`)
+			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - cost)) < 1e-9, `each lethal turn pays its death: ${step.key}`)
+		}
+		const [one, two, three] = steps
+		assert.ok(one.death > 0.4 && one.death < 0.5 && two.death > 0.7, `${one.death}, ${two.death}`)
+		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - one.death) * two.score +
+			TURN_WEIGHTS[2] * (1 - one.death) * (1 - two.death) * three.score
+		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn k at the chance of being alive at its start: ${node.score} vs ${expected}`)
 	}
 })
 
@@ -2117,6 +2145,48 @@ test("summon in contact (fiche 124): the protein reads the shots the chain plans
 		TURN_WEIGHTS[0] * (credit.value.total - node.steps[0].summon.value.total) + (node.nextSummon ?? 0), "the chain counts the corrected value")
 })
 
+// Fiche 178 : les crédits d'invocation suivent ma survie. Au contact, tout est mortel (danger 400 jusqu'à la colonne 6, 330 au-delà, 300 PV,
+// ennemi immobile) : l'écart de la valeur du bulbe que relit le tour k (sa protéine sur ce tour) est pesé par ma chance d'être en vie au début de
+// ce tour, comme son étape ; la prochaine invocation, par ma chance d'être en vie après le dernier tour, comme le crédit au-delà. Avant : l'un et
+// l'autre comptaient en entier, même après un tour mortel.
+test("summon credits weigh my chance of being alive: the protein read on turn k at its start, the next summon after the chain (fiche 178)", () => {
+	const { run } = summonBeam(15, { danger: (cell) => cell.x <= 6 ? 400 : 330, mover: stayStill })
+	const weights = valueWeights(objectiveOf(new LeekProfile().weights))
+	const nodes = run.result.beam.filter((node) => node.steps.length === 3)
+	assert.ok(nodes.length > 0 && nodes.every((node) => node.steps.every((step) => step.lethal)), "three lethal simulated turns")
+	const next = new Map()
+	let read = 0
+	for (const node of nodes) {
+		const alive = [1]
+		for (const step of node.steps) alive.push(alive.at(-1) * (1 - step.death))
+		let delta = 0
+		const credit = node.summoned
+		if (credit !== undefined) {
+			const origin = node.steps[credit.at]
+			let before = origin.summon.value.total
+			credit.planned.forEach((_, j) => {
+				const value = summonValue(origin.plan.summon.option.worth, weights, { ...origin.summon.facts, planned: credit.planned.slice(0, j + 1) }).total
+				delta += TURN_WEIGHTS[credit.at] * alive[credit.at + 1 + j] * (value - before)
+				before = value
+			})
+			if (credit.planned.length > 0 && Math.abs(credit.value.total - origin.summon.value.total) > 1e-6) read++
+		}
+		near(node.score, node.steps.reduce((sum, step, k) => sum + TURN_WEIGHTS[k] * alive[k] * step.score, 0) + delta + (node.beyond ?? 0) +
+			(node.nextSummon ?? 0), node.key)
+		// Prochaine invocation : même valeur future pour les enchaînements qui invoquent au même tour, pesée par ma survie après le tour 3.
+		const at = node.steps.findIndex((step) => step.summon !== null)
+		next.set(at, [...(next.get(at) ?? []), { alive: alive[3], credit: node.nextSummon ?? 0 }])
+	}
+	assert.ok(read > 0, "a chain reads the protein of its bulb on a later turn")
+	let varied = 0
+	for (const [at, chains] of next) {
+		assert.ok(chains.every((chain) => chain.credit > 0), `summon at ${at}: the next summon is credited`)
+		for (const chain of chains) near(chain.credit / chain.alive, chains[0].credit / chains[0].alive, `summon at ${at}`)
+		if (chains.some((chain) => Math.abs(chain.alive - chains[0].alive) > 1e-6)) varied++
+	}
+	assert.ok(varied > 0, "chains summoning on the same turn survive with different chances")
+})
+
 // Fiche 124, commit 2 : au contact, danger de ma case 200 (perte attendue 0,5 × 200 = 100 par tour) : le bulbe en détourne 5,8 % par tour
 // de bulbe, au prix d'un PV perdu (`defense` 1), au plus le danger de ma case sur tout l'horizon. Avant : le leurre n'était pas compté.
 test("summon in contact, danger 200 on my cell (fiche 124): the decoy adds a value bounded by 200", () => {
@@ -2239,14 +2309,16 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // mortel paie sa chance d'y mourir × (1 000 + excès) au lieu de 1 000 + excès : total relevé de nouveau (−1 074,4 → −733,9), valeur et
 // enchaînement inchangés. Fiche 171 : caillou du bulbe chétif à 0,04 au lieu de 0,13, puis soin 0,75 au lieu de 0,48 : valeur et score relevés
 // de nouveau, enchaînement inchangé. Fiche 176 : sous un danger de 200, mes PV des tours simulés 2 et 3 perdent 0,5 × 200 (perte attendue) au
-// lieu de 0,8 × 200 : leurs tours mortels le sont moins ; total relevé de nouveau (−728,1 → −461,9), valeur et enchaînement inchangés.
+// lieu de 0,8 × 200 : leurs tours mortels le sont moins ; total relevé de nouveau (−728,1 → −461,9), valeur et enchaînement inchangés. Fiche 178 :
+// le tour 3, la correction de protéine qu'il relit et la prochaine invocation sont pesés par ma chance d'être en vie après le tour 2 mortel ;
+// total relevé de nouveau (−461,9 → −383,6), valeur et enchaînement inchangés.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
 	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.645492"])
-	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-461.936846"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-383.637890"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
