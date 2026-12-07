@@ -10,7 +10,7 @@ depend_de: [132, 176, 178, 179, 181, 183]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 184 · Un bulbe garde son coup de grâce : les mises à mort perdues par la 179 se lisent terme par terme et se corrigent par le score
 
