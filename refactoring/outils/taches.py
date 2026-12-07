@@ -1355,3 +1355,11 @@ _fiche("326")["etat"] = "en cours (lancée sur fb8cd00, en parallèle de la 177)
 _fiche("179")["dep"] = ["132", "150", "176", "177", "178", "181", "221"]
 _fiche("179")["par"] = "Non : après la 177 et le diagnostic de la distance des bulbes."
 _fiche("179")["etat"] = "à faire (corrigée après le brief du stratège sur les bulbes inactifs : defense nul pour un bulbe, collatéral dans le périmètre, repère 55489073 T3 ; deux mondes des bulbes mesurés ici ; décision de l'éleveur : après la 177)"
+# ---------------------------------------------------------------- Distance des bulbes : brief du stratège (7 décembre)
+_apres("182", id="183", slug="le-contact-d-un-bulbe-se-mesure", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le contact d'un bulbe se mesure, et sa vie le lit : le chef n'invoque plus trop tôt, le bulbe vivant ne se croit plus déjà au contact",
+	par="Non : après l'intégration de la 177 (même couloir), avant la 179 (elle change sa base).", dep=["132", "171", "172", "177", "182"],
+	etat="à faire (brief du stratège sur la distance des bulbes, faille 1 ; décision de l'éleveur : ouvrir, après la 177, avant la 179)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("179")["dep"] = ["132", "150", "176", "177", "178", "181", "183", "221"]
+_fiche("179")["par"] = "Non : après la 183 (contact des bulbes), qui change sa base."

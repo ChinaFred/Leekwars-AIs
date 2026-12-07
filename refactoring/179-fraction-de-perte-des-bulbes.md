@@ -6,7 +6,7 @@ priorite: P1
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [132, 150, 176, 177, 178, 181, 221]
+depend_de: [132, 150, 176, 177, 178, 181, 183, 221]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
@@ -18,8 +18,8 @@ etat: a-faire
 |---|---|
 | Moteur | **Opus** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente | Non : après la 177 et le diagnostic de la distance des bulbes (même score du faisceau, mesures à ne pas mêler). |
-| Dépend de | 132 (mort d’un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 177, 178, 181 (deux mondes du poireau), 221 (fraction de perte apprise) |
+| Parallèle avec la fiche précédente | Non : après la 183 (contact des bulbes, qui change sa base) et la 177 (même score du faisceau). |
+| Dépend de | 132 (mort d’un bulbe), 150 (`BULB_DEATH`), 176 (PV des tours simulés), 177, 178, 181 (deux mondes du poireau), 183 (contact des bulbes), 221 (fraction de perte apprise) |
 | Couloir | FSC — faisceau, score et coût de la recherche (touche le jeu des bulbes : EQP) |
 | Priorité | P1 (question 3 de l'agent de la 176, 7 décembre ; décision de l'éleveur : ouvrir la fiche, après la 178 ; la 176 et la 325 peuvent être déployées sans elle) |
 | Taille | M |
