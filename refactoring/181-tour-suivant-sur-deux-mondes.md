@@ -10,7 +10,7 @@ depend_de: [150, 176, 178, 180, 221]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 181 · Le tour simulé suivant est jugé sur deux mondes : l'ennemi touche, ou ne touche pas, au lieu d'une vie moyenne
 

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
+import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
 import type { CareStats } from "../Context/ItemCare.js"
@@ -425,6 +426,40 @@ export function chanceOf(env: BeamEnv, ratio: number): number {
  */
 export function deathOf(env: BeamEnv, excess: number, chance: number): number {
 	return deathCost(env.objective, excess, chance, env.death)
+}
+
+/**
+ * Mes PV au début d'un tour simulé dans les deux mondes de la phase adverse d'avant (fiche 181, `SimState.worlds`, posés par `nextState`) : il
+ * m'a touché, à la chance `chance`, et je commence à `hit` PV ; il ne m'a pas touché, et je commence à `miss` PV. `SimState.life` en est la
+ * moyenne ; la mort du tour se lit dans chacun (`fateIn`, `deathAt`).
+ */
+export interface TwoWorlds { readonly chance: number; readonly hit: number; readonly miss: number }
+
+/** Mort d'une étape dans un monde (`fateIn`) : limite létale, drapeau mortel, chance d'y mourir et coût de mort. */
+export interface Fate { readonly limit: number; readonly lethal: boolean; readonly chance: number; readonly death: number }
+
+/**
+ * Mort d'une étape dans un monde où je commence le tour à `life` PV et où mon tour m'en rend `restored` : la règle du monde unique de
+ * `stepReaderOf` (fiches 129 et 150). Limite létale : mes PV de fin de tour (`self` : mes tirs sur moi) × l'acceptation du duel (élargi : mortel
+ * aussi à 2 × mes PV ou plus) ; tour gagné : mortel si mes tirs me tuent ; chance sur la borne `bound` / mes PV de fin de tour, sans
+ * l'acceptation ; coût `deathOf`.
+ */
+export function fateIn(env: BeamEnv, duel: DuelState | null, won: boolean, life: number, restored: number, self: number, bound: number): Fate {
+	const limit = (life + restored - self) * (duel === null ? 1 : duel.accept)
+	const lethal = won ? self > 0 && self >= life + restored
+		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * life)
+	const chance = !lethal ? 0 : chanceOf(env, self >= life + restored ? Number.POSITIVE_INFINITY : bound / (life + restored - self))
+	return { limit, lethal, chance, death: lethal ? deathOf(env, bound - limit, chance) : 0 }
+}
+
+/**
+ * Coût de mort d'un candidat noté sans étape (`expandTurn`), mortel sur la borne `bound` : mes PV de l'état plus `heal` (vol de vie de la
+ * lecture), comme `stepOf`. En deux mondes, chacun à sa chance (`fateIn`) ; le soin de la lecture n'y est pas replafonné : l'étape le fait.
+ */
+export function deathAt(env: BeamEnv, state: SimState, duel: DuelState | null, bound: number, heal: number): number {
+	const worlds = state.worlds
+	if (worlds === undefined) return deathOf(env, bound - (state.life + heal) * (duel === null ? 1 : duel.accept), chanceOf(env, bound / (state.life + heal)))
+	return worlds.chance * fateIn(env, duel, false, worlds.hit, heal, 0, bound).death + (1 - worlds.chance) * fateIn(env, duel, false, worlds.miss, heal, 0, bound).death
 }
 
 /**

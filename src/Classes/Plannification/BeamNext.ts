@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import {
 	type BeamEnv, type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
 import {
-	type StateFacts, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type StateFacts, type TwoWorlds, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -19,6 +19,7 @@ import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf }
 import { carries } from "./BookSupportBulbs.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
+import { LOSS_HIT_SHARE } from "../Context/EnemyProfile.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -145,6 +146,29 @@ function phaseGains(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly 
 		}
 	})
 	return gains
+}
+
+/**
+ * Deux mondes de mes PV au début du tour simulé qui suit `step` (fiche 181) : la phase adverse me touche ou non. S'il touche, je perds
+ * `LOSS_HIT_SHARE` × l'exposition (part du danger annoncé prise quand il touche, a priori de la fraction apprise) ; la chance qu'il touche est
+ * la perte attendue du score / cette perte, si bien que la moyenne des deux mondes reste la perte attendue. `rest` : mes PV avant la perte de
+ * l'exposition (poison qui tombe déjà retiré, à la perte attendue) ; `tick` : soin sur la durée qui tombe à ce début de tour. Mesuré (archive
+ * v20 à v33, 1 854 tours exposés à 100 ou plus, chaque version jugée hors de l'échantillon) : Brier du drapeau « PV après la phase < exposition »
+ * 0,085 sur la vie moyenne, 0,065 en deux mondes ; chance de mort du tour suivant 0,0269 → 0,0256. Un poireau seulement : la part prise quand il
+ * touche est mesurée sur nos poireaux, un bulbe a sa propre fraction (fiche 179). Absent : un seul monde (tour gagné, rien d'exposé, perte
+ * attendue nulle, ou ennemi qui prend au moins cette part à chaque phase).
+ */
+function worldsAfter(env: BeamEnv, step: TurnStep, rest: number, tick: number, maxLife: number): TwoWorlds | undefined {
+	const exposed = step.outcome.exposed
+	if (env.death !== undefined || step.outcome.won || !(exposed > 0)) return undefined
+	const mean = env.objective.expectedLoss(exposed, step.outcome.rate)
+	const struck = LOSS_HIT_SHARE * exposed
+	if (!(mean > 0) || mean >= struck) return undefined
+	return {
+		chance: mean / struck,
+		hit: Math.min(maxLife, Math.min(maxLife, Math.max(1, rest - struck)) + tick),
+		miss: Math.min(maxLife, Math.min(maxLife, Math.max(1, rest)) + tick)
+	}
 }
 
 /**
@@ -335,16 +359,15 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// mourir (`TurnStep.death`, fiche 150) des tours mortels de l'enchaînement. Elle pèse le tour suivant et ses crédits (`childOf`).
 	const alive = step.lethal ? (state.alive ?? 1) * (1 - (step.death ?? 0)) : state.alive
 	// Mes PV du tour suivant perdent la perte attendue du score (fiche 176 : fraction apprise de la case × exposition et poison qui tombe,
-	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels.
-	// Limite connue (brief du stratège, archive v20+) : c'est une vie moyenne ; l'ennemi touche dans 56 % des tours exposés et prend alors
-	// 0,72 × l'exposition, si bien que le tour suivant peut être jugé sûr dans le monde où il touche (Brier du drapeau mortel : 0,083 ;
-	// deux mondes, 0,064 hors ligne : fiche 181).
-	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received -
-		env.objective.expectedLoss(step.outcome.exposed + due, step.outcome.rate)))
+	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels. C'est une
+	// moyenne : sa mort se lit en deux mondes (`worldsAfter`, fiche 181).
+	const standing = state.life + step.restored - (step.outcome.self ?? 0) + received
+	let life = Math.min(maxLife, Math.max(1, standing - env.objective.expectedLoss(step.outcome.exposed + due, step.outcome.rate)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
 	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
 	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)
 	if (ticks !== null) life = Math.min(maxLife, life + ticks[0]!)
+	const worlds = worldsAfter(env, step, standing - env.objective.expectedLoss(due, step.outcome.rate), ticks === null ? 0 : ticks[0]!, maxLife)
 	return {
 		state: {
 			cell: step.finalCell,
@@ -355,6 +378,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			tp: Math.max(0, catalog.base.tp + carriedBuffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0)),
 			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
 			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			...(worlds === undefined ? {} : { worlds }),
 			...(debuff === undefined ? {} : { debuff }),
 			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {}), ...(aidTargets === undefined ? {} : { aidTargets }),
 			// Ouverture (fiche 174) : elle dure tant que mes étapes n'infligent aucun dégât.

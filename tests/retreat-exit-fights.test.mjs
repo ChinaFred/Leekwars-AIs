@@ -34,7 +34,9 @@ async function replayed(round) {
 test("fight 55324908, turn 52 (Kassbi against Radio): same double_gun shots, the retreat ends on the open cell 229, not in the corner 0 (fiche 158)", async () => {
 	// Combat : [35>0 double_gun+double_gun … danger 0], coin 0 (-17,0) d'où mes PM n'atteignent que 12 cases ; mort au tour 55. Le groupe
 	// double_gun x2 + motivation atteint plusieurs cases sans danger : 0 (repli : moindre danger puis moindre coût) et 229 (-9,5), plus loin.
-	// Sortie au tour suivant, Radio avancé vers la case : 132,5 PV attendus depuis 0, 34,4 depuis 229 (148,8 et 38,6 avant la fiche 178 : tours
+	// Sortie au tour suivant, Radio avancé vers la case : 135,5 PV attendus depuis 0, 35,2 depuis 229 (132,5 et 34,4 avant la fiche 181 : tour
+	// simulé suivant jugé sur deux mondes, le rejeu joue comme le combat les tours 33, 42 et 46, autrement le tour 47 ; la perte apprise des tours
+	// suivants change ; 148,8 et 38,6 avant la fiche 178 : tours
 	// simulés pesés par ma chance d'y arriver vivant, le rejeu joue autrement le tour 45 : bottes et invocation, sans le tir double_gun ; la
 	// perte apprise des tours suivants change ;
 	// 152,2 et 39,5 avant la fiche 176 : PV des
@@ -53,7 +55,7 @@ test("fight 55324908, turn 52 (Kassbi against Radio): same double_gun shots, the
 	assert.match(chosen, /^\[Book\] chosen: \[\d+>229 double_gun\+double_gun boost:motivation dmg 42\.9 heal 0\.0 danger 0 s 42\.9\]/, chosen)
 	const exit = turn.lines.filter((line) => line.startsWith("[Book] retreat exit"))
 	assert.equal(exit.length, 1, turn.lines.join("\n"))
-	assert.match(exit[0], /^\[Book\] retreat exit: chosen 229 danger 0\.0 exit loss 34\.4; retreat 0 danger 0\.0 exit loss 132\.5; \d+ groups, \d+ exits read, \d+ ops$/)
+	assert.match(exit[0], /^\[Book\] retreat exit: chosen 229 danger 0\.0 exit loss 35\.2; retreat 0 danger 0\.0 exit loss 135\.5; \d+ groups, \d+ exits read, \d+ ops$/)
 	const corner = turn.lines.filter((line) => /^\[Book\] beam -?[\d.]+: \[\d+>(0|1) /.test(line))
 	assert.deepEqual(corner, [], "no chain of the beam ends its turn 1 in the corner")
 })

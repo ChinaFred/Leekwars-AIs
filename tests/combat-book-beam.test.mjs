@@ -7,6 +7,7 @@ const { BULB_WEIGHTS, DAMAGE_TAKEN_FRACTION, OBJECTIVES, objectiveOf } = await i
 const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookShieldReading.js")
 const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT } = await import("../dist/Classes/Plannification/BeamTypes.js")
+const { LOSS_HIT_SHARE } = await import("../dist/Classes/Context/EnemyProfile.js")
 const { penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
 const { nextPoison } = await import("../dist/Classes/Plannification/BeamNext.js")
@@ -1297,27 +1298,69 @@ test("a bulb's death costs what it is still worth x its chance of dying, on each
 
 // Fiche 178. Je suis un poireau : chaque tour mortel paie son coût de mort (chance × (1 000 + excès)), et chaque tour simulé compte à ma
 // chance d'y arriver vivant, produit des (1 − P) des tours mortels d'avant (`SimState.alive`). Tout est mortel (danger 400 sur 300 PV, 0 PM) :
-// tour 1 à P1 (x = 1,33 : 0,45), tour 2 à P2 (PV simulés 300 − 0,5 × 400 = 100, x = 4 : 0,74), tour 3 à 1 PV. Avant : chaque tour comptait en
-// entier (un tour 2 qui suit un tour mortel valait comme si j'étais sûr d'y être) ; la règle « une fois » (fiche 132) ne pèserait le tour 3
-// qu'à 1 − P1, sans son coût de mort. Deux ennemis à la même distance : le faisceau garde deux tours 1, le 3e tour simulé s'ouvre.
+// tour 1 à P1 (x = 1,33 : 0,45). Fiche 181 : les tours 2 et 3 se jugent dans les deux mondes de la phase adverse d'avant (l'ennemi touche à
+// p = 0,5 / 0,713 et prend 0,713 × 400, ou ne touche pas) : leur chance et leur coût sont la moyenne pesée des deux mondes (avant, sur la vie
+// moyenne 300 − 0,5 × 400 = 100 : x = 4, 0,74 ; test réécrit, même intention). Avant la fiche 178 : chaque tour comptait en entier ; la règle
+// « une fois » (fiche 132) ne pèserait le tour 3 qu'à 1 − P1, sans son coût de mort. Deux ennemis à la même distance : le 3e tour s'ouvre.
 test("a leek's simulated turns weigh its chance of still being alive, the product of 1 − P over the lethal turns before; each pays its death (fiche 178)", () => {
 	const w = world({ mp: 0, life: 300, chips: [rock()], enemies: [[10, 5, 1000], [2, 5, 1000]], danger: () => 400 })
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, mover: stayStill })
 	const objective = objectiveOf(w.profile.weights)
+	const hits = DAMAGE_TAKEN_FRACTION / LOSS_HIT_SHARE
+	// Un monde à `life` PV : chance de mort et coût (1 000 + excès) de l'exposition.
+	const fate = (exposed, life) => { const chance = leekDeath(exposed / life); return { chance, cost: chance * (1000 + exposed - life) } }
 	assert.ok(run.result.depth === 3 && run.result.beam.length > 0, "three simulated turns")
 	for (const node of run.result.beam) {
 		const steps = node.steps
 		assert.ok(steps.every((step) => step.lethal), "every turn is lethal")
-		for (const step of steps) {
-			const cost = step.death * (1000 + step.outcome.exposed - step.limit)
-			assert.ok(Math.abs(step.death - leekDeath(step.outcome.exposed / step.limit)) < 1e-9, `${step.key}: ${step.death}`)
-			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - cost)) < 1e-9, `each lethal turn pays its death: ${step.key}`)
-		}
+		// Vie moyenne au début de chaque tour (fiche 176) : celle du tour d'avant moins 0,5 × l'exposition.
+		const lives = [300]
+		for (const step of steps) lives.push(Math.max(1, lives.at(-1) - DAMAGE_TAKEN_FRACTION * step.outcome.exposed))
+		steps.forEach((step, k) => {
+			const exposed = step.outcome.exposed
+			const before = k === 0 ? null : lives[k - 1] - LOSS_HIT_SHARE * steps[k - 1].outcome.exposed
+			const hit = k === 0 ? fate(exposed, 300) : fate(exposed, Math.max(1, before))
+			const miss = k === 0 ? hit : fate(exposed, lives[k - 1])
+			const weight = k === 0 ? 1 : hits
+			assert.ok(Math.abs(step.death - (weight * hit.chance + (1 - weight) * miss.chance)) < 1e-9, `${step.key}: ${step.death}`)
+			assert.ok(Math.abs(step.deathCost - (weight * hit.cost + (1 - weight) * miss.cost)) < 1e-9, `${step.key}: ${step.deathCost}`)
+			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - step.deathCost)) < 1e-9, `each lethal turn pays its death: ${step.key}`)
+		})
 		const [one, two, three] = steps
 		assert.ok(one.death > 0.4 && one.death < 0.5 && two.death > 0.7, `${one.death}, ${two.death}`)
 		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - one.death) * two.score +
 			TURN_WEIGHTS[2] * (1 - one.death) * (1 - two.death) * three.score
 		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn k at the chance of being alive at its start: ${node.score} vs ${expected}`)
+	}
+})
+
+// Fiche 181. Le tour simulé suivant se juge sur deux mondes au lieu de la vie moyenne : la phase adverse me touche à p (perte attendue / perte
+// s'il touche : 0,5 / 0,713) et me prend 0,713 × l'exposition, ou ne me touche pas. Danger 190 sur 300 PV, 0 PM : tour 1 sûr (190 < 300) ;
+// tour 2, vie moyenne 300 − 0,5 × 190 = 205, sûre (avant : non mortel, aucun coût) ; touché, 300 − 0,713 × 190 = 164,5 < 190 : mortel dans ce
+// monde, à la chance mesurée × p, coût (1 000 + excès) × p ; manqué, 300 PV, sûr. Mes PV portés par l'état restent la moyenne (fiche 176).
+test("the next simulated turn is judged on two worlds: hit at p for 0.713 x exposure, or missed; its death cost is weighed by p (fiche 181)", () => {
+	const w = world({ mp: 0, life: 300, chips: [rock()], enemies: [[10, 5, 1000], [2, 5, 1000]], danger: () => 190 })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	const p = DAMAGE_TAKEN_FRACTION / LOSS_HIT_SHARE
+	const hit = 300 - LOSS_HIT_SHARE * 190
+	const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message ?? ""} ${actual} != ${expected}`)
+	assert.ok(run.result.depth === 2 && run.result.beam.length > 0, "two simulated turns")
+	for (const node of run.result.beam) {
+		const [one, two] = node.steps
+		assert.equal(one.outcome.exposed, 190)
+		assert.ok(!one.lethal && one.death === undefined && one.deathCost === 0, "turn 1 is safe")
+		assert.equal(two.outcome.exposed, 190)
+		assert.ok(two.lethal, "turn 2 is lethal in the world where the enemy hits")
+		near(two.limit, hit, "lethal limit: my HP in the world where it hits")
+		near(two.death, p * leekDeath(190 / hit), "death chance: p x that of the hit world")
+		near(two.deathCost, p * leekDeath(190 / hit) * (1000 + 190 - hit), "death cost: p x (1 000 + excess)")
+		near(two.score, objective.score(two.outcome) - two.deathCost, "turn 2 pays its death")
+		near(node.score, TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * two.score, "turn 2 counts in full: turn 1 is safe")
+		near(node.state.life, 300 - 2 * DAMAGE_TAKEN_FRACTION * 190, "the state carries the mean HP")
+		near(node.state.worlds.chance, p)
+		near(node.state.worlds.hit, 205 - LOSS_HIT_SHARE * 190)
+		near(node.state.worlds.miss, 205)
 	}
 })
 
@@ -2311,14 +2354,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // de nouveau, enchaînement inchangé. Fiche 176 : sous un danger de 200, mes PV des tours simulés 2 et 3 perdent 0,5 × 200 (perte attendue) au
 // lieu de 0,8 × 200 : leurs tours mortels le sont moins ; total relevé de nouveau (−728,1 → −461,9), valeur et enchaînement inchangés. Fiche 178 :
 // le tour 3, la correction de protéine qu'il relit et la prochaine invocation sont pesés par ma chance d'être en vie après le tour 2 mortel ;
-// total relevé de nouveau (−461,9 → −383,6), valeur et enchaînement inchangés.
+// total relevé de nouveau (−461,9 → −383,6), valeur et enchaînement inchangés. Fiche 181 : les tours 2 et 3 jugent leur mort dans les deux
+// mondes de la phase adverse d'avant : total relevé de nouveau (−383,6 → −385,1), valeur et enchaînement inchangés.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
 	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.645492"])
-	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-383.637890"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-385.093514"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
@@ -2381,13 +2425,14 @@ test("kill without winning: the finished enemy's share of the danger leaves my f
 
 test("simulated turns: an enemy at 0 PV no longer threatens, and the kill turn costs me only the survivor's share", () => {
 	// B hors de portée au tour 1 (distance 16) : A est achevé au tour 1 dans tous les cas. Tour 2 : A mort ne compte plus (danger 50, pas 150) ;
-	// mes PV du tour 2 = 300 - 0,5 x 50, perte attendue (fiche 176 ; avant : 300 - 0,8 x 50, perte s'il tire, fiche 116 ; avant : 300 - 0,5 x 150).
+	// limite du tour 2 = 300 - 0,713 x 50, mes PV dans le monde où B touche (fiche 181 ; avant : 300 - 0,5 x 50, perte attendue, fiche 176 ;
+	// avant : 300 - 0,8 x 50, fiche 116 ; avant : 300 - 0,5 x 150). Test réécrit : même intention, seule la part du survivant compte.
 	const w = finishable({ enemies: [[10, 5, 30], [22, 5, 1000]] })
 	const [one, two] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.steps
 	assert.equal(one.target.enemy.id, 2)
 	assert.equal(one.danger, 50)
 	assert.equal(two.danger, 50, "A, mort au tour 1, ne menace plus au tour 2")
-	assert.equal(two.limit, 300 - DAMAGE_TAKEN_FRACTION * 50)
+	assert.ok(Math.abs(two.limit - (300 - LOSS_HIT_SHARE * 50)) < 1e-9, `${two.limit}`)
 })
 
 /** Ordre de `betterStep` (`BookBeam.ts`) : non létal d'abord, score, danger, PT, PM. */
