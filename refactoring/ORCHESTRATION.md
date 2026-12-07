@@ -114,6 +114,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Décision de l'éleveur sur le signal rouge** (7 décembre) : corriger d'abord. Fiche 327 (EQP : l'ordre d'un bulbe lit ce qu'il peut
   toucher ce tour ; question 2 de la 326 incluse, mesurée d'abord, tranchée par la recommandation), puis version 37 = 182 + 326 + 327 si
   les lancers sur les poireaux ne baissent plus. 327 et 183 lancées en parallèle (couloirs EQP et FSC, fichiers distincts).
+- **Décision de l'éleveur sur la 177** (7 décembre) : corriger d'abord le jugement d'une mise à mort sans marge, qui est la fiche 119
+  (certitude sur les jets, P × issue gagnée + (1 − P) × issue exposée), remise à jour sur le code découpé (P1, Opus `xhigh`, M ; test
+  55449543 T9), puis rejouer la 177. Ordre du couloir FSC : 183 (en cours), 179, 119, 177.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

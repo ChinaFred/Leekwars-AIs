@@ -1375,3 +1375,12 @@ _apres("326", id="327", slug="l-ordre-d-un-bulbe-lit-ce-qu-il-peut-toucher", cou
 	etat="en cours (signal rouge de la version 37 : lancers des bulbes sur les poireaux 196 -> 193 avec la 326 ; décision de l'éleveur : corriger d'abord, puis déployer 182, 326 et 327 ensemble ; question 2 de la 326 incluse, mesurée d'abord)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("183")["etat"] = "en cours (lancée avec la 327, couloir FSC)"
+# ---------------------------------------------------------------- 177 : décision de l'éleveur (7 décembre) : la 119 d'abord, puis rejouer la 177
+_fiche("119")["prio"] = "P1"
+_fiche("119")["moteur"] = "opus"
+_fiche("119")["taille"] = "M"
+_fiche("119")["titre"] = "Juger une mise à mort sur ses jets, pas sur la moyenne × 1,1 : la mise à mort sans marge qui finit le combat garde sa valeur"
+_fiche("119")["dep"] = ["103", "118", "177", "178", "179", "180", "181", "182"]
+_fiche("119")["par"] = "Non : après la 179 (même couloir, score du faisceau)."
+_fiche("119")["etat"] = "à faire (remise à jour le 7 décembre sur le code découpé ; la 177 en dépend : 55449543 T9, 15 mises à mort perdues par sa prime ; ordre de l'éleveur : 183, 179, 119, puis rejouer la 177)"
+_fiche("177")["etat"] = "fait (mesurée, non codée : la prime révèle le jugement d'une mise à mort sans marge ; décision de l'éleveur : la 119 d'abord, puis rejouer la 177)"
