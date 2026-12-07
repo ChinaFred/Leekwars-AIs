@@ -379,7 +379,7 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
-(fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
+(fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets` ; 326 : dont l'invocation qui soutient un ennemi compté), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
 (fiche 302 ; y entrent la cible d'un ordre de tir, 324, et ceux que l'ordre compte, 325), exécution (plan vide : immobile) ; plan B ; `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>`, `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal

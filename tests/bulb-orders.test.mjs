@@ -131,3 +131,31 @@ test("fiche 325: with an order on an out-of-range leek, the bulb's book sees the
 		}
 	}
 })
+
+// Fiche 326 (décision de l'éleveur du 7 décembre : élargir le critère de la fiche 324, par le score) : `orderTargets` compte aussi une
+// invocation ennemie dont la mort a déjà une valeur au livre. Le chef désigne le poireau #41, à 20 cases (hors d'atteinte) ; le bulbe ennemi #42,
+// sans arme (aucune part du danger), à 3 cases, n'a touché personne. Soutien : il a posé un bouclier de 20 encore actif sur #41 (fiche 160 :
+// le livre lit sa mort, le bouclier quitte #41), ou il soigne son invocateur #41 (fiche 142, `ownerHealOf` : sa mort arrête ce soin). Avant :
+// hors des cibles de l'ordre, le livre du bulbe le gardait en bulbe de soutien, son tir sans mise à mort y valait 0 : le bulbe ne tirait pas.
+// Après : il compte parmi les cibles de l'ordre ; l'objectif et le livre choisissent, le bulbe lance sa stalactite sur #42. Garde-fou (fiche
+// 160) : sans effet ni soin, le bulbe inoffensif reste hors des cibles et n'est jamais visé (test de la fiche 325 ci-dessus, sans arme).
+const { enemyMemory } = await import("../dist/Brain/TurnObservation.js")
+test("fiche 326: an enemy support bulb whose death the book values is counted by the bulb's order and shot; a harmless one is not", () => {
+	for (const kind of ["shield", "nurse", "none"]) {
+		const world = ordersWorld({ leekId: 41, bulbId: 42 })
+		const ownerHealOf = enemyMemory.ownerHealOf
+		if (kind === "shield") {
+			world.leek.effects.push({ type: Effect.ABSOLUTE_SHIELD, value: 20, caster: world.bulb, turns: 3, item: 20, critical: false, target: world.leek, modifiers: 0 })
+			world.leek.absoluteShield = 20
+		}
+		if (kind === "nurse") enemyMemory.ownerHealOf = (id) => id === 42 ? { owner: 41, heal: 30 } : null
+		try {
+			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+			assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #4[12] value /, kind)
+			assert.equal(world.actions.includes("stalactite:42"), kind !== "none", `${kind}: ${world.actions.join(",")}\n${lines.join("\n")}`)
+		} finally {
+			enemyMemory.ownerHealOf = ownerHealOf
+			delete globalThis.Bulb
+		}
+	}
+})

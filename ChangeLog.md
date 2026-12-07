@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Ordres des bulbes (326) : comptent l'invocation qui soutient un ennemi compté (effet lu, soin) ; banc v33 à v36 : 205/4 005 tours de bulbe changés, inactifs −15, tirs sur poireaux −3.
 - 2026-12-07 — Découpage (182) : `BeamExpand`, `BeamTypes`, `BookPlanner`, `EnemyMemory` sous 40 Ko (5 modules) ; aucun changement de comportement, banc v33 0/1 276, v32 0/136 changés.
 - 2026-12-07 — Mort du tour simulé (181) : deux mondes, touché (p = perte attendue / (0,713 × exposé)) ou intact ; Brier du drapeau 0,085 → 0,065 ; banc v33 : 16/1 276 changés, dégâts classés −1,1 %.
 - 2026-12-07 — Faisceau (180) : un seul enchaînement fini (plus d'ennemi vivant) par tour 1, le meilleur ; 55452070 T4 : rockfall* + régénération (807,7 > 701,7) ; banc v33 : 2/1 276 changés.
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
-- 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
-- 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
+- 2026-11-27 — Plan conjoint : danger 0,5/1/1,5 et approche 1,25/1/0,75 par rôle ; un recul sans dégâts cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli).
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.
