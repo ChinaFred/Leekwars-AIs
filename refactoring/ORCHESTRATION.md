@@ -131,6 +131,13 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   sous `af86abb`, tag `leek-20261207-2209`, 1 IA créée : `BulbContact.ts`) ; tests réécrits acceptés (tours précédents comparés par la clé
   de décision, seuils du faisceau relevés). Les combats v37 et v38 se lisent ensemble : signaux rouges à vérifier sur les deux. 179 lancée
   sur `fde0853` (v37 + 183).
+- **179 intégrée** (7 décembre, `4396678`, non déployée) : fraction de perte d'un bulbe 0,5 -> 0,051 (moindres carrés, 0,045 à 0,066 hors
+  version ; erreur hors version 217 -> 68 PV). Banc complet v33 à v35 : 391/4 482 tours de bulbe changés, lancers sur poireaux 216 -> 224,
+  dégâts prévus des bulbes +2,0 %, chance de mort Σ +1,6 %, coupures 108 -> 108, ops ±0,3 % ; **signal rouge** : 3 mises à mort prévues
+  perdues, toutes sur des invocations ennemies (55451518 T25 9 PV et 55451566 T24 6 PV à danger 0, 55451566 T11 48 PV), 4 gagnées (dont un
+  poireau à 15 PV). Hypothèse de l'orchestrateur, non vérifiée : la valeur d'une mise à mort pour un bulbe passe par le danger qu'elle lui ôte,
+  à 0,051, alors que l'invocation menace aussi nos poireaux. `BULB_DEATH` remesurée, non confirmée hors version, gardée ; deux mondes du bulbe
+  non confirmés. Questions de l'agent : fraction apprise par combat (fiche ?), `BULB_DEATH` en v35 (6 fois trop de morts sur 18), exposition.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
