@@ -225,8 +225,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	}
 	// Les mondes essaient des aides : soins et boucliers, invocations, aides d'allié, mises à mort avec une aide.
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
-	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55.
-	assert.deepEqual(totals, { supported: 538, summoned: 116, aided: 1768, killing: 55 })
+	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
+	assert.deepEqual(totals, { supported: 538, summoned: 116, aided: 1767, killing: 55 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -244,6 +244,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// changés par les seuls candidats du tour 1 (graines 8 et 71 : casque sur une case à danger 0 ; 44 : casque sur une case dont le reste de
 	// bouclier actif couvre déjà le danger ; recul sans tir + casque crédité 0, pénalisé comme le recul seul) ; meilleur enchaînement et faisceau
 	// inchangés ; travail 539 226 → 539 316 (graine 71 : +90, autres étapes du tour 1 gardées).
+	// Fiche 176 (mes PV au tour simulé suivant perdent la perte attendue du score, fraction apprise × exposition, au lieu de 0,8 × exposition) :
+	// relevée de nouveau, 24 mondes sur 80 changés (PV et limite létale des tours simulés) ; meilleur enchaînement inchangé partout, clés du
+	// faisceau changées dans 1 (graine 27 : au rang 5, l'enchaînement à soin d'allié au tour 2 cède la place à un autre sans aide) ; candidats
+	// du tour 1 et travail inchangés.
 	assert.equal(work, 539316)
-	assert.equal(hash.digest("hex").slice(0, 16), "f8c970b76f5831a9")
+	assert.equal(hash.digest("hex").slice(0, 16), "9e6a9953a0a253c1")
 })

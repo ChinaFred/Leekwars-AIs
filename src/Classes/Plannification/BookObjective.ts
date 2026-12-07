@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -118,8 +118,8 @@ export interface BookObjective {
 	 * exposition ; `rate` : fraction de la case (`TurnOutcome.rate`, apprise par ennemi), absente : celle de l'objectif (`objectiveOf`). Ses
 	 * lecteurs la plafonnent à mes PV (fiche 131, `TurnOutcome.lossCap`).
 	 * Seule fonction de la perte attendue (le score l'écrit en ligne) ; ses lecteurs : le terme de défense du score, les dégâts encaissés par
-	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookEntities.collateralOf`). Mes PV au tour simulé
-	 * suivant lisent la perte quand l'ennemi tire (`BeamNext.nextState`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
+	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`), le collatéral de mes amis (`BookEntities.collateralOf`) et mes PV au tour simulé
+	 * suivant (fiche 176, `BeamNext.nextState`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
 	expectedLoss(exposed: number, rate?: number): number
 	/** Prix d'une perte sûre de `self` PV (`TurnOutcome.self`) : `defense` × `self`, sans la fraction de la perte attendue. */

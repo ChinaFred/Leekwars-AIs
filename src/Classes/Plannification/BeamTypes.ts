@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -42,10 +42,10 @@ export function laterWeight(k: number, j: number): number {
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
 /**
- * Part de l'exposition de ma case finale que je perds QUAND l'ennemi tire : mes PV au tour simulé suivant la retranchent (`nextState`),
- * pour que la garde létale de ce tour juge le cas où il tire. La perte attendue du score (`BookObjective.expectedLoss`, 0,5) compte en
- * plus les tours où il ne tire pas. Mesuré sur J2 (37e41a9, 21 combats de Kassbi seul, 65 tours où un ennemi a tiré, case finale réelle =
- * celle du plan) : PV perdus / danger prévu = 0,82 en agrégé (IC 95 % 0,72 à 0,91), médiane 0,85 ; il ne tire pas dans 40 % des tours.
+ * Part d'une entrave ennemie que je subis (fiche 143, `BeamShackle.enemyShacklesOn`) : ses entraves du plan de la carte sur ma case finale
+ * ôtent cette part de leur valeur à mes tours suivants. Mesurée pour mes PV quand il tire (J2, 37e41a9, Kassbi seul, 65 tours : 0,82, IC 95 %
+ * 0,72 à 0,91), pas pour les entraves. Mes PV au tour simulé suivant perdent la perte attendue (fiche 176, `BookObjective.expectedLoss`) :
+ * la courbe de mort qui les juge (`LEEK_DEATH`) est mesurée sur mes PV réels.
  */
 export const HIT_LOSS_FRACTION = 0.8
 /**
