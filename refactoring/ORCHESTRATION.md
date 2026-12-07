@@ -86,6 +86,7 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Fiche 182 intégrée** (`e37dd3f`, non déployée, aucun changement de comportement) : quatre fichiers découpés sous 40 000 octets ; rejeu
   complet 0 tour différent ; +0,03 % d'opérations. Questions tranchées par les recommandations (code de liaison accepté, pas de garde à
   40 000). Suite : 326 (EQP) et 177 (FSC) ; la 179 attend la décision de l'éleveur (corrections du brief) ; distance des bulbes en cours.
+  177 et 326 lancées en parallèle sur `fb8cd00` (couloirs FSC et EQP, fichiers distincts).
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

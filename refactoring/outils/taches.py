@@ -1350,3 +1350,5 @@ _apres("325", id="326", slug="les-bulbes-visent-les-invocations-de-soutien", cou
 	etat="à faire (brief du stratège sur les bulbes inactifs, faille 1 ; décision de l'éleveur : élargir le critère de la 324, petite fiche après la 182)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("182")["etat"] = "fait (intégrée, e37dd3f : BeamExpand, BeamTypes, BookPlanner et EnemyMemory découpés sous 40 000 octets ; banc 0 tour changé, rejeu complet 0 tour différent (poireaux et bulbes) ; +527 opérations par tour, +0,03 % ; questions tranchées par les recommandations : code de liaison et héritage EnemyAttribution acceptés (rejeu complet identique), pas de garde à 40 000 octets (la règle reste 50 000))"
+_fiche("177")["etat"] = "en cours (lancée sur fb8cd00 : version 36 + 182 ; en parallèle de la 326)"
+_fiche("326")["etat"] = "en cours (lancée sur fb8cd00, en parallèle de la 177)"
