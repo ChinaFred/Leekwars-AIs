@@ -45,6 +45,9 @@ Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 310 et 
 - Scripts du stratège (hors dépôt) : `replay.mjs`, `trace.py`, `decomp.py`, `clean.py`, `mkvar3.py`, `vout/p_kill_normal`, `vout/p_kill_nul`, dossier
   `gp32` du scratchpad, copiés dans `refactoring/sondes/grospoivreau-v32/` (build `fc603c3` instrumenté par `instr-BookBeam.js.patch`). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
   compter que les tours d'avant.
+- **Version 33** (stratège, 7 décembre) : tours où la prime kill est le terme négatif dominant : classé seul 2 (55452071 T3, 55452077 T3),
+  **classé équipe 14** (55452508 T6 −724, 55452514 T3, 55452507 T5, 55451795 T4), test seul 7, test équipe 5 (55451887 T2 −1 015). Le défaut
+  touche surtout le jeu en équipe : l'inclure au rejeu. Scripts : `refactoring/sondes/v33/`.
 
 ## Travail demandé
 

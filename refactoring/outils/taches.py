@@ -1276,3 +1276,10 @@ _fiche("175")["etat"] = "fait (intégrée par-dessus la 324 : un soutien n'exemp
 _fiche("175")["etat"] = "fait (intégrée, 450af4d, par-dessus la 324 : un soutien n'exempte le recul sans tir que si l'étape le crédite ; banc 4 tours changés à mémoire fidèle, 55449964 T5 tire 357 ; coût +0,17 % ; décisions de l'éleveur : bouclier lu au tour joué seulement, à suivre en combat ; banc corrigé pour rejouer chaque poireau avec sa propre IA)"
 _fiche("324")["etat"] = _fiche("324")["etat"].replace("intégrée, 401f4b8", "intégrée, 401f4b8, déployée en version 33, leek-20261206-1500")
 _fiche("175")["etat"] = _fiche("175")["etat"].replace("intégrée, 450af4d", "intégrée, 450af4d, déployée en version 33, leek-20261206-1500")
+# ---------------------------------------------------------------- Analyse des combats de la version 33 (7 décembre)
+_apres("324", id="325", slug="le-livre-du-bulbe-voit-les-cibles-de-son-ordre", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Le livre du bulbe voit toutes les cibles que son ordre compte : un ordre hors de portée ne laisse plus le bulbe inactif",
+	par="Oui : lancée avec la 176 (autres fichiers).", dep=["160", "302", "324"],
+	etat="en cours (analyse des combats v33 ; décision de l'éleveur : ouvrir la fiche, lancée avec la 176)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("176")["etat"] = "en cours (lancée avec la 325 après le déploiement de la version 33 ; mesure v33 : biais −43 seul, −214 en équipe)"

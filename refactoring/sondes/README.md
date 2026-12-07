@@ -34,3 +34,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   de la session d'origine, à adapter.
 - `bulbes-ennemis/` (6 décembre, stratège, fiches 323 et 324) : tours inactifs de nos bulbes reconstruits depuis `fight.json` (`recon.py`,
   `enemybulb.py`, `replay_json.mjs`, `batchvar.py`).
+- `v33/` (7 décembre, stratège, fiches 325, 176, 177) : combats de la version 33 ; indicateurs des fiches 324 et 175 (`bulbes/ind324.py`,
+  `ind175.py`), tours inactifs des bulbes et objectifs exécutés (`bulbes/idle33b.py`, `bulbes/objexec.py`), rejeu de variante des tours de
+  bulbe (`rep2.mjs`, `runvar.py`, `cmpvar.py`, `instr.patch`), mesures de GrosPoivreau (`gpmetrics.py`) et de PsyKeDiLeek (`psy.py`).

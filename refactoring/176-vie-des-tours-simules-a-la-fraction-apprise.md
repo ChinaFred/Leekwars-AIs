@@ -52,6 +52,10 @@ version la confirme**, estimée par moindres carrés (règle de l'éleveur, fich
 - Scripts du stratège (hors dépôt) : `lifecal.py`, `calib.py`, `replay.mjs`, `trace.py`, `clean.py`, `mkvar3.py`, `runvar.sh`, `instr/`, dossier
   `gp32` du scratchpad, copiés dans `refactoring/sondes/grospoivreau-v32/` (build `fc603c3` instrumenté par `instr-BookBeam.js.patch`). Dans un rejeu de variante, la fraction apprise diverge dès le premier tour qui change : ne
   compter que les tours d'avant.
+- **Version 33** (stratège, 7 décembre ; vie prévue au tour 2 moins vie réelle, tours exposés à 100 ou plus) : classé seul −43 (médiane −53,
+  23 sur 38 trop bas), classé équipe −214 (médiane −215, 53 sur 66), tests −46 seul et −112 équipe. Tir plus fort écarté par le coût de mort
+  des tours simulés : 3 sur 22 en seul (55452069 T8, 55452070 T6 et T10), 6 sur 51 en équipe. Le défaut porte surtout sur le jeu en équipe :
+  mesurer par contexte (seul, équipe), sans ajouter de valeur par contexte que la validation croisée ne confirme pas. Scripts : `refactoring/sondes/v33/`.
 
 ## Travail demandé
 

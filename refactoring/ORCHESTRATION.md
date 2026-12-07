@@ -15,6 +15,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **175 intégrée** (`450af4d`, non déployée) : un soutien n'exempte le recul que s'il rapporte ; décisions de l'éleveur : bouclier lu au tour joué
   seulement (à suivre : PV perdus quand un recul + bouclier devient une avance sans action) ; banc corrigé (`entriesOf` : chaque poireau
   rejoué avec sa propre IA, GrosPoivreau compris). Prochaine étape : lancer la 176.
+- **Combats v33 analysés** (7 décembre, stratège ; scripts `refactoring/sondes/v33/`) : 175 conforme (0 recul avec soutien inutile, PT de
+  soin sans tir de GrosPoivreau 14 % -> 8 %) ; 324 : lancers sur bulbes ennemis 4 -> 85 en test, mais 52 tours inactifs (ordre hors de portée,
+  livre aveugle aux autres cibles) : fiche 325, lancée avec la 176. 176 confirmée surtout en équipe (biais −214, seul −43) ; 177 : 14 cas en
+  classé équipe. Question à poser : PsyKeDiLeek seul (14 nuls de test contre le robot soigneur, profil d'appoint), rejeu de variante de profil.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
