@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import { blowOf } from "./BeamFacts.js"
 
@@ -167,7 +167,8 @@ export function finished(node: BeamNode): boolean {
  * tour 1, la mieux classée. Une autre copie ne peut ni passer devant elle (score final) ni donner un autre plan (même tour 1, `planWithBook`) :
  * elle prendrait la place d'un autre enchaînement. Combat 55452070, tour 4 : quatre copies de destroyer × 2 gagnantes au tour simulé 2
  * remplissaient le faisceau avec une cinquième du même tour 1 ; niveau 3 jamais ouvert (`unanimous turn 1`), rockfall* + régénération
- * (807,7 au tour 3) jamais vu. Les copies non finies restent : leurs tours suivants peuvent encore différer.
+ * (807,7 au tour 3) jamais vu. Les copies non finies restent : leurs tours suivants peuvent encore différer. Le rang lit le score du nœud,
+ * coût de mort compris : depuis la fiche 181, celui du tour suivant est lu dans les deux mondes (l'ennemi touche ou non, `deathAt`).
  */
 export function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
 	let best: Map<string, BeamNode> | null = null
