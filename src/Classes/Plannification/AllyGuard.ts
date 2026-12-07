@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { type Care, type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { ThreatCell } from "../Context/ThreatTypes.js"
 import type { ShieldBuff } from "./BookCatalog.js"
-import { BULB_DEATH, type BookObjective, type LifeValue, type TurnOutcome, deathChance, deathCost } from "./BookObjective.js"
+import { BULB_DEATH, DAMAGE_TAKEN_FRACTION, type BookObjective, type LifeValue, type TurnOutcome, deathChance, deathCost } from "./BookObjective.js"
 import { BULB_SURVIVAL } from "./BookSummonValue.js"
 import { BEAM_DEPTH, laterWeight } from "./BeamTypes.js"
 
@@ -16,7 +16,8 @@ import { BEAM_DEPTH, laterWeight } from "./BeamTypes.js"
  * - danger de sa case (`GuardDanger`) : carte de l'entité qui planifie, à la case connue la plus proche de la sienne (hypothèse : la même règle
  *   que le danger d'un bulbe simulé, `BulbScene.danger`), parts des ennemis seules (le danger forfaitaire d'un coffre n'est pas un coup) ;
  * - poireau : la perte attendue qu'elle lui évite (exposition coup par coup sous ses boucliers et les miens, moteur `EffectDamage` : le relatif
- *   puis l'absolu retirés de CHAQUE coup, jamais consommés ; à la fraction apprise de sa case, fiche 116 ; au plus ses PV par phase, fiche 131),
+ *   puis l'absolu retirés de CHAQUE coup, jamais consommés ; à la fraction apprise de sa case, fiche 116, sinon celle d'un poireau,
+ *   `DAMAGE_TAKEN_FRACTION`, jamais celle d'un bulbe lanceur, fiche 179 ; au plus ses PV par phase, fiche 131),
  *   sommée sur les phases adverses que le bouclier couvre ; un gain de vie, les PV qu'il lui garde face au danger : min(vie gagnée, perte attendue
  *   des `BEAM_DEPTH` phases que le faisceau simule) ; le tout au poids du soin d'un allié (`allyHeal`) ;
  * - bulbe : sa seule valeur de survie (fiche 132, `deathCost` : ce qu'il vaut encore × sa chance d'en mourir, `BULB_DEATH`, au poids de survie de mon
@@ -59,7 +60,7 @@ export interface GuardDanger {
 	readonly danger: number
 	/** Exposition coup par coup sous les boucliers (`absolute`, `relative` plafonné à 100) ; parts sans coups connus : la borne d'une déduction. */
 	exposure(absolute: number, relative: number): number
-	/** Fraction de la perte attendue (fiche 116) ; undefined : celle de l'objectif. */
+	/** Fraction de la perte attendue (fiche 116) ; undefined : celle d'un poireau (`DAMAGE_TAKEN_FRACTION`, fiche 179). */
 	readonly rate: number | undefined
 }
 
@@ -122,7 +123,7 @@ export function partsExposure(
 
 /**
  * Danger d'une case lu sur des parts d'ennemis (`parts` : la case connue la plus proche de celle de l'allié) : leur somme, l'exposition coup par
- * coup (`partsExposure`, sinon la borne) et la fraction apprise `rate` (undefined : celle de l'objectif).
+ * coup (`partsExposure`, sinon la borne) et la fraction apprise `rate` (undefined : celle d'un poireau).
  */
 export function guardDangerOf(
 	parts: ReadonlyArray<{ readonly damage: number; readonly hits?: readonly ShotHit[] }>, rate: number | undefined
@@ -152,7 +153,7 @@ export function mapGuardDanger(threat: ThreatMap, cell: Cell, rateOf?: (enemyId:
 
 /**
  * Danger d'une case connue de la carte (`entry`) : parts des ennemis, fraction apprise des ennemis (`rateOf`) pondérée par leur part, comme celle
- * du livre (`BookPlanner.ts`, `rateOfEntry`) ; sans `rateOf`, celle de l'objectif. Lu aussi par la sortie du chef (fiche 317, `ChiefExit.ts`).
+ * du livre (`BookPlanner.ts`, `rateOfEntry`) ; sans `rateOf`, celle d'un poireau. Lu aussi par la sortie du chef (fiche 317, `ChiefExit.ts`).
  */
 export function entryGuardDanger(entry: ThreatCell, rateOf?: (enemyId: number) => number): GuardDanger {
 	let total = 0
@@ -206,8 +207,10 @@ export function guardCredit(
 		const guardedAbsolute = covered ? absolute - (replaced ? same : 0) + care.absolute : absolute
 		const guardedRelative = covered ? relative - (replaced ? sameRelative : 0) + care.relative : relative
 		if (death === undefined) {
-			const bare = Math.min(facts.life, objective.expectedLoss(phase.exposure(absolute, Math.min(100, relative)), phase.rate))
-			const kept = covered ? Math.min(facts.life, objective.expectedLoss(phase.exposure(guardedAbsolute, Math.min(100, guardedRelative)), phase.rate)) : bare
+			// Perte d'un POIREAU allié : sa fraction, pas celle de l'objectif du lanceur (un bulbe a la sienne, `BULB_LOSS_FRACTION`, fiche 179).
+			const rate = phase.rate ?? DAMAGE_TAKEN_FRACTION
+			const bare = Math.min(facts.life, objective.expectedLoss(phase.exposure(absolute, Math.min(100, relative)), rate))
+			const kept = covered ? Math.min(facts.life, objective.expectedLoss(phase.exposure(guardedAbsolute, Math.min(100, guardedRelative)), rate)) : bare
 			avoided += weight * survival * (bare - kept)
 			if (unspent > 0) {
 				const used = Math.min(unspent, kept)

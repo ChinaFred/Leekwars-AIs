@@ -10,7 +10,7 @@ depend_de: [132, 150, 176, 177, 178, 181, 183, 221]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 179 · Nos bulbes savent ce que l'ennemi leur prend : leur perte attendue suit une fraction mesurée, non plus 0,5 du danger
 

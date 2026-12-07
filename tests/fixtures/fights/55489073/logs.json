@@ -1,0 +1,3116 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 35 (95d0d4d) — Chaque tour que l'IA prévoit compte selon sa chance d'y arriver vivante : elle ne mise plus sur un tour suivant qu'elle risque de ne pas voir, et ses bulbes paient chaque tour mortel."
+   ],
+   [
+    0,
+    1,
+    "Profil GrosPoivreau_Book : attack offensif, kill fort, defense normal, shield inclus, selfHeal accessoire, allyHeal indifferent, allyBoost indifferent, progress presse, survival important"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified AuroraRicochet (#3) lvl 153, 976 HP, 3 weapons, 17 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified ReverseFury (#4) lvl 11, 130 HP, 1 weapons, 0 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:61 (6 MP), ally#1:53 (7 MP), ally#2:40 (5 MP), enemy#3:41 (6 MP), enemy#4:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 61/61 cells, danger max 215.8 min 0.0, safest (-6,5), 2 armed enemies, 113 pairs, 162 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2731, reachable 31818, threat 255386"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.00/HP, #2 0.00/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 53 cells, PsyKeDiLeek #2 cure 58.8 from 40 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 129.6+v36.6 > 33.9 > 89.7 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 971937 ops, guard ceiling 10000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2202257 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 6925533 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 8673871 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 8 674 158 opérations utilisées sur 20 000 000 permises, limitées à 10 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=8674073/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=8674073/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 40511 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 655862, beam 7703839 (units are not ops), levels 1:1n/1230011 (cand 420255, retreat 3856, support 10701, summon 25188, rest 770011, LoS 582) 2:6n/4722297 (cand 1729571, retreat 287139, support 653537, summon 776297, rest 1275753, LoS 574) 3:1n/1745342 (cand 738901, retreat 159892, support 226817, summon 112760, rest 506972, LoS 431), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 551.1: [355>355 - summon:iced_bulb@356 bulb 73.7 (3.14 x 23.5: heal 0.0, boost 0.0, pebble 23.5, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 81.7] [393>393 stalactite+iceberg* dmg 710.7 heal 0.0 danger 461.8 s 726.5] next summon 33.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 540.4: [355>355 - summon:rocky_bulb@374 bulb 60.4 (3.14 x 19.2: heal 0.0, boost 0.0, pebble 19.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 68.4] [393>393 stalactite+iceberg* dmg 710.7 heal 0.0 danger 461.8 s 726.5] next summon 36.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 495.9: [355>355 - summon:iced_bulb@356 bulb 73.7 (3.14 x 23.5: heal 0.0, boost 0.0, pebble 23.5, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 81.7] [410>410 stalactite+rockfall support:helmet dmg 632.3 heal 0.0 danger 461.8 s 634.5] next summon 33.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 490.0: [355>355 - summon:iced_bulb@356 bulb 73.7 (3.14 x 23.5: heal 0.0, boost 0.0, pebble 23.5, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 81.7] [410>410 stalactite+rockfall dmg 632.3 heal 0.0 danger 461.8 s 624.7] next summon 33.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 488.3: [355>355 - support:helmet dmg 0.0 heal 0.0 danger 0 s 8.0] [393>393 stalactite+iceberg* dmg 710.7 heal 0.0 danger 461.8 s 736.3] next summon 38.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.32: 0.0 > 19.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [355>355 - summon:rocky_bulb@374 bulb 60.4 (3.14 x 19.2: heal 0.0, boost 0.0, pebble 19.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 68.4], in beam 1/5; iced_bulb: best candidate [355>355 - summon:iced_bulb@356 bulb 73.7 (3.14 x 23.5: heal 0.0, boost 0.0, pebble 23.5, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 81.7], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 1042.2 at 13, fire>#4 299.0 at 21"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [340>340 - leap:jump@391>340 dmg 0.0 heal 0.0 danger 163.20000000000002 s -34.9] progress 9.0 exposed 163.2; dropped at level 2; turn-2 shot [376>376 stalactite+iceberg dmg 825.6 heal 0.0 danger 461.8 s 460.5] healed 36.6 exposed 461.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [355>355 - summon:iced_bulb@356 bulb 73.7 (3.14 x 23.5: heal 0.0, boost 0.0, pebble 23.5, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 81.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 355: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 8374731, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":-8}},\"origin\":{\"x\":-6,\"y\":5},\"shotCell\":{\"x\":-2,\"y\":5},\"destination\":{\"x\":-2,\"y\":5},\"tp\":{\"available\":14,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"iced_bulb\",\"cost\":12,\"cell\":{\"x\":-1,\"y\":4}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":551.1207872650285,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":5},\"tp\":14,\"mp\":6,\"details\":{\"to\":{\"x\":-2,\"y\":5},\"mpCost\":4}}"
+   ]
+  ],
+  "2": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-2,\"y\":5},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"iced_bulb\",\"cell\":{\"x\":-1,\"y\":4},\"tpCost\":12}}"
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Tactical] summon: iced_bulb on (-1,4) -> 1 SUCCESS, tp left 2"
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 2 → 1, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [6..12] (distance 18, MP 6+6)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 13/14 MP 4/6 dealt 0 taken 0 passive 0 | move:4:-; iced_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Ravi de vous voir.\""
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 8708181/20000000 (43.5%)"
+   ]
+  ],
+  "8": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: attack #4 value 78.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [340>340 - dmg 0.0 heal 0.0 danger 163.20000000000002 s 2.4]"
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 605420, end 2365032/20000000 (11.8 %), leader ended at 8708150"
+   ]
+  ],
+  "24": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 35 (95d0d4d) — Chaque tour que l'IA prévoit compte selon sa chance d'y arriver vivante : elle ne mise plus sur un tour suivant qu'elle risque de ne pas voir, et ses bulbes paient chaque tour mortel."
+   ],
+   [
+    1,
+    1,
+    "Profil Alcoleek_Book : attack principal, kill normal, defense normal, shield inclus, selfHeal prioritaire, allyHeal prioritaire, allyBoost accessoire, progress normal, survival important"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified AuroraRicochet (#3) lvl 153, 1035 HP, 3 weapons, 17 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: flame_thrower, leather_boots"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified ReverseFury (#4) lvl 11, 130 HP, 1 weapons, 0 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#6) lvl 48, 212 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:53 (7 MP), ally#0:42 (6 MP), ally#2:40 (5 MP), ally#5:14 (3 MP), enemy#3:77 (8 MP), enemy#4:13 (3 MP), enemy#6:25 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 53/53 cells, danger max 526.8 min 0.0, safest (-3,12), 3 armed enemies, 278 pairs, 416 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4611, reachable 40936, threat 479040"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[710.7,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 378.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #5 0.21/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 653.9+vaccine 156.9+drip 55.6+cure 54.9 from 42 cells, PsyKeDiLeek #2 cure 58.8 from 40 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 129.6 > 33.9 > 89.7 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 742001 ops, guard ceiling 10000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1884667 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 7416226 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 8548521 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 8 548 807 opérations utilisées sur 20 000 000 permises, limitées à 10 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=8548723/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=8548723/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 22517 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 91616, beam 7808386 (units are not ops), levels 1:1n/1142357 (cand 731472, retreat 10311, support 65910, rest 334664, LoS 65) 2:6n/5530623 (cand 3742833, retreat 305296, support 747213, rest 735281, LoS 404) 3:1n/1128280 (cand 683828, retreat 76614, support 237875, rest 129963, LoS 99), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 246.6: [477>477 flash* support:armoring dmg 102.5 heal 81.3 danger 526.8 s 145.5] [425>425 flash+stalactite dmg 378.5 heal 0.0 danger 526.8 s 105.1 keep #3 0.38:-2.5] ally heal 52.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 244.8: [477>477 flash* support:armoring dmg 102.5 heal 81.3 danger 526.8 s 145.5] [459>459 stalactite boost:protein dmg 309.7 heal 0.0 danger 526.8 s 36.4 keep #3 0.38:-2.5] beyond 23.7 ally heal 52.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 237.1: [477>477 flash* support:armoring dmg 102.5 heal 81.3 danger 526.8 s 145.5] [409>409 stalactite+flash* dmg 352.8 heal 0.0 danger 526.8 s 79.5 keep #3 0.38:-2.5] ally heal 52.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 216.1: [477>477 flash* support:armoring dmg 102.5 heal 81.3 danger 526.8 s 145.5] [459>459 spark+stalactite dmg 296.3 heal 0.0 danger 526.8 s 22.9 keep #3 0.38:-2.5] ally heal 52.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 207.1: [421>421 - support:armoring ally protect:helmet>#2 11.7 x0.39 phases 122>527 dmg 0.0 heal 81.3 danger 0 s 174.6] [511>511 flash+stalactite dmg 378.5 heal 0.0 danger 526.8 s 54.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.32: 22.2 > 22.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 378.5 at 7, fire>#4 195.0 at 20, boost:protein>#0 35.7 at 10, boost:protein>#2 11.2 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [442>442 - dmg 0.0 heal 0.0 danger 295 s -88.0] progress 6.2 exposed 295.0; dropped at level 2; turn-2 shot [460>460 flash+stalactite dmg 378.5 heal 0.0 danger 526.8 s 54.3] healed 0.0 exposed 526.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [477>477 flash* boost:protein support:helmet dmg 126.7 heal 0.0 danger 526.8 s 29.0] reason: not kept in the beam (step score 29.0; chosen: step score 145.5, chain total 246.6)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [477>477 flash* support:armoring dmg 102.5 heal 81.3 danger 526.8 s 145.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 477: AuroraRicochet #3 leek 526.8; danger 526.8, exposed 526.8, loss 170.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 8007958, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-1}},\"origin\":{\"x\":-3,\"y\":12},\"shotCell\":{\"x\":1,\"y\":9},\"destination\":{\"x\":1,\"y\":9},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"flash\",\"cost\":3,\"aim\":{\"x\":1,\"y\":-1}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":102.45104,\"danger\":526.8,\"score\":246.64518736602577,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":12},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":1,\"y\":9},\"mpCost\":7}}"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":9},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "27": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":9},\"tp\":5,\"mp\":0,\"details\":{\"chip\":\"flash\",\"target\":3,\"cell\":{\"x\":1,\"y\":-1},\"tpCost\":3}}"
+   ]
+  ],
+  "30": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [1..3] (distance 11, MP 7+8)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 7/7 dealt 101 taken 0 passive 0 | move:7:-; armoring:1:-; flash:1:101; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Bienvenue parmi nous.\""
+   ]
+  ],
+  "31": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 8590988/20000000 (43.0%)"
+   ]
+  ],
+  "35": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "Version : 35 (95d0d4d) — Chaque tour que l'IA prévoit compte selon sa chance d'y arriver vivante : elle ne mise plus sur un tour suivant qu'elle risque de ne pas voir, et ses bulbes paient chaque tour mortel."
+   ],
+   [
+    2,
+    1,
+    "Profil Psykedeleek_Book : attack appoint, kill normal, defense normal, shield inclus, selfHeal accessoire, allyHeal prioritaire, allyBoost prioritaire, progress normal, survival important, leaderGuardFactor favori"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified AuroraRicochet (#3) lvl 153, 1030 HP, 3 weapons, 17 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: flame_thrower, leather_boots"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified ReverseFury (#4) lvl 11, 130 HP, 1 weapons, 0 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#6) lvl 48, 212 HP, 0 weapons, 4 chips"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:42 (5 MP), ally#0:42 (6 MP), ally#1:79 (7 MP), ally#5:14 (3 MP), enemy#3:77 (8 MP), enemy#4:13 (3 MP), enemy#6:25 (4 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 42/42 cells, danger max 526.8 min 0.0, safest (-2,12), 3 armed enemies, 270 pairs, 343 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 4612, reachable 44967, threat 451679"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #0 announced: attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[710.7,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[378.5,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #1 value 130.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 653.9+vaccine 156.9+drip 55.6+cure 54.9 from 42 cells, AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 79 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 129.6 > 33.9 > 89.7 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 687683 ops, guard ceiling 10000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1279810 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2306080 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 4352 work units, 2 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 86311, beam 1623026 (units are not ops), levels 1:1n/591818 (cand 441128, retreat 6592, support 13152, rest 130946, LoS 49) 2:5n/1025295 (cand 527194, retreat 44899, support 50232, rest 402970, LoS 341), tables 2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -116.9: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9] [459>459 ice boost:motivation support:cure dmg 43.2 heal 0.0 danger 526.8 s -545.7 lethal 0.38 keep #3 0.38:-2.8] beyond 8.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -124.3: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9] [530>530 - support:cure dmg 0.0 heal 0.0 danger 526.8 s -542.8 lethal 0.38 keep #3 0.38:-2.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -124.3: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9] [530>530 - boost:motivation support:cure dmg 0.0 heal 0.0 danger 526.8 s -542.8 lethal 0.38 keep #3 0.38:-2.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -124.7: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9] [459>459 ice+rock dmg 135.6 heal 0.0 danger 526.8 s -572.2 lethal 0.41 keep #3 0.38:-2.8] ally heal 34.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -125.4: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9] [459>459 rock support:cure dmg 92.4 heal 0.0 danger 526.8 s -545.7 lethal 0.38 keep #3 0.38:-2.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.32: 5.3 > 19.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [475>475 - support:helmet ally boost:protein>#1 52.6 x0.59 dmg 0.0 heal 0.0 danger 163.20000000000002 s 77.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 475: AuroraRicochet #3 leek 163.2; danger 163.2, exposed 124.8, loss 40.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1788727, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-1}},\"origin\":{\"x\":-1,\"y\":12},\"shotCell\":{\"x\":-1,\"y\":11},\"destination\":{\"x\":-1,\"y\":11},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"allySupports\":[{\"name\":\"protein\",\"cost\":3,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":163.20000000000002,\"score\":-116.87945752402551,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":12},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-1,\"y\":11},\"mpCost\":1}}"
+   ]
+  ],
+  "36": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-1,\"y\":11},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "38": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-1,\"y\":11},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "41": [
+   [
+    2,
+    1,
+    "[Weapon] Opening equip: magnum (1 TP, 4 → 3, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [2..7] (distance 15, MP 5+8)"
+   ],
+   [
+    2,
+    1,
+    "[History] T1 TP 7/10 MP 1/5 dealt 0 taken 0 passive 0 | move:1:-; helmet:1:-; protein:1:0; equip:true:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "42": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.\""
+   ]
+  ],
+  "43": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2343068/20000000 (11.7%)"
+   ]
+  ],
+  "46": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: flame_thrower, leather_boots"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 8.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#6) lvl 48, 212 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:42 (6 MP), ally#1:75 (7 MP), ally#2:48 (5 MP), ally#5:14 (3 MP), enemy#3:77 (8 MP), enemy#4:13 (3 MP), enemy#6:25 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 42/42 cells, danger max 526.8 min 122.4, safest (-6,7), 3 armed enemies, 624 pairs, 869 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5255, reachable 44079, threat 643168"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 393: predicted 461.8, actual 526.8, error +65.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.00/HP, #2 0.00/HP, #5 0.28/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 75 cells, PsyKeDiLeek #2 cure 58.8 from 48 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 150.8 > 39.5 > 104.4 x0.64 (1 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1785019 ops, guard ceiling 20000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 4302981 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 13572441 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 56129 work units, 2 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 1082123, beam 11790739 (units are not ops), levels 1:1n/2517651 (cand 931885, retreat 532513, support 103279, summon 103787, rest 846187, LoS 779) 2:6n/9268525 (cand 3719317, retreat 584301, support 1144400, summon 712778, rest 3107729, LoS 1673), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1326.9: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3] [448>448 - summon:rocky_bulb@397 bulb 88.6 (3.14 x 28.2: heal 0.0, boost 0.0, pebble 28.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 98.6] next summon 56.6 ally heal 118.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1308.8: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3] [341>341 - ally boost:whip>#5 9.0 x0.34 summon:rocky_bulb@290 bulb 60.4 (3.14 x 19.2: heal 0.0, boost 0.0, pebble 19.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 68.4] next summon 56.6 ally heal 118.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1295.1: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3] [467>467 - leap:jump@448>467 summon:rocky_bulb@414 bulb 88.6 (3.14 x 28.2: heal 0.0, boost 0.0, pebble 28.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 104.6] next summon 56.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1249.3: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3] [467>467 - leap:jump@448>467 dmg 0.0 heal 0.0 danger 0 s 16.0] next summon 64.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1249.3: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3] [467>467 - leap:jump@448>467 support:helmet dmg 0.0 heal 0.0 danger 0 s 16.0] next summon 64.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.32: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [392>303 - leap:jump@373>392 summon:rocky_bulb@252 bulb 88.6 (3.14 x 28.2: heal 0.0, boost 0.0, pebble 28.2, decoy 0.0) dmg 0.0 heal 0.0 danger 163.20000000000002 s 32.2], in beam 0/5; iced_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 1042.2 at 1, fire>#4 299.0 at 14"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [412>412 - leap:jump@393>412 dmg 0.0 heal 0.0 danger 526.8 s -168.2] progress 1.3 exposed 526.8; dropped at level 2; turn-2 shot [448>448 stalactite+iceberg dmg 825.6 heal 0.0 danger 526.8 s 301.5] healed 214.9 exposed 526.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [410>410 stalactite+iceberg dmg 801.7 heal 0.0 danger 526.8 s 871.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 410: AuroraRicochet #3 leek 526.8; danger 526.8, exposed 526.8, loss 170.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 12887407, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-1}},\"origin\":{\"x\":-2,\"y\":5},\"shotCell\":{\"x\":2,\"y\":4},\"destination\":{\"x\":2,\"y\":4},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":801.67134,\"danger\":526.8,\"score\":1326.9304406887732,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":5},\"tp\":14,\"mp\":6,\"details\":{\"to\":{\"x\":2,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "47": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":4},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":3,\"tpCost\":6}}"
+   ]
+  ],
+  "49": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"iceberg\",\"target\":3,\"tpCost\":7}}"
+   ]
+  ],
+  "51": [
+   [
+    0,
+    1,
+    "[History] T2 TP 13/14 MP 5/6 dealt 774 taken 0 passive 0 | move:5:-; stalactite:1:337; iceberg:1:437"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 13612199/20000000 (68.1%)"
+   ]
+  ],
+  "54": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: attack #4 value 78.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [324>324 stalactite dmg 155.3 heal 0.0 danger 571.9799999999999 s 59.5 lethal 0.08]"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 902530, end 6449370/20000000 (32.2 %), leader ended at 13612167"
+   ]
+  ],
+  "71": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: solidification, slow_down"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] AuroraRicochet stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 1, shield 0), advance -1.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); AuroraRicochet #3 announced 526.8 share 0.0 fraction 0.212"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:75 (7 MP), ally#0:28 (4 MP), ally#2:48 (5 MP), ally#5:15 (3 MP), enemy#3:26 (6 MP), enemy#4:13 (3 MP), enemy#6:34 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 75/75 cells, danger max 572.0 min 0.0, safest (5,9), 3 armed enemies, 264 pairs, 455 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6559, reachable 35652, threat 449458"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[43.2,140]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 463.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 425: predicted 526.8, actual 163.2, error -363.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #5 0.21/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 653.9+vaccine 156.9+drip 55.6+cure 54.9 from 28 cells, PsyKeDiLeek #2 cure 58.8 from 48 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 103.7 > 27.1 > 71.8 x0.44 (1 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 631907 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1553888 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 3857404 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8440 work units, 2 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 77965, beam 3228783 (units are not ops), levels 1:1n/921672 (cand 515566, retreat 56295, support 55577, rest 294234, LoS 109) 2:6n/2302581 (cand 1359085, retreat 126777, support 297949, rest 518770, LoS 72), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 263.1: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2] [441>441 spark+spark+spark dmg 168.4 heal 0.0 danger 122.39999999999999 s 26.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 252.8: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2] [492>492 - ally protect:armor>#2 9.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 9.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 252.8: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2] [492>492 - support:helmet ally protect:armor>#2 9.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 9.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 249.0: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2] [492>492 - ally protect:helmet>#2 3.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 3.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 249.0: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2] [492>492 - support:wall ally protect:helmet>#2 3.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 3.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.21: 0.0 > 3.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 463.1 at 2, fire>#4 195.0 at 13, boost:protein>#2 4.8 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [462>462 - dmg 0.0 heal 0.0 danger 295 s -60.0] progress 2.1 exposed 295.0; dropped at level 2; turn-2 shot [425>425 spark+spark+spark dmg 168.4 heal 0.0 danger 163.20000000000002 s 133.7] healed 0.0 exposed 163.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [441>492 spark+spark+spark dmg 168.4 heal 0.0 danger 0 s 247.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 492: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3368568, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-1}},\"origin\":{\"x\":1,\"y\":9},\"shotCell\":{\"x\":-1,\"y\":9},\"destination\":{\"x\":-1,\"y\":12},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":2,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":168.40439999999998,\"danger\":0,\"score\":263.05232572987967,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":9},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":9},\"mpCost\":2}}"
+   ]
+  ],
+  "72": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":9},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "74": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":9},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "76": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":9},\"tp\":4,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "78": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":9},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":-1,\"y\":12},\"mpCost\":5}}"
+   ]
+  ],
+  "79": [
+   [
+    1,
+    1,
+    "[History] T2 TP 9/10 MP 7/7 dealt 191 taken 0 passive 0 | move:2:-; spark:1:67; spark:1:56; spark:1:68; move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "80": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3899062/20000000 (19.5%)"
+   ]
+  ],
+  "84": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: solidification, slow_down"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] AuroraRicochet stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); AuroraRicochet #3 announced 124.8 share 0.0 fraction 0.288"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:46 (5 MP), ally#0:28 (4 MP), ally#1:63 (7 MP), ally#5:15 (3 MP), enemy#3:26 (6 MP), enemy#4:13 (3 MP), enemy#6:34 (4 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 46/46 cells, danger max 526.8 min 0.0, safest (-1,11), 3 armed enemies, 62 pairs, 96 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 6563, reachable 34594, threat 232488"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[168.4,365]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #3 value 68.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 459: predicted 526.8, actual 213.4, error -313.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 653.9+vaccine 156.9+drip 55.6+cure 54.9 from 28 cells, AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 63 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 103.7 > 27.1 > 71.8 x0.44 (1 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 382659 ops, guard ceiling 20000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 779723 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1352047 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2293287 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 6299 work units, 3 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 57146, beam 1913667 (units are not ops), levels 1:1n/396755 (cand 163948, retreat 3006, support 1007, rest 228794, LoS 203) 2:6n/571114 (cand 302596, retreat 23256, support 4812, rest 240450, LoS 198) 3:5n/938666 (cand 648325, retreat 35430, support 30555, rest 224356, LoS 142), tables 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 59.3: [439>439 - ally boost:motivation>#1 38.7 x0.34 dmg 0.0 heal 0.0 danger 0 s 57.2] [351>351 - dmg 0.0 heal 0.0 danger 0 s 1.5] [266>266 - dmg 0.0 heal 0.0 danger 0 s 3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 59.3: [439>439 - ally boost:motivation>#1 38.7 x0.34 dmg 0.0 heal 0.0 danger 0 s 57.2] [351>351 - dmg 0.0 heal 0.0 danger 0 s 1.5] [266>266 - boost:protein dmg 0.0 heal 0.0 danger 0 s 3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 59.3: [439>439 - ally boost:motivation>#1 38.7 x0.34 dmg 0.0 heal 0.0 danger 0 s 57.2] [351>351 - dmg 0.0 heal 0.0 danger 0 s 1.5] [266>266 - support:helmet dmg 0.0 heal 0.0 danger 0 s 3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 59.3: [439>439 - ally boost:motivation>#1 38.7 x0.34 dmg 0.0 heal 0.0 danger 0 s 57.2] [351>351 - dmg 0.0 heal 0.0 danger 0 s 1.5] [266>266 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.0: [475>475 - dmg 0.0 heal 0.0 danger 0 s 0.0] [475>475 - dmg 0.0 heal 0.0 danger 0 s 0.0] [475>475 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.29: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 68.2 at 15, fire>#4 117.0 at 22, boost:motivation>#1 58.0 at 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [425>425 - dmg 0.0 heal 0.0 danger 163.20000000000002 s -31.8] progress 3.3 exposed 124.8; dropped at level 3; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [439>439 - ally boost:motivation>#1 38.7 x0.34 dmg 0.0 heal 0.0 danger 0 s 57.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 439: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2022828, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-1}},\"origin\":{\"x\":-1,\"y\":11},\"shotCell\":{\"x\":-3,\"y\":11},\"destination\":{\"x\":-3,\"y\":11},\"tp\":{\"available\":10,\"planned\":4,\"gainedFromBoost\":0,\"remainingIfExecuted\":6},\"mp\":{\"available\":5,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"motivation\",\"cost\":4,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":59.33550225512458,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":11},\"mpCost\":2}}"
+   ]
+  ],
+  "85": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-3,\"y\":11},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"motivation\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "87": [
+   [
+    2,
+    1,
+    "[History] T2 TP 4/10 MP 2/5 dealt 0 taken 0 passive 0 | move:2:-; motivation:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.\""
+   ]
+  ],
+  "88": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.\""
+   ]
+  ],
+  "89": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2320774/20000000 (11.6%)"
+   ]
+  ],
+  "92": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: solidification, slow_down"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 1, shield 0), advance 2.5, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); AuroraRicochet #3 announced 526.8 share 0.0 fraction 0.212"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:28 (4 MP), ally#1:63 (7 MP), ally#2:37 (5 MP), ally#5:15 (3 MP), enemy#3:26 (6 MP), enemy#4:13 (3 MP), enemy#6:34 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 28/28 cells, danger max 572.0 min 295.0, safest (3,5), 3 armed enemies, 311 pairs, 435 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6668, reachable 33840, threat 384439"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 448: predicted 0.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: #3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.00/HP, #2 0.00/HP, #5 0.28/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 63 cells, PsyKeDiLeek #2 cure 58.8 from 37 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 103.7 > 27.1 > 71.8 x0.44 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support none; not targeted puny_bulb #6"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1167573 ops, guard ceiling 20000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2929431 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 10086900 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 11169118 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 40330 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 732071, beam 10005535 (units are not ops), levels 1:1n/1761548 (cand 447222, retreat 313469, support 75826, summon 88012, rest 837019, LoS 603) 2:6n/7156534 (cand 2059737, retreat 356533, support 1326421, summon 605890, rest 2807953, LoS 1219) 3:5n/1078954 (cand 480342, retreat 29055, support 200554, summon 185753, rest 183250, LoS 35), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 902.0: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1] [273>273 b_laser+b_laser ally boost:whip>#5 8.1 x0.34 dmg 458.1 heal 0.0 danger 45.17999999999995 s 670.8 keep #3 0.54:47.9] [222>222 rockfall* dmg 130.0 heal 0.0 danger 45.17999999999995 s 299.0 won] next summon 64.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 902.0: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1] [273>273 b_laser+b_laser ally boost:whip>#5 8.1 x0.34 dmg 458.1 heal 0.0 danger 45.17999999999995 s 670.8 keep #3 0.54:47.9] [222>222 rockfall* support:helmet dmg 130.0 heal 0.0 danger 45.17999999999995 s 299.0 won] next summon 64.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 902.0: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1] [273>273 b_laser+b_laser ally boost:whip>#5 8.1 x0.34 dmg 458.1 heal 0.0 danger 45.17999999999995 s 670.8 keep #3 0.54:47.9] [205>205 stalactite support:cure dmg 130.0 heal 0.0 danger 45.17999999999995 s 299.0 won] next summon 64.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 902.0: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1] [273>273 b_laser+b_laser ally boost:whip>#5 8.1 x0.34 dmg 458.1 heal 0.0 danger 45.17999999999995 s 670.8 keep #3 0.54:47.9] [170>170 iceberg* support:helmet dmg 130.0 heal 0.0 danger 45.17999999999995 s 299.0 won] next summon 64.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 902.0: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1] [273>273 b_laser+b_laser ally boost:whip>#5 8.1 x0.34 dmg 458.1 heal 0.0 danger 45.17999999999995 s 670.8 keep #3 0.54:47.9] [205>205 stalactite+rockfall dmg 130.0 heal 0.0 danger 45.17999999999995 s 299.0 won] next summon 64.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.21: 14.5 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [534>534 - leap:jump@480>534 summon:rocky_bulb@480 bulb 60.4 (3.14 x 19.2: heal 0.0, boost 0.0, pebble 19.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 52.4], in beam 0/5; iced_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 908.0 at 4, fire>#4 299.0 at 11"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [359>359 - dmg 0.0 heal 0.0 danger 571.9799999999999 s -120.6] progress 3.0 exposed 572.0; dropped at level 2; turn-2 shot [342>342 axe+axe dmg 698.5 heal 0.0 danger 571.9799999999999 s 579.7] healed 155.2 exposed 572.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [325>325 b_laser+b_laser leap:jump@376>325 dmg 451.3 heal 0.0 danger 571.9799999999999 s 460.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 boost:whip>#5 8.1 x0.34"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 325: AuroraRicochet #3 leek 526.8, puny_bulb #6 summon 45.2; danger 572.0, exposed 572.0, loss 126.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 10756207, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"leap\",\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-1}},\"origin\":{\"x\":2,\"y\":4},\"shotCell\":{\"x\":2,\"y\":-1},\"destination\":{\"x\":2,\"y\":-1},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":4,\"before\":2,\"after\":0},\"weapon\":{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"leap\":{\"name\":\"jump\",\"cost\":4,\"from\":{\"x\":2,\"y\":2},\"to\":{\"x\":2,\"y\":-1}},\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":451.2815999999999,\"danger\":571.9799999999999,\"score\":901.9921442708987,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":4},\"tp\":14,\"mp\":4,\"details\":{\"to\":{\"x\":2,\"y\":2},\"mpCost\":2}}"
+   ]
+  ],
+  "93": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"leap\",\"from\":{\"x\":2,\"y\":2},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"jump\",\"cell\":{\"x\":2,\"y\":-1},\"tpCost\":4}}"
+   ]
+  ],
+  "95": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":-1},\"tp\":10,\"mp\":2,\"details\":{\"weapon\":\"b_laser\",\"target\":3,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "98": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":-1},\"tp\":5,\"mp\":2,\"details\":{\"weapon\":\"b_laser\",\"target\":3,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "101": [
+   [
+    0,
+    1,
+    "[History] T3 TP 14/14 MP 2/4 dealt 428 taken 0 passive 0 | move:2:-; jump:1:-; b_laser:1:199; b_laser:1:229"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 11214746/20000000 (56.1%)"
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: attack #3 value 17.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [340>340 - dmg 0.0 heal 0.0 danger 526.8 s -4.8 lethal 0.07]"
+   ]
+  ],
+  "104": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 742848, end 5122661/20000000 (25.6 %), leader ended at 11214715"
+   ]
+  ],
+  "129": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: motivation, thorn, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] AuroraRicochet stance defensive over 2 turns (attack 1, approach 0 / flee 2, heal 1, shield 1), advance -2.5, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.39 (0/0), damage 0.64 (1/1), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (7 MP), ally#0:48 (6 MP), ally#2:37 (5 MP), ally#5:14 (3 MP), enemy#3:47 (6 MP), enemy#4:13 (3 MP), enemy#6:18 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 495.6 min 0.0, safest (-1,12), 3 armed enemies, 16 pairs, 33 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7517, reachable 37705, threat 130583"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,140,0,140]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[458.1,426,130,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 349.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 441: predicted 122.4, actual 0.0, error -122.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #5 0.21/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 673.4+vaccine 161.6+drip 57.2+cure 56.6 from 48 cells, PsyKeDiLeek #2 cure 58.8 from 37 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 44"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 86.4 > 22.6 > 59.8+v24.4 x0.37 (2 phases), puny_bulb #6 23.0 > 23.0 > 23.0 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support puny_bulb #6 (death: AuroraRicochet #3 shield 24/0, heal 41.8); not targeted none"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: AuroraRicochet #3 105/0 > 105/0 > 81/0, puny_bulb #6 0/0 > 0/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 367394 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1064560 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 6920433 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 11008195 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 31300 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 91271, beam 10645023 (units are not ops), levels 1:1n/696857 (cand 309269, retreat 1508, support 11942, rest 374138, LoS 102) 2:6n/5854739 (cand 4379388, retreat 353642, support 659229, rest 462480, LoS 132) 3:5n/4084771 (cand 3137276, retreat 360084, support 371652, rest 215759, LoS 122), tables 5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 83.4: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2] [427>462 spark boost:protein ally heal:drip>#0 44.0 dmg 0.0 heal 0.0 danger 0 s 91.1] [393>394 stalactite ally protect:armor>#0 51.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 56.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 83.4: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2] [427>462 - boost:protein support:helmet ally heal:drip>#0 44.0 dmg 0.0 heal 0.0 danger 0 s 91.1] [393>394 stalactite ally protect:armor>#0 51.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 56.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 83.4: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2] [427>462 - support:vaccine ally heal:drip>#0 44.0 dmg 0.0 heal 0.0 danger 0 s 91.1] [393>394 stalactite ally protect:armor>#0 51.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 56.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 83.4: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2] [427>462 - boost:protein support:helmet ally heal:vaccine>#0 44.0 dmg 0.0 heal 0.0 danger 0 s 91.1] [393>394 stalactite ally protect:armor>#0 51.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 56.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 79.8: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2] [427>462 spark boost:protein ally heal:drip>#0 44.0 dmg 0.0 heal 0.0 danger 0 s 91.1] [393>394 - support:helmet+wall ally protect:armor>#0 51.7 x0.39 dmg 0.0 heal 0.0 danger 45.17999999999999 s 47.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.21: 0.0 > 0.0 > 0.0, puny_bulb #6 wisdom 61 rate 0.32: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 349.0 at 11, fire>#4 195.0 at 18, heal:cure+heal:drip+heal:vaccine+boost:protein>#0 88.0 at 10"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [443>443 - dmg 0.0 heal 0.0 danger 495.6 s -96.5] progress 7.0 exposed 495.6; dropped at level 2; turn-2 shot [324>324 stalactite+rockfall dmg 246.8 heal 0.0 danger 540.78 s -15.0] healed 141.9 exposed 540.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [442>442 - dmg 0.0 heal 0.0 danger 0 s 6.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 heal:drip>#0 44.0 T+2 protect:armor>#0 51.7 x0.39"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 442: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 10838039, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-5}},\"origin\":{\"x\":-1,\"y\":12},\"shotCell\":{\"x\":0,\"y\":8},\"destination\":{\"x\":0,\"y\":8},\"tp\":{\"available\":12,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":12},\"mp\":{\"available\":7,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":83.39681573981034,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":12},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":0,\"y\":8},\"mpCost\":5}}"
+   ]
+  ],
+  "130": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/12 MP 5/7 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "131": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "132": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 11039304/20000000 (55.2%)"
+   ]
+  ],
+  "138": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: motivation, thorn, shield"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] AuroraRicochet stance mixed over 2 turns (attack 1, approach 1 / flee 1, heal 0, shield 1), advance -0.5, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:38 (5 MP), ally#0:48 (6 MP), ally#1:63 (7 MP), ally#5:14 (3 MP), enemy#3:47 (6 MP), enemy#4:13 (3 MP), enemy#6:18 (4 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 38/38 cells, danger max 0.0 min 0.0, safest (-3,11), 3 armed enemies, 1 pairs, 2 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 6667, reachable 36732, threat 76309"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[458.1,426,130,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,370,0,370]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:cure #0 value 88.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 351: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 673.4+vaccine 161.6+drip 57.2+cure 56.6 from 48 cells, AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 63 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 44"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 86.4 > 22.6 > 59.8+v24.4 x0.37 (2 phases), puny_bulb #6 23.0 > 23.0 > 23.0 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support puny_bulb #6 (death: AuroraRicochet #3 shield 24/0, heal 41.8); not targeted none"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: AuroraRicochet #3 105/0 > 105/0 > 81/0, puny_bulb #6 0/0 > 0/0 > 0/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 216534 ops, guard ceiling 20000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 407823 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1727059 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2788380 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 8807 work units, 8 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 62421, beam 2574950 (units are not ops), levels 1:1n/190980 (cand 79743, retreat 1025, support 446, rest 109766, LoS 44) 2:5n/1318030 (cand 956248, retreat 37482, support 34543, rest 289757, LoS 188) 3:5n/1058406 (cand 688834, retreat 160542, support 37174, rest 171856, LoS 61), tables 4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 47.3: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3] [461>461 - ally protect:helmet>#1 12.5 x0.39 dmg 0.0 heal 0.0 danger 0 s 16.1] [375>375 - ally heal:cure>#0 44.0 dmg 0.0 heal 0.0 danger 45.17999999999999 s 78.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 47.3: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3] [461>461 - ally protect:helmet>#1 12.5 x0.39 dmg 0.0 heal 0.0 danger 0 s 16.1] [375>375 - boost:protein ally heal:cure>#0 44.0 dmg 0.0 heal 0.0 danger 45.17999999999999 s 78.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 47.3: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3] [461>461 - ally protect:helmet>#1 12.5 x0.39 dmg 0.0 heal 0.0 danger 0 s 16.1] [375>375 broadsword ally heal:cure>#0 44.0 dmg 0.0 heal 0.0 danger 45.17999999999999 s 78.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 47.3: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3] [461>461 - boost:protein ally protect:helmet>#1 12.5 x0.39 dmg 0.0 heal 0.0 danger 0 s 16.1] [375>375 - ally heal:cure>#0 44.0 dmg 0.0 heal 0.0 danger 45.17999999999999 s 78.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 47.3: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3] [461>461 - boost:protein ally protect:helmet>#1 12.5 x0.39 dmg 0.0 heal 0.0 danger 0 s 16.1] [375>375 broadsword ally heal:cure>#0 44.0 dmg 0.0 heal 0.0 danger 45.17999999999999 s 78.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.29: 0.0 > 0.0 > 0.0, puny_bulb #6 wisdom 61 rate 0.32: 0.0 > 0.0 > 0.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [459>459 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#1 12.5 x0.39 T+2 heal:cure>#0 44.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 459: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2671468, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-5}},\"origin\":{\"x\":-3,\"y\":11},\"shotCell\":{\"x\":0,\"y\":9},\"destination\":{\"x\":0,\"y\":9},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":47.31504789049903,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":9},\"mpCost\":5}}"
+   ]
+  ],
+  "139": [
+   [
+    2,
+    1,
+    "[History] T3 TP 0/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les murs du potager ondulent quand je cligne des feuilles.\""
+   ]
+  ],
+  "140": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.\""
+   ]
+  ],
+  "141": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2815715/20000000 (14.1%)"
+   ]
+  ],
+  "145": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] loss 46 explained by AuroraRicochet #3 (flame_thrower): no other enemy becomes suspect"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet observed: motivation, thorn, shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet stance defensive over 3 turns (attack 1, approach 1 / flee 2, heal 2, shield 1), advance -3.5, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AuroraRicochet may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (6 MP), ally#1:55 (7 MP), ally#2:37 (5 MP), ally#5:14 (3 MP), enemy#3:47 (6 MP), enemy#4:13 (3 MP), enemy#6:18 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 624.5 min 201.6, safest (4,2), 3 armed enemies, 669 pairs, 749 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8681, reachable 35477, threat 495728"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 273: predicted 45.2, actual 572.0, error +526.8 (chests in both; enemies the chain kills by then: #3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.00/HP, #2 0.00/HP, #5 0.28/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 55 cells, PsyKeDiLeek #2 cure 58.8 from 37 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AuroraRicochet #3 86.6 > 22.6 > 59.9+v24.4 x0.37 (3 phases), puny_bulb #6 23.0 > 23.0 > 23.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #6 > #3 41.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support puny_bulb #6 (death: AuroraRicochet #3 shield 24/0, heal 41.8); not targeted none"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AuroraRicochet #3 105/0 > 105/0 > 81/0, puny_bulb #6 0/0 > 0/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 636724 ops, guard ceiling 20000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 4737832 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 14171969 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 56419 work units, 6 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 85490, beam 13538861 (units are not ops), levels 1:1n/4100799 (cand 1230965, retreat 823171, support 302092, summon 157648, rest 1586923, LoS 1606) 2:7n/9433039 (cand 4485369, retreat 479267, support 1684517, summon 1013534, rest 1770352, LoS 931), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1206.2: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1] [222>239 rockfall* support:regeneration dmg 130.0 heal 162.7 danger 0 s 380.4 won] next summon 28.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1206.2: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1] [205>205 stalactite support:regeneration dmg 130.0 heal 162.7 danger 52.49999999999996 s 380.4 won] next summon 28.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1175.1: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1] [222>239 rockfall* support:cure ally boost:whip>#5 20.0 x0.34 dmg 130.0 heal 58.8 danger 0 s 328.4 won] next summon 28.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1158.6: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1] [222>239 rockfall* dmg 130.0 heal 3.9 danger 0 s 300.9 won] next summon 28.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1158.6: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1] [222>239 rockfall* ally boost:whip>#5 20.0 x0.34 dmg 130.0 heal 3.9 danger 0 s 300.9 won] next summon 28.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: AuroraRicochet #3 wisdom 130 rate 0.21: 0.0 > 0.0, puny_bulb #6 wisdom 61 rate 0.32: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [307>394 - support:cure summon:rocky_bulb@395 bulb 17.9 (3.14 x 5.7: heal 0.0, boost 0.0, pebble 5.7, decoy 0.0) dmg 0.0 heal 56.6 danger 295 s -20.6], in beam 0/5; iced_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 943.0 at 0, fire>#4 299.0 at 6, healed:vaccine+drip+cure<#1 82.3 at 0, healed:cure<#2 27.6 at 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [362>362 - dmg 0.0 heal 0.0 danger 571.9799999999999 s -535.7 (flee no shot -410.0)] progress 0.4 exposed 572.0; dropped at level 2; turn-2 shot [293>293 stalactite+iceberg dmg 552.9 heal 16.6 danger 571.9799999999999 s 824.7] healed 142.9 exposed 572.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [220>220 axe+axe dmg 410.0 heal 12.3 danger 0 s 949.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 220: AuroraRicochet #3 leek 526.8, puny_bulb #6 summon 45.2; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 13637988, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-5}},\"origin\":{\"x\":2,\"y\":-1},\"shotCell\":{\"x\":-1,\"y\":-4},\"destination\":{\"x\":-1,\"y\":-4},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":410,\"danger\":0,\"score\":1206.2321708348902,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":-1},\"tp\":14,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":-4},\"mpCost\":6}}"
+   ]
+  ],
+  "146": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":14,\"mp\":0,\"details\":{\"weapon\":\"axe\",\"tpCost\":1}}"
+   ]
+  ],
+  "147": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":13,\"mp\":0,\"details\":{\"weapon\":\"axe\",\"target\":3,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "152": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":7,\"mp\":0,\"details\":{\"weapon\":\"axe\",\"target\":3,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "163": [
+   [
+    0,
+    1,
+    "[History] T4 TP 13/14 MP 6/6 dealt 410 taken 192 passive 0 | move:6:-; equip:true:-; axe:1:236; axe:2:174"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "164": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 14212828/20000000 (71.1%)"
+   ]
+  ],
+  "166": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: attack #4 value 17.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [324>324 - dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ]
+  ],
+  "167": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 851740, end 1586029/20000000 (7.9 %), leader ended at 14212797"
+   ]
+  ],
+  "169": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.39 (0/0), damage 0.58 (1/2), tp 0.23 (0/2)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:55 (7 MP), ally#0:45 (6 MP), ally#2:37 (5 MP), ally#5:16 (3 MP), enemy#4:13 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 55/55 cells, danger max 0.0 min 0.0, safest (0,8), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2321, reachable 25571, threat 14854"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,140,0,140]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[130,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: heal:vaccine #0 value 452.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 462: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #5 0.21/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 673.4+vaccine 161.6+drip 57.2+cure 56.6 from 45 cells, PsyKeDiLeek #2 cure 58.8 from 37 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 226"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 152289 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 633452 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2576827 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 4320250 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11503 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 67431, beam 4171734 (units are not ops), levels 1:1n/480853 (cand 336005, retreat 2587, support 20808, rest 121453, LoS 87) 2:5n/1942119 (cand 1439127, retreat 49297, support 234513, rest 219182, LoS 37) 3:5n/1740264 (cand 1169463, retreat 139066, support 336269, rest 95466, LoS 167), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 423.0: [393>393 - dmg 0.0 heal 0.0 danger 0 s 8.8] [291>291 spark boost:protein ally heal:vaccine>#0 226.0 dmg 56.7 heal 0.0 danger 0 s 508.7] [222>222 rockfall* support:armoring dmg 73.3 heal 81.3 danger 0 s 272.6 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 423.0: [393>393 - dmg 0.0 heal 0.0 danger 0 s 8.8] [291>291 spark boost:protein ally heal:vaccine>#0 226.0 dmg 56.7 heal 0.0 danger 0 s 508.7] [205>205 rockfall support:armoring dmg 73.3 heal 81.3 danger 0 s 272.6 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 423.0: [393>393 - dmg 0.0 heal 0.0 danger 0 s 8.8] [291>291 spark boost:protein ally heal:vaccine>#0 226.0 dmg 56.7 heal 0.0 danger 0 s 508.7] [170>170 rockfall* support:armoring dmg 73.3 heal 81.3 danger 0 s 272.6 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 423.0: [393>393 - boost:protein dmg 0.0 heal 0.0 danger 0 s 8.8] [291>291 spark+spark ally heal:vaccine>#0 226.0 dmg 113.5 heal 0.0 danger 0 s 565.5] [291>291 spark support:armoring dmg 16.5 heal 81.3 danger 0 s 187.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 423.0: [393>393 - boost:protein dmg 0.0 heal 0.0 danger 0 s 8.8] [291>291 spark+spark ally heal:vaccine>#0 226.0 dmg 113.5 heal 0.0 danger 0 s 565.5] [222>222 rockfall* support:armoring dmg 16.5 heal 81.3 danger 0 s 187.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [393>393 - dmg 0.0 heal 0.0 danger 0 s 8.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 heal:vaccine>#0 226.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 393: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 4280748, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":6,\"y\":-9}},\"origin\":{\"x\":0,\"y\":8},\"shotCell\":{\"x\":2,\"y\":3},\"destination\":{\"x\":2,\"y\":3},\"tp\":{\"available\":12,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":12},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":423.01808000000005,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":8},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":2,\"y\":3},\"mpCost\":7}}"
+   ]
+  ],
+  "170": [
+   [
+    1,
+    1,
+    "[History] T4 TP 0/12 MP 7/7 dealt 0 taken 0 passive 0 | move:7:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "171": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "172": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4348280/20000000 (21.7%)"
+   ]
+  ],
+  "176": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:38 (5 MP), ally#0:45 (6 MP), ally#1:68 (7 MP), ally#5:16 (3 MP), enemy#4:13 (3 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 38/38 cells, danger max 0.0 min 0.0, safest (0,9), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 1787, reachable 27745, threat 12311"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1.3,1,1,0,0.5,0,0,2,1,[130,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[56.7,370,73.3,370]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:cure #0 value 117.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 461: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 673.4+vaccine 161.6+drip 57.2+cure 56.6 from 45 cells, AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 68 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 226"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 119458 ops, guard ceiling 20000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 388306 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 919824 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 1241118 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 2141 work units, 8 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 45092, beam 1124889 (units are not ops), levels 1:1n/268540 (cand 148291, retreat 2816, support 3999, rest 113434, LoS 44) 2:5n/530520 (cand 376378, retreat 16060, support 7767, rest 130315, LoS 96) 3:5n/319005 (cand 246038, retreat 6526, support 6942, rest 59499, LoS 11), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 75.5: [409>409 - ally boost:protein>#1 11.3 x0.59 dmg 0.0 heal 0.0 danger 0 s 23.2] [359>359 - dmg 0.0 heal 0.0 danger 0 s 5.8] [273>273 - ally heal:cure>#0 58.8 dmg 0.0 heal 0.0 danger 0 s 122.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 75.5: [409>409 - ally boost:protein>#1 11.3 x0.59 dmg 0.0 heal 0.0 danger 0 s 23.2] [359>359 - dmg 0.0 heal 0.0 danger 0 s 5.8] [273>273 - support:helmet ally heal:cure>#0 58.8 dmg 0.0 heal 0.0 danger 0 s 122.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 75.5: [409>409 - ally boost:protein>#1 11.3 x0.59 dmg 0.0 heal 0.0 danger 0 s 23.2] [359>359 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.8] [273>273 - ally heal:cure>#0 58.8 dmg 0.0 heal 0.0 danger 0 s 122.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 75.5: [409>409 - support:helmet ally boost:protein>#1 11.3 x0.59 dmg 0.0 heal 0.0 danger 0 s 23.2] [359>359 - dmg 0.0 heal 0.0 danger 0 s 5.8] [273>273 - ally heal:cure>#0 58.8 dmg 0.0 heal 0.0 danger 0 s 122.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 66.0: [409>409 - dmg 0.0 heal 0.0 danger 0 s 6.3] [359>359 - ally boost:protein>#1 8.2 x0.59 dmg 0.0 heal 0.0 danger 0 s 18.2] [273>273 - ally heal:cure>#0 58.8 dmg 0.0 heal 0.0 danger 0 s 122.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [409>409 - ally boost:protein>#1 11.3 x0.59 dmg 0.0 heal 0.0 danger 0 s 23.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+2 heal:cure>#0 58.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 409: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1201835, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":6,\"y\":-9}},\"origin\":{\"x\":0,\"y\":9},\"shotCell\":{\"x\":1,\"y\":5},\"destination\":{\"x\":1,\"y\":5},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"protein\",\"cost\":3,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":75.5248972581903,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":9},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":1,\"y\":5},\"mpCost\":5}}"
+   ]
+  ],
+  "177": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":1,\"y\":5},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "179": [
+   [
+    2,
+    1,
+    "[History] T4 TP 3/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-; protein:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.\""
+   ]
+  ],
+  "180": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Le ciel est violet, le sol est mou, et ta garde est complètement absurde.\""
+   ]
+  ],
+  "181": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 1270347/20000000 (6.4%)"
+   ]
+  ],
+  "185": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] ReverseFury stance unknown over 4 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (6 MP), ally#1:67 (7 MP), ally#2:40 (5 MP), ally#5:16 (3 MP), enemy#4:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 52.5 min 0.0, safest (-1,-4), 1 armed enemies, 106 pairs, 109 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1811, reachable 28124, threat 47545"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 239: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: #3 #4 #6)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.00/HP, #2 0.00/HP, #5 0.28/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 354.9+drip 125.7+cure 124.2 from 67 cells, PsyKeDiLeek #2 cure 58.8 from 40 cells"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 153552 ops, guard ceiling 20000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2049911 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 0.5, allyHeal 0, allyBoost 0, progress 2, survival 1: depth 1, 5 plans, 4442 work units, 6 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 66597, beam 1898574 (units are not ops), levels 1:1n/1896050 (cand 149245, retreat 18618, support 81974, summon 48623, rest 1597590, LoS 1530), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 523.0: [222>239 rockfall* support:regeneration dmg 130.0 heal 226.0 danger 0 s 412.0 won] next summon 111.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 412.0: [222>239 rockfall* dmg 130.0 heal 3.9 danger 0 s 300.9 won] next summon 111.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 412.0: [188>188 stalactite+iceberg* dmg 130.0 heal 3.9 danger 52.5 s 300.9 won] next summon 111.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 412.0: [205>205 stalactite+rockfall dmg 130.0 heal 3.9 danger 52.5 s 300.9 won] next summon 111.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 523.0: [205>205 stalactite support:regeneration dmg 130.0 heal 226.0 danger 52.5 s 412.0 won] next summon 111.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [222>239 - support:cure summon:rocky_bulb@188 bulb 88.6 (3.14 x 28.2: heal 0.0, boost 0.0, pebble 28.2, decoy 0.0) dmg 0.0 heal 54.9 danger 0 s 120.4], in beam 0/5; iced_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#4 299.0 at 4, healed:vaccine+drip+cure<#1 106.2 at 0, healed:cure<#2 27.6 at 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [239>239 - dmg 0.0 heal 0.0 danger 0 s 4.3] progress 2.1 exposed 0.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [222>239 rockfall* support:regeneration dmg 130.0 heal 226.0 danger 0 s 412.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 239: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1974513, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":6,\"y\":-9}},\"origin\":{\"x\":-1,\"y\":-4},\"shotCell\":{\"x\":1,\"y\":-6},\"destination\":{\"x\":1,\"y\":-5},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":4,\"y\":-9}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"regeneration\",\"cost\":8}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":130,\"danger\":0,\"score\":523.0190909097837,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":14,\"mp\":6,\"details\":{\"to\":{\"x\":1,\"y\":-6},\"mpCost\":4}}"
+   ]
+  ],
+  "186": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":-6},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"regeneration\",\"target\":0,\"tpCost\":8}}"
+   ]
+  ],
+  "188": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":-6},\"tp\":6,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":4,\"cell\":{\"x\":4,\"y\":-9},\"tpCost\":5}}"
+   ]
+  ],
+  "191": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":1,\"y\":-6},\"tp\":1,\"mp\":2,\"details\":{\"to\":{\"x\":1,\"y\":-5},\"mpCost\":1}}"
+   ]
+  ],
+  "192": [
+   [
+    0,
+    1,
+    "[History] T5 TP 13/14 MP 5/6 dealt 130 taken 0 passive 0 | move:4:-; regeneration:1:-; rockfall:1:130; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "193": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #none (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2083342/20000000 (10.4%)"
+   ]
+  ]
+ }
+}
