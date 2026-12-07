@@ -2943,5 +2943,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "1ca42d1",
+  "number": 39,
+  "account": "Kassbi",
+  "published_at": 1796683774,
+  "published_at_iso": "2026-12-07T22:49:34Z",
+  "commit": "1ca42d1c5d167752ea77e0cfb0ac727b0ac0d24d",
+  "committed_at": 1796683683,
+  "subject": "docs(bulbes): version 39, perte attendue d'un bulbe mesurée",
+  "message": "docs(bulbes): version 39, perte attendue d'un bulbe mesurée\n\nCommit de description de la version 39 (fiche 179, intégrée en 4396678 ; diagnostic de la 184) : le commentaire de BULB_LOSS_FRACTION dit pourquoi des coups de grâce sur des invocations sont perdus. Aucun changement de code.\n\nVersion: Nos bulbes comptent ce que l'ennemi leur prend vraiment : 5 % du danger de leur case, non plus 50 %, et osent tirer plus souvent.\nStratégie: depuis la version 38 : (179) fraction de la perte attendue d'un bulbe 0,5 -> 0,051 (moindres carrés, 0,045 à 0,066 hors version, erreur 217 -> 68 PV), lue par ses PV simulés, le collatéral de ses amis et les vols de vie ennemis ; rejeu v33 à v35 : lancers des bulbes sur poireaux 216 -> 224, sur invocations 201 -> 208, dégâts prévus +2,0 %, mises à mort prévues 49 -> 50 (3 perdues sur des invocations de 6 à 48 PV, décision de l'éleveur), chance de mort Σ +1,6 %, ops et coupures stables.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, bulb-loss-fraction-fight-55489073 (3/3) ; suite complète sur le même code (fiche 184 : 1 636 tests, 0 échec) ; Node 24 4/4 (fiche 179).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "1ca42d1",
+  "number": 39,
+  "account": "Kassbinette",
+  "published_at": 1796683804,
+  "published_at_iso": "2026-12-07T22:50:04Z",
+  "commit": "1ca42d1c5d167752ea77e0cfb0ac727b0ac0d24d",
+  "committed_at": 1796683683,
+  "subject": "docs(bulbes): version 39, perte attendue d'un bulbe mesurée",
+  "message": "docs(bulbes): version 39, perte attendue d'un bulbe mesurée\n\nCommit de description de la version 39 (fiche 179, intégrée en 4396678 ; diagnostic de la 184) : le commentaire de BULB_LOSS_FRACTION dit pourquoi des coups de grâce sur des invocations sont perdus. Aucun changement de code.\n\nVersion: Nos bulbes comptent ce que l'ennemi leur prend vraiment : 5 % du danger de leur case, non plus 50 %, et osent tirer plus souvent.\nStratégie: depuis la version 38 : (179) fraction de la perte attendue d'un bulbe 0,5 -> 0,051 (moindres carrés, 0,045 à 0,066 hors version, erreur 217 -> 68 PV), lue par ses PV simulés, le collatéral de ses amis et les vols de vie ennemis ; rejeu v33 à v35 : lancers des bulbes sur poireaux 216 -> 224, sur invocations 201 -> 208, dégâts prévus +2,0 %, mises à mort prévues 49 -> 50 (3 perdues sur des invocations de 6 à 48 PV, décision de l'éleveur), chance de mort Σ +1,6 %, ops et coupures stables.\nTests: commentaire seul ; npm run typecheck (code 0) ; source-size, bulb-loss-fraction-fight-55489073 (3/3) ; suite complète sur le même code (fiche 184 : 1 636 tests, 0 échec) ; Node 24 4/4 (fiche 179).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
