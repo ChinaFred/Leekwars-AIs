@@ -1294,3 +1294,9 @@ _apres("176", id="178", slug="survie-du-poireau-aux-tours-simules", couloir="FSC
 _fiche("177")["dep"] = ["174", "176", "178", "310", "319"]
 _fiche("177")["par"] = "Non : suit la 178, après la 176 (même score du faisceau)."
 _fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276 ; décisions de l'éleveur : survie du poireau aux tours simulés, fiche 178, avant déploiement ; 55449885 T6 : brief du stratège d'abord ; questions restantes : fraction des bulbes, test 55183452 réécrit)"
+_apres("178", id="179", slug="fraction-de-perte-des-bulbes", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Nos bulbes savent ce que l'ennemi leur prend : leur perte attendue suit une fraction mesurée, non plus 0,5 du danger",
+	par="Non : après l'intégration de la 178.", dep=["132", "150", "176", "178", "221"],
+	etat="à faire (question 3 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche, après la 178 ; la 176 et la 325 peuvent être déployées sans elle)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("176")["etat"] = _fiche("176")["etat"].replace("questions restantes : fraction des bulbes, test 55183452 réécrit", "fraction des bulbes : fiche 179, après la 178 ; question restante : test 55183452 réécrit")
