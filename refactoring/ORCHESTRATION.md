@@ -68,6 +68,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   ni arme) : glacé inactif 77 % (v33), 79 % (v34), 76 % (v35) ; rocheux 70 %, 60 %, 64 %. La version 36 ne change rien aux bulbes.
   Décision : le stratège diagnostique les tours inactifs v34 et v35 (tir possible ou non ; sinon peur, ordre du chef ou budget) et
   répond aux questions 1 et 2 de la 325 ; si la peur domine, la 179 passe avant la 177. Copie des combats v34 à v36 hors dépôt.
+  Avis de l'éleveur : `BULB_WEIGHTS` (attaque appoint 0,4, mise à mort faible, survie important ; « non calibrés ») est mal réglé, surtout
+  pour un bulbe d'attaque : moins de poids à la survie, plus aux frappes. Le stratège mesure des variantes en niveaux nommés (avec et sans
+  la fraction de la 179) et dit si un profil propre aux bulbes d'attaque (glacé, rocheux) se justifie. Décision après son brief.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
