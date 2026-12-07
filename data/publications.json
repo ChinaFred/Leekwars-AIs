@@ -2823,5 +2823,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "cd3be2c",
+  "number": 36,
+  "account": "Kassbi",
+  "published_at": 1796660202,
+  "published_at_iso": "2026-12-07T16:16:42Z",
+  "commit": "cd3be2c304b88da607f61f98334bd052dd92bef8",
+  "committed_at": 1796660082,
+  "subject": "docs(livre): version 36, copies finies et deux mondes du tour suivant",
+  "message": "docs(livre): version 36, copies finies et deux mondes du tour suivant\n\nCommit de description de la version 36 (fiches 180 et 181, intégrées en 6681c1f et 8d5dc84) : un commentaire de BeamRank.ts relie le rang des nœuds au coût de mort lu dans les deux mondes. Aucun changement de code.\n\nVersion: Le faisceau garde une seule copie de chaque premier tour gagnant, et le tour suivant se juge dans deux mondes : l'ennemi touche ou ne touche pas.\nStratégie: depuis la version 35 : (180) selectNodes ne garde que la meilleure copie finie de chaque tour 1 (banc v33 : 2/1 276 tours changés, 55452070 T4 gagne au tour 3) ; (181) drapeau mortel du tour simulé suivant lu dans le monde où l'ennemi touche (0,713 × l'exposition), chance et coût pesés par p, au lieu de la vie moyenne (Brier hors version 0,085 -> 0,065 ; banc v33 classés 15/423 changés, dégâts -1,1 %, équipe -1,6 %, choix réel de v33 rendu 13 fois sur 15 ; 55452112 T2 : protéine au lieu du plongeon). Coût : pics inchangés (Kassbi max 6,47 M), COUPURE +3 lignes.\nTests: commentaire seul ; npm run typecheck (code 0), tests/source-size et tests/beam-finished-copies (4/4) ; suite complète de la 181 sur le même code (1 622 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "cd3be2c",
+  "number": 36,
+  "account": "Kassbinette",
+  "published_at": 1796660234,
+  "published_at_iso": "2026-12-07T16:17:14Z",
+  "commit": "cd3be2c304b88da607f61f98334bd052dd92bef8",
+  "committed_at": 1796660082,
+  "subject": "docs(livre): version 36, copies finies et deux mondes du tour suivant",
+  "message": "docs(livre): version 36, copies finies et deux mondes du tour suivant\n\nCommit de description de la version 36 (fiches 180 et 181, intégrées en 6681c1f et 8d5dc84) : un commentaire de BeamRank.ts relie le rang des nœuds au coût de mort lu dans les deux mondes. Aucun changement de code.\n\nVersion: Le faisceau garde une seule copie de chaque premier tour gagnant, et le tour suivant se juge dans deux mondes : l'ennemi touche ou ne touche pas.\nStratégie: depuis la version 35 : (180) selectNodes ne garde que la meilleure copie finie de chaque tour 1 (banc v33 : 2/1 276 tours changés, 55452070 T4 gagne au tour 3) ; (181) drapeau mortel du tour simulé suivant lu dans le monde où l'ennemi touche (0,713 × l'exposition), chance et coût pesés par p, au lieu de la vie moyenne (Brier hors version 0,085 -> 0,065 ; banc v33 classés 15/423 changés, dégâts -1,1 %, équipe -1,6 %, choix réel de v33 rendu 13 fois sur 15 ; 55452112 T2 : protéine au lieu du plongeon). Coût : pics inchangés (Kassbi max 6,47 M), COUPURE +3 lignes.\nTests: commentaire seul ; npm run typecheck (code 0), tests/source-size et tests/beam-finished-copies (4/4) ; suite complète de la 181 sur le même code (1 622 tests, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
