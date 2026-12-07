@@ -113,3 +113,21 @@ test("fiche 324: a harmless enemy bulb is never ordered, a leek worth more stays
 		}
 	}
 })
+
+// Fiche 325 : le livre du bulbe voit tous les ennemis que son ordre compte (`orderTargets`), pas seulement la règle des cibles et la cible
+// ordonnée. Le chef désigne le poireau #41, à 20 cases (hors d'atteinte) ; le bulbe ennemi #42, armé, à 3 cases, menace mon bulbe mais n'a pas
+// touché mon invocateur. Le tir sur lui vaut autant que le tir sur #41 (mêmes dégâts lus à la meilleure distance) : la cible du chef passe
+// d'abord, l'ordre reste sur #41. Avant : #42 hors de l'état du livre, le bulbe ne tirait pas. Après : le score le compte, stalactite sur #42.
+// Garde-fou (fiche 324) : sans arme, #42 n'a aucune part du danger, il reste hors du livre et n'est jamais visé.
+test("fiche 325: with an order on an out-of-range leek, the bulb's book sees the threatening enemy bulb in range and shoots it", () => {
+	for (const [armed, shot] of [[true, true], [false, false]]) {
+		const world = ordersWorld({ leekId: 41, bulbId: 42, armed })
+		try {
+			const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+			assert.match(objectiveLine(lines), /^\[Team\] objective #9: attack #41 value /, `armed ${armed}`)
+			assert.equal(world.actions.includes("stalactite:42"), shot, `armed ${armed}: ${world.actions.join(",")}\n${lines.join("\n")}`)
+		} finally {
+			delete globalThis.Bulb
+		}
+	}
+})

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
@@ -30,7 +30,8 @@ const FILE = "src/Team/BulbTurn.ts"
  * choisit entre frapper, se soigner et soigner ou booster un poireau allié ; l'objectif s'y combine (`BookOptions.order`) : son action vaut
  * `LeekProfile.orderFactor` fois son poids ce tour et, soin ou boost, la marche vise la zone d'où sa puce atteint l'allié. La cible désignée
  * ne filtre pas les cibles du livre (fiche 302) : elle pèse par l'objectif ; un ordre de tir la fait entrer dans l'état du livre, même une
- * invocation que la règle des cibles écarte (fiche 324 : sinon l'ordre ne pesait rien). Sans objectif, le profil seul. Sa case finale paie la
+ * invocation que la règle des cibles écarte (fiche 324 : sinon l'ordre ne pesait rien), avec tous les ennemis que l'ordre compte (fiche 325 :
+ * une invocation qui menace mon camp, sinon épargnée quand l'ordre vise un poireau hors de portée). Sans objectif, le profil seul. Sa case finale paie la
  * perte attendue de ses entités amies sous les coups de zone ennemis qui le visent (`BookOptions.collateral`, fiche 308 : écart aux amis tiré
  * de la zone des items ennemis) et la sortie qu'elle fermerait à son invocateur (fiche 317, `ChiefExit.ts` : hausse de sa perte attendue à son
  * prochain tour, lue sur sa carte du tour, au prix des PV d'un allié protégé ; ligne `[Bulb] exit` quand la case finale jouée en ferme une).
@@ -74,10 +75,13 @@ export function playBulbTurn(profile: LeekProfile): void {
 				const leeks = teamLeeks(chief, allies)
 				return openChiefExit(me, chief, enemyMemory.getThreatMap(), threat, (id) => enemyMemory.lossFraction(id, leeks))
 			}) ?? null
-			// Le bulbe suit la cible que le chef lui donne : un ordre de tir fait de sa cible une cible de son livre, même une invocation que la
-			// règle des cibles écarte (fiche 324) ; le plan B garde la règle (repli gelé).
+			// Cibles du livre : la règle des cibles, la cible d'un ordre de tir (fiche 324 : même une invocation que la règle écarte) et tous les
+			// ennemis que l'ordre compte (`orderTargets`, fiche 325 : une invocation qui menace mon camp vaut ses dégâts au score même quand l'ordre
+			// vise un poireau hors de portée) ; une invocation inoffensive reste dehors. Le plan B garde la règle (repli gelé).
 			const ordered = order?.kind === "attack" ? order.target : null
-			const bookContext = ordered === null ? context : { ...context, hitMe: (id: number) => id === ordered || teamTargetRule(id) }
+			const counted = new Set(others.map((enemy) => enemy.id))
+			if (ordered !== null) counted.add(ordered)
+			const bookContext = counted.size === 0 ? context : { ...context, hitMe: (id: number) => counted.has(id) || teamTargetRule(id) }
 			const plan = guarded(FILE, "planWithBook", () => withChiefExit(exit, () => planWithBook(me, bookContext, profile, {
 				...enemyModelOptions(), allies, collateral: true, ...(order === undefined ? {} : { order })
 			})))
