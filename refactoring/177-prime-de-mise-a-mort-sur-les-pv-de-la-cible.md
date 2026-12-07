@@ -6,7 +6,7 @@ priorite: P1
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [174, 176, 178, 310, 319]
+depend_de: [174, 176, 178, 180, 310, 319]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
@@ -18,14 +18,14 @@ etat: a-faire
 |---|---|
 | Moteur | **Opus** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente | Non : suit la 178, après la 176 (même score du faisceau, mêmes tours repères). |
-| Dépend de | 174 (part tenue `share`), 176, 178 (survie du poireau aux tours simulés), 310 et 319 (niveaux nommés du profil) |
+| Parallèle avec la fiche précédente | Non : suit la 180, après la 178 (même score du faisceau, mêmes tours repères). |
+| Dépend de | 174 (part tenue `share`), 176, 178 (survie du poireau aux tours simulés), 180 (diversité du faisceau), 310 et 319 (niveaux nommés du profil) |
 | Couloir | FSC — faisceau, score et coût de la recherche |
 | Priorité | P1 (analyse des combats classés v32 de GrosPoivreau, 6 décembre ; décision de l'éleveur : ouvrir les trois fiches 175, 176, 177 ; celle-ci commence par un rejeu) |
 | Taille | M |
 | Agents | `developpeur`, puis `testeur` |
 
-Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 178, 310 et 319. Pas de déploiement sans l'accord de l'éleveur.
+Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 178, 180, 310 et 319. Pas de déploiement sans l'accord de l'éleveur.
 
 ## Ce qui est établi
 

@@ -1302,3 +1302,14 @@ _apres("178", id="179", slug="fraction-de-perte-des-bulbes", couloir="FSC", prio
 _fiche("176")["etat"] = _fiche("176")["etat"].replace("questions restantes : fraction des bulbes, test 55183452 réécrit", "fraction des bulbes : fiche 179, après la 178 ; question restante : test 55183452 réécrit")
 _fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276, dégâts +1,2 % relus par le stratège ; décisions de l'éleveur : survie du poireau aux tours simulés, fiche 178 ; fraction des bulbes, fiche 179 ; test 55183452 réécrit accepté, la 178 le reprend ; brief du stratège : 55449885 T6 correct, 10 des 14 tours plus faibles viennent de la recherche)"
 _fiche("178")["etat"] = "à faire (question 1 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche ; tours repères du brief du stratège ajoutés)"
+# ---------------------------------------------------------------- Version 34 déployée (7 décembre), suites du brief sur la 176
+_fiche("325")["etat"] = _fiche("325")["etat"].replace("intégrée, 158afbf", "intégrée, 158afbf, déployée en version 34, leek-20261207-1034")
+_fiche("176")["etat"] = _fiche("176")["etat"].replace("intégrée, ffcd9a2", "intégrée, ffcd9a2, déployée en version 34, leek-20261207-1034")
+_fiche("178")["etat"] = "en cours (lancée sur ad5cf35, version 34 ; tours repères du brief du stratège)"
+_apres("178", id="180", slug="diversite-du-faisceau-par-tour-1", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le faisceau explore des tours 1 différents : un enchaînement gagnant en plusieurs copies ne cache plus les autres tours 1",
+	par="Non : après l'intégration de la 178, avant la 177.", dep=["129", "176", "178"],
+	etat="à faire (brief du stratège sur la 176, faille 1 ; décision de l'éleveur : ouvrir la fiche, après la 178, avant la 177)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["174", "176", "178", "180", "310", "319"]
+_fiche("177")["par"] = "Non : suit la 180, après la 178 (même score du faisceau)."
