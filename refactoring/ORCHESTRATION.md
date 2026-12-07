@@ -54,6 +54,11 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   2/423 changés (55452070 T4 gagne au tour 3), coût Kassbi pics inchangés, COUPURE 294 -> 297. Questions tranchées par les recommandations
   (victoire plus tard acceptée quand le score le dit ; 55452080 T4 laissé, la diversité complète coûte trop). 181 lancée sur la 180
   intégrée. Déploiement de la 180 : à demander à l'éleveur (recommandé avec la 181).
+- **Décision de l'éleveur** (7 décembre) : déployer la 180 avec la 181. **Fiche 181 intégrée** (`8d5dc84`, non déployée) : deux mondes pour le
+  tour simulé suivant du poireau ; Brier hors version 0,085 -> 0,065 ; banc v33 classés 15/423 changés (choix réel de v33 rendu 13 fois sur
+  15), dégâts -1,1 % (équipe -1,6 %) ; coût : pics inchangés, COUPURE 416 -> 419. Questions posées une à une : (1) baisse de dégâts, avant le
+  déploiement 180 + 181 ; (2) deux mondes pour les bulbes après la 179 ; (3) COUPURE jugée dans le bruit (lecture de l'orchestrateur, d'accord) ;
+  (4) BeamExpand.ts (49 999 octets) et BeamTypes.ts (49 996) au plafond de `tests/source-size.test.mjs` : scinder avant la 177.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
