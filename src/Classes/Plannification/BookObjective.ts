@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -141,7 +141,9 @@ export const DAMAGE_TAKEN_FRACTION = 0.5
  * reçus jusqu'à son tour suivant, morts comprises, au plus ses PV, sans le feu ami ni les ticks de ses anciens poisons) : moindres carrés 0,051
  * (0,045 à 0,066 hors de chaque version) ; erreur quadratique hors version 217 PV à 0,5, 68 à 0,051. Le danger somme le meilleur plan de chaque
  * ennemi contre lui ; l'ennemi en vise rarement un (touché 14 % des tours exposés, 0,39 du danger quand il l'est). Par contexte, par type de
- * bulbe ou par poireau vivant : pas mieux hors version, écartés.
+ * bulbe ou par poireau vivant : pas mieux hors version, écartés. À 0,5, ses PV simulés tombaient presque à 0 après un tour exposé et achever
+ * une invocation lui évitait ces morts imaginaires ; à 0,051, une mise à mort ne vaut plus pour lui que sa prime (`kill`) : ce qu'elle ôte au
+ * reste de l'équipe n'est pas compté (fiche 184 : 55451518 T25, 55451566 T24 et T11, écarts de 1,2 à 4,9 points).
  */
 export const BULB_LOSS_FRACTION = 0.051
 
