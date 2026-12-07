@@ -1,0 +1,13 @@
+diff --git a/src/Team/BulbTurn.ts b/src/Team/BulbTurn.ts
+index ec863d3..d7ba4fc 100644
+--- a/src/Team/BulbTurn.ts
++++ b/src/Team/BulbTurn.ts
+@@ -122,7 +122,7 @@ function orderTargets(me: Me, chief: Entity | null, threat: ThreatMap | null): E
+ 		if (map === null || !cell) return
+ 		for (const part of map.breakdownAt(cell)) if (part.damage > 0) threatening.add(part.enemyId)
+ 	}
+-	read(threat, me.cell)
++	if (threat !== null) for (const entry of threat.entries()) for (const part of entry.breakdown) if (part.damage > 0) threatening.add(part.enemyId)
+ 	const chiefMap = enemyMemory.getThreatMap()
+ 	if (chief !== null && chiefMap !== null && chiefMap.turn === Fight.turn && chiefMap.entityId === chief.id) read(chiefMap, chief.cell)
+ 	const living = aliveEnemies().filter((enemy) => enemy.life > 0)

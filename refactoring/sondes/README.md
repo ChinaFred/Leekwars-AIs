@@ -71,3 +71,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.
+- `ordre-327/` (7 décembre, développeur de la fiche 327 et orchestrateur) : banc des tours de bulbe A (fb8cd00) / B (3561f0d) / C (327) avec
+  les outils de `cibles-326/` (`build.mjs` : builds instrumentés), lecture des ordres (`calls.py`, `diag.py`, `objflip.py` : objectifs
+  changés, `pair.py`, `probe.py`, `show.py`), mises à mort prévues par build (`kills.py`), variante C2 non gardée (`variante-c2.diff` : part du
+  danger lue sur toute la zone). Chemins du scratchpad, à adapter.

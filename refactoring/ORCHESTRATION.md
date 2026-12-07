@@ -117,6 +117,13 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Décision de l'éleveur sur la 177** (7 décembre) : corriger d'abord le jugement d'une mise à mort sans marge, qui est la fiche 119
   (certitude sur les jets, P × issue gagnée + (1 − P) × issue exposée), remise à jour sur le code découpé (P1, Opus `xhigh`, M ; test
   55449543 T9), puis rejouer la 177. Ordre du couloir FSC : 183 (en cours), 179, 119, 177.
+- **327 intégrée** (7 décembre, `c354bed`) : tir de l'objectif d'un bulbe lu depuis sa zone atteignable, 0 hors d'atteinte ce tour.
+  Rejeu des tours de bulbe v33 | v34-36, A fb8cd00 (avant la 326) / B 3561f0d / C 327 : lancers sur poireaux 196 / 193 / 197, sur invocations
+  187 / 197 / 198, inactifs devenus tirs 18 (B) et 20 (C), coupures 48 / 48 / 47, ops des tours de bulbe C contre B -0,4 % et -0,2 %, contre
+  A +2,4 % et +1,7 % (modélisé), tours du chef 0 changé ; mises à mort prévues (relecture de l'orchestrateur, `sondes/ordre-327/kills.py`) :
+  bulbes 43 / 46 / 47, aucune perdue, poireaux 155 partout. Question 2 de la 326 mesurée (78 tours) ; variante C2 (part du danger sur toute
+  la zone) non gardée : poireaux 197 -> 196, ops +1,27 % en v33. Questions ouvertes de l'agent : ordre de soutien hors de portée gardé « à
+  portée » (aligner sur le tir ?), poireau suiveur sans zone (autre fiche). Aucun signal rouge : version 37 déployée sans la 183.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

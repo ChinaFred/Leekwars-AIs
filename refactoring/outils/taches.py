@@ -1384,3 +1384,5 @@ _fiche("119")["dep"] = ["103", "118", "177", "178", "179", "180", "181", "182"]
 _fiche("119")["par"] = "Non : après la 179 (même couloir, score du faisceau)."
 _fiche("119")["etat"] = "à faire (remise à jour le 7 décembre sur le code découpé ; la 177 en dépend : 55449543 T9, 15 mises à mort perdues par sa prime ; ordre de l'éleveur : 183, 179, 119, puis rejouer la 177)"
 _fiche("177")["etat"] = "fait (mesurée, non codée : la prime révèle le jugement d'une mise à mort sans marge ; décision de l'éleveur : la 119 d'abord, puis rejouer la 177)"
+# ---------------------------------------------------------------- 327 et 183 faites (7 décembre)
+_fiche("327")["etat"] = "fait (intégrée c354bed, version 37 : lancers sur poireaux 196 -> 193 (326) -> 197, inactifs devenus tirs 20, coupures 48 -> 47, mises à mort prévues 46 -> 47 ; question 2 de la 326 mesurée, variante C2 non gardée)"
