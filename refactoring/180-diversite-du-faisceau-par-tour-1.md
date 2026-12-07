@@ -10,7 +10,7 @@ depend_de: [129, 176, 178]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 180 · Le faisceau explore des tours 1 différents : un enchaînement gagnant en plusieurs copies ne cache plus les autres tours 1
 
