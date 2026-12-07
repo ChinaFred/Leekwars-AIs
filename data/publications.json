@@ -2783,5 +2783,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "95d0d4d",
+  "number": 35,
+  "account": "Kassbi",
+  "published_at": 1796646569,
+  "published_at_iso": "2026-12-07T12:29:29Z",
+  "commit": "95d0d4dc11ca6c413436a3249b8bf9e1c8ab2e1f",
+  "committed_at": 1796646466,
+  "subject": "docs(livre): la limite de la vie moyenne renvoie à la fiche 181",
+  "message": "docs(livre): la limite de la vie moyenne renvoie à la fiche 181\n\nPourquoi : Garden publie le dernier commit de src/ ; celui de la fiche 178\n(8f8647e) a une ligne Stratégie: coupée sur plusieurs lignes, et le journal\ndes combats n'en lirait que le début. Ce commit-ci décrit le delta depuis la\nversion 34 (ad5cf35). Changement propre : le commentaire de nextState renvoie\nà la fiche 181 (deux mondes).\n\nVersion: Chaque tour que l'IA prévoit compte selon sa chance d'y arriver vivante : elle ne mise plus sur un tour suivant qu'elle risque de ne pas voir, et ses bulbes paient chaque tour mortel.\nStratégie: faisceau (178) : tour simulé k pesé par a_k = produit des (1 − P) des tours mortels d'avant, pour un poireau comme pour un bulbe ; coût de mort de chaque tour mortel × a_k (un bulbe ne payait qu'au premier) ; crédit au-delà et prochaine invocation pesés par la survie après le dernier tour, correction de protéine par a_k. Banc v33 : classés 6/423 tours changés, +595 dégâts, tours mortels 8 -> 9 (55452076 T7, accepté), mises à mort 47 -> 47 ; tests 2/853, +580 ; équipe 25/1 964, mortels 58 -> 56, mises à mort 141 -> 142 ; bulbes 144/1 761, mortels 768 -> 711, mises à mort 36 -> 38. 55452070 T10 tire 281 ; 55183452 T3 revient à la fuite sans tir. Coût : Kassbi en équipe, médiane +202 opérations par tour, aucun tour au-dessus de 7 M. Ce commit : commentaire seul.\nTests: npm run typecheck (code 0) et npm test (1 616 tests, 0 échec) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "95d0d4d",
+  "number": 35,
+  "account": "Kassbinette",
+  "published_at": 1796646599,
+  "published_at_iso": "2026-12-07T12:29:59Z",
+  "commit": "95d0d4dc11ca6c413436a3249b8bf9e1c8ab2e1f",
+  "committed_at": 1796646466,
+  "subject": "docs(livre): la limite de la vie moyenne renvoie à la fiche 181",
+  "message": "docs(livre): la limite de la vie moyenne renvoie à la fiche 181\n\nPourquoi : Garden publie le dernier commit de src/ ; celui de la fiche 178\n(8f8647e) a une ligne Stratégie: coupée sur plusieurs lignes, et le journal\ndes combats n'en lirait que le début. Ce commit-ci décrit le delta depuis la\nversion 34 (ad5cf35). Changement propre : le commentaire de nextState renvoie\nà la fiche 181 (deux mondes).\n\nVersion: Chaque tour que l'IA prévoit compte selon sa chance d'y arriver vivante : elle ne mise plus sur un tour suivant qu'elle risque de ne pas voir, et ses bulbes paient chaque tour mortel.\nStratégie: faisceau (178) : tour simulé k pesé par a_k = produit des (1 − P) des tours mortels d'avant, pour un poireau comme pour un bulbe ; coût de mort de chaque tour mortel × a_k (un bulbe ne payait qu'au premier) ; crédit au-delà et prochaine invocation pesés par la survie après le dernier tour, correction de protéine par a_k. Banc v33 : classés 6/423 tours changés, +595 dégâts, tours mortels 8 -> 9 (55452076 T7, accepté), mises à mort 47 -> 47 ; tests 2/853, +580 ; équipe 25/1 964, mortels 58 -> 56, mises à mort 141 -> 142 ; bulbes 144/1 761, mortels 768 -> 711, mises à mort 36 -> 38. 55452070 T10 tire 281 ; 55183452 T3 revient à la fuite sans tir. Coût : Kassbi en équipe, médiane +202 opérations par tour, aucun tour au-dessus de 7 M. Ce commit : commentaire seul.\nTests: npm run typecheck (code 0) et npm test (1 616 tests, 0 échec) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
