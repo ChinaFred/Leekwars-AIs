@@ -86,3 +86,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `coup-de-grace-184/` (7 décembre, développeur de la fiche 184) : décomposition d'un tour de bulbe terme par terme avec les parts du danger
   par ennemi (`instr184.py` : build instrumenté, journal complet du bulbe et quota levé ; `dec184.py`), ce que fait ensuite un ennemi épargné
   (`after.py`), lancers sur poireaux et invocations (`casts184.py`). Outils de base : `fraction-179/`, `brief-176/`. Chemins du scratchpad, à adapter.
+- `signaux-39/` (7 décembre, orchestrateur) : signaux rouges en combat réel par version et par équipe (`signaux.py` : tirs des bulbes
+  sur poireaux et invocations, mises à mort, pics d'ops, COUPURE, erreurs de chargement ; `versions39.py`), et au rejeu à état égal de deux
+  versions avec le banc de `cibles-326/` (`kills_ab.py` : mises à mort prévues et lancers sur poireaux changés). Chemins du scratchpad, à adapter.

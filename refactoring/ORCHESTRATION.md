@@ -156,6 +156,15 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   calibrage instable, nouvelle mémoire) ; vérifier d'abord sur les combats v39 que 0,051 prédit les pertes réelles, et revenir vers
   l'éleveur sinon. `BULB_DEATH` : remesurée par version quand la v39 aura une vingtaine de combats copiés, gardée seulement si la validation
   croisée la confirme.
+- **Signaux rouges des versions 37 à 39** (7 décembre, 23 h UTC ; 60 combats classés copiés de HQ, liste tronquée : v38 33, v39 27, v37
+  aucun ; outils `sondes/signaux-39/`). Chargement : aucune erreur. Coût : pics comme avant (Kassbi médiane 6,35 M, max 6,63 M ; GrosPoivreau
+  max 17,0 M), COUPURE [livre] par tour dans l'écart passé (Kassbi v33 0,48, v38 0,28, v39 0,46). Un tour perdu par le jeu (action 1002,
+  `COUPURE [jeu]`, plus de 5 s) au tour 3 de GrosPoivreau dans 55528831, premier combat de la v38 (`BulbContact.ts` créé), aucun autre en
+  v30 à v39. Rejeu à état égal des 60 combats, v36 contre v39 (39 poireaux qui invoquent, 946 tours de bulbe) : lancers sur poireaux 17 -> 16
+  (3 gagnés, 4 perdus dont 3 pour un ordre de soin ou de boost), sur invocations 10 -> 12, dégâts prévus +9 %, mises à mort prévues 35 -> 36
+  (aucune perdue), coupures 10 -> 10, ops des tours de bulbe +1,5 % (modélisé), tours du chef 12/659 changés. Combats réels : bulbes de
+  GrosPoivreau (v38, 9 combats) touchent un poireau 13,3 % des tours (v33 seul 4,7 %) ; petits bulbes de Kassbi 0/227 en v39 (v38 4/150),
+  non expliqué par le code au rejeu. Aucun combat v39 de GrosPoivreau copié : à revoir à la prochaine copie.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
