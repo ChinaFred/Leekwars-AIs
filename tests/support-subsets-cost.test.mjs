@@ -226,7 +226,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Les mondes essaient des aides : soins et boucliers, invocations, aides d'allié, mises à mort avec une aide.
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
-	assert.deepEqual(totals, { supported: 538, summoned: 116, aided: 1767, killing: 55 })
+	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
+	assert.deepEqual(totals, { supported: 537, summoned: 118, aided: 1770, killing: 49 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -248,6 +249,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// relevée de nouveau, 24 mondes sur 80 changés (PV et limite létale des tours simulés) ; meilleur enchaînement inchangé partout, clés du
 	// faisceau changées dans 1 (graine 27 : au rang 5, l'enchaînement à soin d'allié au tour 2 cède la place à un autre sans aide) ; candidats
 	// du tour 1 et travail inchangés.
-	assert.equal(work, 539316)
-	assert.equal(hash.digest("hex").slice(0, 16), "9e6a9953a0a253c1")
+	// Fiche 180 (un enchaînement fini, sans ennemi vivant, ne garde que la meilleure copie de son tour 1 : `selectNodes`) : relevée de nouveau,
+	// 13 mondes sur 80 changés (faisceau : d'autres tours 1, ou d'autres nœuds, à la place des copies finies). Meilleur enchaînement changé
+	// dans 2, à un score plus haut : graine 41 (198,02 → 200,93 : invocation au tour 1 au lieu d'un tir, niveau 3 développé sur un autre tour 1)
+	// et 49 (même tour 1, 284,80 → 291,08 : le niveau 3 s'ouvre) ; profondeur 2 → 3 dans 2 (11 : copies recopiées sans travail ; 49) ;
+	// candidats du tour 1 inchangés ; travail 539 316 → 542 395 (graines 26, 41, 49).
+	assert.equal(work, 542395)
+	assert.equal(hash.digest("hex").slice(0, 16), "ca58b5b5732b0c97")
 })

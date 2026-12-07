@@ -263,7 +263,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) × ma chance d'êtr
 ### Choix du meilleur plan
 
 - Les nœuds sont classés (`selectNodes`, `BeamRank.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
-  puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
+  puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas. Un enchaînement fini (`finished` : aucun ennemi vivant, score final) ne garde qu'une copie par tour 1, la mieux classée (180) : une autre ne changerait pas le plan et prendrait la place d'un autre tour 1 (avant : des copies gagnantes remplissaient le faisceau).
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel. Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
   puces, protections, boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure

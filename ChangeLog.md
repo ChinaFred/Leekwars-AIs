@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Faisceau (180) : un seul enchaînement fini (plus d'ennemi vivant) par tour 1, le meilleur ; 55452070 T4 : rockfall* + régénération (807,7 > 701,7) ; banc v33 : 2/1 276 changés.
 - 2026-12-07 — Survie (178) : chaque tour simulé × ma chance d'y arriver vivant, poireau et bulbe (avant : bulbe au 1er tour mortel) ; banc v33 : 8/1 276 changés, létaux 9 → 10 (bulbes 768 → 711).
 - 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,2 %.
 - 2026-12-07 — Livre d'un bulbe (325) : il voit tous les ennemis que son ordre compte (invocation qui menace notre camp) ; banc test v33 : 84/413 tours changés, 48 inactifs tirent.
@@ -119,7 +120,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
 - 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
-- 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un ennemi à gros PM ne force plus le repli ; carte : nombre d'ennemis = vivants, armés ou non.
+- 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un gros PM ennemi ne force plus le repli ; carte : ennemis = vivants, armés ou non, puce prête au prochain tour (recharge ≤ 1) comptée.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
 - 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
@@ -151,7 +152,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
-- 2026-11-30 — Carte de danger : une puce ennemie prête à son prochain tour (recharge du moteur ≤ 1, ex. Venin relancé) reste comptée.
 - 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.
 - 2026-11-30 — Livre : au tour joué, l'étape qui tue le dernier ennemi avec la marge passe devant toute autre (soin, invocation, attente) ; recherche arrêtée au niveau 1 ; marqueur `won` au journal.
 - 2026-11-30 — Livre : la pénalité de fuite juge l'action lancée (soin, bouclier, soutien d'allié, invocation), plus un reste de bouclier ; change avec un bouclier actif.

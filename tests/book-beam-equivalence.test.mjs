@@ -81,6 +81,10 @@
 // 0,8 × exposition) : les 8 cas de la fiche 116 relevés de nouveau. Meilleur enchaînement (clé et score), tour 1, profondeurs, travail,
 // candidats et groupes du tour 1 inchangés partout ; hachages des étapes changés (PV et limite létale des tours simulés). « hard: … duel » :
 // rangs 2 à 5 du faisceau changés au tour 3 (+ 0,78 à + 3,3 ; un nœud nouveau au rang 4, l'ancien rang 5 sort).
+// Fiche 180 (un enchaînement fini, sans ennemi vivant, ne garde qu'une copie par tour 1 : `selectNodes`) : seul « two weak enemies » relevé de
+// nouveau. Ses 5 nœuds du niveau 2 étaient des copies finies du même tour 1 (189 ; « unanimous turn 1 », profondeur 2) ; il en reste la
+// meilleure, puis 4 autres tours 1 finis (184) : le niveau 3 s'ouvre et les recopie sans travail (profondeur 2 → 3, comme avant la fiche
+// 107). Meilleur enchaînement, travail, candidats et groupes inchangés ; les 12 autres cas sont identiques.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -723,7 +727,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "groups": "a00211009320a796"
  },
  "hard: two weak enemies (kill, then win), 6 MP": {
-  "depth": 2,
+  "depth": 3,
   "cut": null,
   "work": 21272,
   "best": {
@@ -738,24 +742,24 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "5c8f3745593e21e3"
    },
    {
-    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x2:1:0",
-    "score": 189,
-    "steps": "e377899e4ad83ffb"
+    "key": "/129:132:2:1+2x5:0:0/128:128:3:1+3x3:0:0",
+    "score": 184,
+    "steps": "805bfb1419681f00"
    },
    {
-    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x2:2:0",
-    "score": 189,
-    "steps": "094ada28fcb41d4d"
+    "key": "/129:132:2:1+2x2:3:0/128:128:3:1+3x3:0:0",
+    "score": 184,
+    "steps": "687396c874649567"
    },
    {
-    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3:3:0",
-    "score": 189,
-    "steps": "df2a97fd3c4e5d2f"
+    "key": "/129:132:2:1+2x4:1:0/128:128:3:1+3x3:0:0",
+    "score": 184,
+    "steps": "76e9499841fa45cc"
    },
    {
-    "key": "/128:131:2:0x2+1:1:0/127:127:3:3x4:0:0",
-    "score": 189,
-    "steps": "5d16b59b43eeec4c"
+    "key": "/129:132:2:1+2x4:2:0/128:128:3:1+3x3:0:0",
+    "score": 184,
+    "steps": "7b128cfbf644598b"
    }
   ],
   "candidates": {
