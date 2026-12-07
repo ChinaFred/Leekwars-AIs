@@ -27,7 +27,14 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   d'y être en vie, comme les bulbes) **avant tout déploiement** : 176 et 325 partent avec elle ; la 177 suit la 178. Q2 (55449885 T6) : brief du
   stratège d'abord (ce tour et les 13 tours plus faibles du banc v33, cause de chaque bascule) ; ses tours repères complètent la 178 avant son
   lancement. Q3 : ouvrir la fiche 179 (fraction de perte des bulbes, 0,5 contre 0,04 à 0,07 mesurés), lancée après l'intégration de la 178 ;
-  la 176 et la 325 peuvent être déployées sans elle. Restent à poser : 176 Q4 (test 55183452), 325 Q1 et Q2.
+  la 176 et la 325 peuvent être déployées sans elle. Q4 : réécriture du test 55183452 acceptée, la 178 le reprend.
+- **Brief du stratège sur la 176** (7 décembre, `refactoring/sondes/brief-176/`) : garder la 176 sans la lier à la 178. 55449885 T6 correct
+  (bascule : coût de mort du gros tir au tour 2, −526 → 0). Sur 14 tours plus faibles (banc relu : +1,2 %, 25/14, ChangeLog corrigé) :
+  1 correct, 1 relève de la 178 (55452070 T10), 1 de la 177 (55455533 T9), 10 de la recherche ou d'un seuil hors score. Failles proposées :
+  (1) faisceau sans diversité par tour 1 et étapes triées sans le crédit au-delà (55451887 T3, 55452080 T4, 55452070 T4) ; (2) seuil mortel
+  du tour 2 lu sur une vie moyenne : deux mondes (il touche 56 % des tours, 0,72 × exposition ; Brier 0,103 → 0,083 → 0,064) ; (3) la 178
+  avec survie multipliée. Plus tard : seuil du duel à 50 % des PV simulés (`BeamFacts.ts` l. 234, PsyKeDiLeek). Questions à l'éleveur :
+  déploiement de 176 + 325, fiches des failles 1 et 2, règle des bulbes dans la 178 ; puis 325 Q1 et Q2.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

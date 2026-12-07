@@ -40,4 +40,9 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `vie-simulee/` (7 décembre, développeur de la fiche 176, reprise par les fiches 177 et 178) : vie prévue au tour 2 contre vie réelle
   (`fit.py`, `dumps.py`, `groups.py`, `variant.py`), régime létal (`lethal.py`), banc avant/après avec plan non retenu par tour validé
   (`bench176.mjs`, `run-fight.mjs`, lu par `analyse.py`, coût `ops.py`), rejeu d'un tour (`turn.mjs`, `rl.mjs`) et enchaînements sondés
-  (`chain.py`, sur un dump `BEAM_DUMP`). Chemins du scratchpad de la session d'origine, à adapter.
+  (`chain.py`, sur un dump `BEAM_DUMP`). Chemins du scratchpad de la session d'origine, à adapter. `analyse.py` ne lit pas une ligne
+  `[Book] chosen` qui porte un tir sur un allié (`allies …`) : `brief-176/recount.py` la relit.
+- `brief-176/` (7 décembre, stratège, fiches 176, 178 et suites) : décomposition d'un enchaînement terme par terme (`dec.py`, `dec_lib.py`,
+  `levels.py`, `compare.py`, `short.py`, `table.py`), rejeu d'un tour arrêté et vidage du faisceau (`probe2.mjs`, `fulllines.mjs`), recompte du
+  banc (`recount.py`, `split.py`), seuil létal du tour 2 sur deux mondes (`twoworld.py`), lots (`runall.sh`, `runvar.sh`, `turns.txt`).
+  Builds instrumentés non conservés (patchs du vidage à refaire). Chemins du scratchpad de la session d'origine, à adapter.

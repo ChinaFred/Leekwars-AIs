@@ -1300,3 +1300,5 @@ _apres("178", id="179", slug="fraction-de-perte-des-bulbes", couloir="FSC", prio
 	etat="à faire (question 3 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche, après la 178 ; la 176 et la 325 peuvent être déployées sans elle)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("176")["etat"] = _fiche("176")["etat"].replace("questions restantes : fraction des bulbes, test 55183452 réécrit", "fraction des bulbes : fiche 179, après la 178 ; question restante : test 55183452 réécrit")
+_fiche("176")["etat"] = "fait (intégrée, ffcd9a2 : PV des tours simulés à la perte attendue, biais −98 -> +5 ; banc v33 51 tours changés sur 1 276, dégâts +1,2 % relus par le stratège ; décisions de l'éleveur : survie du poireau aux tours simulés, fiche 178 ; fraction des bulbes, fiche 179 ; test 55183452 réécrit accepté, la 178 le reprend ; brief du stratège : 55449885 T6 correct, 10 des 14 tours plus faibles viennent de la recherche)"
+_fiche("178")["etat"] = "à faire (question 1 de l'agent de la 176 ; décision de l'éleveur : ouvrir la fiche ; tours repères du brief du stratège ajoutés)"

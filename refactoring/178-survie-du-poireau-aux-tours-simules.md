@@ -72,9 +72,20 @@ validation croisée par version la confirme (règle de l'éleveur, fiche 171). P
 6. **Docs** : `docs/strategies.md` (ligne `survival`, « Tours simulés »), `docs/observation-et-faisceau.md` si le journal change, une ligne au
    ChangeLog (condenser, ne jamais relever un budget).
 
-## Tours repères du brief du stratège sur la 176
+## Brief du stratège sur la 176 (7 décembre ; scripts `refactoring/sondes/brief-176/`)
 
-À compléter par l'orchestrateur avant le lancement (brief en cours : 55449885 T6 et les 13 tours plus faibles du banc v33 de la 176).
+- **Mesuré** : aucun tour 1 retenu n'est mortel parmi les 51 tours changés du banc v33 de la 176. Variante « une fois » (règle des bulbes,
+  `BeamNext.ts` l. 336, `BeamFacts.ts` l. 427) : un seul tour change, **55452070 T10** (GrosPoivreau, 367 PV, chaînes condamnées : tour 2 à P 0,47
+  à 0,65, tour 3 à P 0,78 à 0,95). Elle y crédite un tour 3 joué à 1 PV (P 0,94) de 86 points sans coût de mort (chaîne 189,4) ; avec la survie
+  multipliée tour après tour, la même chaîne vaut −42,7. Les deux variantes jouent iceberg* (281 dégâts) au lieu de casque + invocation (0).
+- **Forme proposée par le stratège** (à mesurer, pas une consigne) : survie au tour suivant = survie actuelle × (1 − P du tour) ; coût de mort de
+  chaque tour mortel × survie au début de ce tour. Il propose la même règle pour les bulbes : la mesurer au banc des bulbes et le dire, sans la
+  changer (hors périmètre, décision de l'éleveur).
+- **Tour repère** : 55452070 T10, construit sur le journal réel (la mémoire du rejeu diverge dès le tour 4). **Non-régression** : 55449885 T6,
+  55456007 T3, 55452080 T4 et 55452112 T2 gardent leur choix. 55449885 T6 n'est pas un cas de la 178 (aucun tour 1 mortel ; la bascule vient du
+  coût de mort du tour 2, −526 → 0, classée correcte).
+- Le banc v33 de la 176 se relit avec `brief-176/recount.py` : `analyse.py` ne lisait pas 55451887 T3 (tir sur allié) ; dégâts +1,2 %, 25 tours
+  plus forts, 14 plus faibles.
 
 ## Commits attendus
 

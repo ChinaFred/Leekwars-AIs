@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,9 %.
+- 2026-12-07 — PV des tours simulés (176) : − perte attendue (fraction apprise × exposition), et non plus 0,8 × exposition ; biais au tour 2 −98 → +5 PV ; banc v33 : 51/1 276 changés, dégâts +1,2 %.
 - 2026-12-07 — Livre d'un bulbe (325) : il voit tous les ennemis que son ordre compte (invocation qui menace notre camp) ; banc test v33 : 84/413 tours changés, 48 inactifs tirent.
 - 2026-12-06 — Fuite sans tir (175) : un soutien n'exempte le recul que si l'étape le crédite (soin, bouclier lancé, aide, invocation) ; banc : 4 tours changés, 2 tirent.
 - 2026-12-06 — Ordre de chaque bulbe (324) : tir sur l'ennemi que son score place devant, bulbe ennemi menaçant compris ; banc : 223/3 132 tours changés, lancers sur bulbes ennemis 44 → 211.
