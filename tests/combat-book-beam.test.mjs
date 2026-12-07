@@ -313,6 +313,33 @@ test("next simulated HP: the learned fraction of the final cell (0.3: 531.928 HP
 	}
 })
 
+// Fiche 179. Je suis un bulbe (`summoned`) : ma perte attendue suit la fraction mesurée sur nos bulbes (`BULB_LOSS_FRACTION`, 0,051 : moindres
+// carrés sur 4 399 tours de bulbe exposés, v15 à v36), pas la fraction 0,5 de l'objectif : l'ennemi vise rarement un bulbe. Elle est celle de
+// l'objectif de son livre (collatéral de ses amis, vols de vie) et de ses PV simulés. Danger 400 partout sur 300 PV : le tour 2 part de
+// 300 − 0,051 × 400 = 279,6 PV (avant : 300 − 0,5 × 400 = 100). Un poireau garde 0,5.
+test("a bulb's expected loss follows the fraction measured on our bulbs (0.051): its objective, and turn 2 from 300 - 0.051 x 400 (fiche 179)", async () => {
+	const { BULB_LOSS_FRACTION } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.equal(BULB_LOSS_FRACTION, 0.051)
+	const run = (bulb) => {
+		const w = world({ mp: 1, life: 300, chips: [rock()], danger: () => 400 })
+		if (bulb) {
+			Object.assign(w.me, { summoned: true, summoner: { id: 9, name: "Kassbi", life: 500, maxLife: 800, strength: 100, agility: 0, tp: 10, maxTP: 10, weapons: [gun()], chips: [], effects: [] } })
+			w.profile = new LeekProfile(BULB_WEIGHTS)
+		}
+		return planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	}
+	for (const [bulb, fraction] of [[true, BULB_LOSS_FRACTION], [false, DAMAGE_TAKEN_FRACTION]]) {
+		const beam = run(bulb)
+		assert.ok(Math.abs(beam.objective.expectedLoss(400) - fraction * 400) < 1e-9, `${bulb ? "bulb" : "leek"}: ${beam.objective.expectedLoss(400)}`)
+		assert.ok(beam.result.depth === 2 && beam.result.beam.length > 0, `${bulb ? "bulb" : "leek"}: two simulated turns (${beam.result.depth}, ${beam.result.beam.length}, ${beam.result.skipped}, ${beam.result.cut})`)
+		for (const node of beam.result.beam) {
+			const [one, two] = node.steps
+			assert.equal(one.outcome.exposed, 400)
+			assert.ok(Math.abs(two.plan.state.life - (300 + one.outcome.heal - fraction * 400)) < 1e-9, `${bulb ? "bulb" : "leek"} ${node.key}: ${two.plan.state.life}`)
+		}
+	}
+})
+
 // Fiche 116, passe 2 : la fraction de la perte attendue s'apprend par ennemi (`BookOptions.lossRateOf`, `EnemyMemory.lossFraction`). Celle
 // d'une case est la moyenne des fractions des ennemis vivants qui la menacent, pondérée par leur part (`TurnOutcome.rate`). Deux ennemis à
 // 1 000 PV, même danger de 60 : A (#2) sur les cases y ≤ 5, B (#3) sur les cases y ≥ 6 ; le même pistolet les touche de partout. La case

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 114
+// file version: 115
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -36,7 +36,7 @@ import {
 	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
-import { objectiveOf } from "./BookObjective.js"
+import { BULB_LOSS_FRACTION, objectiveOf } from "./BookObjective.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf } from "./BookSupportBulbs.js"
@@ -95,7 +95,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const { enemies, foes, supports, effectsOf } = stateEnemies
 
 	const order = options.order
-	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
+	// Je suis un bulbe : ma perte attendue suit la fraction mesurée sur nos bulbes (fiche 179, `BULB_LOSS_FRACTION`) ; ma vie a un prix (plus bas).
+	const bulb = isAllySummon(me)
+	const objective = options.objective ??
+		objectiveOf(profile.weights, undefined, bulb ? BULB_LOSS_FRACTION : undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
 	const duel: DuelState | null = options.standoff?.active
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
@@ -112,7 +115,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// modélisé par les données officielles de la puce (`bulbStats`, `bulbChips`) ; mes bulbes sur le terrain jouent dans l'état simulé.
 	const summonChips = catalog.chips.filter(isSummonChip)
 	// Objectif des bulbes (profil des bulbes, sinon le mien) : leurs tours simulés et ce que vaut leur vie ; seulement avec une puce d'invocation.
-	const bulbObjective = summonChips.length === 0 ? objective : objectiveOf((options.bulbProfile ?? profile).weights)
+	const bulbObjective = summonChips.length === 0 ? objective : objectiveOf((options.bulbProfile ?? profile).weights, undefined, BULB_LOSS_FRACTION)
 	const summonOptions: SummonOption[] = []
 	const summonNotes: string[] = []
 	let rootBulbs: SimBulb[] = []
@@ -414,7 +417,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133) ; mon caillou compte depuis mon contact à ma case (fiche 183).
-	const reading = isAllySummon(me) ? bulbReadingOf(me, []) : null
+	const reading = bulb ? bulbReadingOf(me, []) : null
 	const death = reading === null ? undefined
 		: bulbLifeOf(reading.living, me.summoner ?? null, me.id, objective, foes, siblingsOf(me), reading.body)
 	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).

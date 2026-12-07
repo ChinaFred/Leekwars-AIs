@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
 - 2026-12-07 — Contact du bulbe (183) : mesuré (0 s'il tire ce tour, sinon 1 tour de retard), lu aussi par sa vie ; banc v33 à v35 : 20/1 651 tours changés ; rejeu complet : invocations 396 → 375.
 - 2026-12-07 — Objectif des bulbes (327) : le tir vaut ce que sa zone touche ce tour, seul tour où l'ordre pèse ; banc v33 à v36 : lancers sur poireaux 193 → 197 (196 avant la 326).
 - 2026-12-07 — Ordres des bulbes (326) : comptent l'invocation qui soutient un ennemi compté (effet lu, soin) ; banc v33 à v36 : 205/4 005 tours de bulbe changés, inactifs −15, tirs sur poireaux −3.
@@ -188,8 +189,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
-- 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
-- 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.
+- 2026-11-28 — Carte de danger : table par distance, arrêt par majorant (÷6 à ÷16 paires et LoS, mêmes résultats) ; plafonds d'ops : plan B 3 → 30 %, stagnation 4 → 10 %/tour bloqué (max 45 %).
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
 - 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.

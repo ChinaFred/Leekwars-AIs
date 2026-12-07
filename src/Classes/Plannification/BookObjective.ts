@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 37
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -130,9 +130,20 @@ export interface BookObjective {
  * Part de l'exposition de ma case finale que je m'attends à perdre d'ici mon prochain tour (`expectedLoss`), tours où l'ennemi ne tire
  * pas compris, quand la case n'a pas de fraction apprise (`TurnOutcome.rate` : tests, case sans part d'ennemi vivant) et pour le danger d'un
  * coffre. En combat, la fraction s'apprend par ennemi (fiche 116, `EnemyProfile.lossFraction`, a priori mesuré : 0,503 en duel). Un test la
- * change par `objectiveOf`.
+ * change par `objectiveOf`. Un bulbe a la sienne (`BULB_LOSS_FRACTION`, fiche 179).
  */
 export const DAMAGE_TAKEN_FRACTION = 0.5
+
+/**
+ * Part du danger de sa case qu'un de NOS BULBES perd d'ici son tour suivant (fiche 179) : fraction de l'objectif d'un bulbe (`objectiveOf`, posée
+ * par `planBeam`), lue par le collatéral de ses amis (`BookEntities.collateralOf`), ses PV aux tours simulés (`BeamNext.nextState`) et les vols
+ * de vie ennemis ; son terme de défense est nul (`BULB_WEIGHTS`). MESURÉE (archive v15 à v36, 4 399 tours de bulbe exposés, 280 combats ; coups
+ * reçus jusqu'à son tour suivant, morts comprises, au plus ses PV, sans le feu ami ni les ticks de ses anciens poisons) : moindres carrés 0,051
+ * (0,045 à 0,066 hors de chaque version) ; erreur quadratique hors version 217 PV à 0,5, 68 à 0,051. Le danger somme le meilleur plan de chaque
+ * ennemi contre lui ; l'ennemi en vise rarement un (touché 14 % des tours exposés, 0,39 du danger quand il l'est). Par contexte, par type de
+ * bulbe ou par poireau vivant : pas mieux hors version, écartés.
+ */
+export const BULB_LOSS_FRACTION = 0.051
 
 /**
  * Poids du choix des plans : c'est la configuration d'une IA (`LeekProfile`, déclarée dans `Main/`). Chaque terme du
@@ -197,7 +208,9 @@ export const LEEK_DEATH: DeathCurve = { half: 1.6, slope: 1.14 }
 
 /**
  * Bulbe, même archive (tours de nos bulbes, morts avec leur invocateur exclues) : 270 morts sur 1 866 tours mortels (0,145) ; 0,06 à la
- * limite, 0,10 à 2, 0,21 à 5 fois ses PV (avant, fiche 132 : 0,24 partout, J5.1 et J5.2).
+ * limite, 0,10 à 2, 0,21 à 5 fois ses PV (avant, fiche 132 : 0,24 partout, J5.1 et J5.2). Remesurée (fiche 179, v29 à v36, plans choisis
+ * rejoués, 2 535 tours mortels, 235 morts ; Σ chances / morts 1,39) : refaite au maximum de vraisemblance (demi 70,7, pente 0,70 ; 1,09), son
+ * Brier hors version n'est pas meilleur (+0,0015, intervalle [−0,0014 ; +0,0052]), par type non plus : gardée.
  */
 export const BULB_DEATH: DeathCurve = { half: 21.5, slope: 0.92 }
 
@@ -275,9 +288,9 @@ export interface OrderWeight { readonly kind: OrderKind; readonly factor: number
 
 /**
  * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue d'une issue sans
- * fraction apprise (`expectedLoss`, `TurnOutcome.rate` absente), `DAMAGE_TAKEN_FRACTION` par défaut. `order` (fiche 308) : le crédit de l'action
- * demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus ;
- * protection : déjà en points, poids 1) ; absent : aucun.
+ * fraction apprise (`expectedLoss`, `TurnOutcome.rate` absente), `DAMAGE_TAKEN_FRACTION` par défaut (un bulbe : `BULB_LOSS_FRACTION`, fiche 179).
+ * `order` (fiche 308) : le crédit de l'action demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans
+ * son terme, (facteur − 1) fois en plus ; protection : déjà en points, poids 1) ; absent : aucun.
  */
 export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
 	const w = weights

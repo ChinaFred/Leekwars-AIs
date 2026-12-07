@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -155,8 +155,9 @@ function phaseGains(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly 
  * l'exposition (poison qui tombe déjà retiré, à la perte attendue) ; `tick` : soin sur la durée qui tombe à ce début de tour. Mesuré (archive
  * v20 à v33, 1 854 tours exposés à 100 ou plus, chaque version jugée hors de l'échantillon) : Brier du drapeau « PV après la phase < exposition »
  * 0,085 sur la vie moyenne, 0,065 en deux mondes ; chance de mort du tour suivant 0,0269 → 0,0256. Un poireau seulement : la part prise quand il
- * touche est mesurée sur nos poireaux, un bulbe a sa propre fraction (fiche 179). Absent : un seul monde (tour gagné, rien d'exposé, perte
- * attendue nulle, ou ennemi qui prend au moins cette part à chaque phase).
+ * touche est mesurée sur nos poireaux ; un bulbe garde une seule perte attendue, à sa fraction (fiche 179 : ses deux mondes, mesurés sur nos
+ * bulbes, baissent le Brier du drapeau mortel mais pas l'erreur de sa chance de mort hors version, non gardés). Absent : un seul monde (tour
+ * gagné, rien d'exposé, perte attendue nulle, ou ennemi qui prend au moins cette part à chaque phase).
  */
 function worldsAfter(env: BeamEnv, step: TurnStep, rest: number, tick: number, maxLife: number): TwoWorlds | undefined {
 	const exposed = step.outcome.exposed
