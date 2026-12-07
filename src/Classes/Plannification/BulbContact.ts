@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { areaFactor, areaOffsets, launchAllowed } from "../Context/ItemReach.js"
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { type ItemInfo, infoOf } from "../Context/ShotPlan.js"
@@ -24,7 +24,8 @@ import { WalkGrid } from "./BookWalk.js"
  * λ appris 0,85 à 1 : gardé à 1. Versions hors de l'ajustement (v1 à v14, v21 à v28, v36) : 0,26 et 0,30. Distance de marche jusqu'à la zone de
  * tir au lieu de Manhattan : 0,19 et 0,30, non retenue (un parcours de la carte par case d'invocation). Avant : 0 dès que la distance de
  * Manhattan était sous sa portée et ses PM, même derrière un obstacle ou sans vue (30 % des invocations, dont 38 % sans tir possible à ce tour),
- * et le bulbe vivant comptait son caillou dès ce tour, où qu'il soit.
+ * et le bulbe vivant comptait son caillou dès ce tour, où qu'il soit. Au tour joué, l'ordre du chef pose la même question (fiche 327,
+ * `BulbObjectives.contactDamage`) : le tir de l'objectif d'un bulbe vaut ce qu'il touche depuis sa zone, 0 si aucune case ne tire.
  */
 
 /**
