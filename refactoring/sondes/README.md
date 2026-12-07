@@ -83,3 +83,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   deux mondes du bulbe (`worlds.py`), `BULB_DEATH` remesurée (`deathfit.py`), banc complet avant/après (`bench.sh`, `run179.mjs`,
   `cmp179.mjs`, `instrument.mjs`), lecture (`ana179.py`, `before179.py`, `extra179.py`, `leeks179.py`, `kills179.py` : mises à mort perdues ou
   gagnées avec les lignes choisies), repère (`probe.mjs`, `make_fixture.py`). Chemins du scratchpad, à adapter.
+- `coup-de-grace-184/` (7 décembre, développeur de la fiche 184) : décomposition d'un tour de bulbe terme par terme avec les parts du danger
+  par ennemi (`instr184.py` : build instrumenté, journal complet du bulbe et quota levé ; `dec184.py`), ce que fait ensuite un ennemi épargné
+  (`after.py`), lancers sur poireaux et invocations (`casts184.py`). Outils de base : `fraction-179/`, `brief-176/`. Chemins du scratchpad, à adapter.

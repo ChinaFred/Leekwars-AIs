@@ -141,6 +141,12 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Décision de l'éleveur sur la 179** (7 décembre) : diagnostiquer d'abord. Fiche 184 (FSC : décomposer les coups de grâce perdus terme
   par terme, corriger par le score si un terme lit la mauvaise fraction), puis version 39 = 179 + 184 sans redemander si, au banc, aucune
   mise à mort prévue n'est perdue contre `fde0853` et les lancers sur poireaux restent au moins à 224. Questions de l'agent de la 179 en attente.
+- **184 faite** (7 décembre, diagnostic, aucun code) : dans les trois cas, la chaîne qui tue garde sa valeur (32,70, 9,76, 59,71) ; la
+  concurrente monte, car la chance de mort du bulbe aux tours simulés 2 et 3 se lit sur ses PV simulés, qui perdaient 0,5 du danger (55451518
+  T25 : 1,2 PV au tour 3, chance 0,61, −19,92 ; à 0,051 : 19,9 PV, 0,10, −3,45). Écarts 1,16 à 4,87 points. Aucun terme à la mauvaise
+  fraction ; l'hypothèse de l'orchestrateur est fausse pour T25. En v33 réelle, le bulbe avait joué le même choix que la 179 en T25 et T24 ;
+  les invocations épargnées ont ensuite infligé 213 et 90 PV. Manque au modèle : la valeur d'une mise à mort pour nos autres entités (prime
+  d'un bulbe 0,2 × PV de la cible). Signal rouge toujours allumé : la version 39 attend l'éleveur.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

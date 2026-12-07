@@ -1396,3 +1396,4 @@ _apres("183", id="184", slug="un-bulbe-garde-son-coup-de-grace", couloir="FSC", 
 	par="Non : elle reprend la 179, intégrée et non déployée.", dep=["132", "176", "178", "179", "181", "183"],
 	etat="en cours (signal rouge de la 179 : 3 mises à mort prévues perdues sur des invocations, dont 2 coups de grâce gratuits ; décision de l'éleveur : diagnostiquer d'abord, puis version 39 = 179 + correction si les mises à mort reviennent sans perdre les tirs gagnés)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("184")["etat"] = "fait (diagnostic, aucun code : la chaîne qui tue garde sa valeur, la concurrente monte car la chance de mort simulée du bulbe se lit sur ses PV à sa fraction mesurée ; aucun terme à la mauvaise fraction ; manque au modèle : la valeur d'une mise à mort pour nos autres entités ; signal rouge de la 179 toujours allumé)"
