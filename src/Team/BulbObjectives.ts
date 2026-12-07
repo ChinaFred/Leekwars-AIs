@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
@@ -26,8 +26,8 @@ import { isAllySummon } from "./TeamRoles.js"
  * tour, sur l'état réel (fiche : « au tour du bulbe, avec les mêmes données ») : les PV et les effets laissés par ceux qui ont joué avant lui ;
  * seulement si le chef a publié son ordre sur le tableau du module ce tour ou le précédent (`TeamOrders.boardOrders` : le chef l'y pose pour
  * ses bulbes, un suiveur y recopie celui qu'il reçoit), sinon aucun. Les bulbes d'une manche jouent l'un après l'autre : une protéine déjà
- * posée par l'un vaut 0 pour le suivant, un soin déjà reçu baisse les PV manquants. Valeurs, termes du score existant, à portée (la distance
- * est le travail de la marche) :
+ * posée par l'un vaut 0 pour le suivant, un soin déjà reçu baisse les PV manquants. Valeurs, termes du score existant ; soin, boost et protection à
+ * portée (la distance est le travail de la marche), le tir d'un bulbe lu ce tour depuis sa zone (fiche 327) :
  * - soigner un poireau allié : puce de soin pur prête et payable, min(PV manquants, soin moyen de ses effets qui l'atteignent × (1 + sagesse /
  *   100), `pureHealOf`), au poids `allyHeal` ; même crédit que le soin d'allié du livre (`TurnOutcome.allyHeal`) ;
  * - le booster : puce de boost prête et payable, ses boosts qui l'atteignent (`boostItemsOf`), gain de ses dégâts prévus (`allyBoostValue` : rien sur une
@@ -37,9 +37,10 @@ import { isAllySummon } from "./TeamRoles.js"
  *   (`guardCareOf`), la perte attendue qu'elle lui évite au poids `allyHeal` (`AllyGuard.guardCredit`, danger de sa case lu sur ma carte du tour,
  *   `dangerOf` ; à la part servie de ses gardes, fiche 153), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
  * - tirer sur la cible désignée, ou pour un bulbe sur tout ennemi que son score compte (fiche 324, `BulbTurn.ts` : poireau, ou invocation qui a
- *   touché son invocateur, a une part du danger sur lui ou son invocateur ou, fiche 326, soutient un ennemi compté) : dégâts du meilleur combo sur lui à la meilleure distance, nets de
- *   ses boucliers (`contactDamage`), plafonnés à ses PV, au poids `attack` (et la prime de mise à mort s'il le tue). Sous un bouclier qui absorbe
- *   chaque coup, le tir ne vaut rien.
+ *   touché son invocateur, a une part du danger sur lui ou son invocateur ou, fiche 326, soutient un ennemi compté) : dégâts du meilleur combo sur lui, nets de ses boucliers
+ *   (`contactDamage`), depuis ma zone atteignable pour un bulbe (fiche 327 : 0 hors d'atteinte ce tour, l'ordre va à qui il peut toucher), à la
+ *   meilleure distance pour un poireau suiveur, plafonnés à ses PV, au poids `attack` (et la prime de mise à mort s'il le tue). Sous un
+ *   bouclier qui absorbe chaque coup, le tir ne vaut rien.
  */
 export type ObjectiveKind = OrderKind
 
