@@ -1313,3 +1313,11 @@ _apres("178", id="180", slug="diversite-du-faisceau-par-tour-1", couloir="FSC", 
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("177")["dep"] = ["174", "176", "178", "180", "310", "319"]
 _fiche("177")["par"] = "Non : suit la 180, après la 178 (même score du faisceau)."
+_fiche("178")["etat"] = "fait (intégrée, 9b6ddfa : mesurée, non codée ; survie multipliée M : classés v33 validés tours mortels 8 -> 9 (55452076 T7), équipe 58 -> 56, total 67 -> 66, dégâts classés +595 ; 55183452 T3 revient à la fuite ; règle « une fois » O : une mise à mort perdue ; questions à l'éleveur : retenir M, même règle aux bulbes, invocations non pesées)"
+_apres("180", id="181", slug="tour-suivant-sur-deux-mondes", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le tour simulé suivant est jugé sur deux mondes : l'ennemi touche, ou ne touche pas, au lieu d'une vie moyenne",
+	par="Non : après l'intégration de la 180, avant la 177.", dep=["150", "176", "178", "180", "221"],
+	etat="à faire (brief du stratège sur la 176, faille 2 ; décision de l'éleveur : ouvrir la fiche, après la 180)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["174", "176", "178", "180", "181", "310", "319"]
+_fiche("177")["par"] = "Non : suit la 181, après la 180 (même score du faisceau)."

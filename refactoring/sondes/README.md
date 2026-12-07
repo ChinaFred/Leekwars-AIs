@@ -46,3 +46,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   `levels.py`, `compare.py`, `short.py`, `table.py`), rejeu d'un tour arrêté et vidage du faisceau (`probe2.mjs`, `fulllines.mjs`), recompte du
   banc (`recount.py`, `split.py`), seuil létal du tour 2 sur deux mondes (`twoworld.py`), lots (`runall.sh`, `runvar.sh`, `turns.txt`).
   Builds instrumentés non conservés (patchs du vidage à refaire). Chemins du scratchpad de la session d'origine, à adapter.
+- `survie-178/` (7 décembre, développeur de la fiche 178) : variantes de survie aux tours simulés (`variant.mjs` : B référence, M survie
+  multipliée, O règle « une fois », MB bulbes), banc et lecture (`bench178.mjs`, `run-fight.mjs`, `ana178.py`), tours repères sur la mémoire
+  réelle (`landmarks.sh`, `probe.mjs`, `fulllines.mjs`), test unitaire préparé non lancé (`unit-test-draft.mjs`). Chemins du scratchpad, à adapter.
