@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-07 — Livre d'un bulbe (325) : il voit tous les ennemis que son ordre compte (invocation qui menace notre camp) ; banc test v33 : 84/413 tours changés, 48 inactifs tirent.
 - 2026-12-06 — Fuite sans tir (175) : un soutien n'exempte le recul que si l'étape le crédite (soin, bouclier lancé, aide, invocation) ; banc : 4 tours changés, 2 tirent.
 - 2026-12-06 — Ordre de chaque bulbe (324) : tir sur l'ennemi que son score place devant, bulbe ennemi menaçant compris ; banc : 223/3 132 tours changés, lancers sur bulbes ennemis 44 → 211.
 - 2026-12-06 — Ordre à un bulbe (324) : la cible d'un ordre de tir entre dans l'état de son livre, même invocation que la règle écarte (avant : l'ordre ne pesait rien).
@@ -172,8 +173,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
-- 2026-11-29 — Équipe : le chef publie sa cible et envoie un plan à chaque allié (subalterne par message), guide de son plan ; les bulbes suivent la cible (avant : chacun pour soi).
-- 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre) ; le chef calcule leur plan complet en fin de tour, le bulbe l'exécute s'il vaut encore, sinon il cherche.
+- 2026-11-29 — Équipe : le chef publie sa cible et un plan à chaque allié (subalterne par message) ; bulbes : ordre du chef puis livre, plan du chef joué s'il vaut encore (avant : chacun pour soi).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.

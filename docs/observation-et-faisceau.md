@@ -125,7 +125,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
   soignables s'ils sont blessés, boostables sinon aussi ; à tout tour du faisceau (318). Protections (146) : eux et les bulbes de mon camp (`aidTargets`), PV, boucliers et survie d'un bulbe lus (`guardFactsOf`) si une de mes puces les protège. Soigneurs (fiche 136, `BeamEnv.allyHealers`) : puce de soin pur prête un jour et payable, zone de l'observation ; aucun pour un bulbe.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : elle ne restreint plus le livre d'aucun allié (fiche 302). Un suiveur recopie l'ordre
-  du chef sur son tableau ; ses bulbes et lui n'en tirent que l'objectif du tour (fiches 308, 312, `BookOptions.order`) ; la cible d'un ordre de tir entre dans l'état du livre d'un bulbe, même invocation que la règle des cibles écarte (fiche 324). Le livre n'a plus
+  du chef sur son tableau ; ses bulbes et lui n'en tirent que l'objectif du tour (fiches 308, 312, `BookOptions.order`) ; l'état du livre d'un bulbe prend la cible d'un ordre de tir, même invocation que la règle des cibles écarte (fiche 324), et tout ennemi que l'ordre compte (fiche 325). Le livre n'a plus
   d'option de cible imposée (`BookOptions.focus`) ni de soutien imposé (`allyAid`), ni les lignes `[Team] follow leader` et `[Book] team focus`.
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
   contient ma case, mes PV, PT, PM, recharges, bonus et entraves actifs (fiche 143), les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité et leurs tours, puces de bouclier employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
@@ -380,7 +380,7 @@ réel : observation légère (`observeForBulb` : zone et carte de danger dans so
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
 (fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
-(fiche 302 ; la cible d'un ordre de tir y entre, fiche 324), exécution comme ci-dessus (plan vide : immobile) ; plan B ; ligne `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
+(fiche 302 ; y entrent la cible d'un ordre de tir, 324, et ceux que l'ordre compte, 325), exécution (plan vide : immobile) ; plan B ; `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>`, `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 
