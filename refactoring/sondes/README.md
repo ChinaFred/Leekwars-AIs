@@ -75,3 +75,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   les outils de `cibles-326/` (`build.mjs` : builds instrumentés), lecture des ordres (`calls.py`, `diag.py`, `objflip.py` : objectifs
   changés, `pair.py`, `probe.py`, `show.py`), mises à mort prévues par build (`kills.py`), variante C2 non gardée (`variante-c2.diff` : part du
   danger lue sur toute la zone). Chemins du scratchpad, à adapter.
+- `contact-183/` (7 décembre, développeur de la fiche 183) : mesure du contact d'un bulbe par version, moindres carrés et validation croisée
+  (`contact_data.py`, `fit*.py`, `groups.py`, `table.py`, `scan.py`), rejeu complet v33 à v35 avant/après et lecture (`run183.mjs`,
+  `run183l.mjs`, `cmp183.mjs`, `instr.mjs`, `ana183.py`, `ana183b.py`), tours repères (`probe.mjs`, `trial.mjs`, `make_items.py`), empreinte de
+  la 165 et combats d'équipe (`fp/`). Chemins du scratchpad, à adapter.
