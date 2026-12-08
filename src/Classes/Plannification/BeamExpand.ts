@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -104,7 +104,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
 	const distances: number[] = new Array(alive.length)
 	// Suites (« achever puis entamer ») et relecture à PT réduits (`BeamFollow.ts`).
-	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
+	const { followOf, reread } = followReaders(env, state, k, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
 		geometry, shotGroups, newGroup, orderTarget)
 	// Soutiens d'allié du tour (`allyOptionsOf`, au tour joué et aux tours simulés, fiche 318 : puce de soin pur prête × allié blessé ; boost prêt ×
 	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, fiche 146), essayés à chaque case candidate d'où la puce atteint l'allié (une
@@ -472,7 +472,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							continue
 						}
 						// Même calcul que `stepOf` : sans la part de la cible achevée (`killDanger`, lu par le tir ordinaire ; à défaut ici : tir noté par
-						// son étape) ni, tuée avec la marge, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
+						// son étape) ni, tuée à coup sûr, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
 						if (killDanger < 0) killDanger = withFreed(env, facts, withoutFallen(env, facts, danger, cell, k, enemy), cell, k, fallenWith(facts, enemy))
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won

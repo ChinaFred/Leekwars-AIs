@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 37
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -251,7 +251,7 @@ export interface FollowQuery {
 
 /**
  * Suite d'un plan qui achève sa cible A (« achever puis entamer », `expandTurn`) : un autre ennemi vivant B frappé depuis la MÊME case
- * de tir avec les PT laissés par le combo le moins cher qui tue A avec la marge. Table de B, classe de case de B (distance, ligne de
+ * de tir avec les PT laissés par le combo le moins cher qui tue A à coup sûr (`BeamKill.sureKill`). Table de B, classe de case de B (distance, ligne de
  * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état. Combo : la lecture large (un
  * item tiré sur A reste permis tant qu'il lui reste des lancers, `FollowQuery.wide`) si, lancers sur A compris, chaque famille reste
  * dans son `uses` et qu'elle bat la lecture prudente (`FollowQuery.mask`) ; sinon la lecture prudente.
@@ -361,7 +361,7 @@ export interface TurnStep {
 	 * de tir pour une case plus proche de l'ennemi, d'où un autre item tirera, n'est pas une fuite.
 	 */
 	readonly retreat: boolean
-	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
+	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`BeamKill.SURE_BY_ROLL`, pas la marge) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	readonly lethal: boolean
 	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150 ; 181 : deux mondes), au coût de mort et au journal. */
@@ -521,7 +521,7 @@ export interface ClassRead {
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
 	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées hors PV regagnés (`TurnOutcome.killed`, présent aussi pour une seule
-	 * cible tuée qui en a), `followSure` : cible de la suite tuée avec la marge. Absents : une seule cible.
+	 * cible tuée qui en a), `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible.
 	 */
 	readonly follow?: FollowUp
 	readonly killed?: number
@@ -534,7 +534,7 @@ export interface ClassRead {
 	alternatives?: readonly ClassRead[]
 }
 
-/** Combo le moins cher (en PT) qui tue la cible avec la marge, items qu'il prend à la suite, arme en main après lui, suites mémoïsées. */
+/** Combo le moins cher (en PT) qui tue la cible à coup sûr (`sureKill`), items qu'il prend à la suite, arme en main après lui, suites mémoïsées. */
 export interface Finisher {
 	readonly combo: Combo
 	readonly net: number

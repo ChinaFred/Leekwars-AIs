@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -27,7 +27,7 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	// ` x<part>` après une aide d'allié : part servie appliquée à son crédit (fiche 153, `AidShare.aidShareText`).
 	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
 	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
-	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
+	// score : l'étape tue le dernier ennemi à coup sûr (`outcome.won`, jet minimal) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
 	// ` keep #<id> <p>:<b>` : monde où l'ennemi pressé au tour joué garde sa distance (fiche 217, `TurnStep.keep`), chance p et score b de
 	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s). ` lethal <p>` : étape mortelle,
 	// chance mesurée d'y mourir (`TurnStep.death`, fiche 150), déjà payée dans s. ` release:<puce>>#<id> a/r>a'/r'` : réduction d'effets lancée

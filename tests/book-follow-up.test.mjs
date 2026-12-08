@@ -80,7 +80,7 @@ const bestOf = (steps, keep) => steps.filter(keep).sort((a, b) => b.score - a.sc
 
 test("regression (2 v 2, turn 4): the beam finishes A with 7 TP and hits B with the 5 left, instead of spending everything on one enemy", () => {
 	// Tout sur B : 170 - 0,5 x (60 + 100) = 90. Tout sur A : 81 + 0,5 x 81 (prime) - 0,5 x 100 = 71,5. Achever A (flame + spark, 7 PT,
-	// 95 >= 1,1 x 81) puis magnum sur B (5 PT, 75) : 81 + 75 + 0,5 x 81 (prime sur A seul) - 0,5 x 100 = 146,5. Avant : B retenu (90).
+	// jet minimal 95 >= 81) puis magnum sur B (5 PT, 75) : 81 + 75 + 0,5 x 81 (prime sur A seul) - 0,5 x 100 = 146,5. Avant : B retenu (90).
 	const w = world()
 	// Fiche 139 : les concurrents sont lus parmi chaque candidat du tour joué : construction complète (`everyCandidate`).
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
@@ -102,7 +102,7 @@ test("regression (2 v 2, turn 4): the beam finishes A with 7 TP and hits B with 
 })
 
 test("nothing to finish: no follow-up candidate, the beam is unchanged", () => {
-	// A à 200 PV : 12 PT (170 x 1) ne l'achèvent pas avec la marge ; aucune suite n'est lue.
+	// A à 200 PV : 12 PT (170 x 1) ne l'achèvent pas à coup sûr (jet minimal 170) ; aucune suite n'est lue.
 	const w = world({ enemies: [[10, 5, 200], [10, 7, 400]] })
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	assert.ok(run.trace.candidates.every((step) => step.follow === null))
@@ -196,7 +196,7 @@ const byRank = (a, b) => Number(a.lethal) - Number(b.lethal) || b.score - a.scor
 	a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
 
 test("simulated turn with follow-up candidates: pruned scoring identical to the built steps (retreat, duel, kill of both, 3 enemies)", () => {
-	// A (#2, 81 PV) achevable en 7 PT ; B (#3) à 60 PV : magnum (75 >= 1,1 x 60) le tue aussi (suites dans les deux sens), achever les deux
+	// A (#2, 81 PV) achevable en 7 PT ; B (#3) à 60 PV : magnum (jet minimal 75 >= 60) le tue aussi (suites dans les deux sens), achever les deux
 	// gagne si C est mort.
 	// C (#4) : mort dans l'état (part retirée) ou vivant (3 ennemis : jamais de victoire). Parts : A 60 au nord, B 100 au sud, C 40.
 	const parts = (cell) => ({ 2: cell.y <= 5 ? 60 : 10, 3: cell.y >= 5 ? 100 : 30, 4: 40 })
@@ -229,12 +229,13 @@ test("simulated turn with follow-up candidates: pruned scoring identical to the 
 		assert.ok(follows.length > 0, `${label}: follow-up candidates`)
 		assert.equal(follows.some((step) => step.outcome.won), cLife === 0, `${label}: killing A and B wins only when they are the last two`)
 		for (const step of follows) {
-			// Danger : sans la part de la cible achevée ni, tuée avec la marge, celle de la cible de la suite ; tour gagné : aucune part retirée.
+			// Danger : sans la part de la cible achevée ni, tuée à coup sûr, celle de la cible de la suite ; tour gagné : aucune part retirée.
+			// Fiche 119 : à coup sûr quand le jet minimal tue ; items fixes, force 0, sans critique : jet minimal = dégâts moyens (`net`).
 			const share = parts(step.finalCell)
 			const all = share[2] + share[3] + (cLife > 0 ? share[4] : 0)
 			const first = step.target.enemy.id
 			const second = step.follow.target.enemy.id
-			const secondDead = step.follow.net >= step.follow.target.life * 1.1
+			const secondDead = step.follow.net >= step.follow.target.life
 			assert.equal(step.danger, step.outcome.won ? all : all - share[first] - (secondDead ? share[second] : 0), `${label}: ${step.key}`)
 			assert.ok(step.group.startsWith(`${first}:`) && step.group.includes(`>${second}:`), `group named after both targets: ${step.group}`)
 		}

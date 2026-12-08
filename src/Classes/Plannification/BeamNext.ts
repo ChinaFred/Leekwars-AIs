@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,14 +9,14 @@ import { type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TUR
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type StateFacts, type TwoWorlds, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type TwoWorlds, blowOf, factsOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
 import { aidTargetsAfter } from "./BeamAllyAids.js"
 import { phaseSteals } from "./BeamSteal.js"
 import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
-import { carries } from "./BookSupportBulbs.js"
+import { carries, finishedOf } from "./BeamKill.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
 import { LOSS_HIT_SHARE } from "../Context/EnemyProfile.js"
@@ -329,11 +329,16 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
-	let facts: StateFacts | null = null
-	// Morts de l'état et tués par l'étape : poison des plans des survivants relus sans leurs corps (fiche 210, `BeamEnv.freedAt`).
+	// Morts de l'état et tués à coup sûr par l'étape (`finishedOf`), lus une fois.
+	let gone: readonly number[] | null = null
+	const goneOf = (): readonly number[] => {
+		if (gone !== null) return gone
+		const facts = factsOf(env, state)
+		return gone = [...facts.dead, ...finishedOf(env, step.plan, facts)]
+	}
+	// Poison des plans des survivants relu sans leurs corps (fiche 210, `BeamEnv.freedAt`).
 	if (env.freedAt !== undefined && !step.outcome.won) {
-		facts = factsOf(env, state)
-		const gone = [...facts.dead, ...finishedOf(step.plan, facts)]
+		const gone = goneOf()
 		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, during)
 		if (freed !== null) {
 			const ticks: Array<{ readonly enemyId: number; readonly later: readonly number[] }> = []
@@ -342,8 +347,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		}
 	}
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
-		facts ??= factsOf(env, state)
-		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts)])
+		const next = nextPoison(poison ?? [], fresh, goneOf())
 		due = next.due
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
@@ -351,8 +355,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// durée (hache ennemie : 1 PM de moins au tour suivant, × 0,8 s'il tire, arrondi). Réduction d'effets prête à la phase suivante : `debuff`.
 	let hobbled: readonly Buff[] = NO_BUFFS
 	if (env.shacklers === true && !step.outcome.won && env.partsAt !== undefined) {
-		facts ??= factsOf(env, state)
-		hobbled = enemyShacklesOn(env.partsAt(step.finalCell, step.plan.k, during), during, [...facts.dead, ...finishedOf(step.plan, facts)], env.me.summoned === true)
+		hobbled = enemyShacklesOn(env.partsAt(step.finalCell, step.plan.k, during), during, goneOf(), env.me.summoned === true)
 	}
 	const carriedBuffs = hobbled.length === 0 ? buffs : [...buffs, ...hobbled]
 	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)

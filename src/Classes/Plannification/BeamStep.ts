@@ -1,24 +1,23 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
-import { type BookItem, selfGainOf } from "./BookItem.js"
+import type { BookItem } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
 import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
 import { type Care, type CareStats, careAt, healAt } from "../Context/ItemCare.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
-import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
-import { KILL_DAMAGE } from "../Context/RareEffects.js"
-import { KILL_MARGIN } from "./TacticalScore.js"
+import { addTicks } from "../Context/ShotPlan.js"
 import type { Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, finishedOf, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, maxLifeOf,
 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
+import { NOT_SURE, SURE_BY_ROLL, fallenOf, followSureKill, sureKill } from "./BeamKill.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -240,17 +239,20 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const facts = phase === null ? read : { ...read, enemies: phase }
 	const cellDanger = view === undefined || phase !== null ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
 	const follow = p.follow
-	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer).
+	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer) ; sûre quand
+	// le jet minimal tue (`BeamKill.sureKill`, fiche 119).
 	const blow = p.target === null ? null : blowOf(p.target, p.combo, p.net)
 	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net)
-	const sure = blow !== null && blow.before >= p.target!.life * KILL_MARGIN
-	const followSure = followBlow !== null && followBlow.before >= follow!.target.life * KILL_MARGIN
-	// Tour gagné : la cible (et celle de la suite) meurt avec la marge et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
+	const sureBy = blow === null ? NOT_SURE : sureKill(env, state, p.k, variant, p.combo, p.target!, blow.before)
+	const followBy = followBlow === null ? NOT_SURE : followSureKill(env, p, followBlow.before)
+	const sure = sureBy !== NOT_SURE
+	const followSure = followBy !== NOT_SURE
+	// Tour gagné : la cible (et celle de la suite) meurt à coup sûr et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
 	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
-	// Cible (et cible de la suite) tuée sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
-	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `finishedOf`.
+	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
+	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
 	let danger = cellDanger
-	const fallen = won ? NO_DEAD : finishedOf(p, facts)
+	const fallen = won ? NO_DEAD : fallenOf(facts, p, sure, followSure)
 	if (!won) {
 		if (sure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, p.target!)
 		if (followSure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, follow!.target, sure ? p.target! : undefined)
@@ -319,8 +321,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.
 	const rate = won || env.lossRateAt === undefined ? undefined
 		: env.lossRateAt(p.finalCell, p.k, facts.enemies, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen])
-	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
-	const certain = won && p.k === 0 && minRollKills(env, p)
+	// Étape gagnante du tour joué dont le jet minimal tue chaque cible (pas seulement la marge : poison, soin rendu), que `betterWin` départage.
+	const certain = won && p.k === 0 && sureBy === SURE_BY_ROLL && (follow === undefined || followBy === SURE_BY_ROLL)
 	// Fiche 175 : crédit des seuls boucliers actifs sur ma case finale (`activeCredit`), lu au plus une fois par lecture.
 	let bareCredit: number | undefined
 	// Ses soins et boucliers sur moi (`q.supports`, aux statistiques du tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes
@@ -532,64 +534,4 @@ function activeCredit(env: BeamEnv, p: Plan, facts: StateFacts, danger: number, 
 /** Étape du plan `p` : sa lecture sans soins, boucliers ni invocation (`stepReaderOf`), finie sur `p` lui-même. */
 export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	return stepReaderOf(env, p, view, groupName)(p)
-}
-
-/**
- * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
- * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
- * coup (relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison pur n'inflige
- * rien ce tour : 0. Un tir d'arme lit aussi le bonus de force au jet minimal de ses tirs d'avant (`BookItem.self`, ordre du combo) ; les
- * puces, lancées avant les tirs, ne le lisent pas.
- */
-function minRollOf(env: BeamEnv, state: SimState, k: number, combo: Combo, target: SimEnemy, force: number): number {
-	const view = targetOf(env, state, target, k)
-	const items = view.summoned === true ? env.catalog.book.summonItems! : env.catalog.book.items
-	const relative = Math.min(100, view.relative)
-	const absolute = view.absolute
-	let total = 0
-	let gained = 0
-	// Vulnérabilité que les lancers d'avant ont posée (valeur minimale, `PoseStep.low`) : ordre joué, puces puis armes.
-	let posedRelative = 0
-	let posedAbsolute = 0
-	const order = env.catalog.book.posing === 0 ? combo.items
-		: [...combo.items.filter((index) => !items[index]!.isWeapon), ...combo.items.filter((index) => items[index]!.isWeapon)]
-	order.forEach((index, at) => {
-		const item = items[index]!
-		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
-		const first = order.indexOf(index) === at && ((view.posedItems ?? 0) & (1 << index)) === 0
-		// Fiche 145 : la mise à mort prend tous ses PV ; une cible invincible ne perd rien d'autre.
-		if (item.kill === true) total += KILL_DAMAGE
-		// Coup selon mes PV (`BookItem.life`) : mes PV du tour ; coup multiplié : × le nombre de cibles de sa zone (`Shield.counts`).
-		if (view.invincible !== true) item.lows.forEach((low, j) => {
-			let own = 0
-			let ownAbsolute = 0
-			for (const step of item.poses ?? []) {
-				if (step.at <= j && (step.stacks || first)) { if (step.kind === STEP_RELATIVE) own += step.low; else ownAbsolute += step.low }
-			}
-			const scale = (item.life?.[j] === true ? state.life / 100 : factor) * (item.multiplied?.[j] === true ? view.counts?.[index] ?? 1 : 1)
-			const kept = 1 - Math.min(100, relative - posedRelative - own) / 100
-			total += Math.round(Math.max(0, low * scale * kept - (absolute - posedAbsolute - ownAbsolute)))
-		})
-		for (const step of item.poses ?? []) {
-			if (!(step.stacks || first)) continue
-			if (step.kind === STEP_RELATIVE) posedRelative += step.low
-			else posedAbsolute += step.low
-		}
-		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent).
-		if (item.self !== undefined && (item.self.stacks || order.indexOf(index) === at)) gained += item.self.low
-	})
-	return total
-}
-
-/**
- * Le jet minimal tue-t-il chaque cible du plan (la cible, et celle de la suite s'il y en a une) ? Force du tour : base, boosts actifs
- * et boosts lancés par la variante (`BoostItem.gain`, comme la table) ; la suite lit en plus le bonus des tirs sur la cible (jet minimal).
- */
-function minRollKills(env: BeamEnv, p: Plan): boolean {
-	if (p.target === null) return false
-	let force = env.catalog.base.strength
-	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
-	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
-	return minRollOf(env, p.state, p.k, p.combo, p.target, force) >= p.target.life && (p.follow === undefined ||
-		minRollOf(env, p.state, p.k, p.follow.combo, p.follow.target, force + selfGainOf(env.catalog.book.items, p.combo.items, true)) >= p.follow.target.life)
 }

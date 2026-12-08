@@ -151,15 +151,15 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests). Le repli relit
    le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). À tout tour aussi (fiche 318, `BeamAllyAids.ts` : allié relu après mes aides des tours d'avant, soin, boucliers, vie max et boosts, `SimState.aidTargets` ; recharges simulées), le candidat « soin » ou « boost » d'un poireau allié, ou « protection » d'un allié,
    poireau ou bulbe (bouclier, vie max ; 146 : `allyAidsOf` ; 320, `BeamGuard.ts` : chaque phase au danger de la case de l'allié à son tour, ennemis avancés vers ma case finale, lu une fois par (état, tour, case), valeur une fois par leurs cases (164) ; essayée où elle vaut > 0 aux statistiques du tour réel, relue à celles du tour par `stepOf`), dans son propre groupe d'actions
-   (valeur : `AllySupport.ts`, `AllyGuard.ts` ; 321 : chaque phase ou tour couvert d'un boost ou d'une protection au poids de son tour relatif au lancer). **Achever puis entamer** (`FollowUp`, à tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
-   un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
+   (valeur : `AllySupport.ts`, `AllyGuard.ts` ; 321 : chaque phase ou tour couvert d'un boost ou d'une protection au poids de son tour relatif au lancer). **Achever puis entamer** (`FollowUp`, à tous les tours simulés) : un tir qui tue A à coup sûr sans gagner donne, pour chaque autre ennemi B touché de la même case,
+   un candidat de plus (combo le moins cher qui achève A à coup sûr, ligne lue de 1 PT à ses PT, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
    tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
    case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ou dont la zone touche un ami (fiche 128) ajoute ses combos de rechange (`alternativesOf` : ceux qui blessent à moins de PT ; le meilleur sans ces items, à défaut sans tir), notés par leur étape.
    Somme de zone (145, `BookZoneSum.ts`) : un combo dont une zone touche un autre ennemi est noté par son étape (ses PV ôtés comptent en dégâts, ôtés à l'état suivant) ; une puce dont une case visée touche la cible et un autre ennemi (`BeamEnv.spread`) ajoute le combo qui la vise, sans son tir direct.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt
-     avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
+     à coup sûr (fiche 119, `BeamKill.sureKill` : jet minimal du combo ≥ PV ; à défaut, poison ou soin rendu, moyenne ≥ 1,1 × PV) et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
      mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison, pur ou d'item mixte, ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ;
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
      `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus ; son corps ne bouche plus les
@@ -207,7 +207,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
    gardé, elle quitte le faisceau rendu (au plus 5 plans). Puis chaque 2e repli (158) hors des étapes gardées dont le groupe a un nœud gardé :
    nœud en plus, développé après l'éclaireur (`carryExits`), même groupe de diversité, retiré sans niveau 2. Au **tour joué** seulement (`betterPlayedStep`), un
-   rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
+   rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, mort sûre, sans mourir de mes tirs ; le combat
    s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
    (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
 

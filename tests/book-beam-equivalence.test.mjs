@@ -88,6 +88,11 @@
 // Fiche 181 (un tour simulé qui suit une phase adverse juge sa mort sur deux mondes : touché à 0,713 × l'exposition, ou non) : 10 cas relevés
 // de nouveau, hachages des étapes seuls (`step.limit` des tours simulés : celle du monde où il touche). Meilleur enchaînement, clés et scores du
 // faisceau, profondeurs, travail, candidats et groupes du tour 1 inchangés partout : aucun tour simulé n'y devient mortel.
+// Fiche 119, commit 1 (une mise à mort est sûre quand le jet minimal du combo tue, plus sur 1,1 x PV de la moyenne ; finisseur parcouru
+// de T = 1 à ses PT) : 3 cas relevés de nouveau, tour 1 retenu inchangé partout. « hard: … four boosts » : tour 2 du meilleur changé (suite
+// sur l'autre ennemi), 475,34 → 480,28, travail 52 799 → 53 305 ; « hard: … duel » : travail seul, 28 245 → 29 381 ; « two weak enemies » :
+// même meilleur, rangs 2 à 5 du faisceau changés (deux suites entrent), candidats 501 → 519, groupes, travail 21 272 → 23 675. Les 10
+// autres sont identiques ; la recherche élaguée rend toujours le faisceau de la construction complète.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -648,37 +653,37 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 52799,
+  "work": 53305,
   "best": {
-   "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-   "score": 475.34000000000003,
-   "steps": "d45fadd568e23032"
+   "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x8:0:0",
+   "score": 480.284,
+   "steps": "0eea86061491d862"
   },
   "beam": [
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-    "score": 475.34000000000003,
-    "steps": "d45fadd568e23032"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x8:0:0",
+    "score": 480.284,
+    "steps": "0eea86061491d862"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/181:185:2:2x10:0:0",
-    "score": 472.24000000000007,
-    "steps": "aa97c6de50292959"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/181:185:2:2x10:0:0",
+    "score": 477.184,
+    "steps": "854670dbd90e2a83"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:1:0",
-    "score": 470.636,
-    "steps": "ef7d32e2d1b9a6a0"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x7:1:0",
+    "score": 475.58,
+    "steps": "4b5551719b187931"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:2:0",
-    "score": 465.45200000000006,
-    "steps": "add1e5ecf251a4f4"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x7:2:0",
+    "score": 470.396,
+    "steps": "f4dc3e7e2ec98d45"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/154:156:3:1+2x5:0:0>2:3/181:183:2:1+2x8:0:0",
-    "score": 463.358,
-    "steps": "aa2a8818e6018021"
+    "key": "/155:158:3:1+2x5:2:0/182:184:3:1+2x3+3:1:0>2:2x2/178:180:2:1+2x8:0:0",
+    "score": 467.92400000000004,
+    "steps": "95c4ab5cbfce371f"
    }
   ],
   "candidates": {
@@ -690,7 +695,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,
   "cut": null,
-  "work": 28245,
+  "work": 29381,
   "best": {
    "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:0>2:2x3",
    "score": 350.750151080102,
@@ -732,7 +737,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two weak enemies (kill, then win), 6 MP": {
   "depth": 3,
   "cut": null,
-  "work": 21272,
+  "work": 23675,
   "best": {
    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x3:0:0",
    "score": 189,
@@ -745,31 +750,31 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "5c8f3745593e21e3"
    },
    {
+    "key": "/129:132:2:1+2x2:1:0>3:3/128:128:3:1+3x3:0:0",
+    "score": 185.9776,
+    "steps": "406f0cbbb61d1759"
+   },
+   {
+    "key": "/129:132:2:1+2x4:0:0>3:3/128:128:3:1+3x3:0:0",
+    "score": 185.23600000000002,
+    "steps": "d334adcbe367d25f"
+   },
+   {
     "key": "/129:132:2:1+2x5:0:0/128:128:3:1+3x3:0:0",
     "score": 184,
     "steps": "cc435f4cb8589966"
    },
    {
-    "key": "/129:132:2:1+2x2:3:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "e9cdaa4361555506"
-   },
-   {
-    "key": "/129:132:2:1+2x4:1:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "195dfec82b77808a"
-   },
-   {
-    "key": "/129:132:2:1+2x4:2:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "0475cbd68804a39f"
+    "key": "/109:109:2:1+2x2:1:0>3:2x2/80:80:3:1+3x3:0:0",
+    "score": 154.944,
+    "steps": "7a229f0b36cf65d4"
    }
   ],
   "candidates": {
-   "count": 501,
-   "hash": "940dc13cf27535bf"
+   "count": 519,
+   "hash": "39abe1fcb3d371fe"
   },
-  "groups": "4812da3d5273aac8"
+  "groups": "9f9c054371f5978e"
  }
 }`)
 

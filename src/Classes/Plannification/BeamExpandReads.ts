@@ -1,16 +1,16 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
 import type { Combo, CombatBook } from "./CombatBook.js"
-import { KILL_MARGIN } from "./TacticalScore.js"
 import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
+import { NOT_SURE, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
 import { otherCells } from "./BookZoneSum.js"
@@ -116,7 +116,7 @@ export function expandReaders(
 		const target = alive[enemyIdx]!
 		const blow = blowOf(target, combo, net)
 		const damage = blow.damage
-		const sure = blow.before >= target.life * KILL_MARGIN
+		const sure = sureKill(env, state, k, pv.variant, combo, target, blow.before) !== NOT_SURE
 		const won = sure && wins(facts, target)
 		const kills = blow.before >= target.life
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))

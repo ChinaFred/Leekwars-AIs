@@ -41,8 +41,8 @@ const cure = (heal = 40) => chip(13, "cure", 4, 2, [feature(2, heal, heal)])
  * Grille ouverte 25 x 11 ; `danger(cell)` : carte de danger du jeu ; ennemis : `[x, y, life, extra]` ; `threats(cell)` : parts par ennemi
  * `[[id, dégâts], ...]` (`ThreatMap.breakdownAt`), ajoutées au danger de la case.
  */
-function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, threats = () => [], turn = 1, effects = [], walls = [],
-	width = 25, height = 11, chests = [] } = {}) {
+function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, maxLife = 300, strength = 0, agility = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0,
+	threats = () => [], turn = 1, effects = [], walls = [], width = 25, height = 11, chests = [] } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
@@ -50,7 +50,7 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 	for (const [x, y] of walls) cells.get(`${x},${y}`).obstacle = true
 	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
 	const weapon = gun()
-	const me = { id: 1, name: "me", level: 25, life, maxLife: 300, mp, tp, strength, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
+	const me = { id: 1, name: "me", level: 25, life, maxLife, mp, tp, strength, magic: 0, agility, wisdom: 0, science: 0, resistance: 0,
 		absoluteShield: 0, relativeShield: 0, weapon, weapons: [weapon], chips, effects, launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
 		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
 	me.cell.entity = me
@@ -405,7 +405,7 @@ test("expected loss learned per enemy: the flat danger of a chest keeps the frac
 
 // Tours simulés : la notation élaguée (`expandTurn` avec `keep`, sans construire d'étape) lit la même fraction de case que `stepOf`, sans la
 // part d'un mort de l'état (C), sans celle de la cible tuée (A, 20 PV : un tir), ni, dans une suite (« achever A puis entamer B »), sans
-// celle de la cible de la suite tuée avec la marge. Fractions par ennemi : A 0,9, B 0,2, C 0,6.
+// celle de la cible de la suite tuée à coup sûr. Fractions par ennemi : A 0,9, B 0,2, C 0,6.
 test("simulated turn, learned fractions: pruned scoring identical to the built steps, with a dead enemy, a kill and a follow-up", () => {
 	const rates = { 2: 0.9, 3: 0.2, 4: 0.6 }
 	const parts = (cell) => ({ 2: cell.y >= 6 ? 0 : 100, 3: cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80 })
@@ -680,9 +680,10 @@ test("area chip (b), hidden target: aimed at a visible cell next to the enemy, r
 
 // Combat 55080673 tour 3 (défaite) : corps à corps à 372,8 de danger retenu pour une mise à mort simulée plus tard, l'ennemi (507 PV)
 // simulé sans soin ; il s'est soigné de 70 puis 54. Ici : moi 513 PV en (9,5), 3 PM ; ennemi immobile en (12,5), 507 PV ; danger 372,8 à
-// 4 cases de lui ou moins. Corps à corps : 2 x 135 (10 PT) ; à distance : 3 x 38 (9 PT), sans danger.
+// 4 cases de lui ou moins. Corps à corps : 2 x 135 en moyenne (125 à 145, 10 PT) ; à distance : 3 x 38 (9 PT), sans danger. Fiche 119 : la
+// mise à mort du tour 2 est sûre si le jet minimal (250) tue : 237 PV sans soin, 264,7 avec le soin simulé (avant : 1,1 x PV sur 270).
 test("enemy heals in simulated turns (fight 55080673 turn 3): the melee bet on a later kill is no longer taken against a healer", () => {
-	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 135, 135)], { minRange: 1, maxRange: 1, maxUses: 2 })
+	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 125, 145)], { minRange: 1, maxRange: 1, maxUses: 2 })
 	const spark = () => chip(31, "spark", 3, 0, [feature(1, 38, 38)], { minRange: 0, maxRange: 10 })
 	const cure = { id: 40, name: "cure", cost: 4, cooldown: 1, minRange: 0, maxRange: 5, features: [feature(2, 38, 46)] }
 	const first = (enemyChips) => {
@@ -2008,11 +2009,11 @@ const bulbOnField = (w, id, [x, y], life = 90) => {
 	entity.cell.entity = entity
 	return entity
 }
-const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies, me, width, mover, extra = {} } = {}) => {
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies, me, width, mover, extra = {}, spread = 0 } = {}) => {
 	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }), ...(me === undefined ? {} : { me }) })
 	w.me.level = 49
 	w.me.summon = () => 1
-	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
+	w.me.weapon = { ...gun(), features: [feature(1, damage - spread, damage + spread)] }
 	w.me.weapons = [w.me.weapon]
 	const field = bulbs.map(([id, at, hp]) => bulbOnField(w, id, at, hp))
 	if (field.length > 0) Fight.getAllies = () => [w.me, ...field]
@@ -2148,12 +2149,12 @@ test("summon value: capped by the HP the living enemies have left after my turn 
 	near(valueAt(1000).total, full.total, "600 HP or more: no cap")
 })
 
-// Fiche 108 : mon tir achève le dernier ennemi SANS la marge (52 de dégâts moyens pour 50 PV, < 1,1 x 50 : pas de victoire), puis j'invoque :
-// il ne reste aucun PV ennemi, les termes de dégâts du bulbe valent 0. Avant : caillou et protéine pleins.
-test("summon value: after a kill without margin of the last enemy, the damage terms of the bulb are 0", () => {
-	const { run } = summonBeam(20, { depth: 1, enemies: [[10, 5, 50, { maxLife: 300 }]] })
+// Fiche 108 : mon tir achève le dernier ennemi SANS certitude (52 de dégâts moyens pour 50 PV ; fiche 119 : arme de 15 à 25, jet minimal 39 :
+// pas de victoire), puis j'invoque : il ne reste aucun PV ennemi, les termes de dégâts du bulbe valent 0. Avant : caillou et protéine pleins.
+test("summon value: after a kill without certainty of the last enemy, the damage terms of the bulb are 0", () => {
+	const { run } = summonBeam(20, { depth: 1, spread: 5, enemies: [[10, 5, 50, { maxLife: 300 }]] })
 	const steps = run.trace.candidates.filter((step) => step.summon !== null && step.outcome.kills)
-	assert.ok(steps.length > 0, "a kill without margin followed by a summon is a candidate")
+	assert.ok(steps.length > 0, "a kill without certainty followed by a summon is a candidate")
 	for (const step of steps) {
 		assert.equal(step.outcome.won, false, step.key)
 		assert.deepEqual([step.summon.value.pebble, step.summon.value.boost, step.summon.value.total], [0, 0, 0], `${step.key}: intact, no HP left`)
@@ -2674,8 +2675,8 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
-// Rang de victoire (fiche 102). Le combat s'arrête dès qu'une seule équipe vit : une étape du tour joué qui tue le dernier ennemi avec la
-// marge (`outcome.won`) passe devant toute autre étape non mortelle, quel que soit le score. Avant, son nœud cessait d'accumuler pendant que
+// Rang de victoire (fiche 102). Le combat s'arrête dès qu'une seule équipe vit : une étape du tour joué qui tue le dernier ennemi à coup
+// sûr (`outcome.won`) passe devant toute autre étape non mortelle, quel que soit le score. Avant, son nœud cessait d'accumuler pendant que
 // les autres ajoutaient leurs tours 2 et 3 (cas a), ou un soin, une invocation ou un progrès du même tour valait plus qu'elle (cas b).
 
 // (a) Conditions du combat 55084979, tour 12, dans un monde simplifié : dernier ennemi à 13 PV (200 max), soigneur immobile (soin simulé
@@ -2789,18 +2790,19 @@ test("enemy bulbs: the bulb of a leek killed without winning leaves the danger o
 	assert.deepEqual(node.state.enemies.map((enemy) => [enemy.enemy.id, enemy.life > 0]), [[2, false], [3, false], [4, true]])
 })
 
-// Prudence : le rang lit `won` (dégâts moyens >= 1,1 x PV), jamais `kills`. Ennemi à 61 PV pour 61 de dégâts moyens (3 tirs de 20 et une
-// puce de 1, portée 3) : mise à mort SANS la marge. Elle reste jugée par le score seul : retenue quand elle est le meilleur plan, écartée
-// quand sa case expose trop (danger 250 à 4 cases ou moins, sans repli après tir : 91,5 − 125 contre 60 pour trois tirs à l'abri). Passe
-// avant et après le changement.
-test("victory rank, caution: a kill without the 10 % margin is not promoted, the score alone decides", () => {
+// Prudence : le rang lit `won` (mise à mort sûre : jet minimal, fiche 119), jamais `kills`. Ennemi à 61 PV pour 61 de dégâts moyens (3 tirs
+// de 15 à 25 et une puce de 1, portée 3 ; jet minimal 46) : mise à mort SANS certitude. Elle reste jugée par le score seul : retenue quand
+// elle est le meilleur plan, écartée quand sa case expose trop (danger 250 à 4 cases ou moins, sans repli après tir : 91,5 − 125 contre 60
+// pour trois tirs à l'abri). Passe avant et après le changement (fiche 119 : avant, tirs de 20 fixes et marge 1,1 x PV sur la moyenne).
+test("victory rank, caution: a kill without certainty is not promoted, the score alone decides", () => {
 	const one = () => chip(40, "one", 1, 5, [feature(1, 1, 1)], { maxRange: 3 })
 	const first = (danger, depth) => {
 		const w = world({ tp: 13, chips: [one()], enemies: [[10, 5, 61, { maxLife: 300 }]],
 			danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 4 ? danger : 0 })
+		w.me.weapon.features = [feature(1, 15, 25)]
 		w.profile.allowHiding = false
 		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: depth > 1 })
-		assert.ok(run.trace.candidates.some((step) => step.outcome.kills && !step.outcome.won && !step.lethal), "a kill without margin is a candidate")
+		assert.ok(run.trace.candidates.some((step) => step.outcome.kills && !step.outcome.won && !step.lethal), "a kill without certainty is a candidate")
 		assert.ok(run.trace.candidates.every((step) => !step.outcome.won), "no winning step")
 		return run.result.best.steps[0]
 	}
@@ -2950,12 +2952,13 @@ test("journal: the turn-2 danger forecast of the chosen chain is read again at t
 	}
 })
 
-// Départage des étapes gagnantes (fiche 103). `won` est jugé sur les dégâts moyens (>= 1,1 x PV) : entre deux étapes gagnantes, celle
-// dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge moyenne, le moins de PM). Avant : le moins de PT.
+// Départage des étapes gagnantes (fiche 103) : celle dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge
+// moyenne, le moins de PM). Avant : le moins de PT. Fiche 119 : une étape ne gagne plus que si son jet minimal tue (la marge 1,1 x PV sur la
+// moyenne ne vaut qu'à défaut d'un jet minimal connu : poison, soin rendu à la cible) ; une mise à mort en moyenne seulement ne gagne plus.
 // Rejeu du combat 55082496, tour 12 : Kassbi à 327 PV, force 160, 10 PT ; magnum (5 PT, 25 à 40, 2 tirs, portée 1 à 8) ; protéine prête
 // (3 PT, +80 à 100 de force) ; flash en recharge ; dernier ennemi à 100 PV à 6 cases ; danger 273,79 partout. « magnum + protéine »
 // (8 PT, jet minimal 25 x 3,5 = 87,5, soit 88) était retenu devant « magnum + magnum » (10 PT, jet minimal 2 x 25 x 2,6 = 130), à la même
-// note 150 ; l'ennemi a survécu à 10 PV.
+// note 150 ; l'ennemi a survécu à 10 PV. Avant la fiche 119, les deux gagnaient (113,75 >= 110) ; depuis, seule « magnum + magnum ».
 const magnum = () => ({ id: 47, name: "magnum", cost: 5, minRange: 1, maxRange: 8, needsLos: false, launchType: 7, maxUses: 2, area: 1, features: [feature(1, 25, 40)] })
 const replayWorld = (chips = []) => {
 	const w = world({ life: 327, strength: 160, tp: 10, enemies: [[12, 5, 100, { maxLife: 300 }]], danger: () => 273.79,
@@ -2974,9 +2977,9 @@ const firstOf = (run) => {
 test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal roll kills (magnum + magnum) is kept", () => {
 	let w = replayWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-	const boosted = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.combo.items.length === 1)
-	assert.ok(boosted !== undefined && boosted.score === 150 && boosted.tpUsed === 8, "magnum + protein wins on average, note 150, 8 PT")
-	assert.equal(boosted.certain, false, "minimal roll 88 < 100 PV")
+	const boosted = run.trace.candidates.find((step) => step.outcome.kills && step.boosts.length === 1 && step.combo.items.length === 1)
+	assert.ok(boosted !== undefined && boosted.tpUsed === 8, "magnum + protein kills on average, 8 PT")
+	assert.deepEqual([boosted.outcome.won, boosted.certain], [false, false], "minimal roll 88 < 100 PV: not a win (fiche 119)")
 	assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true })
 	assert.deepEqual([run.result.best.steps[0].certain, run.result.best.steps[0].score], [true, 150], "minimal roll 130 >= 100 PV, same note")
 	w = replayWorld()
@@ -3019,17 +3022,51 @@ test("minimal roll reads a negative shield of the target: each hit gains it", ()
 	assert.equal(boosted.certain, true, "minimal roll 113 >= 100 PV")
 })
 
-// Même monde, puce de soin à 2 PT et 27 PV manquants : « magnum + protéine + soin » (10 PT) gagne aussi en moyenne, à une note plus haute
-// (160 contre 150, crédit du soin) ; magnum + magnum reste retenu, au tri des étapes comme au classement des nœuds (`selectNodes`).
-test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnum + protein + heal at a higher note", () => {
+// Même monde, puce de soin à 2 PT et 27 PV manquants : « magnum + protéine + soin » (10 PT) tue aussi en moyenne ; avant la fiche 119, elle
+// gagnait à une note plus haute (160 contre 150, crédit du soin). Elle ne gagne plus (jet minimal 88) ; magnum + magnum reste retenu, au tri
+// des étapes comme au classement des nœuds (`selectNodes`).
+test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnum + protein + heal", () => {
 	const heal = () => chip(13, "cure", 2, 2, [feature(2, 20, 20)])
 	for (const depth of [1, 3]) {
 		const w = replayWorld([heal()])
 		w.me.life = 300
 		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: depth > 1 })
-		const healed = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.supports.length === 1)
-		assert.ok(healed !== undefined && healed.score === 160, `depth ${depth}: magnum + protein + heal wins on average at 160`)
+		const healed = run.trace.candidates.find((step) => step.outcome.kills && step.boosts.length === 1 && step.supports.length === 1)
+		assert.ok(healed !== undefined && !healed.outcome.won, `depth ${depth}: magnum + protein + heal kills on average, not a win (fiche 119)`)
 		assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true }, `depth ${depth}`)
+	}
+})
+
+// Fiche 119 : une mise à mort est sûre quand le jet minimal du combo tue (`BeamKill.sureKill`, seul endroit de la règle). La marge sur la
+// moyenne (`KILL_MARGIN`, 1,1 x PV) ne sert plus qu'à défaut d'un jet minimal connu (poison, soin rendu à la cible).
+// (1) Moi à 100 PV sur 567, force 160, agilité 10, 3 PT, 2 PM ; flash (3 PT, 32 à 35, 1 à 10 cases en ligne). Dernier ennemi à 80 PV,
+// aligné à 12 cases ; danger 150 à 10 cases ou moins de lui. Jet minimal 32 x 2,6 = 83,2, soit 83 >= 80 ; moyenne 87,4 < 1,1 x 80 = 88.
+// Avant : « avancer de 2 et tuer » ne gagnait pas et payait sa case mortelle (−1 005 contre 1,3 pour rester loin) ; elle gagne.
+const lineFlash = () => chip(6, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, needsLos: true, launchType: 1 })
+const flashWorld = () => world({ me: [2, 5], tp: 3, mp: 2, life: 100, maxLife: 567, strength: 160, agility: 10, chips: [lineFlash()],
+	enemies: [[14, 5, 80, { maxLife: 300 }]], danger: (cell) => Math.abs(cell.x - 14) + Math.abs(cell.y - 5) <= 10 ? 150 : 0 })
+
+test("sure kill (fiche 119): the minimal roll kills the last enemy under the 10 % margin, the step wins and exposes nothing", () => {
+	let w = flashWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	const first = run.result.best.steps[0]
+	assert.deepEqual([names(run, first), first.finalCell.x, first.outcome.won, first.certain, first.lethal], [["flash"], 4, true, true, false])
+	w = flashWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.deepEqual([plan.chips.map((c) => c.name), plan.usefulDamage], [["flash"], 80])
+})
+
+// (2) Force 160, trois étincelles (3 PT, 8 à 16) : moyenne 3 x 12 x 2,6 = 93,6 >= 1,1 x 85 = 93,5, jet minimal 3 x 21 = 63 < 85. Dernier
+// ennemi à 85 PV, seul à menacer (100 sur toute case). Avant : l'étape gagnait sur la moyenne et n'exposait rien ; elle ne gagne plus, la
+// part de la cible reste dans le danger de sa case.
+test("sure kill (fiche 119): a kill on average whose minimal roll does not kill is not a win, its exposure is counted", () => {
+	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
+	const w = world({ tp: 9, strength: 160, chips: [spark()], enemies: [[10, 5, 85, { maxLife: 300 }]], threats: () => [[2, 100]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const sparks = run.trace.candidates.filter((step) => step.combo.items.length === 3 && names(run, step).every((n) => n === "spark"))
+	assert.ok(sparks.length > 0, "three sparks are a candidate")
+	for (const step of sparks) {
+		assert.deepEqual([step.outcome.kills, step.outcome.won, step.certain, step.lethal, step.outcome.exposed], [true, false, false, false, 100], step.key)
 	}
 })
 
@@ -3093,11 +3130,11 @@ test("without maxTP / maxMP the simulated turns fall back on the TP and MP left"
 // crédités comme les autres ; plus l'ennemi se soignait, plus attendre valait.
 const holding = { advanceOf: () => 0 }
 
-// (a) Mise à mort sans la marge face à un soigneur : ennemi à 60 PV (300 max), soin simulé 111, deux étincelles de 31 (62 : tuent, pas
-// avec 10 % de marge), protéine prête, 8 PT. Avant : « protéine + étincelle (49,6), puis deux étincelles boostées (99,2) », crédité sur
+// (a) Mise à mort sans certitude face à un soigneur : ennemi à 60 PV (300 max), soin simulé 111, deux étincelles de 31 en moyenne (26 à 36 :
+// 62 tuent, jet minimal 52 non, fiche 119), protéine prête, 8 PT. Avant : « protéine + étincelle (49,6), puis deux étincelles boostées (99,2) », crédité sur
 // 171 puis 182,8 PV soignés, valait 133,9 (148,8 avec une protéine de 3 tours) contre 90 pour la tentative. Après : 49,6.
-test("enemy heal (fiche 113): the kill without margin is tried now, not traded for boosted shots on healed HP", () => {
-	const spark = chip(31, "spark", 3, 0, [feature(1, 31, 31)], { maxRange: 10 })
+test("enemy heal (fiche 113): the kill without certainty is tried now, not traded for boosted shots on healed HP", () => {
+	const spark = chip(31, "spark", 3, 0, [feature(1, 26, 36)], { maxRange: 10 })
 	for (const turns of [2, 3]) {
 		const w = world({ tp: 8, chips: [spark, protein(turns)], enemies: [[10, 5, 60, { maxLife: 300 }]] })
 		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => steadyHeal(111), ...holding })

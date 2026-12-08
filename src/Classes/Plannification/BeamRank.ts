@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { blowOf } from "./BeamFacts.js"
@@ -15,8 +15,8 @@ export function betterStep(a: Rank, b: Rank): number {
 }
 
 /**
- * L'étape gagne le combat : le dernier ennemi meurt avec la marge `KILL_MARGIN` (`outcome.won`) et je survis à mes propres tirs (une étape
- * gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
+ * L'étape gagne le combat : le dernier ennemi meurt à coup sûr (`outcome.won`, `BeamKill.sureKill` : son jet minimal le tue) et je survis
+ * à mes propres tirs (une étape gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
  */
 function winsFight(step: TurnStep | undefined): boolean {
 	return step !== undefined && step.outcome.won && !step.lethal
@@ -40,8 +40,8 @@ function marginOf(step: TurnStep): number {
 }
 
 /**
- * Entre deux étapes gagnantes du tour joué (`won` est jugé sur la MOYENNE des dégâts) : d'abord celle dont le jet minimal tue
- * (`TurnStep.certain`), puis le moindre danger de la case finale (si le jet échoue), la plus grande marge moyenne, le moins de PM, puis
+ * Entre deux étapes gagnantes du tour joué (`won` : jet minimal, ou marge sur la moyenne à défaut, poison ou soin rendu, fiche 119) :
+ * d'abord celle dont le jet minimal tue (`TurnStep.certain`), puis le moindre danger de la case finale (si le jet échoue), la plus grande marge moyenne, le moins de PM, puis
  * le score. Pas le score d'abord : il ne diffère que par des crédits sans valeur une fois le combat gagné (soin, soutien) ; ni le
  * moins de PT : ceux qui restent ne servent à rien dans un tour qui gagne.
  */
