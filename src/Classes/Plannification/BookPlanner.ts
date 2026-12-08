@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 115
+// file version: 116
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -407,8 +407,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// soutiens du tour 1 avec les poireaux alliés.
 	const bulbTargets = bulbAidTargets(me, catalog, objective, foes, rootBulbs)
 	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
-	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
-	const needy = needyAids(me, catalog, aidTargets, profile.weights)
+	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme ;
+	// le soin d'un allié qui annonce une perte attendue (`BookOptions.expectedLossOf`) compte ses PV manquants prévus.
+	const needy = needyAids(me, catalog, aidTargets, profile.weights, profile.allowHealing ? options.expectedLossOf : undefined)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	// Poireaux alliés soigneurs (fiche 136) : leurs puces, sagesse et zone lues une fois par recherche ; leur soin me revient après mes tours simulés.
@@ -554,7 +555,8 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
-		return plan
+		// Perte attendue de l'étape retenue, la valeur de la ligne `danger by enemy` : annoncée par le chef avec son ordre (`Team/LeaderLoss.ts`).
+		return { ...plan, expectedLoss: first.outcome.lossCap ?? run.objective.expectedLoss(first.outcome.exposed, first.outcome.rate) }
 	}
 	return null
 }

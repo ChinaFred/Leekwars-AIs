@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 59
+// file version: 60
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -22,6 +22,7 @@ import { guarded, logTurnOperations, noteLeekTurnEnd, withErrorReporting } from 
 import { log, LOG_CONTEXT, openJournalTurn, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
+import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
 import { issueOrders, publishOrders, receiveOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
@@ -46,7 +47,8 @@ function operations(): number {
  * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par
  * son nom). Les opérations de chaque phase sont journalisées (`[Book]`, `[Observe] ops`) ; en fin de tour, la ligne `Operations:`
  * (`Toolbox/Debug.ts`), sans lecture de la RAM (le moteur la mesure en parcourant le tas, calcul non payé : fiche 313).
- * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur la recopie sur son tableau
+ * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) et la perte attendue de ce plan (`LeaderLoss.ts` :
+ * la marche d'un suiveur qui soigne compte ses PV manquants prévus) ; un suiveur la recopie sur son tableau
  * pour ses bulbes et en tire, comme eux, l'objectif de son tour (fiche 312, `Team/BulbObjectives.ts` : soigner un allié, le booster ou tirer
  * sur la cible désignée, ce qui vaut le plus selon ses poids, tir net des boucliers) ; son livre le combine avec ses poids (`BookOptions.order` :
  * facteur `orderFactor` au tour joué ; soin ou boost, la marche de ce tour vise la zone de soutien de l'allié), rien n'est imposé (fiche 302).
@@ -97,9 +99,12 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
 		// (contexte `TEAM_MESSAGE`) puis recopie l'ordre du chef sur son tableau, que lisent ses bulbes et son propre objectif (fiche 312).
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
+		// PV que le chef s'attend encore à perdre d'après son ordre (`LeaderLoss.ts`) : ma marche compte ses PV manquants prévus.
+		let leaderLoss = 0
 		if (!leading) {
 			guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
-			guarded(FILE, "receiveOrders", () => receiveOrders(leaderId))
+			leaderLoss = guarded(FILE, "receiveOrders", () =>
+				leaderLossLeft(receiveOrders(leaderId), Fight.getAllies().find((ally) => ally.id === leaderId))) ?? 0
 		}
 		const before = operations()
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
@@ -119,7 +124,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id), lossRateOf,
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self), stealOf: (enemy) => enemyMemory.stealOf(enemy),
 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
-				bulbProfile, ...(order === undefined ? {} : { order })
+				bulbProfile, ...(order === undefined ? {} : { order }),
+				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)
@@ -145,7 +151,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// aucun allié : chaque bulbe cherche le sien à son tour (`Team/BulbTurn.ts`).
 		if (leading) {
 			guarded(FILE, "publishOrders", () => {
-				const { orders, source } = issueOrders(me, plan?.target ?? null)
+				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan))
 				publishOrders(orders, source)
 			})
 		}

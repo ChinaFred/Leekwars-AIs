@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -136,6 +136,11 @@ export interface TacticalPlan {
 	readonly usefulDamage: number
 	/** Danger brut conservé, même si les dégâts moyens dépassent les PV de la cible. */
 	readonly danger: number
+	/**
+	 * Livre : perte attendue du tour joué sur `destination` (celle de la ligne `[Book] danger by enemy`, `BookPlanner.planWithBook`) ; le chef
+	 * l'annonce avec son ordre (`Team/LeaderLoss.ts`). Absente : plan du repli.
+	 */
+	readonly expectedLoss?: number
 	readonly score: number
 	/** Terme `N` du score : valeur de la case finale pour le tour suivant (voir `NEXT_TURN_WEIGHT`) ; absent = 0. */
 	readonly nextTurn?: number
