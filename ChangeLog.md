@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Perte devant ses alliés : part ×1,06 à 1,31 selon l'écart (ailleurs inchangée) ; le chef annonce sa perte, le soigneur la compte ; réel/prévu du chef en duo 1,43 → 1,17 ; COUPURE +3 %.
 - 2026-12-08 — Coût du livre (194) : zone de tir sans visée inutile, travail non relu, garde par parent sur la moyenne prédite ; banc v33-v39, Kassbi en équipe : ops −0,8 %, COUPURE 1 216 → 1 086.
 - 2026-12-08 — Prime de mise à mort (193) : poireau ennemi non dernier à 434 + 0,19 × sa part du danger de nos cases (avant : ses PV) ; banc v33-v39 : morts +8 −3, ops −0,1 %, COUPURE 5 342 → 5 322.
 - 2026-12-08 — Chance de vie (190) : cible visée au jet incertain en vie à 1 − P, ses gains ensuite pesés d'autant ; banc v33-v39 : 0 mort perdue, 4 P → sûres, ops +0,2 %, COUPURE 5 318 → 5 342.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Équipe : IA du subalterne (`Kassbi_Subordinate.ts`), sonde `Probe_Team.ts` ; livre : bouclier avec durée, résistance et sagesse appliquées, Solidification et Connaissance d'abord.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
-- 2026-11-27 — Ennemi sous 30 % : risque 0 pour le poursuivre (létal 75 %) ; stagnation : route +4 %/tour bloqué (max 30 %) ; zone visée (`TARGET_ZONE`) marquée, recherche bornée à 50 % des ops.
-- 2026-11-24/27 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint par rôle, replis, `AGGRESSIVE`, tag `leek-*` ; rangement 52 → 33 fichiers.
+- 2026-11-24/27 — V1 : TypeScript 5.8, Garden, carte de danger, mémoire adverse, plan conjoint, replis, tag `leek-*` ; ennemi sous 30 % poursuivi à risque 0 ; stagnation : route +4 %/tour.
