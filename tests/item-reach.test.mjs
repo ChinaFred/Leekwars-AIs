@@ -29,7 +29,13 @@ Object.assign(raw.chips.chips, {
 	88: { id: 88, name: "whip", level: 119, min_range: 0, max_range: 6, launch_type: 7, cost: 4, area: 1, cooldown: 1, los: true, max_uses: -1, template: 51,
 		effects: [{ id: 8, value1: 0.6, value2: 0.1, turns: 2, targets: 22, modifiers: 0 }] },
 	144: { id: 144, name: "jump", level: 70, min_range: 1, max_range: 3, launch_type: 7, cost: 4, area: 1, cooldown: 3, los: false, max_uses: -1, template: 78,
-		effects: [{ id: 10, value1: 0, value2: 0, turns: 0, targets: 31, modifiers: 0 }, { id: 41, value1: 100, value2: 0, turns: 2, targets: 31, modifiers: 4 }] }
+		effects: [{ id: 10, value1: 0, value2: 0, turns: 0, targets: 31, modifiers: 0 }, { id: 41, value1: 100, value2: 0, turns: 2, targets: 31, modifiers: 4 }] },
+	// Table du 8 décembre 2026 (fiche 198) : Convoitise (PT bruts) et Précipitation (PM bruts), 1 par cible de la zone X 2, sur le lanceur
+	// (modificateurs 6 = multiplié par les cibles + sur le lanceur), cibles 29 (ennemis, lanceur, poireaux, invocations ; pas d'allié).
+	120: { id: 120, name: "covetousness", level: 139, min_range: 0, max_range: 8, launch_type: 7, cost: 2, area: 9, cooldown: 2, los: true, max_uses: -1,
+		template: 72, effects: [{ id: 32, value1: 1, value2: 0, turns: 2, targets: 29, modifiers: 6 }] },
+	122: { id: 122, name: "precipitation", level: 192, min_range: 0, max_range: 8, launch_type: 7, cost: 3, area: 9, cooldown: 2, los: true, max_uses: -1,
+		template: 74, effects: [{ id: 31, value1: 1, value2: 0, turns: 2, targets: 29, modifiers: 6 }] }
 })
 const tables = tablesFrom(raw)
 /** Puce du jeu telle que l'IA la lit : champs de l'API TypeScript (`needsLos`), prête. */
@@ -125,4 +131,32 @@ test("whip (BUFF_TP 0.6-0.7, targets 22) gives my bulb 1 TP, rounded as the engi
 	assert.deepEqual(boostItemsOf(whip, 0, reach.allyBits(true)).map(({ stat, gain, turns }) => ({ stat, gain, turns })), [{ stat: "tp", gain: 1, turns: 2 }])
 	assert.deepEqual(boostItemsOf(whip, 0, reach.allyBits(false)), [])
 	assert.deepEqual(boostItemsOf(whip, 0), [], "nor on me")
+})
+
+// Fiche 198 (55586407 T6) : le moteur multiplie les PT et PM bruts par le nombre de cibles de la zone (`EffectRawBuffTP`, `EffectRawBuffMP` :
+// × `targetCount`) et ne compte jamais le lanceur d'un effet « sur le lanceur » (`Attack.applyOnCell`). Convoitise lancée sur ma case, sans
+// ennemi dans sa zone, ne donne aucun PT : le livre comptait 1 PT que le jeu n'a pas donné, et la stalactite du plan n'a pas été tirée.
+test("covetousness and precipitation (raw TP/MP x targets, on the caster) give nothing cast on my own cell", () => {
+	resetBookCache()
+	const covetousness = chipOf("covetousness")
+	const precipitation = chipOf("precipitation")
+	assert.deepEqual(boostItemsOf(covetousness, 0), [], "covetousness on my cell: no TP (I am never counted)")
+	assert.deepEqual(boostItemsOf(precipitation, 0), [], "precipitation on my cell: no MP")
+	assert.deepEqual(selfBoostOf(covetousness, 0, false), { strength: 0, tp: 0, mp: 0 }, "nor for an enemy casting it on itself")
+	assert.deepEqual(selfBoostOf(precipitation, 0, true), { strength: 0, tp: 0, mp: 0 }, "nor for an enemy bulb")
+	const boosts = catalogFor(meWith([covetousness, chipOf("motivation")])).boosts.map((boost) => `${boost.chip.name} ${boost.stat} ${boost.gain}`)
+	assert.deepEqual(boosts, ["motivation tp 2"], "motivation (raw TP, not multiplied) keeps its 2 TP")
+	assert.equal(pickBoost(meWith([covetousness]), 14), null, "the fallback picker does not count its TP either")
+})
+
+test("a raw TP effect multiplied by targets but not on the caster counts its target: 1 x value on my cell", () => {
+	resetBookCache()
+	const covetousness = chipOf("covetousness")
+	const onTarget = { ...covetousness, features: covetousness.features.map((feature) => ({ ...feature, targets: 31, modifiers: 2 })) }
+	assert.deepEqual(boostItemsOf(onTarget, 0).map(({ stat, gain }) => `${stat} ${gain}`), ["tp 1"])
+	// Un saut qui porterait aussi Convoitise sur son lanceur : sa case d'arrivée ne garantit aucune cible, seule l'agilité compte.
+	const jump = chipOf("jump")
+	const greedyJump = { ...jump, features: [...jump.features, ...covetousness.features] }
+	const [leap] = catalogFor(meWith([greedyJump])).leaps
+	assert.deepEqual(leap.buffs.map(({ stat, value }) => `${stat} ${value}`), ["agility 100"])
 })
