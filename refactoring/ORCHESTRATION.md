@@ -276,6 +276,16 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   ×2,5 aux tours avec tentative, 55579830 T4) et 1 tour coupé par le jeu (55580286 T2, carte à 5 ennemis) : **fiche 194** ; victoire à P 0,99
   écartée pour un soin (55581121 T7) : **fiche 195**. Lancées en parallèle, sans question. Tentatives ratées en duo : perte réelle ×1,45 la
   prévue (55579830 T4) ; la part « devant » de la session parallèle la corrige, la prime 193 pousse vers ces tentatives : à suivre en v41.
+- **Fiches 194 et 195 intégrées** (8 décembre). 194 (`073e6b4`, `a16b933`, `4dabfcc`) : zone de tir sans visée quand un item direct tire,
+  compteur de travail sans relecture, garde par parent sur la moyenne des coûts prédits (surestimation médiane ×1,7 ; validation croisée par
+  version : erreurs en baisse dans chaque version). Kassbi en équipe : COUPURE 1 216 -> 1 086 au banc (v39 1 240), 288 -> 260 au rejeu des
+  combats v40 (v39 294) ; niveau 2 sauté 15 -> 14 au banc, 10 -> 9 au rejeu (v39 8 : 55579836 T6, 16 k ops) ; choix inchangés hors budget.
+  **Décision, sans question** : garde sur la moyenne gardée (mesurée, validée par version). Carte de danger à 5 ennemis mesurée, non réduite
+  (observation : majorant de `topOf`, options gardées d'un tour à l'autre). 195 (`9903945`, mesure seule) : le monde gagné n'a pas de tour
+  suivant ; prototype W (PV manquants comptés soignés) : 55581121 T7 joué, mais au banc 2 mises à mort perdues et 3 victoires tentées depuis
+  une case à chance de mort 0,38 à 0,65 à P ≤ 0,29 (levier P × PV manquants) : règle d'arrêt. **Décision, sans question** : 195 en attente
+  (1 tour sur 35 combats v40) ; un seuil de rang sur P est exclu (règle d'or) ; piste sans seuil notée : victoire = meilleure étape qui ne
+  gagne pas + mise à mort (touche le rang et l'élagage), à rouvrir si les combats v41 en montrent d'autres cas.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

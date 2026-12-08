@@ -91,6 +91,13 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   `pair193.sh`, `opsdiff.py`), empreinte de la 165 graine par graine (`seeds165.py`), fixture et rejeu de 55487843 T4 (`make_fixture.py`,
   `replay843.mjs`, `turnlines.mjs`, `lives.py`, `showdiff.py`), édition des textes `KILL` et des docs (`killtexts.py`, `killrow.py`,
   `obsdoc.py`, `changelog193.py`). Autres outils : `dons-192/`, `cout-186/`. Chemins du scratchpad, à adapter.
+- `cout-194/` (8 décembre, développeur de la fiche 194) : profil par fonction et par niveau (`run194.mjs`, `prof194.py`, `prof194t.py`,
+  `ana194.py`), comparaisons (`cmp194.py` : ops, pics, niveaux sautés, profondeur, COUPURE par poireau ; `nodes194.py`, `firstdiff.py`,
+  `skips.py`), garde par parent estimée contre réelle (`run194g.mjs`, `mkrun194g.py`, `guard40.sh`, `guardbench.sh`, `guard194.py`,
+  `guardalt.py`), un test sur un build (`eqrun.sh`). Chemins du scratchpad, à adapter.
+- `victoire-195/` (8 décembre, développeur de la fiche 195) : prototype W du monde gagné (`w195.patch`, tests et fixture non commités dans
+  `keep/`), victoires tentées par tranche de P (`wins195.py`), corrigés et dégradés (`fixbad195.py`), tentatives écartées des journaux réels
+  (`winscan.py`), empreinte 165 graine par graine (`subsets165.mjs`, `subsets165d.mjs`), banc (`mkbuild.sh`, `benchside.sh`, `pair.sh`).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

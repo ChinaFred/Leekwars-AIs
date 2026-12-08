@@ -1479,3 +1479,5 @@ _apres("194", id="195", slug="une-victoire-presque-sure-vaut-la-victoire", coulo
        titre="Une victoire presque sûre vaut la victoire : le monde gagné d'une tentative sur le dernier ennemi",
        par="Oui : la 194 en parallèle, sur d'autres fichiers.", dep=["119", "181", "186", "190", "193"],
        etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("194")["etat"] = "fait (intégrée 4dabfcc : zone de tir, compteur de travail, garde par parent sur la moyenne ; Kassbi en équipe COUPURE 1 216 -> 1 086 au banc, 288 -> 260 au rejeu v40 ; choix inchangés hors budget)"
+_fiche("195")["etat"] = "fait (9903945, mesure seule : prototype W perd 2 mises à mort et tente des victoires à P faible depuis des cases à risque ; en attente, piste « meilleure étape qui ne gagne pas + mise à mort »)"
