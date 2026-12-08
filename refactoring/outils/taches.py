@@ -1471,3 +1471,11 @@ _apres("192", id="193", slug="prime-de-mise-a-mort-sur-la-base-mesuree", couloir
        etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("193")["etat"] = "fait (intégrée 748764e, version 41 avec la 190 : base 434 + 0,19 × part pour un poireau ennemi non dernier ; contre la v40 : 8 mises à mort gagnées, 3 perdues acceptées, ops +0,1 %, COUPURE 5 318 -> 5 322, bulbes sur poireaux 143 -> 143)"
 _fiche("190")["etat"] = "fait (intégrée aef92ec, déployée en version 41 avec la 193)"
+_apres("193", id="194", slug="cout-d-une-mise-a-mort-a-portee", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Coût d'une mise à mort à portée : préparation et niveau 1 du faisceau dans les combats réels de la version 40",
+       par="Oui : la 195 en parallèle, sur d'autres fichiers.", dep=["186", "187", "189", "190", "193"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("194", id="195", slug="une-victoire-presque-sure-vaut-la-victoire", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Une victoire presque sûre vaut la victoire : le monde gagné d'une tentative sur le dernier ennemi",
+       par="Oui : la 194 en parallèle, sur d'autres fichiers.", dep=["119", "181", "186", "190", "193"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

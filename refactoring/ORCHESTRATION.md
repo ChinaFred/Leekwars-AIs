@@ -269,6 +269,13 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   fusion, v33 à v40, 639 poireaux) : aucun signal allumé (2 mises à mort perdues, 6 gagnées ; ops +0,20 % ; COUPURE égale ; bulbes égaux),
   mais `LossShare` pousse des poireaux « derrière » vers des cases plus exposées sans gain (35 tours ; biais de sélection probable de la part
   mesurée) : rien n'arrive sur Master. Tests `two-worlds-fight-55452112` T1 et `kill-living-chance-fight-55487810` T5 inchangés.
+- **Combats réels v40** (stratège de la session parallèle, 31 combats, 8 décembre 17 h-18 h UTC ; copie ici : 35 copies dans
+  `LWGarden/Data/hq-fights`, aucune v41) : P au tour joué bien calibrée (28 tentatives, Σp 8,52 pour 10 morts ; morts sûres 24/24) ; crédit
+  d'équipe marginal (fenêtres disjointes de la prime 193 : horizon contre au-delà, pas de double compte) ; `KILL_CERTAINTY` à remesurer en v41
+  avec la condition de ligne (`cout-186/calib.py`). **Signaux rouges** : coût de Kassbi en équipe (niveau 2 sauté 6 % -> 12,5 %, `prepare`
+  ×2,5 aux tours avec tentative, 55579830 T4) et 1 tour coupé par le jeu (55580286 T2, carte à 5 ennemis) : **fiche 194** ; victoire à P 0,99
+  écartée pour un soin (55581121 T7) : **fiche 195**. Lancées en parallèle, sans question. Tentatives ratées en duo : perte réelle ×1,45 la
+  prévue (55579830 T4) ; la part « devant » de la session parallèle la corrige, la prime 193 pousse vers ces tentatives : à suivre en v41.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
