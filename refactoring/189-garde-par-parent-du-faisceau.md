@@ -10,7 +10,7 @@ depend_de: [187]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 189 · Garde par parent du faisceau : développer autant de parents que le budget le permet, sans relever le budget
 

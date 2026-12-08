@@ -105,3 +105,9 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `garde-187/` (8 décembre, développeur de la fiche 187) : lignes COUPURE par côté et par motif (`cuts.py`, `cutdiff.py`), ops par tour entre
   bancs (`cmpturns.py`, `turns2.py`), profil par ligne de code (`instrument-lines.mjs`, `instr-lines.mjs`, `lineana.py`, `linecmp.py`,
   `fncmp.py`), lectures de la chance de tuer et de sa borne (`diagk.py`, `kana.py`), rejeu (`run187.mjs`). Chemins du scratchpad, à adapter.
+- `certitude-188/` (8 décembre, développeur de la fiche 188) : calibration des mises à mort prévues aux tours simulés contre les morts réelles
+  (`calib.py`, `realturns.mjs`), validation croisée par version du facteur c_k (`cv188.py`), banc et écarts (`ana188.py`, `beamdiff.py`),
+  rejeu d'un tour (`one188.mjs`, `replay810.mjs`), profil (`profk.py`). Chemins du scratchpad, à adapter.
+- `garde-189/` (8 décembre, développeur de la fiche 189) : coût d'un parent du faisceau en log, moindres carrés et validation par version
+  (`fit189.py`, `fitpair.py`, `pred189.py`), événements de la garde (`diag189.py`, `run189.mjs`), niveaux, motifs de COUPURE, pics, ops jetées
+  et profondeur (`ana189.py`, `levels.py`, `motifs.py`, `peaks.py`, `waste.py`, `depth.py`), empreintes (`samefp.py`). Chemins à adapter.

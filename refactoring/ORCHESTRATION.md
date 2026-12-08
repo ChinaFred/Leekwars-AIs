@@ -220,6 +220,11 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   prudente, 55487810 T11 par le modèle, 55528903 T3 par le budget), 55452514 T2 retrouvée ; bulbes sur poireaux 121 -> 120. La 188 n'a pas
   tourné (le couloir s'arrête sur une fiche non finie). **Décision, sans question** : 188 relancée, et **fiche 189** (garde par parent,
   mécanisme de budget et non décision tactique) en parallèle, fichiers distincts. Banc final 119 à 189 par l'orchestrateur avant la v40.
+- **Fiches 188 et 189 intégrées** (8 décembre, `85f6312` et `67f72ff` ; conflit du ChangeLog résolu, lignes 186 et 187 réunies ; après fusion :
+  typecheck, `npm test` et empreintes Node 24 passés). 188 : mise à mort au tour simulé k à c_k × P (1 ; 0,79 ; 0,49, mesurés), 55487810 T11
+  retrouvée, 2 nouvelles pertes contre la v39 par la décote (55528835 T7, 55452094 T5, chaînes presque à égalité), ops +0,66 %. 189 : garde
+  sur le coût estimé du parent suivant, COUPURE sous la v39 (5 304 contre 5 330, sur la 187), 55528903 T3 toujours perdue. Banc combiné de
+  la version 40 candidate (119 à 189) contre la v39 : lancé par l'orchestrateur (`scratchpad/f40/`).
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

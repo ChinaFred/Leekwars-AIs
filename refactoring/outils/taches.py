@@ -1444,3 +1444,6 @@ _apres("188", id="189", slug="garde-par-parent-du-faisceau", couloir="FSC", prio
 	par="Oui : en même temps que la 188 (fichiers distincts).", dep=["187"],
 	etat="en cours (lancée le 8 décembre : COUPURE +2,6 % contre la version 39, garde par parent qui s'arrête plus tôt ; 55528903 T3)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Fiches 188 et 189 intégrées (8 décembre)
+_fiche("188")["etat"] = "fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesurés v15 à v39, validation croisée ; 55487810 T11 retrouvée ; contre l'état de départ : ops +0,66 %, COUPURE +8 ; 2 mises à mort immédiates perdues contre la v39 par la décote c_2, chaînes presque à égalité : 55528835 T7, 55452094 T5)"
+_fiche("189")["etat"] = "fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond)"
