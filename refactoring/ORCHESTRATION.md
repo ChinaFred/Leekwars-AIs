@@ -176,7 +176,12 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Décision de l'éleveur sur la 119** (8 décembre) : **attendre la 185** et déployer les deux ensemble en version 40 si plus aucun signal rouge
   ne s'allume (sinon revenir vers lui). Consigne ajoutée à la 185 : une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut à sa
   chance P ; rejouer les 3 pertes ; banc contre la version 39 déployée. Question de l'agent de la 119 sur la 177 (9 à 10 mises à mort sûres
-  d'ennemis intermédiaires encore perdues) : à poser après la 185.
+  d'ennemis intermédiaires encore perdues) : tranchée sans question (voir le point suivant).
+- **Mode de travail demandé par l'éleveur** (8 décembre : « trop de questions, ça ralentit le travail ») : l'orchestrateur tranche seul en
+  appliquant les règles de l'éleveur et l'option recommandée, et le dit dans son compte rendu. Il ne demande que ce qui revient à l'éleveur
+  seul (poids de profil, déploiement qu'aucune de ses règles n'autorise). Signal rouge au déploiement : ne pas déployer, ouvrir la fiche
+  qui corrige, en rendre compte. Règle de déploiement en cours : 119 + 185 en version 40 si aucun signal rouge contre la version 39. Après la
+  185 : rejouer le prototype de la 177 ; s'il perd encore des mises à mort, écrire et lancer la fiche qui corrige sa valeur.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
