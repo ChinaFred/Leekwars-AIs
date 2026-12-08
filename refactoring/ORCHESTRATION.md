@@ -182,6 +182,11 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   seul (poids de profil, déploiement qu'aucune de ses règles n'autorise). Signal rouge au déploiement : ne pas déployer, ouvrir la fiche
   qui corrige, en rendre compte. Règle de déploiement en cours : 119 + 185 en version 40 si aucun signal rouge contre la version 39. Après la
   185 : rejouer le prototype de la 177 ; s'il perd encore des mises à mort, écrire et lancer la fiche qui corrige sa valeur.
+- **Session parallèle** (8 décembre, « Analyse de 100 combats », branche `ccr-601393ed-idrexq`, à la demande de l'éleveur) : recalibre la
+  courbe de mort d'un poireau (`LEEK_DEATH`, `deathChance`, `deathCost` dans `BookObjective.ts`, section de `docs/strategies.md`, tests).
+  Aucune fiche du plan n'y touche. Elle fusionnera `Master` après la version 40 : lui écrire (send_message) dès que `Master` est poussé et
+  le déploiement fini. Ses deux autres failles (perte isolé ou accompagné dans `lossFraction`, marche du soigneur vers le chef) ne sont
+  couvertes par aucune fiche.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
