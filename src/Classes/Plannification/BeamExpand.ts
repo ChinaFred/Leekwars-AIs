@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -132,11 +132,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// meilleurs ; `direct` : candidats du tour joué versés au puits ; `arrival` : rang d'arrivée (soutiens d'allié compris).
 	const scratch = {
 		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: false, won: false, progress: 0,
-		tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined, ordered: undefined as number | undefined, share: openingShareOf(env, state, k)
+		tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined, ordered: undefined as number | undefined, share: openingShareOf(env, state, k),
+		spared: undefined as number | undefined
 	}
 	const followScratch = {
 		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: true, won: false, progress: 0,
-		tpSpent: 0, boostsCast: 0, killed: 0, regained: 0, ordered: undefined as number | undefined, share: scratch.share
+		tpSpent: 0, boostsCast: 0, killed: 0, regained: 0, ordered: undefined as number | undefined, share: scratch.share, spared: undefined as number | undefined
 	}
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
 	const top: Pending[] = []
@@ -338,6 +339,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
 							scratch.ordered = read.ordered
+							scratch.spared = read.spared
 							score = env.objective.score(scratch) -
 								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
@@ -349,6 +351,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 								scratch.kills = true
 								if (facts.regaining) { scratch.regained = win.regained; scratch.killed = win.damage - win.regained }
 								scratch.ordered = win.ordered
+								scratch.spared = win.spared
 								if (win.last) {
 									scratch.shield = 0
 									scratch.exposed = 0
@@ -532,6 +535,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
 						followScratch.ordered = followRead.ordered
+						followScratch.spared = followRead.spared
 						let score = env.objective.score(followScratch) -
 							(atLethal ? deathAt(env, state, facts.duel, bare, heal) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)

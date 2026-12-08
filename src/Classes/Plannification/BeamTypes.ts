@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -518,7 +518,11 @@ export interface PreparedVariant {
 
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
 /** Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `last` : la cible est le dernier ennemi (monde gagné). */
-export interface ReadWin { readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean }
+export interface ReadWin {
+	readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean
+	/** Crédit d'équipe du monde tué (fiche 185, `TurnOutcome.spared`) ; absent : 0. */
+	readonly spared?: number
+}
 
 export interface ClassRead {
 	readonly combo: Combo
@@ -542,6 +546,8 @@ export interface ClassRead {
 	readonly follow?: FollowUp
 	readonly killed?: number
 	readonly followSure?: boolean
+	/** Crédit d'équipe des cibles tuées à coup sûr (fiche 185, `TurnOutcome.spared`, comme `stepOf`) ; absent : 0. */
+	readonly spared?: number
 	/** Tour joué avec un ordre de tir (fiche 308, `BeamEnv.order`) : crédit de l'ordre, dégâts sur la cible désignée hors PV regagnés, comme `stepOf`. */
 	readonly ordered?: number
 	/**

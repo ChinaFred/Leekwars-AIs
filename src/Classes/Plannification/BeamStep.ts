@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -13,10 +13,11 @@ import { addTicks } from "../Context/ShotPlan.js"
 import type { Plan, SimEnemy, SimState, StepWin, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
+import { sparedOf } from "./BeamTeam.js"
 import { NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killOdds, sureKill } from "./BeamKill.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
@@ -271,6 +272,10 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
 		danger = withFreed(env, facts, danger, p.finalCell, p.k, fallen)
 	}
+	// Fiche 185 (`BeamTeam.ts`) : ce que ces cibles et leurs invocations (au tour gagné : tous les ennemis qui restent) n'ôteront plus à mes
+	// poireaux alliés. Pas à mon dernier tour : `endScore` vaut l'issue.
+	const wonIds = (): readonly number[] => follow === undefined ? fallenWith(facts, p.target!) : [...fallenWith(facts, p.target!), ...fallenWith(facts, follow.target)]
+	const spared = env.team === undefined || ending ? 0 : sparedOf(env, state.enemies, p.k, won ? wonIds() : fallen)
 	let allyHeal = 0
 	let allyBoost = 0
 	let allyGuard = 0
@@ -286,7 +291,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; chaque phase au
 		// danger de son tour, ma case finale lue (fiche 320, `BeamGuard.ts`).
 		else {
-			const read = guardReadOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k, p.finalCell)
+			const read = guardReadOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k, p.finalCell, fallen)
 			allyGuard = read.value * (aid.ally.guardFactor ?? 1)
 			guardPhases = read.phases
 		}
@@ -480,7 +485,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		if (ticks !== null) for (const tick of ticks) pending += tick
 		let outcome: TurnOutcome = {
 			damage, heal: Math.min(heal + pending, unhealedOf(env, state)) + vitality, shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
-			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won, ...(share !== 1 ? { share } : {}),
+			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won, ...(share !== 1 ? { share } : {}), ...(spared > 0 ? { spared } : {}),
 			progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
 			...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
 			...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
@@ -532,11 +537,13 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			const wonSecond = follow === undefined ? 0 : follow.target.support === true ? 0 : follow.target.life
 			const wonRegained = !facts.regaining ? 0 : eatenOf(p.target!, wonFirst) + (follow === undefined ? 0 : eatenOf(follow.target, wonSecond))
 			const wonOrdered = orderedOf(wonFirst)
+			const wonSpared = env.team === undefined ? 0 : sparedOf(env, state.enemies, p.k, wonIds())
 			const value = env.objective.score({
 				damage: wonFirst + wonSecond + (zone === null ? 0 : zone.damage), heal: outcome.heal, shield: 0, exposed: 0, kills: true, won: true,
 				...(share !== 1 ? { share } : {}), progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 				...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}),
-				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonFirst + wonSecond - wonRegained, ...(wonRegained > 0 ? { regained: wonRegained } : {})
+				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonFirst + wonSecond - wonRegained, ...(wonRegained > 0 ? { regained: wonRegained } : {}),
+				...(wonSpared > 0 ? { spared: wonSpared } : {})
 			})
 			let wonScore = value
 			if (self > 0) {

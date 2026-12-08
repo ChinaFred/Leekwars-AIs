@@ -229,8 +229,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
 	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49. Fiche 185, commit 1 (chance P d'une mise à mort qui n'est pas la
-	// dernière) : 533, 117, 1 770, 68.
-	assert.deepEqual(totals, { supported: 533, summoned: 117, aided: 1770, killing: 68 })
+	// dernière) : 533, 117, 1 770, 68. Commit 2 (crédit d'équipe, protection d'un allié lue sans les ennemis tués) : 533, 117, 1 766, 68.
+	assert.deepEqual(totals, { supported: 533, summoned: 117, aided: 1766, killing: 68 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -279,6 +279,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// changés. Meilleur enchaînement changé dans 4, plus bas (graines 6 : 407,48 → 391,51, l'attaque sur #2 à 184 PV vaut P 0,73 ; 46 : 771,50 →
 	// 735,41, #4 à 307 PV à P 0,74 ; 30 : 461,09 → 414,19, profondeur 3 → 2 ; 7 : 307,01 → 306,87), même meilleur à un autre score dans 3 (3, 9,
 	// 40) ; clés du faisceau dans 9 (6, 7, 17, 23, 30, 46, 63, 76, 80), candidats du tour 1 dans 13 ; travail 549 525 → 550 213.
-	assert.equal(work, 550213)
-	assert.equal(hash.digest("hex").slice(0, 16), "b9492b70d9896337")
+	// Fiche 185, commit 2 (une mise à mort vaut aussi les PV que la cible n'ôtera plus à mes poireaux alliés, `BeamTeam.ts` ; protection d'un
+	// allié lue sans les ennemis tués) : relevée (aussi sous Node 24), 20 mondes sur 80 changés. Même meilleur enchaînement à un score plus haut
+	// dans 4 (graines 21 : 401,06 → 401,41 ; 46 : 735,41 → 737,23 ; 62 : 392,79 → 394,17 ; 73 : 369,73 → 374,16), clés du faisceau dans 1 (73),
+	// candidats du tour 1 dans 3 (27, 46, 73) ; travail 550 213 → 550 823 (lecture des parts par état et tour, protection relue sans les morts).
+	assert.equal(work, 550823)
+	assert.equal(hash.digest("hex").slice(0, 16), "0caf4e9d62b7ee1c")
 })

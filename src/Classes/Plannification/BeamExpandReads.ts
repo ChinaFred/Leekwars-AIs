@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -7,11 +7,12 @@ import type { Combo, CombatBook } from "./CombatBook.js"
 import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, ReadWin, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
+	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
 import { type KillOdds, NOT_SURE, killOdds, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
+import { sparedOf } from "./BeamTeam.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
 import { otherCells } from "./BookZoneSum.js"
 import { releaseVariants } from "./BeamRelease.js"
@@ -136,17 +137,20 @@ export function expandReaders(
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
+		// Crédit d'équipe (fiche 185, comme `stepOf`) : la cible et ses invocations, tuées à coup sûr ou dans le monde tué.
+		const spared = env.team === undefined || ending || (!sure && odds === null) ? 0 : sparedOf(env, state.enemies, k, fallenWith(facts, target))
 		const winOf = (regaining: boolean): ReadWin | undefined => {
 			if (odds === null) return undefined
 			const hit = target.support === true ? 0 : target.life
 			const regained = regaining ? eatenOf(target, hit) : 0
-			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}), last }
+			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}), last, ...(spared > 0 ? { spared } : {}) }
 		}
+		const sureSpared = sure && spared > 0 ? { spared } : {}
 		if (target.regained === undefined) {
 			const win = winOf(false)
 			return {
 				combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}),
-				...(win === undefined ? {} : { win })
+				...(win === undefined ? {} : { win }), ...sureSpared
 			}
 		}
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
@@ -154,7 +158,7 @@ export function expandReaders(
 		const win = winOf(true)
 		return {
 			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
-			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {}), ...(win === undefined ? {} : { win })
+			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {}), ...(win === undefined ? {} : { win }), ...sureSpared
 		}
 	}
 	// Items qui agissent sur moi (`BookItem.onMe`), bits dans `book.items` ; 0 sans tel item.

@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 115
+// file version: 116
+import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -400,6 +401,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
+	// Mes poireaux alliés dont une mise à mort épargne les PV (fiche 185, `BeamTeam.ts`).
+	const team = teamOf(me, objective)
 	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
 	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, foes,
 		options.leaderId == null ? undefined : { id: options.leaderId, factor: profile.leaderGuardFactor })
@@ -476,7 +479,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
 		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
-		...(collateral === null ? {} : { collateral }),
+		...(collateral === null ? {} : { collateral }), ...(team.length === 0 ? {} : { team }),
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),

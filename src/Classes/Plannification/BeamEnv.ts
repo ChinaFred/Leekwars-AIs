@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -16,6 +16,7 @@ import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ReleaseFacts, Released } from "./BeamRelease.js"
 import type { FightEnd } from "./BeamEnd.js"
 import type { SupportBulb } from "./BookSupportBulbs.js"
+import type { TeamMate } from "./BeamTeam.js"
 import type { BeamMeter, BeamTrace, DuelState, FreedParts, SimEnemy, SimState, Zone } from "./BeamTypes.js"
 
 /**
@@ -190,6 +191,11 @@ export interface BeamEnv {
 	 * d'une étape du tour joué qui ne gagne pas. Absente : non comptée.
 	 */
 	readonly collateral?: (cell: Cell) => number
+	/**
+	 * Mes poireaux alliés dont une mise à mort épargne les PV (fiche 185, `BeamTeam.teamOf`) : crédit `TurnOutcome.spared` des cibles tuées.
+	 * Absent : aucun allié, ou un objectif qui n'en paie pas les PV.
+	 */
+	readonly team?: readonly TeamMate[]
 	/**
 	 * Objectif du bulbe pour ce tour (fiche 308, `BookOptions.order`) : l'action demandée (soin ou boost du poireau allié `target`, tir sur
 	 * l'ennemi `target`). Au tour joué, son crédit (`TurnOutcome.ordered`) compte au poids de l'ordre (`objectiveOf`) ; un soin ou un boost

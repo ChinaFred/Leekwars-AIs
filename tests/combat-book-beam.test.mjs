@@ -3140,6 +3140,51 @@ test("kill chance (fiche 185): an uncertain kill of an enemy that is not the las
 	}
 })
 
+// Fiche 185, crédit d'équipe (`BeamTeam.ts`) : une mise à mort vaut aussi ce que l'ennemi tué n'ôtera plus à mes poireaux alliés, au prix d'un
+// de leurs PV (`allyHeal`, 0,5 au profil par défaut) × min(leurs PV, 0,123 × la part de l'ennemi sur leur case) à chacun de ses 3 tours
+// suivants, pesés 1 + 0,6 + 0,4 (`laterWeight`) : 0,5 × 0,123 × 60 × 2 = 7,38 pour une part de 60. Deux invocations de 40 PV d'un poireau
+// ennemi lointain (#2), à égale distance de moi : deux tirs d'arme (20) tuent chacune à coup sûr. Un poireau allié en (2, 5) : la case
+// connue la plus proche de la sienne (3, 5 ; `nearestKnownOf`) porte la part 60 de l'invocation #3, aucune de #4 ; ma case n'a aucun danger.
+const TEAM_CREDIT = 0.5 * 0.123 * 60 * (1 + 0.6 + 0.4)
+const teamWorld = (ally) => {
+	const w = world({ tp: 8, enemies: [[20, 5, 1000], [8, 4, 40, { maxLife: 40, summoned: true }], [8, 6, 40, { maxLife: 40, summoned: true }]],
+		threats: (cell) => cell.x <= 4 ? [[3, 60]] : [] })
+	for (const bulb of w.foes.slice(1)) bulb.summoner = w.foes[0]
+	if (ally) {
+		const mate = { id: 20, name: "ally", life: 500, maxLife: 500, cell: w.cells.get("2,5"), summoned: false }
+		mate.cell.entity = mate
+		Fight.getAllies = () => [w.me, mate]
+	}
+	return w
+}
+/** Meilleure mise à mort sûre de l'invocation `id` depuis ma case, deux tirs d'arme, sans suite. */
+const killOf = (run, id) => run.trace.candidates
+	.filter((step) => step.target?.enemy.id === id && step.follow === null && step.outcome.kills && step.finalCell.x === 6 && step.finalCell.y === 5)
+	.reduce((best, step) => best === null || step.score > best.score ? step : best, null)
+
+test("team credit (fiche 185): an invocation that threatens an ally is worth more to kill than one that threatens nobody", () => {
+	let w = teamWorld(true)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const [threatening, idle] = [killOf(run, 3), killOf(run, 4)]
+	assert.ok(threatening !== null && idle !== null, "both kills are candidates")
+	assert.ok(Math.abs((threatening.outcome.spared ?? 0) - TEAM_CREDIT) < 1e-9, `${threatening.key}: spared ${threatening.outcome.spared} = ${TEAM_CREDIT}`)
+	assert.ok(Math.abs(threatening.score - idle.score - TEAM_CREDIT) < 1e-9, `${threatening.score} = ${idle.score} + ${TEAM_CREDIT}`)
+	w = teamWorld(false)
+	const alone = killOf(planBeam(w.me, w.context, w.profile, { depth: 1 }), 3)
+	assert.ok(Math.abs(threatening.score - alone.score - TEAM_CREDIT) < 1e-9, `without the ally: ${alone.score}`)
+})
+
+test("team credit (fiche 185): no effect when the killed enemy has no part on the ally's cell, nor without an ally", () => {
+	let w = teamWorld(true)
+	const idle = killOf(planBeam(w.me, w.context, w.profile, { depth: 1 }), 4)
+	w = teamWorld(false)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const alone = killOf(run, 4)
+	assert.deepEqual([idle.outcome.spared, alone.outcome.spared, killOf(run, 3).outcome.spared], [undefined, undefined, undefined])
+	assert.equal(idle.score, alone.score)
+	assert.equal(killOf(run, 3).score, alone.score, "without an ally, both kills are worth the same")
+})
+
 // Fiche 105 : les tours simulés partent des PT et PM du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas de ce qu'il reste au plan
 // (un PT dépensé avant le plan : piège du coffre, salutation). L'état racine garde le reste.
 const big = () => chip(14, "big", 6, 0, [feature(1, 60, 60)])

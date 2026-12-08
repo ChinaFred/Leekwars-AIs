@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -305,18 +305,18 @@ export function refineGroups(
 			rated.push({ group, tpUsed: best.tpUsed, ceiling: built.target === null ? built.score : ceilingOf(env, built) })
 			continue
 		}
-		const { damage, kills, won, killed, regained, heal, win } = best.read
+		const { damage, kills, won, killed, regained, heal, win, spared } = best.read
 		const missed = best.read.group === null ? best.score : env.objective.score({
 			damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
 			boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
-			...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {})
+			...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {}), ...(spared === undefined ? {} : { spared })
 		})
 		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi).
 		rated.push({
 			group, tpUsed: best.tpUsed, ceiling: win === undefined ? missed : win.chance * env.objective.score({
 				damage: win.damage, heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, killed: win.damage - win.regained, ...(win.regained > 0 ? { regained: win.regained } : {}),
-				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {})
+				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {}), ...(win.spared === undefined ? {} : { spared: win.spared })
 			}) + (1 - win.chance) * missed
 		})
 	}
