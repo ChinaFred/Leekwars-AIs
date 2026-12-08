@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * Types de lancer (constantes officielles LAUNCH_TYPE_*, `Item.LaunchType.*` en TypeScript). Les valeurs
@@ -33,9 +33,11 @@ export const DEFAULT_LAUNCH_TYPE = LAUNCH_TYPE.CIRCLE
  * DIAGONAL=2 → diagonales ; STAR=3 → lignes + diagonales ; STAR_INVERTED=4 → autres cases (prisme : lancé sur soi) ; DIAGONAL_INVERTED=5 →
  * lignes + autres ; LINE_INVERTED=6 → diagonales + autres ; CIRCLE=7 → tout.
  *
- * `launchType` absent, non entier ou hors de 1..7 : traité comme CIRCLE (tout permis), sans lever.
+ * `launchType` absent, non entier ou hors de 1..7 : traité comme CIRCLE (tout permis), sans lever. CIRCLE : vrai sans calcul (fiche 187 : la
+ * plupart des lancers ; appelé pour chaque case de tir, c'était 2 % des opérations du tour).
  */
 export function isCellInLaunchPattern(launchType: number | null | undefined, dx: number, dy: number): boolean {
+	if (launchType === LAUNCH_TYPE.CIRCLE) return true
 	const mask = Number.isInteger(launchType) && (launchType as number) >= 1 && (launchType as number) <= 7
 		? (launchType as number)
 		: DEFAULT_LAUNCH_TYPE

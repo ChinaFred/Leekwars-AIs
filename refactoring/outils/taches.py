@@ -1397,3 +1397,53 @@ _apres("183", id="184", slug="un-bulbe-garde-son-coup-de-grace", couloir="FSC", 
 	etat="en cours (signal rouge de la 179 : 3 mises à mort prévues perdues sur des invocations, dont 2 coups de grâce gratuits ; décision de l'éleveur : diagnostiquer d'abord, puis version 39 = 179 + correction si les mises à mort reviennent sans perdre les tirs gagnés)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("184")["etat"] = "fait (diagnostic, aucun code : la chaîne qui tue garde sa valeur, la concurrente monte car la chance de mort simulée du bulbe se lit sur ses PV à sa fraction mesurée ; aucun terme à la mauvaise fraction ; manque au modèle : la valeur d'une mise à mort pour nos autres entités ; signal rouge de la 179 toujours allumé)"
+# ---------------------------------------------------------------- Version 39 déployée ; valeur d'une mise à mort pour l'équipe (7 décembre)
+_apres("119", id="185", slug="une-mise-a-mort-vaut-pour-toute-l-equipe", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités",
+	par="Non : après la 119 (certitude d'une mise à mort), avant de rejouer la 177 (même terme du score).", dep=["119", "128", "146", "176", "178", "179", "181", "184"],
+	etat="à faire (question 2 de l'agent de la 184 ; décision de l'éleveur : ouvrir, après la 119, puis rejouer la 177)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("179")["etat"] = "fait (intégrée 4396678, déployée en version 39, tag leek-20261207-2249, malgré 3 mises à mort prévues perdues sur des invocations : décision de l'éleveur après le diagnostic de la 184)"
+_fiche("119")["etat"] = "en cours (lancée le 7 décembre sur la version 39 ; puis 185, puis la 177 rejouée)"
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119 et la 185 (même terme du score)."
+_fiche("177")["etat"] = "fait (mesurée, non codée ; décision de l'éleveur : la 119, puis la 185 (valeur d'une mise à mort pour l'équipe), puis rejouer la 177)"
+# ---------------------------------------------------------------- Fiche 119 intégrée (8 décembre)
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée : signaux rouges, 3 mises à mort au tour joué perdues contre l'état de départ pour 23 gagnées, ops modélisées +5,5 % en v29 et +1,2 % en v34 ; question de déploiement posée à l'éleveur)"
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée ; décision de l'éleveur du 8 décembre : elle part avec la 185 en version 40, si plus aucun signal rouge ; 3 mises à mort perdues et coût +1,2 à +5,5 % confiés à la 185)"
+_fiche("185")["etat"] = "en cours (lancée le 8 décembre sur la 119 intégrée ; consigne ajoutée : une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut à sa chance P ; banc contre la version 39)"
+# ---------------------------------------------------------------- Fiche 185 intégrée ; version 40 retenue (8 décembre)
+_fiche("185")["etat"] = "fait (intégrée bc05b36, non déployée : contre la version 39, ops +4,9 %, COUPURE +7,8 %, 6 mises à mort perdues dont 2 par la lecture prudente ; correction : fiche 186)"
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée ; version 40 = 119 + 185 + 186 si aucun signal rouge)"
+_apres("185", id="186", slug="version-40-sans-signal-rouge", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Version 40 sans signal rouge : coût de la chance de tuer et mises à mort sûres cédées à une tentative",
+	par="Non : corrige la 119 et la 185 ; la 177 est rejouée après.", dep=["119", "185"],
+	etat="en cours (lancée le 8 décembre : coût +4,9 % et COUPURE +7,8 % contre la version 39, 2 mises à mort sûres cédées à une tentative, cas dégénéré du dernier ennemi)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119, la 185 et la 186 (même terme du score)."
+# ---------------------------------------------------------------- Fiche 186 intégrée ; 187 et 188 ouvertes (8 décembre)
+_fiche("186")["etat"] = "fait (intégrée 59b2823, critère de coût non atteint : contre la version 39, ops +2,6 %, COUPURE +4,6 % ; P calibrée au tour joué, pas aux tours suivants ; seuil KILL_ODDS_FLOOR à remplacer par une borne exacte : fiche 187)"
+_apres("186", id="187", slug="cout-de-la-version-40", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer",
+	par="Non : suite de la 186 ; la 188 suit.", dep=["119", "185", "186"],
+	etat="en cours (lancée le 8 décembre : ops +2,6 % et COUPURE +4,6 % contre la version 39 ; 55452514 T2 et 55528903 T3 perdent une mise à mort par le budget)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("187", id="188", slug="certitude-des-tours-simules", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise",
+	par="Non : après la 187 (même code de la mise à mort) ; la 177 est rejouée après.", dep=["119", "185", "186", "187"],
+	etat="en cours (lancée le 8 décembre, après la 187 : mises à mort sûres réalisées 0,80 un tour plus loin et 0,64 deux tours plus loin)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "187", "188", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119, la 185, la 186, la 187 et la 188 (même terme du score)."
+# ---------------------------------------------------------------- Fiche 187 intégrée ; 188 et 189 en parallèle (8 décembre)
+_fiche("187")["etat"] = "fait (intégrée 96a9790, close par l'orchestrateur : contre la version 39, ops +0,74 % (critère atteint), COUPURE +2,6 % (garde par parent : fiche 189), 55452514 T2 retrouvée, 55528903 T3 perdue par le budget)"
+_fiche("188")["etat"] = "en cours (relancée le 8 décembre sur la 187 intégrée ; n'avait pas tourné : le couloir s'arrête sur une fiche non finie)"
+_apres("188", id="189", slug="garde-par-parent-du-faisceau", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Garde par parent du faisceau : développer autant de parents que le budget le permet, sans relever le budget",
+	par="Oui : en même temps que la 188 (fichiers distincts).", dep=["187"],
+	etat="en cours (lancée le 8 décembre : COUPURE +2,6 % contre la version 39, garde par parent qui s'arrête plus tôt ; 55528903 T3)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Fiches 188 et 189 intégrées (8 décembre)
+_fiche("188")["etat"] = "fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesurés v15 à v39, validation croisée ; 55487810 T11 retrouvée ; contre l'état de départ : ops +0,66 %, COUPURE +8 ; 2 mises à mort immédiates perdues contre la v39 par la décote c_2, chaînes presque à égalité : 55528835 T7, 55452094 T5)"
+_fiche("189")["etat"] = "fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond)"

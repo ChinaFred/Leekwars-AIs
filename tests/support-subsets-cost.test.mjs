@@ -201,7 +201,8 @@ function printOf(seed) {
 		supported: steps.filter((step) => step.supports.length > 0).length,
 		summoned: steps.filter((step) => step.summon !== null).length,
 		aided: steps.filter((step) => step.allyAid !== null).length,
-		killing: steps.filter((step) => step.supports.length > 0 && step.outcome.kills).length
+		// Fiche 119 : une mise à mort incertaine porte sa chance (`TurnStep.win`), `outcome` est son monde raté.
+		killing: steps.filter((step) => step.supports.length > 0 && (step.outcome.kills || step.win !== undefined)).length
 	}
 	return {
 		text: [
@@ -227,8 +228,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
-	// Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`) : 536, 118, 1 770, 50 (graines 6 et 57).
-	assert.deepEqual(totals, { supported: 536, summoned: 118, aided: 1770, killing: 50 })
+	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49. Fiche 185, commit 1 (chance P d'une mise à mort qui n'est pas la
+	// dernière) : 533, 117, 1 770, 68. Commit 2 (crédit d'équipe, protection d'un allié lue sans les ennemis tués) : 533, 117, 1 766, 68.
+	// Fiche 188 (mise à mort des tours simulés à c_k × P, sûre comprise, comptée par sa chance) : 540, 118, 1 765, 76.
+	// Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`, fusion avec la version 40) : 539, 118, 1 765, 76 (graine 57).
+	assert.deepEqual(totals, { supported: 539, summoned: 118, aided: 1765, killing: 76 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -262,11 +266,38 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// inconnue) : relevée de nouveau (aussi sous Node 24), 24 mondes sur 80 changés (valeur de la prochaine invocation au-delà de l'horizon,
 	// valeur des invocations du tour 1 dans 6 : graines 6, 13, 36, 39, 42, 77). Meilleur enchaînement et clés du faisceau inchangés partout,
 	// scores un peu plus bas ; profondeurs et comptes inchangés ; travail 542 395 → 543 155 (graines 6 : +143, 29 : +108, 36 : +99).
+	// Fiche 119, commit 1 (une mise à mort est sûre quand le jet minimal du combo tue, plus sur 1,1 x PV de la moyenne) : relevée de nouveau,
+	// 12 mondes sur 80 changés. Meilleur enchaînement changé dans 1 (graine 30 : 414,19 → 461,09 ; au tour 2, 168,3 de moyenne sur 154 PV,
+	// sous la marge, tuent au jet minimal : suite sur l'autre ennemi, niveau 3 ouvert, profondeur 2 → 3) ; même meilleur plus bas dans 1
+	// (graine 6 : 425,90 → 407,90 ; 204,6 de moyenne sur 184 PV ne tuent plus à coup sûr, la part de la cible reste dans le danger, 36 → 72) ;
+	// clés du faisceau dans 5 (6, 21, 30, 63, 80) ; travail 543 155 → 546 841 (graines 6 : +555, 30 : +2 495, 63 : +753).
+	// Fiche 119, commit 2 (mise à mort incertaine du dernier ennemi : P × monde gagné + (1 − P) × monde raté) : relevée (aussi sous Node 24), 13 mondes
+	// sur 80 changés, 43 étapes portent une chance. Meilleur enchaînement changé dans 1 (graine 55 : 474,24 → 441,18 ; le tour 1 ne finit plus
+	// l'enchaînement, le monde raté joue un tour 2), même meilleur à un autre score dans 3 (6, 14, 23), clés du faisceau dans 6 (16, 30, 34, 36,
+	// 63, 74) ; comptes inchangés (les mises à mort incertaines comptées par leur chance) ; travail 546 841 → 549 525 (graines 55 : +1 343, 63 :
+	// +1 389).
+	// Fiche 185, commit 1 (une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut P × monde tué + (1 − P) × monde raté, au lieu
+	// d'une mise à mort entière sans retirer sa part du danger ; état suivant : le monde raté) : relevée (aussi sous Node 24), 27 mondes sur 80
+	// changés. Meilleur enchaînement changé dans 4, plus bas (graines 6 : 407,48 → 391,51, l'attaque sur #2 à 184 PV vaut P 0,73 ; 46 : 771,50 →
+	// 735,41, #4 à 307 PV à P 0,74 ; 30 : 461,09 → 414,19, profondeur 3 → 2 ; 7 : 307,01 → 306,87), même meilleur à un autre score dans 3 (3, 9,
+	// 40) ; clés du faisceau dans 9 (6, 7, 17, 23, 30, 46, 63, 76, 80), candidats du tour 1 dans 13 ; travail 549 525 → 550 213.
+	// Fiche 185, commit 2 (une mise à mort vaut aussi les PV que la cible n'ôtera plus à mes poireaux alliés, `BeamTeam.ts` ; protection d'un
+	// allié lue sans les ennemis tués) : relevée (aussi sous Node 24), 20 mondes sur 80 changés. Même meilleur enchaînement à un score plus haut
+	// dans 4 (graines 21 : 401,06 → 401,41 ; 46 : 735,41 → 737,23 ; 62 : 392,79 → 394,17 ; 73 : 369,73 → 374,16), clés du faisceau dans 1 (73),
+	// candidats du tour 1 dans 3 (27, 46, 73) ; travail 550 213 → 550 823 (lecture des parts par état et tour, protection relue sans les morts).
+	// Fiche 185, correctif (à P = 1 à l'arrondi près, le monde raté d'un ennemi qui n'est pas le dernier ôte ses PV, `missedLoss` ; avant : la
+	// part constante des dégâts) : relevée (aussi sous Node 24), 2 mondes sur 80 changés (63, 80), dans les seules étapes (dégâts du monde
+	// raté) : scores, meilleur enchaînement, clés du faisceau et travail inchangés (le monde raté n'a aucun poids).
+	// Fiche 188 (au tour simulé k, une mise à mort vaut c_k × P, une sûre c_k : 0,79 puis 0,49 ; l'étape est le monde raté) : relevée (aussi sous
+	// Node 24), 39 mondes sur 80 changés. Tour 1 du meilleur enchaînement inchangé partout ; ses tours simulés changés dans 10 (graines 7, 11,
+	// 30, 62, 63, 65, 72, 74, 75, 79), même meilleur plus bas dans 19 autres (36 : 609,52 → 569,09 ; 67 : 1 127,80 → 1 079,95) ; clés du faisceau
+	// dans 25 ; candidats du tour 1 et profondeurs inchangés ; travail 550 823 → 553 346 (graines 41 : +1 545, 11 : +1 269).
 	// Part de la perte selon l'écart aux alliés (8 décembre 2026, `LossShare.ts` : en équipe, la fraction de chaque ennemi suit l'écart de la
-	// case à mon allié le plus proche de lui) : relevée de nouveau (Node 22 seul), 12 mondes sur 80 changés, tous parmi les 20 qui ont un
-	// allié ET une fraction apprise (`lossRateOf`) : graines 5, 6, 11, 24, 27, 31, 46, 48, 57, 62, 66, 67 (perte attendue des étapes, donc
-	// scores et PV simulés). Les 60 autres (seul, ou sans fraction apprise) : inchangés. Meilleur enchaînement changé dans 2, par la case de son
-	// tour 2 (graines 27 et 66) ; clés du faisceau dans 3 (27, 57, 66) ; travail 543 155 → 544 320 (graines 27 : +1 169, 57 : +2, 62 : −6).
-	assert.equal(work, 544320)
-	assert.equal(hash.digest("hex").slice(0, 16), "cf56896cc7f69ec3")
+	// case à mon allié le plus proche de lui), relevée à la fusion avec la version 40 (Node 22 seul), contre Master (dca146a) : 12 mondes sur
+	// 80 changés, tous parmi les 20 qui ont un allié ET une fraction apprise (`lossRateOf`) : graines 5, 6, 11, 24, 27, 31, 46, 48, 57, 62, 66,
+	// 67 (perte attendue des étapes, donc scores et PV simulés), les mêmes qu'avant la fusion. Les 68 autres : inchangés. Meilleur enchaînement
+	// changé dans 2, par la case de son tour 2 (graines 27 et 66) ; clés du faisceau dans 4 (6, 27, 57, 66) ; profondeurs inchangées ; travail
+	// 553 346 → 554 511 (graines 27 : +1 169, 57 : +2, 62 : −6).
+	assert.equal(work, 554511)
+	assert.equal(hash.digest("hex").slice(0, 16), "450518d656911e35")
 })

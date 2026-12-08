@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 43
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -148,9 +148,10 @@ export interface SimState {
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
 	/**
-	 * Chance d'être encore en vie à cet état (fiches 132 et 178, poireau comme bulbe) : produit des 1 − chance d'y mourir (`TurnStep.death`) des
-	 * tours mortels d'avant dans l'enchaînement. Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
-	 * Absent : aucun tour mortel avant, 1.
+	 * Chance d'arriver à cet état en vie, le combat pas encore gagné (fiches 132, 178 et 119, poireau comme bulbe) : produit des 1 − chance d'y
+	 * mourir (`TurnStep.death`) des tours mortels d'avant dans l'enchaînement et des 1 − P de ses mises à mort au jet incertain du dernier ennemi
+	 * (`TurnStep.win`, `last` : dans le monde gagné, rien ne suit). Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
+	 * Absent : 1.
 	 */
 	readonly alive?: number
 	readonly worlds?: TwoWorlds
@@ -251,7 +252,7 @@ export interface FollowQuery {
 
 /**
  * Suite d'un plan qui achève sa cible A (« achever puis entamer », `expandTurn`) : un autre ennemi vivant B frappé depuis la MÊME case
- * de tir avec les PT laissés par le combo le moins cher qui tue A avec la marge. Table de B, classe de case de B (distance, ligne de
+ * de tir avec les PT laissés par le combo le moins cher qui tue A à coup sûr (`BeamKill.sureKill`). Table de B, classe de case de B (distance, ligne de
  * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état. Combo : la lecture large (un
  * item tiré sur A reste permis tant qu'il lui reste des lancers, `FollowQuery.wide`) si, lancers sur A compris, chaque famille reste
  * dans son `uses` et qu'elle bat la lecture prudente (`FollowQuery.mask`) ; sinon la lecture prudente.
@@ -317,6 +318,20 @@ export interface SummonStep {
  */
 export interface SummonCredit { readonly at: number; readonly planned: readonly number[]; readonly value: SummonValue }
 
+/** Mise à mort au jet incertain d'une étape (`TurnStep.win`) ; `last` : sa cible est le dernier ennemi (monde gagné). */
+export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number; readonly last: boolean }
+
+/**
+ * PV que la cible d'une mise à mort au jet incertain perd dans le monde raté, de chance `chance` et de dégâts `missed` (`BeamKill.KillOdds`).
+ * À P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans poids, ses dégâts réduits à la part constante),
+ * la cible perd ses PV, la limite du monde raté quand P tend vers 1 (fiche 185 ; fiche 186 : le dernier ennemi aussi, sans quoi le plan d'un
+ * laser valait 0 dégât et la vérification de sa ligne l'écartait). Lu par l'étape (`stepOf` : ses dégâts, dont ceux du plan,
+ * `TacticalPlan.usefulDamage`), la notation élaguée et l'état suivant (`StepWin.missed`).
+ */
+export function missedLoss(chance: number, missed: number, target: SimEnemy): number {
+	return chance < 1 - 1e-9 ? missed : target.life
+}
+
 export interface TurnStep {
 	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
 	readonly target: SimEnemy | null
@@ -361,8 +376,17 @@ export interface TurnStep {
 	 * de tir pour une case plus proche de l'ennemi, d'où un autre item tirera, n'est pas une fuite.
 	 */
 	readonly retreat: boolean
-	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
+	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`BeamKill.SURE_BY_ROLL`, pas la marge) ; faux pour toute autre étape. */
 	readonly certain: boolean
+	/**
+	 * Mise à mort au jet incertain (fiche 119, `BeamKill.killOdds`) : le jet minimal ne tue pas la cible (ou celle de la suite), son jet maximal
+	 * si. `chance` : P ; `score` : note de l'objectif dans le monde tué, rien d'exposé (dégâts = ses PV, prime) ; `missed` : PV qu'elle perd
+	 * dans le monde raté (`missedLoss`). L'étape est celle du monde raté (`outcome`, `lethal`, rang) et son `score` vaut P × monde tué + (1 − P) × monde
+	 * raté ; l'état suivant est celui du monde raté. `last` : la cible est le dernier ennemi, le monde tué est gagné et l'état suivant pesé par
+	 * 1 − P (`SimState.alive`) ; sinon (fiche 185) le monde tué est l'étape où elle meurt à coup sûr, et l'état suivant n'est pas pesé.
+	 * Absente : P vaut 0 ou 1.
+	 */
+	readonly win?: StepWin
 	readonly lethal: boolean
 	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150 ; 181 : deux mondes), au coût de mort et au journal. */
 	readonly death?: number
@@ -504,12 +528,22 @@ export interface PreparedVariant {
 }
 
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
+/** Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `last` : la cible est le dernier ennemi (monde gagné). */
+export interface ReadWin {
+	readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean
+	/** Crédit d'équipe du monde tué (fiche 185, `TurnOutcome.spared`) ; absent : 0. */
+	readonly spared?: number
+}
+
 export interface ClassRead {
 	readonly combo: Combo
 	readonly net: number
 	/** Groupe d'actions du tir ; null : combo vide, pas de tir. */
 	readonly group: Group | null
-	/** Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner (`finishedOf`). */
+	/**
+	 * Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner par le jet minimal (`finishes`,
+	 * qui ouvre les suites ; au tour simulé, elle vaut c_k et se lit dans `win`, fiche 188).
+	 */
 	readonly damage: number
 	readonly won: boolean
 	readonly kills: boolean
@@ -521,20 +555,28 @@ export interface ClassRead {
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
 	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées hors PV regagnés (`TurnOutcome.killed`, présent aussi pour une seule
-	 * cible tuée qui en a), `followSure` : cible de la suite tuée avec la marge. Absents : une seule cible.
+	 * cible tuée qui en a), `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible.
 	 */
 	readonly follow?: FollowUp
 	readonly killed?: number
 	readonly followSure?: boolean
+	/** Crédit d'équipe des cibles tuées à coup sûr (fiche 185, `TurnOutcome.spared`, comme `stepOf`) ; absent : 0. */
+	readonly spared?: number
 	/** Tour joué avec un ordre de tir (fiche 308, `BeamEnv.order`) : crédit de l'ordre, dégâts sur la cible désignée hors PV regagnés, comme `stepOf`. */
 	readonly ordered?: number
+	/**
+	 * Mise à mort au jet incertain (fiche 119, `BeamKill.killOdds`, `TurnStep.win` ; fiche 185 : dernier ennemi ou non) : `chance`, P ; issue du
+	 * monde tué comme `stepOf` : dégâts, PV regagnés qu'ils retirent d'abord, crédit de l'ordre. `damage` et `kills` de la lecture sont ceux du
+	 * monde raté. Absente : P vaut 0 ou 1. Une suite qui l'a est notée par son étape.
+	 */
+	readonly win?: ReadWin
 	/** Lecture qui achève sa cible : combo le moins cher qui le fait et suites par classe de case de l'autre ennemi, au premier besoin. */
 	finisher?: Finisher
 	/** Lecture qui me blesse (`hurtsMe`) : ses combos de rechange de la même classe (`alternativesOf`), au premier besoin. */
 	alternatives?: readonly ClassRead[]
 }
 
-/** Combo le moins cher (en PT) qui tue la cible avec la marge, items qu'il prend à la suite, arme en main après lui, suites mémoïsées. */
+/** Combo le moins cher (en PT) qui tue la cible à coup sûr (`sureKill`), items qu'il prend à la suite, arme en main après lui, suites mémoïsées. */
 export interface Finisher {
 	readonly combo: Combo
 	readonly net: number

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 15
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -7,8 +7,9 @@ import {
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
-import { type StateFacts, factsOf, finishedOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+import { type StateFacts, factsOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
+import { finishedOf } from "./BeamKill.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
@@ -304,13 +305,19 @@ export function refineGroups(
 			rated.push({ group, tpUsed: best.tpUsed, ceiling: built.target === null ? built.score : ceilingOf(env, built) })
 			continue
 		}
-		const { damage, kills, won, killed, regained, heal } = best.read
+		const { damage, kills, won, killed, regained, heal, win, spared } = best.read
+		const missed = best.read.group === null ? best.score : env.objective.score({
+			damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
+			boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
+			...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {}), ...(spared === undefined ? {} : { spared })
+		})
+		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi).
 		rated.push({
-			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
-				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
-				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
-				...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {})
-			})
+			group, tpUsed: best.tpUsed, ceiling: win === undefined ? missed : win.chance * env.objective.score({
+				damage: win.damage, heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress, tpSpent: best.tpUsed,
+				boostsCast: group.pv.variant.boosts.length, killed: win.damage - win.regained, ...(win.regained > 0 ? { regained: win.regained } : {}),
+				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {}), ...(win.spared === undefined ? {} : { spared: win.spared })
+			}) + (1 - win.chance) * missed
 		})
 	}
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
@@ -324,7 +331,7 @@ export function refineGroups(
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached,
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(env, stay.plan, facts), facts, reached,
 				k === 0 ? { state, plan: stay.plan } : undefined)
 			// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 			const stepAt = (at: RetreatCell): TurnStep => {

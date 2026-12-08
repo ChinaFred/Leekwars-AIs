@@ -4,6 +4,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Garde par parent (189) : un parent de plus si le reste couvre son coût estimé (cases, variantes, ennemis) ; banc v33 à v39 : COUPURE 5 470 → 5 304 (v39 5 330), ops 4,384 → 4,402 M.
+- 2026-12-08 — Certitude des tours simulés (188) : mise à mort au tour simulé k à c_k × P, sûre c_k (0,79 puis 0,49, mesurés) ; banc v33-v39 : morts +14 −3, ops 4,384 → 4,413 M, COUPURE 5 470 → 5 478.
+- 2026-12-08 — Coût de la chance de tuer (186, 187) : P lue une fois par état et bornée par le jet maximal (sans seuil), coupes exactes ; dernier ennemi à P = 1 ; ops 4,567 → 4,384 M (v39 4,352).
+- 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
+- 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
 - 2026-12-07 — Contact du bulbe (183) : mesuré (0 s'il tire ce tour, sinon 1 tour de retard), lu aussi par sa vie ; banc v33 à v35 : 20/1 651 tours changés ; rejeu complet : invocations 396 → 375.
 - 2026-12-07 — Objectif des bulbes (327) : le tir vaut ce que sa zone touche ce tour, seul tour où l'ordre pèse ; banc v33 à v36 : lancers sur poireaux 193 → 197 (196 avant la 326).
@@ -169,13 +174,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer ; un plan qui achève sa cible peut frapper un 2e ennemi avec les PT restants, depuis la même case (deux cibles au plus).
 - 2026-11-29 — Livre : un ennemi tué ne menace plus ; sa part du danger quitte ma case finale, ma case de repli et les tours simulés (avant, seul le dernier ennemi tué l'annulait).
-- 2026-11-29 — Paroles : le récit de fin de tour suit le nom du poireau (Poireautecteur : mangeaille et fête), plus le fichier d'IA joué ; journal : ligne `RAM:` après `Operations:`.
+- 2026-11-29 — Journal : messages d'équipe reçus en vert foncé (`team_message`), ligne `RAM:` ; récit de fin de tour par poireau (Poireautecteur : mangeaille et fête).
 - 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
-- 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
+- 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
-- 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
 - 2026-11-29 — Équipe : messages par `Network`, `Message.Type.CUSTOM` (avant, canal introuvable : ni ordre ni plan) ; Livre : booster un allié est une option (`allyBoost` : Kassbi 0,5, bulbes 1).
-- 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef publie sa cible et un plan à chaque allié (subalterne par message) ; bulbes : ordre du chef puis livre, plan du chef joué s'il vaut encore (avant : chacun pour soi).
@@ -190,11 +193,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance, arrêt par majorant (÷6 à ÷16 paires et LoS, mêmes résultats) ; plafonds d'ops : plan B 3 → 30 %, stagnation 4 → 10 %/tour bloqué (max 45 %).
-- 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
-- 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
+- 2026-11-28 — Équipe : IA du subalterne (`Kassbi_Subordinate.ts`), sonde `Probe_Team.ts` ; livre : bouclier avec durée, résistance et sagesse appliquées, Solidification et Connaissance d'abord.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
 - 2026-11-27 — Ennemi sous 30 % : risque 0 pour le poursuivre (létal 75 %) ; stagnation : route +4 %/tour bloqué (max 30 %) ; zone visée (`TARGET_ZONE`) marquée, recherche bornée à 50 % des ops.
-- 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
-- 2026-11-27 — Plan conjoint : danger 0,5/1/1,5 et approche 1,25/1/0,75 par rôle ; un recul sans dégâts cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli).
-- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.
+- 2026-11-24/27 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint par rôle, replis, `AGGRESSIVE`, tag `leek-*` ; rangement 52 → 33 fichiers.

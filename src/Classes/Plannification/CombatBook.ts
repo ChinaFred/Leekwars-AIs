@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
-import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget } from "./BookDamage.js"
+import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
 
 /**
  * Table de combos précalculée (« CombatBook ») : au lieu de chercher les meilleurs tirs à chaque case et à chaque
@@ -44,6 +44,11 @@ export interface Combo {
 	readonly healLast?: number
 	/** Nombre de features DAMAGE touchées (pour le bouclier absolu). */
 	readonly hitCount: number
+	/**
+	 * Plus grand jet du combo sur la cible de sa table (fiche 187) : somme des `peakOf` de ses lancers, infinie si l'un dépend de l'ordre ou
+	 * d'autre chose que la table. Borne de `BeamKill.killOdds` (P = 0 sans calcul). Absent : aucune borne.
+	 */
+	readonly peak?: number
 	/** PT dépensés, changement d'arme compris (1 PT si l'arme n'est pas en main). */
 	readonly tp: number
 	readonly weaponShots: number
@@ -55,7 +60,7 @@ export interface Combo {
 
 const NO_DAMAGE: DamageByStat = { strength: 0, magic: 0, fixed: 0 }
 export const EMPTY_COMBO: Combo = {
-	items: [], raw: NO_DAMAGE, total: 0, hitCount: 0, tp: 0, weaponShots: 0, minRange: 0, maxRange: Infinity, needsLos: false
+	items: [], raw: NO_DAMAGE, total: 0, hitCount: 0, tp: 0, weaponShots: 0, minRange: 0, maxRange: Infinity, needsLos: false, peak: 0
 }
 
 export interface BookQuery {
@@ -512,7 +517,7 @@ export class CombatBook {
 		}
 	}
 
-	comboOf(state: State | null, items: readonly BookItem[] = this.items, stats?: Stats): Combo {
+	comboOf(state: State | null, items: readonly BookItem[] = this.items, stats?: Stats, peaks?: readonly number[]): Combo {
 		if (state === null) return EMPTY_COMBO
 		// Soin rendu à la cible (fiche 142) : ses lancers dans l'ordre joué (puces, puis armes), celui du dernier à part.
 		let heal = 0
@@ -532,9 +537,11 @@ export class CombatBook {
 		let needsLos = false
 		let ticks: number[] | null = null
 		let base = 0
+		let peak = 0
 		for (let at = 0; at < state.items.length; at++) {
 			const index = state.items[at]!
 			const item = items[index]!
+			if (peaks !== undefined) peak += peaks[index]!
 			minRange = Math.max(minRange, item.minRange, item.selfRadius ? item.selfRadius + 1 : 0)
 			maxRange = Math.min(maxRange, item.maxRange)
 			needsLos ||= item.needsLos
@@ -549,7 +556,7 @@ export class CombatBook {
 		return {
 			items: state.items, raw: { strength: state.strength, magic: state.magic, fixed: state.fixed },
 			total: state.total, hitCount: state.hitCount, tp: state.tp, weaponShots: state.shots,
-			minRange, maxRange, needsLos, ...(poison === null ? {} : { poison }), ...(heal > 0 ? { heal, healLast } : {})
+			minRange, maxRange, needsLos, ...(poison === null ? {} : { poison }), ...(heal > 0 ? { heal, healLast } : {}), ...(peaks === undefined ? {} : { peak })
 		}
 	}
 }
@@ -561,11 +568,14 @@ export class CombatTable {
 	readonly items: readonly BookItem[]
 	/** Items sans effet sur cette sorte de cible (`inertOf`) : retirés des utilisables. */
 	private readonly inert: number
+	/** Plus grand jet d'un lancer de chaque item sur la cible de la table (`peakOf`), sommé par combo (`Combo.peak`). */
+	private readonly peaks: readonly number[]
 
 	constructor(private readonly book: CombatBook, readonly stats: Stats, readonly shield: Shield) {
 		const summon = shield.summoned === true && book.summonItems !== undefined
 		this.items = summon ? book.summonItems! : book.items
 		this.inert = (summon ? book.inertSummon : book.inertLeek) | (shield.invincible === true ? book.mortal : 0)
+		this.peaks = this.items.map((item, index) => peakOf(item, stats, shield, shield.counts?.[index] ?? 1))
 	}
 
 	read(query: BookQuery): Combo {
@@ -617,7 +627,7 @@ export class CombatTable {
 				const state = vector[tp]!
 				if (state !== null && (best === null || state.total > best.total)) best = state
 			}
-			row.push(book.comboOf(best, this.items, this.stats))
+			row.push(book.comboOf(best, this.items, this.stats, this.peaks))
 		}
 		return row
 	}

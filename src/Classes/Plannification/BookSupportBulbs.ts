@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 2
+// file version: 4
 import { statEffectOf } from "../Context/StatEffects.js"
 import { isSummon } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
-import { KILL_MARGIN } from "./TacticalScore.js"
 import { blowOf } from "./BeamFacts.js"
+import { NOT_SURE, followSureKill, sureInWorld, sureKill } from "./BeamKill.js"
 import type { Plan, ShackleMark, SimEnemy, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { shieldKindOf } from "./BookShieldReading.js"
@@ -120,21 +120,21 @@ export function boostsOn(env: BeamEnv, bulb: SimEnemy): boolean {
 	return bulb.support === true && env.supports?.get(bulb.enemy.id)?.carriers.some((carrier) => carrier.boosts.length > 0) === true
 }
 
-/** Le bulbe de soutien `bulb` a-t-il lancé des effets sur `carrier` ? */
-export function carries(env: BeamEnv, bulb: SimEnemy, carrier: SimEnemy): boolean {
-	return bulb.support === true && env.supports?.get(bulb.enemy.id)?.carriers.some((entry) => entry.id === carrier.enemy.id) === true
-}
-
 /**
- * Entraves que la mort sûre (marge `KILL_MARGIN`, comme `finishedOf`) des bulbes de soutien que vise le plan `p` (cible, cible de la suite) pose
- * sur leurs porteurs vivants pour la phase adverse qui suit : leurs boosts, aux phases qu'ils couvrent encore au tour `p.k`. Null : aucune.
+ * Entraves que la mort sûre (`BeamKill.sureKill`, comme `finishedOf` : dans le monde de l'étape, `sureInWorld`, fiche 188 ; au tour simulé,
+ * dans le monde tué, `killed`) des bulbes de soutien que vise le plan `p` (cible, cible de la suite) pose sur leurs porteurs vivants pour la
+ * phase adverse qui suit : leurs boosts, aux phases qu'ils couvrent encore au tour `p.k`. Null : aucune.
  */
-export function deathMarksOf(env: BeamEnv, p: Plan): Map<number, ShackleMark[]> | null {
+export function deathMarksOf(env: BeamEnv, p: Plan, killed = false): Map<number, ShackleMark[]> | null {
 	if (env.supports === undefined) return null
 	let marks: Map<number, ShackleMark[]> | null = null
-	const fall = (target: SimEnemy, combo: Plan["combo"], net: number): void => {
+	const world = killed || sureInWorld(env, p.k)
+	const fall = (target: SimEnemy, combo: Plan["combo"], net: number, followed: boolean): void => {
 		const support = target.support === true ? env.supports!.get(target.enemy.id) : undefined
-		if (support === undefined || blowOf(target, combo, net).before < target.life * KILL_MARGIN) return
+		// Au tour simulé, la cible d'une suite ou d'un tir seul n'est tuée que dans le monde tué ; la cible achevée d'une suite l'est toujours.
+		if (support === undefined || !(world || (!followed && p.follow !== undefined))) return
+		const before = blowOf(target, combo, net).before
+		if ((followed ? followSureKill(env, p, before) : sureKill(env, p.state, p.k, p.variant, combo, target, before)) === NOT_SURE) return
 		for (const carrier of support.carriers) {
 			for (const boost of carrier.boosts) {
 				if (boost.turns - p.k > 0) {
@@ -146,8 +146,8 @@ export function deathMarksOf(env: BeamEnv, p: Plan): Map<number, ShackleMark[]> 
 			}
 		}
 	}
-	if (p.target !== null) fall(p.target, p.combo, p.net)
-	if (p.follow !== undefined) fall(p.follow.target, p.follow.combo, p.follow.net)
+	if (p.target !== null) fall(p.target, p.combo, p.net, false)
+	if (p.follow !== undefined) fall(p.follow.target, p.follow.combo, p.follow.net, true)
 	return marks
 }
 

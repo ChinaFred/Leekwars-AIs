@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { EnemySteal } from "../Context/HealModel.js"
-import { factsOf, finishedOf } from "./BeamFacts.js"
+import { factsOf } from "./BeamFacts.js"
+import { finishedOf } from "./BeamKill.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import type { BeamNode, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
@@ -46,7 +47,7 @@ export function phaseSteals(env: BeamEnv, state: SimState, step: TurnStep, lives
 	if (steals === undefined || outcome.won || !(outcome.exposed > 0) || !(step.danger > 0)) return null
 	const k = step.plan.k
 	const facts = factsOf(env, state)
-	const removed = [...facts.dead, ...finishedOf(step.plan, facts)]
+	const removed = [...facts.dead, ...finishedOf(env, step.plan, facts)]
 	const parts = (removed.length === 0 ? undefined : env.freedAt?.(step.finalCell, k, removed, during)?.parts) ?? env.partsAt?.(step.finalCell, k, during)
 	if (parts === undefined || parts.length === 0) return null
 	const loss = env.objective.expectedLoss(outcome.exposed, outcome.rate)

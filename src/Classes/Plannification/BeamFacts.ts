@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -10,7 +10,7 @@ import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { type Released, releasedShield } from "./BeamRelease.js"
-import type { DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
+import type { DuelState, SimEnemy, SimState, Variant } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 
 /**
@@ -199,8 +199,8 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let summons: Map<number, number[]> | null = null
 	let regaining = false
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
-	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN`, comme une mise à mort) : il ne joue plus, ses
-	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
+	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN` sur son tick moyen : le jet minimal d'un tick n'est
+	// pas gardé, fiche 119) : il ne joue plus, ses invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
 	let doomed: Set<number> | null = null
 	for (const enemy of state.enemies) {
 		const tick = enemy.poisoned?.[0]
@@ -358,27 +358,6 @@ export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: numb
 	// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
 	if (facts.dead.length > 0) danger += freedGain(env, cell, k, facts.dead, enemies)
 	return danger
-}
-
-/**
- * Cibles tuées SANS gagner : mise à mort sûre (marge `KILL_MARGIN`, la même que pour la victoire) de la cible quand elle n'est pas le
- * dernier vivant, et de la cible de la suite (`Plan.follow`), avec leurs invocations. Rend leurs identifiants (leur part du danger de ma
- * case finale est retirée : un mort ne frappe plus) ; aucun si le tour gagne (`wins`) ou ne tue personne. Même règle que `stepOf`.
- */
-export function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
-	if (p.target === null) return NO_DEAD
-	// Mort avant de jouer (`blowOf.before`) : direct et 1er tick de poison.
-	const sure = blowOf(p.target, p.combo, p.net).before >= p.target.life * KILL_MARGIN
-	const follow = p.follow
-	const followSure = follow !== undefined && blowOf(follow.target, follow.combo, follow.net).before >= follow.target.life * KILL_MARGIN
-	if (sure && (follow === undefined ? wins(facts, p.target) : followSure && wins(facts, p.target, follow.target))) return NO_DEAD
-	const ids: number[] = []
-	const fall = (enemy: SimEnemy): void => {
-		for (const id of [enemy.enemy.id, ...facts.summons.get(enemy.enemy.id) ?? NO_DEAD]) if (!ids.includes(id)) ids.push(id)
-	}
-	if (sure) fall(p.target)
-	if (followSure) fall(follow!.target)
-	return ids.length === 0 ? NO_DEAD : ids
 }
 
 /** Plafond de mon soin crédité à cet état (`SimState.unhealed`) : à l'état de départ, mes PV manquants. */

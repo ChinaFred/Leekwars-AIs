@@ -86,3 +86,28 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `coup-de-grace-184/` (7 décembre, développeur de la fiche 184) : décomposition d'un tour de bulbe terme par terme avec les parts du danger
   par ennemi (`instr184.py` : build instrumenté, journal complet du bulbe et quota levé ; `dec184.py`), ce que fait ensuite un ennemi épargné
   (`after.py`), lancers sur poireaux et invocations (`casts184.py`). Outils de base : `fraction-179/`, `brief-176/`. Chemins du scratchpad, à adapter.
+- `signaux-39/` (7 décembre, orchestrateur) : signaux rouges en combat réel par version et par équipe (`signaux.py` : tirs des bulbes
+  sur poireaux et invocations, mises à mort, pics d'ops, COUPURE, erreurs de chargement ; `versions39.py`), et au rejeu à état égal de deux
+  versions avec le banc de `cibles-326/` (`kills_ab.py` : mises à mort prévues et lancers sur poireaux changés). Chemins du scratchpad, à adapter.
+- `chance-119/` (8 décembre, développeur de la fiche 119) : banc à plusieurs côtés sur la copie de celui de la 180 (`bench119.mjs`,
+  `run-fight119.mjs`, crochet `__chosen119` posé par `hook.py`, lancements `run1.sh`, `run-177.sh`), mises à mort au tour joué, chances P
+  et étapes won à P < 1 (`ana119.py`, `ana2.py` côtés nommés, `won.py`), coût modélisé (`instr.mjs`, `run-cost.sh`, `cost.py`, `opscmp.py`),
+  sonde d'un tour (`probe.mjs`). Chemins du scratchpad et du worktree de la fiche, à adapter.
+- `equipe-185/` (8 décembre, développeur de la fiche 185) : mesure de ce qu'un ennemi vivant inflige à nos autres entités contre sa part du
+  danger (`meas185.mjs`, `drive185.mjs`, `fit185.py` moindres carrés et validation par version, `perv185.py`) ; banc de tous les tours à
+  plusieurs côtés (`bench185.mjs`, `run185.mjs`, `build.mjs`, `hook.py`, `instr.mjs`, `benchfinal.sh`), mises à mort, lancers des bulbes,
+  coût et COUPURE (`ana185.py`, `opsdiff185.py`), chance de mort (`death185.py`), rejeu d'un tour (`dumpturn.mjs`, `rep3.py`). Chemins du
+  scratchpad, à adapter.
+- `cout-186/` (8 décembre, développeur de la fiche 186) : banc d'un côté et profils par fonction (`benchside.sh`, `benchprof.sh`, `mkbuild.sh`,
+  `bench186.mjs`, `run186.mjs`, `one186.mjs`, `prof186.py`, `profana.py`, `profcmp.py`, `turnops.py`, `budgetdiff.py` : tours changés par le
+  budget), calibration de P contre les morts réelles (`calib.py`, `chainhook.py`, `realturns.mjs`), lectures de P par rapport dégâts / PV
+  (`diag186.py`, `diagana.py`), lancers des bulbes (`bulbcast.py`), décomposition (`dec186.py`, `instr186.py`). Chemins du scratchpad, à adapter.
+- `garde-187/` (8 décembre, développeur de la fiche 187) : lignes COUPURE par côté et par motif (`cuts.py`, `cutdiff.py`), ops par tour entre
+  bancs (`cmpturns.py`, `turns2.py`), profil par ligne de code (`instrument-lines.mjs`, `instr-lines.mjs`, `lineana.py`, `linecmp.py`,
+  `fncmp.py`), lectures de la chance de tuer et de sa borne (`diagk.py`, `kana.py`), rejeu (`run187.mjs`). Chemins du scratchpad, à adapter.
+- `certitude-188/` (8 décembre, développeur de la fiche 188) : calibration des mises à mort prévues aux tours simulés contre les morts réelles
+  (`calib.py`, `realturns.mjs`), validation croisée par version du facteur c_k (`cv188.py`), banc et écarts (`ana188.py`, `beamdiff.py`),
+  rejeu d'un tour (`one188.mjs`, `replay810.mjs`), profil (`profk.py`). Chemins du scratchpad, à adapter.
+- `garde-189/` (8 décembre, développeur de la fiche 189) : coût d'un parent du faisceau en log, moindres carrés et validation par version
+  (`fit189.py`, `fitpair.py`, `pred189.py`), événements de la garde (`diag189.py`, `run189.mjs`), niveaux, motifs de COUPURE, pics, ops jetées
+  et profondeur (`ana189.py`, `levels.py`, `motifs.py`, `peaks.py`, `waste.py`, `depth.py`), empreintes (`samefp.py`). Chemins à adapter.

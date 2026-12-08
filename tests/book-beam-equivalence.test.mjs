@@ -88,6 +88,22 @@
 // Fiche 181 (un tour simulé qui suit une phase adverse juge sa mort sur deux mondes : touché à 0,713 × l'exposition, ou non) : 10 cas relevés
 // de nouveau, hachages des étapes seuls (`step.limit` des tours simulés : celle du monde où il touche). Meilleur enchaînement, clés et scores du
 // faisceau, profondeurs, travail, candidats et groupes du tour 1 inchangés partout : aucun tour simulé n'y devient mortel.
+// Fiche 119, commit 1 (une mise à mort est sûre quand le jet minimal du combo tue, plus sur 1,1 x PV de la moyenne ; finisseur parcouru
+// de T = 1 à ses PT) : 3 cas relevés de nouveau, tour 1 retenu inchangé partout. « hard: … four boosts » : tour 2 du meilleur changé (suite
+// sur l'autre ennemi), 475,34 → 480,28, travail 52 799 → 53 305 ; « hard: … duel » : travail seul, 28 245 → 29 381 ; « two weak enemies » :
+// même meilleur, rangs 2 à 5 du faisceau changés (deux suites entrent), candidats 501 → 519, groupes, travail 21 272 → 23 675. Les 10
+// autres sont identiques ; la recherche élaguée rend toujours le faisceau de la construction complète.
+// Fiche 119, commit 2 (une mise à mort incertaine du dernier ennemi vaut P × monde gagné + (1 − P) × monde raté) : seul « two weak enemies »
+// relevé de nouveau : rang 5 du faisceau 154,944 → 155,6316, hachages des candidats, travail 23 675 → 23 635. Meilleur enchaînement, rangs 1
+// à 4, profondeurs et groupes inchangés ; les 12 autres cas sont identiques, la recherche élaguée rend le faisceau de la construction complète.
+// Fiche 185, commit 1 (une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut P × monde tué + (1 − P) × monde raté ; le plafond
+// d'un groupe non construit lit P comme `ceilingOf`) : 2 cas relevés de nouveau. « two weak enemies » : hachage des candidats seul (66 des 519
+// portent une chance sur l'ennemi qui n'est pas le dernier) ; « hard: … four boosts » : travail seul, 53 305 → 53 232. Meilleur enchaînement,
+// faisceau, profondeurs et groupes inchangés partout ; la recherche élaguée rend le faisceau de la construction complète.
+// Fiche 188 (aux tours simulés, une mise à mort vaut c_k × P, une sûre c_k : 0,79 au 2e tour, 0,49 au 3e ; monde raté lu, monde tué mêlé) :
+// 4 cas relevés de nouveau, meilleur enchaînement inchangé partout. « two weak enemies » : la mise à mort du tour 2 vaut c_1, scores 189 →
+// 185,22 (rangs 1 à 5 baissent, même ordre) ; « two enemies, three levels » : rangs 2, 3 et 5 changés, travail 4 303 → 4 705 ; « hard: …
+// duel » : travail 29 381 → 29 818 ; « hard: … four boosts » : travail 53 232 → 53 096. La recherche élaguée rend le faisceau de la construction complète.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -480,7 +496,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "two enemies, three levels, walls and sight": {
   "depth": 3,
   "cut": null,
-  "work": 4303,
+  "work": 4705,
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
    "score": 112.45199999999998,
@@ -493,14 +509,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "22a3c44af9ed5f0f"
    },
    {
-    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
-    "score": 110.41999999999999,
-    "steps": "1f03a83bf54fcda5"
-   },
-   {
     "key": "/82:82:3:1:1:0/80:80:3:0:0:0>2:0/80:80:2:0x2:0:0",
     "score": 109.848,
     "steps": "00a3607bf4b04911"
+   },
+   {
+    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
+    "score": 107.96383999999999,
+    "steps": "75267ca5b094137f"
    },
    {
     "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:2:0x2:0:0",
@@ -508,9 +524,9 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "fc9a020615c3a2e8"
    },
    {
-    "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:3:0x2:0:0",
-    "score": 105.91999999999999,
-    "steps": "89321b73cb4cc0aa"
+    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0:0:4",
+    "score": 104.28795199999999,
+    "steps": "9137b25079e24ba5"
    }
   ],
   "candidates": {
@@ -648,37 +664,37 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 52799,
+  "work": 53096,
   "best": {
-   "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-   "score": 475.34000000000003,
-   "steps": "d45fadd568e23032"
+   "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x8:0:0",
+   "score": 480.284,
+   "steps": "0eea86061491d862"
   },
   "beam": [
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-    "score": 475.34000000000003,
-    "steps": "d45fadd568e23032"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x8:0:0",
+    "score": 480.284,
+    "steps": "0eea86061491d862"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/181:185:2:2x10:0:0",
-    "score": 472.24000000000007,
-    "steps": "aa97c6de50292959"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/181:185:2:2x10:0:0",
+    "score": 477.184,
+    "steps": "854670dbd90e2a83"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:1:0",
-    "score": 470.636,
-    "steps": "ef7d32e2d1b9a6a0"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x7:1:0",
+    "score": 475.58,
+    "steps": "4b5551719b187931"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:2:0",
-    "score": 465.45200000000006,
-    "steps": "add1e5ecf251a4f4"
+    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x2+3:0:0>2:2x4/178:180:2:1+2x7:2:0",
+    "score": 470.396,
+    "steps": "f4dc3e7e2ec98d45"
    },
    {
-    "key": "/155:158:3:1+2x6:3:0/154:156:3:1+2x5:0:0>2:3/181:183:2:1+2x8:0:0",
-    "score": 463.358,
-    "steps": "aa2a8818e6018021"
+    "key": "/155:158:3:1+2x5:2:0/182:184:3:1+2x3+3:1:0>2:2x2/178:180:2:1+2x8:0:0",
+    "score": 467.92400000000004,
+    "steps": "95c4ab5cbfce371f"
    }
   ],
   "candidates": {
@@ -690,7 +706,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,
   "cut": null,
-  "work": 28245,
+  "work": 29818,
   "best": {
    "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:0>2:2x3",
    "score": 350.750151080102,
@@ -732,44 +748,44 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two weak enemies (kill, then win), 6 MP": {
   "depth": 3,
   "cut": null,
-  "work": 21272,
+  "work": 23635,
   "best": {
    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x3:0:0",
-   "score": 189,
-   "steps": "5c8f3745593e21e3"
+   "score": 185.22,
+   "steps": "aee903d0792657d4"
   },
   "beam": [
    {
     "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x3:0:0",
-    "score": 189,
-    "steps": "5c8f3745593e21e3"
+    "score": 185.22,
+    "steps": "aee903d0792657d4"
+   },
+   {
+    "key": "/129:132:2:1+2x2:1:0>3:3/128:128:3:1+3x3:0:0",
+    "score": 183.443488,
+    "steps": "e3447583abd1ebe6"
+   },
+   {
+    "key": "/129:132:2:1+2x4:0:0>3:3/128:128:3:1+3x3:0:0",
+    "score": 182.23468000000003,
+    "steps": "0926c4d61d43b380"
    },
    {
     "key": "/129:132:2:1+2x5:0:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "cc435f4cb8589966"
+    "score": 180.22,
+    "steps": "d389ada75bf7902e"
    },
    {
-    "key": "/129:132:2:1+2x2:3:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "e9cdaa4361555506"
-   },
-   {
-    "key": "/129:132:2:1+2x4:1:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "195dfec82b77808a"
-   },
-   {
-    "key": "/129:132:2:1+2x4:2:0/128:128:3:1+3x3:0:0",
-    "score": 184,
-    "steps": "0475cbd68804a39f"
+    "key": "/109:109:2:1+2x2:1:0>3:2x2/80:80:3:1+3x3:0:0",
+    "score": 154.964808,
+    "steps": "2bca5d25ba005ed7"
    }
   ],
   "candidates": {
-   "count": 501,
-   "hash": "940dc13cf27535bf"
+   "count": 519,
+   "hash": "deaf768c9c47db3b"
   },
-  "groups": "4812da3d5273aac8"
+  "groups": "9f9c054371f5978e"
  }
 }`)
 

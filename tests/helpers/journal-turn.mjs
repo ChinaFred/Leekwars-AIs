@@ -33,8 +33,12 @@ function profileOf(line) {
 	return new LeekProfile(weights)
 }
 
-/** Lignes du tour `round` de `name` dans le combat `id`, rejoué avec ses bulbes depuis le tour 1. */
-export function journalTurn(id, name, round) {
+/**
+ * Lignes du tour `round` de `name` dans le combat `id`, rejoué avec ses bulbes depuis le tour 1. `changed` : clé de décision attendue d'un tour
+ * d'avant que le code joue autrement que le combat (fiche 185), par tour ; le tour visé part alors de l'état du combat et de la mémoire de ce
+ * choix.
+ */
+export function journalTurn(id, name, round, changed = {}) {
 	const fight = readFight(id)
 	const leek = fight.leeks.find((candidate) => candidate.name === name)
 	const turns = fight.turns.filter((turn) => turn.entity === leek.id)
@@ -57,7 +61,8 @@ export function journalTurn(id, name, round) {
 		const chosen = lines.find((text) => text.startsWith("[Book] chosen: "))
 		if (now.round < round) {
 			const real = turns.find((turn) => turn.start === now.start).lines.find((text) => text.startsWith("[Book] chosen: "))
-			assert.equal(choiceOf(chosen), choiceOf(real), `turn ${now.round} of ${id} replays the fight: ${chosen} / ${real}`)
+			const expected = changed[now.round] ?? choiceOf(real)
+			assert.equal(choiceOf(chosen), expected, `turn ${now.round} of ${id} ${changed[now.round] === undefined ? "replays the fight" : "plays its changed choice"}: ${chosen} / ${real}`)
 		} else played = { causes, lines: [...lines] }
 	}
 	assert.ok(played !== null, `${name} plays turn ${round} of ${id}`)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { LaserKind } from "../Context/LaserLine.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -91,6 +91,18 @@ function gainAt(offsets: readonly AreaOffset[], xy: readonly number[], x: number
 	return gain
 }
 
+/** Décalages de chaque zone par niveau (distance au centre), dans leur ordre : triés une fois par zone et niveau (fiche 187). */
+const rings = new Map<readonly AreaOffset[], Array<readonly AreaOffset[] | undefined>>()
+
+/** Décalages de la zone `offsets` à la distance `level` de son centre, dans leur ordre (`rings`). */
+function ringOf(offsets: readonly AreaOffset[], level: number): readonly AreaOffset[] {
+	let byLevel = rings.get(offsets)
+	if (byLevel === undefined) rings.set(offsets, byLevel = [])
+	let ring = byLevel[level]
+	if (ring === undefined) byLevel[level] = ring = offsets.filter(([dx, dy]) => Math.abs(dx) + Math.abs(dy) === level)
+	return ring
+}
+
 /** Coordonnées à plat (x0, y0, x1, y1…) des cases `cells`, lues une fois. */
 function coordinatesOf(cells: readonly Cell[]): number[] {
 	const xy: number[] = []
@@ -164,8 +176,7 @@ function bestCell(
 	for (const index of levels) {
 		const level = book.items[index]!.splash!.distance
 		const factor = spread ? areaFactor(level) : 0
-		for (const [dx, dy] of offsets) {
-			if (Math.abs(dx) + Math.abs(dy) !== level) continue
+		for (const [dx, dy] of ringOf(offsets, level)) {
 			world.tick(1)
 			// Géométrie seule d'abord (sans appel au jeu), puis la case, sa zone, et la ligne de vue en dernier.
 			const x = ex + dx

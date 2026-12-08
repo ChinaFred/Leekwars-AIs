@@ -307,6 +307,7 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () => 
 // Fiche 158 : la lecture des sorties de repli calcule au niveau 1 des zones du tour suivant que le niveau 2 relit (cache du livre) :
 // niveau 1 602 unités au lieu de 430, deux premiers parents 1 646 au lieu de 1 818, total inchangé (3 560, relevé). L'unité du test
 // grandit : 5 fois le niveau 1 restant (3 010 unités) arrêtent le niveau avant le 3e (2 parents de 4,6 à 5,4 fois, 3 de 5,6 à 6,4).
+// Fiche 189 (garde sur le coût estimé du parent suivant, relevé) : 2 parents à 4,6 et 5 fois, 3 à 5,4 et 5,6 fois, 4 de 5,8 à 6,5 fois.
 test("step 3: the next level opens only the nodes the measured cost of a node allows, and none if it cannot pay one", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	// 250 opérations simulées par unité de travail ; `cap` : opérations permises au total.
@@ -361,7 +362,10 @@ test("fiche 158: the exit reading of the played turn is not counted in the node 
 // voyait pas (plafond désactivé). Avec la garde par parent, 8 fois le niveau 1 restant (3 416 unités) ouvrent 3 parents (2 389 unités) :
 // le 4e n'est pas tenté, car il ne reste que 1 027 unités pour un parent qui en a coûté 1 253. Avant la fiche 111 (parents moins chers,
 // voir « step 3 ») : 4 fois le niveau 1 restant. Fiche 158 (niveau 1 plus cher, deux premiers parents moins chers, voir « step 3 ») : 6 fois.
-test("heavy turn: 6.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
+// Fiche 189 : parents du niveau 2 à 594, 1 052, 602, 269 et 441 unités (relevé). Avec 6 fois le niveau 1 (3 612 unités), il reste 762 unités
+// après le 3e : moins que le plus cher (1 052), qui arrêtait le niveau, mais le coût estimé du 4e (269 mesurés) y tient, il est développé ;
+// il reste alors 413 unités pour le 5e (441), estimé au-delà : le niveau s'arrête à 4 parents, sans dépasser le reste.
+test("heavy turn: 6.0 x the level-1 cost remaining opens 4 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const budgetOf = (cap) => new class extends BookBudget {
@@ -379,8 +383,8 @@ test("heavy turn: 6.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
 		w = replay(5); initLeekLogging(errors); lines.length = 0
 		const budget = budgetOf(level1 * 6)
 		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
-		assert.match(lines.join("\n"), /beam nodes bound \(5 > 3\)/)
-		assert.equal(run.result.depth, 2, "3 complete parents: the partial level is kept")
+		assert.match(lines.join("\n"), /beam nodes bound \(5 > 4\)/)
+		assert.equal(run.result.depth, 2, "4 complete parents: the partial level is kept")
 		assert.ok(budget.ops() <= level1 * 6, "the rest is never overrun")
 	} finally {
 		globalThis.Debug = oldDebug

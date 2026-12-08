@@ -1,13 +1,16 @@
 // @version:5.8
-// file version: 6
+// file version: 14
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
-import { KILL_MARGIN } from "./TacticalScore.js"
-import type { ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
+import { type ClassRead, type Finisher, type FollowQuery, type Group, type Plan, type PreparedVariant, type Reread, type SimEnemy, type SimState,
+	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
-import { type StateFacts, blowOf, critHealOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
-import { carries } from "./BookSupportBulbs.js"
+import { type StateFacts, blowOf, critHealOf, eatenOf, fallenWith, signatureOf, stealOf, wins } from "./BeamFacts.js"
+import { NOT_SURE, carries, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
+import { sparedOf } from "./BeamTeam.js"
+
+const NO_IDS: readonly number[] = []
 
 /**
  * Suites d'un tour simulé du faisceau (« achever puis entamer », `FollowUp`) pour `expandTurn` : combo le moins cher qui achève la cible,
@@ -22,14 +25,14 @@ export interface FollowReaders {
 }
 
 /**
- * Lectures des suites du nœud `state` d'`expandTurn`, sur ses ennemis vivants `alive`, ses variantes préparées `prepared`, ses masques d'items
+ * Lectures des suites du nœud `state` (tour `k`) d'`expandTurn`, sur ses ennemis vivants `alive`, ses variantes préparées `prepared`, ses masques d'items
  * prêts (`mask`, `readySplash`) et ses faits (`facts`, `missing` : PV manquants, plafond du vol de vie). Géométrie de la case courante :
  * `distances` (remplie par la boucle des candidats), `geometry` (forme, ligne de vue et éclaboussure d'un ennemi au premier besoin, dans
  * `shapes`, `sights`, `splashes`). Groupes : ceux du nœud (`shotGroups`, `newGroup`). `orderTarget` : cible désignée par un ordre de tir du
  * tour joué (fiche 308), dont la suite crédite les dégâts de son combo qui l'achève (`ClassRead.ordered`, comme `stepOf`) ; null sans ordre.
  */
 export function followReaders(
-	env: BeamEnv, state: SimState, alive: readonly SimEnemy[], prepared: readonly PreparedVariant[], mask: number, readySplash: number, facts: StateFacts,
+	env: BeamEnv, state: SimState, k: number, alive: readonly SimEnemy[], prepared: readonly PreparedVariant[], mask: number, readySplash: number, facts: StateFacts,
 	missing: number, shieldOf: (enemy: SimEnemy, gone?: number) => Shield, distances: readonly number[], shapes: readonly number[], sights: readonly boolean[],
 	splashes: readonly number[], geometry: (e: number, cell: Cell, cellIdx: number, distance: number) => void, shotGroups: Map<string, Group>,
 	newGroup: (name: string, pv: PreparedVariant, enemyIdx: number) => Group, orderTarget: number | null
@@ -37,6 +40,10 @@ export function followReaders(
 	const { budget } = env
 	const book = env.catalog.book
 	const classCount = (book.maxDistance + 1) * 6
+	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
+	const ending = env.end !== undefined && k === env.end.last
+	// Une mise à mort sûre l'est dans le monde lu (fiche 188, `BeamKill.sureInWorld`) : au tour joué et à mon dernier tour.
+	const world = sureInWorld(env, k)
 	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
 	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
 	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible `a`, dont les tirs d'arme à bonus posent de la
@@ -114,9 +121,10 @@ export function followReaders(
 		return families[index]!
 	}
 	/**
-	 * Combo le moins cher qui achève la cible de `read` (lecture qui la tue avec la marge) : le plus petit T de la même ligne mémoïsée
-	 * (meilleur combo de coût ≤ T, dégâts croissants avec T : recherche dichotomique) qui la tue encore avec la marge ; `read.combo` (T =
-	 * ses PT) au pire. Mêmes calculs que `readClass` et `stepOf`.
+	 * Combo le moins cher qui achève la cible de `read` (lecture qui la tue à coup sûr, `sureKill`) : le plus petit T de la même ligne
+	 * mémoïsée (meilleur combo de coût ≤ T, en dégâts moyens) qui la tue encore à coup sûr ; `read.combo` (T = ses PT) au pire. La ligne
+	 * est parcourue de T = 1 à ses PT (fiche 119) : le jet minimal du meilleur combo en moyenne ne croît pas forcément avec T, une recherche
+	 * dichotomique pourrait manquer le plus petit. Mêmes calculs que `readClass` et `stepOf`.
 	 */
 	const finisherOf = (read: ClassRead, pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): Finisher => {
 		if (read.finisher !== undefined) return read.finisher
@@ -125,16 +133,14 @@ export function followReaders(
 		const row = resolved.table.row({ distance, los, shape, mask: mask | splash, held: state.held })!
 		// Une unité par recherche (quelques lectures de la ligne déjà construite), comme une lecture de suite (`followOf`).
 		budget.tick(1)
+		const high = Math.min(Math.floor(pv.variant.tp), book.maxTp)
+		// `high` tue toujours (la lecture `read` le fait) : le T rendu tue à coup sûr, le plus petit de la ligne.
 		let low = 1
-		let high = Math.min(Math.floor(pv.variant.tp), book.maxTp)
-		// `high` tue toujours (la lecture `read` le fait) : le T rendu tue, le plus petit si les dégâts avant son tour croissent avec T.
-		while (low < high) {
-			const middle = (low + high) >> 1
-			const combo = row[middle]!
-			if (blowOf(target, combo, combo.total * resolved.netFactor).before >= target.life * KILL_MARGIN) high = middle
-			else low = middle + 1
+		for (; low < high; low++) {
+			const combo = row[low]!
+			if (sureKill(env, state, k, pv.variant, combo, target, blowOf(target, combo, combo.total * resolved.netFactor).before) !== NOT_SURE) break
 		}
-		const combo = row[high]!
+		const combo = row[low]!
 		let used = 0
 		let held = state.held
 		const casts: number[] = new Array(book.items.length).fill(0)
@@ -184,19 +190,39 @@ export function followReaders(
 			const finished = blowOf(target, finisher.combo, finisher.net)
 			const first = finished.damage
 			const blow = blowOf(other, combo, net)
-			const second = blow.damage
-			const followSure = blow.before >= other.life * KILL_MARGIN
+			// Mort sûre de la suite (`BeamKill.followSureKill`) : jet minimal après les tirs du combo qui achève `a`, sans ses effets s'il la portait.
+			const gone = carries(env, target, other) ? target.enemy.id : undefined
+			const rolled = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true), gone) !== NOT_SURE
+			// Fiche 188 (comme `stepOf`) : au tour simulé, la mise à mort sûre de la suite vaut c_k (`stepOddsOf`) ; la cible achevée reste tuée.
+			const followSure = rolled && world
+			const last = wins(facts, target, other)
+			// Suite au jet incertain (fiche 119, `BeamKill.followKillOdds` ; fiche 185 : dernier ennemi ou non) : lecture du monde raté, notée par son étape.
+			const rollOdds = rolled || ending ? null : killOdds(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items),
+				selfGainOf(book.items, finisher.combo.items, true), gone)
+			const odds = world ? rollOdds : stepOddsOf(k, rolled, rollOdds, other)
+			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other)
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
+			const ordered = orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {}
+			const hit = other.support === true ? 0 : other.life
+			// Crédit d'équipe (fiche 185, comme `stepOf`) : les cibles tuées à coup sûr (les deux dans le monde tué) et leurs invocations.
+			const both = env.team === undefined || ending ? NO_IDS : [...fallenWith(facts, target), ...fallenWith(facts, other)]
+			const spared = both.length === 0 ? 0 : sparedOf(env, state.enemies, k, followSure ? both : fallenWith(facts, target))
+			const winSpared = odds === null || both.length === 0 ? 0 : sparedOf(env, state.enemies, k, both)
 			found = {
-				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
-				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
+				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && last, kills: true, finishes: true,
+				killed: first - (target.regained ?? 0) + (blow.before >= other.life && odds === null ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
 					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
-				follow: { target: other, enemyIdx: b, combo, net, query: followQuery },
-				...(orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {})
+				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }, ...ordered, ...(spared > 0 ? { spared } : {}),
+				...(odds === null ? {} : {
+					win: {
+						chance: odds.chance, damage: first + hit, regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, hit) : 0, ...ordered, last,
+						...(winSpared > 0 ? { spared: winSpared } : {})
+					}
+				})
 			}
 		}
 		finisher.follows.set(slot, found)

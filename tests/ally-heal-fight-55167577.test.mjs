@@ -80,7 +80,9 @@ test("fight 55167577: Poireautecteur is read as an ally healer and its heal is c
 	assert.ok(beam.some((line) => / ally heal 48\.5$/.test(line)), `turn 4: the heal of a bandage (0.94 x 51.6) in the chains: ${beam.join("\n")}`)
 	// Tour 2 : l'enchaînement retenu (recul en 320, puis case 428 à la portée de Poireautecteur) porte son soin ; ceux qui restent en 200, non.
 	const early = played.get(2).lines.filter((line) => line.startsWith("[Book] beam"))
-	assert.match(early[0] ?? "", /^\[Book\] beam [\d.]+: \[267>320 flash\* .*\] \[428>428 .* ally heal 48\.5$/, `turn 2: the kept chain is healed: ${early.join("\n")}`)
+	// Fusion avec la version 40 (fiche 188) : la mise à mort du tour simulé 2 vaut `kill 0.79` et son étape est le monde raté (danger 105 au lieu
+	// de 0) : mes PV simulés y baissent et le soin de Poireautecteur est crédité deux fois (48,5 -> 91,7) ; même décision au tour 2.
+	assert.match(early[0] ?? "", /^\[Book\] beam [\d.]+: \[267>320 flash\* .*\] \[428>428 .* kill 0\.79\] .* ally heal 91\.7$/, `turn 2: the kept chain is healed: ${early.join("\n")}`)
 	assert.ok(early.filter((line) => /: \[200>200 /.test(line)).length > 0 && early.filter((line) => /: \[200>200 /.test(line)).every((line) => !/ ally heal /.test(line)),
 		"turn 2: the chains that stay ahead in 200 are not healed")
 })

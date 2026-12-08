@@ -2983,5 +2983,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "f3c318f",
+  "number": 40,
+  "account": "Kassbi",
+  "published_at": 1796741286,
+  "published_at_iso": "2026-12-08T14:48:06Z",
+  "commit": "f3c318faa89ff05c97d09b6bbb5e067967d85f69",
+  "committed_at": 1796741132,
+  "subject": "docs(livre): version 40, valeur et coût d'une mise à mort",
+  "message": "docs(livre): version 40, valeur et coût d'une mise à mort\n\nVersion: Une mise à mort compte à sa vraie chance de réussir, pour tout ennemi, aux tours suivants selon ce qui se réalise, et vaut aussi les PV épargnés aux alliés.\nStratégie: banc v33 à v39 contre la version 39 : mises à mort de poireau +37 -6 (bulbes ennemis), dégâts +0,5 %, COUPURE 5 330 -> 5 318, ops moyennes +1,8 % (pics +0,3 %), lancers des bulbes sur poireaux 100 -> 100.\nTests: commentaire seul ; typecheck et tests ciblés (combat-book-beam, kill-certainty-fight-55487810, source-size) passés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f3c318f",
+  "number": 40,
+  "account": "Kassbinette",
+  "published_at": 1796741321,
+  "published_at_iso": "2026-12-08T14:48:41Z",
+  "commit": "f3c318faa89ff05c97d09b6bbb5e067967d85f69",
+  "committed_at": 1796741132,
+  "subject": "docs(livre): version 40, valeur et coût d'une mise à mort",
+  "message": "docs(livre): version 40, valeur et coût d'une mise à mort\n\nVersion: Une mise à mort compte à sa vraie chance de réussir, pour tout ennemi, aux tours suivants selon ce qui se réalise, et vaut aussi les PV épargnés aux alliés.\nStratégie: banc v33 à v39 contre la version 39 : mises à mort de poireau +37 -6 (bulbes ennemis), dégâts +0,5 %, COUPURE 5 330 -> 5 318, ops moyennes +1,8 % (pics +0,3 %), lancers des bulbes sur poireaux 100 -> 100.\nTests: commentaire seul ; typecheck et tests ciblés (combat-book-beam, kill-certainty-fight-55487810, source-size) passés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

@@ -422,15 +422,25 @@ export function installWorld(replay, onLog, meter = null) {
 	/**
 	 * Joue le tour de `entityId` avec `ai`. Renvoie les appels d'action faits et, si le tour a divergé du combat, le premier appel en
 	 * cause (`fin de tour` : l'IA s'est arrêtée alors que le combat avait encore une action de cette entité).
+	 * Option `realEnd` (absente par défaut : rien ne change) : mémoire alignée sur le combat réel. Après l'IA, le reste des actions réelles
+	 * du tour est appliqué (jusqu'à sa fin de tour, action 8, non appliquée), puis `realEnd()` est appelée, l'entité encore courante, sur cet état : l'appelant
+	 * y refait la clôture de son tour (`recordMyTurnEnd` du build : PV, case et exposition annoncée de la case réellement occupée, au lieu de
+	 * la case finale du plan rejoué quand le tour a divergé). Ses appels d'action ne sont pas comptés.
 	 */
-	world.play = (entityId, ai) => {
+	world.play = (entityId, ai, { realEnd } = {}) => {
 		world.current = entityId
 		world.calls = []
 		world.diverged = null
 		try { ai() }
 		finally { world.scratch = null }
 		if (world.diverged === null && [10, 12, 13, 16, 203].includes(replay.actions[replay.index]?.[0])) world.diverged = "fin de tour"
-		return { calls: world.calls, diverged: world.diverged }
+		const played = { calls: world.calls, diverged: world.diverged }
+		if (realEnd !== undefined) {
+			while (replay.index < replay.actions.length && replay.actions[replay.index][0] !== 7 && replay.actions[replay.index][0] !== 8) step(replay)
+			world.calls = []
+			realEnd()
+		}
+		return played
 	}
 	return world
 }
