@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
@@ -14,8 +14,8 @@ import { NO_DEAD, type StateFacts, agilityOf, blowOf, targetOf, wins } from "./B
  * Mise à mort d'une cible par un combo du faisceau (fiche 119) : jets du combo (`rollOf`), certitude de la mise à mort (`sureKill`, seul
  * endroit de la règle), chance de tuer quand elle n'est pas sûre (`killOdds`), sa certitude aux tours simulés (`stepOddsOf`, fiche 188) et
  * cibles tuées sans gagner (`finishedOf`). Version 40 : 119 (jet), 185 (chance pour tout ennemi, crédit d'équipe), 186 et 187 (coût, borne au
- * jet maximal), 188 (certitude des tours simulés), 189 (garde par parent du faisceau). Fiche 190 : chance de vie d'une cible déjà visée au jet
- * incertain (`SimEnemy.alive`, `missedWeight`). Fiche 193 : base mesurée de la prime d'un poireau ennemi (`killBaseOf`).
+ * jet maximal), 188 (certitude des tours simulés), 189 (garde par parent du faisceau). Version 41 : 190 (chance de vie d'une cible déjà visée
+ * au jet incertain, `SimEnemy.alive`, `missedWeight`), 193 (base mesurée de la prime d'un poireau ennemi, `killBaseOf`).
  */
 
 /**
