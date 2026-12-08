@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import { type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TUR
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type TwoWorlds, blowOf, factsOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type TwoWorlds, blowOf, factsOf, fallenWith, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -173,6 +173,32 @@ function worldsAfter(env: BeamEnv, step: TurnStep, rest: number, tick: number, m
 }
 
 /**
+ * Chance de vie de chaque ennemi de `state` après mon étape `step` (fiche 190, `SimEnemy.alive`, même rang que `state.enemies`, absente : 1) ;
+ * null si toutes valent 1. Mise à mort au jet incertain (`TurnStep.win`, de chance q, sa chance de vie a comprise : `BeamKill.stepOddsOf`) : l'état suivant est
+ * le monde raté, où sa cible (et ses invocations, qui meurent avec elle) ne vit plus qu'à a − q = a × (1 − chance au jet) ; dernier ennemi :
+ * l'état suivant est pesé par 1 − q (`SimState.alive`), elle y vit à (a − q) / (1 − q). Les autres gardent la leur.
+ */
+function alivesAfter(env: BeamEnv, state: SimState, step: TurnStep): Array<number | undefined> | null {
+	const win = step.win
+	let alives: Array<number | undefined> | null = null
+	for (const enemy of state.enemies) if (enemy.alive !== undefined) { alives = state.enemies.map((other) => other.alive); break }
+	if (win === undefined) return alives
+	const target = step.follow !== null ? step.follow.target : step.target!
+	const living = target.alive ?? 1
+	const q = win.chance
+	// Part de sa chance de vie qui reste : (a − q) / a, et au dernier ennemi / (1 − q) ; rien ne change au dernier ennemi qui vivait à coup sûr.
+	if (win.last && living === 1) return alives
+	alives ??= state.enemies.map((other) => other.alive)
+	for (const id of fallenWith(factsOf(env, state), target)) {
+		const i = state.enemies.findIndex((enemy) => enemy.enemy.id === id)
+		if (i < 0) continue
+		const a = alives[i] ?? 1
+		alives[i] = state.enemies[i] === target ? (win.last ? (a - q) / (1 - q) : a - q) : a * (living - q) / (living * (win.last ? 1 - q : 1))
+	}
+	return alives
+}
+
+/**
  * État simulé après `step` (mon tour, celui de mes bulbes, le soin de mes poireaux alliés soigneurs, la phase adverse) ; `allies` : valeur du tour
  * de mes bulbes et de ce soin pour moi ; `beyond` : dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
  */
@@ -207,7 +233,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? win.missed : followBlow!.now))
 		: Math.max(0, enemy.life - (zone?.[i] ?? 0)))
 	killSummonsOfDead(env, state.enemies, lives)
-	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
+	// Chance de vie de chaque ennemi après mon tour (fiche 190, `SimEnemy.alive`) ; null : tous à 1.
+	const alives = alivesAfter(env, state, step)
+	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives, alives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
 	// Soin d'un poireau allié soigneur (fiche 136, `allyHealAfter`) : il joue après mes bulbes, sur mes PV manquants après leur soin ; même règle que
 	// leur soin sur moi (PV de l'état suivant, PV manquants du tour réel, valeur au poids de mon soin personnel). Rien si mon tour gagne le combat.
@@ -304,6 +332,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const maxLife = vitality > 0 ? max : novas[i]
 		const ready = gain?.ready ?? enemy.ready
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
+		const alive = alives?.[i]
 		const marks = during[i]!.shackled
 		const cell = moveEnemy(env, enemy, step.finalCell, marks === undefined ? 0 : weakeningOf(marks).mp)
 		const poisoned = later[i]
@@ -313,7 +342,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
 		const released = release !== undefined && enemy.enemy.id === release.enemyId ? release.released : enemy.released
 		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined &&
-			ready === undefined && released === undefined && enemy.support === undefined) {
+			ready === undefined && released === undefined && enemy.support === undefined && alive === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
@@ -321,7 +350,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
 			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
 			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready }), ...(released === undefined ? {} : { released }),
-			...(enemy.support === undefined ? {} : { support: true })
+			...(enemy.support === undefined ? {} : { support: true }), ...(alive === undefined ? {} : { alive })
 		}
 	})
 	let held = state.held
@@ -511,5 +540,6 @@ function beyondDamage(env: BeamEnv, state: SimState, step: TurnStep, active: rea
 		life -= dealt
 		weighted += (TURN_WEIGHTS[Math.min(step.plan.k + 1 + j, last)] ?? 0) * dealt
 	}
-	return weighted
+	// Fiche 190 : à la chance de vie de la cible après ce tour.
+	return weighted * (after[state.enemies.indexOf(target)]!.alive ?? 1)
 }

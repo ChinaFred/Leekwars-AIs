@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import { posedShields } from "./AllyGuard.js"
@@ -18,9 +18,10 @@ import { bulbContactOf } from "./BulbContact.js"
  * Valeur pour moi (MES poids, `env.objective`) d'un tour d'un bulbe du terrain, comme si c'étaient mes actions : dégâts plafonnés et
  * prime de mise à mort, soin sur moi (poids du soin personnel), soin et boost d'un autre poireau allié (poids des alliés). Un boost sur
  * moi vaut par mes tours suivants (bonus ajouté à l'état simulé, `bulbsRound`), pas ici. Soin ennemi simulé, même règle que mes tours :
- * ses dégâts retirent d'abord les `left` PV regagnés qui restent à sa cible, sans crédit ni prime (`TurnOutcome.regained`).
+ * ses dégâts retirent d'abord les `left` PV regagnés qui restent à sa cible, sans crédit ni prime (`TurnOutcome.regained`). Dégâts et prime
+ * à `living`, chance de vie de sa cible après mon tour (fiche 190, `SimEnemy.alive`).
  */
-function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number): number {
+function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number, living: number): number {
 	let heal = 0
 	let allyHeal = 0
 	let allyBoost = 0
@@ -31,11 +32,12 @@ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number)
 	if (turn.damage === 0 && heal === 0 && allyHeal === 0 && allyBoost === 0) return 0
 	const life = turn.target < 0 ? 0 : scene.foes[turn.target]!.life
 	const kills = turn.target >= 0 && turn.damage > 0 && turn.damage >= life
-	const regained = Math.min(turn.damage, left)
+	const regained = Math.min(turn.damage, left) * living
+	const damage = turn.damage * living
 	return env.objective.score({
-		damage: turn.damage, heal, shield: 0, exposed: 0, progress: 0, kills, won: false,
+		damage, heal, shield: 0, exposed: 0, progress: 0, kills, won: false,
 		tpSpent: 0, boostsCast: 0, ...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
-		...(regained > 0 ? { regained } : {}), ...(kills && regained > 0 ? { killed: turn.damage - regained } : {})
+		...(regained > 0 ? { regained } : {}), ...(kills && regained > 0 ? { killed: damage - regained } : {})
 	})
 }
 
@@ -264,9 +266,10 @@ export interface BulbsRound { readonly bulbs: readonly SimBulb[]; readonly allie
  * dans l'enchaînement (`id` -1). Rend les bulbes, la valeur de leurs tours pour moi (`bulbValue`, ajoutée au score de l'enchaînement
  * avec le poids du tour), le soin qu'ils me donnent et leurs boosts sur moi : bonus de mes tours suivants pendant TOUTE la durée de
  * l'effet (il tombe au début du tour du bulbe T + durée : une protéine de durée 2 couvre mes tours T + 1 et T + 2 ; avant : durée − 1,
- * sous-estimé de moitié, combats 55084891 et 55084979). `lives` est diminué de leurs dégâts.
+ * sous-estimé de moitié, combats 55084891 et 55084979). `lives` est diminué de leurs dégâts. `alives` : chance de vie de chaque ennemi après mon
+ * tour (fiche 190, `BeamNext.alivesAfter`, même rang que `state.enemies`, absente : 1), qui pèse leurs gains sur lui ; null : toutes 1.
  */
-export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number[]): BulbsRound {
+export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number[], alives: ReadonlyArray<number | undefined> | null = null): BulbsRound {
 	const bulbs: SimBulb[] = []
 	const buffs: Buff[] = []
 	const boosted = boostedStats(state.buffs, step.boosts)
@@ -293,7 +296,7 @@ export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives:
 			lives[turn.target] = Math.max(0, before - turn.damage)
 			if (lives[turn.target] === 0) killSummonsOfDead(env, state.enemies, lives)
 		}
-		allies += bulbValue(env, turn, scene, left)
+		allies += bulbValue(env, turn, scene, left, alives?.[turn.target] ?? 1)
 		for (const cast of turn.casts) {
 			if (cast.ally > 0) { const id = scene.allies[cast.ally]!.id; healed.set(id, (healed.get(id) ?? 0) + cast.heal); continue }
 			heal += cast.heal

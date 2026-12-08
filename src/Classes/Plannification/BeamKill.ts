@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
@@ -14,7 +14,8 @@ import { NO_DEAD, type StateFacts, agilityOf, blowOf, targetOf, wins } from "./B
  * Mise à mort d'une cible par un combo du faisceau (fiche 119) : jets du combo (`rollOf`), certitude de la mise à mort (`sureKill`, seul
  * endroit de la règle), chance de tuer quand elle n'est pas sûre (`killOdds`), sa certitude aux tours simulés (`stepOddsOf`, fiche 188) et
  * cibles tuées sans gagner (`finishedOf`). Version 40 : 119 (jet), 185 (chance pour tout ennemi, crédit d'équipe), 186 et 187 (coût, borne au
- * jet maximal), 188 (certitude des tours simulés), 189 (garde par parent du faisceau).
+ * jet maximal), 188 (certitude des tours simulés), 189 (garde par parent du faisceau). Fiche 190 : chance de vie d'une cible déjà visée au jet
+ * incertain (`SimEnemy.alive`, `missedWeight`).
  */
 
 /**
@@ -45,13 +46,25 @@ export function sureInWorld(env: BeamEnv, k: number): boolean {
 
 /**
  * Chance de la mise à mort de `target` au tour simulé `k`, hors du monde sûr (`sureInWorld`, fiche 188) : c_k si le jet minimal la tue
- * (`rolled`, `sureKill`), sinon c_k × sa chance au jet `odds` (`killOdds` ; null si P = 0 ou sans jet connu : aucune mise à mort). Le monde
+ * (`rolled`, `sureKill`), sinon c_k × sa chance au jet `odds` (`killOdds` ; null si P = 0 ou sans jet connu : aucune mise à mort) ; × sa
+ * chance de vie (`SimEnemy.alive`, fiche 190 : une cible déjà visée au jet incertain n'est tuée par ce tour que si elle vit encore). Le monde
  * raté garde les PV perdus à la chance du jet (`missedLoss` : ses PV si elle est sûre, comme à P = 1). Au monde sûr, l'appelant lit `odds`.
  */
 export function stepOddsOf(k: number, rolled: boolean, odds: KillOdds | null, target: SimEnemy): KillOdds | null {
-	const certainty = certaintyOf(k)
+	const certainty = certaintyOf(k) * (target.alive ?? 1)
 	if (rolled) return { chance: certainty, missed: target.life }
 	return odds === null ? null : { chance: certainty * odds.chance, missed: missedLoss(odds.chance, odds.missed, target) }
+}
+
+/**
+ * Poids des gains sur `target`, cible d'une mise à mort incertaine, dans le monde raté (fiche 190) : elle vit à la chance a (`SimEnemy.alive`)
+ * et l'étape la tue à la chance `chance` (`stepOddsOf`, qui comprend a) ; le monde raté pèse 1 − `chance`, elle y vit à (a − `chance`) /
+ * (1 − `chance`). Ses gains dans les deux mondes valent alors a × (chance au jet × monde tué + (1 − chance au jet) × monde raté). 1 si elle
+ * vit à coup sûr.
+ */
+export function missedWeight(target: SimEnemy, chance: number): number {
+	const alive = target.alive
+	return alive === undefined ? 1 : chance < 1 ? (alive - chance) / (1 - chance) : 0
 }
 
 /** Jet lu par `rollOf` : le plus petit (sans critique). */
