@@ -68,6 +68,11 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   banc et lecture (`bench177.mjs`, `run-fight.mjs`, `run-fight-all.mjs`, `compare-all.mjs`, `ana177.py`, `sum177.py`, `kills.py` : mises à
   mort gagnées et perdues), tours repères (`landmarks.sh`, `probe.mjs`, `lmsum.py`), lots (`run.sh`, `run2.sh`, `build.mjs`, `index.mjs`,
   `old.mjs`). Chemins du scratchpad, à adapter.
+- `prime-177-v40/` (8 décembre, développeur de la fiche 177 relancée) : prototype de la prime porté sur la version 40 (`protoK.py`, `--core`
+  pour Kc ; `prototype-K-v40.patch`, `prototype-Kc-v40.patch`), construction et banc d'un côté (`mkbuild.sh`, `benchside.sh`), vidage des
+  faisceaux et décomposition terme par terme d'une chaîne (`beamdump.py`, `dumpturn.mjs`, `showdump.py`, `decomp.py`, `pair.sh`, `lost.sh`),
+  comptages (`cls.py` corrigés/dégradés, `expkills.py` et `killsplit.py` espérance des mises à mort, `lmturns.py` tours repères, `merge.py`),
+  liste des 17 tours perdus (`lost.txt`). Chemins du scratchpad, à adapter.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

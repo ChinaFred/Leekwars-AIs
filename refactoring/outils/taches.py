@@ -1449,3 +1449,12 @@ _fiche("188")["etat"] = "fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesur�
 _fiche("189")["etat"] = "fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond)"
 _fiche("177")["etat"] = "en cours (relancée sur la version 40 déployée, dca146a : prototype rejoué contre la v40 ; s'il perd encore des mises à mort, fiche de la valeur qui corrige)"
 _fiche("177")["par"] = "Non : rejouée sur la version 40 (119, 185 à 189 déployées)."
+_fiche("177")["etat"] = "fait (relancée sur la v40, af84cb7 : règle d'arrêt, K 4 mises à mort perdues et 10 sûres devenues P, Kc 6 et 6 ; corrigés 54/35 et 53/29 ; deux défauts : type 1 base de la prime (7 tours), type 2 monde raté à poids plein (10 tours) ; fiches 190 et 191)"
+_apres("189", id="190", slug="une-cible-ratee-ne-vit-plus-qu-a-1-moins-p", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Une cible visée au jet incertain ne vit plus qu'à 1 − P : ce qu'on gagne encore sur elle aux tours suivants à ce poids",
+       par="Non : suit la mesure de la 177 sur la v40 ; la 191 (mesure seule) en parallèle.", dep=["119", "177", "185", "186", "187", "188"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("190", id="191", slug="ce-que-vaut-la-mort-d-un-ennemi", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés",
+       par="Oui : mesure seule, aucun code ; la 190 code en parallèle.", dep=["177", "185"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

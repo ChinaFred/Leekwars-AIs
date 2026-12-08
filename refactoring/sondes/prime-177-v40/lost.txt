@@ -1,0 +1,215 @@
+=== 55487848 T6 Kassbi (Kc)
+tour 6 : chaîne a (V40 la joue) : k0 #4(122) laser>3:flash TUE / k1 #3(458) sword
+         chaîne b (Kc la joue) : k0 #2(551) laser+flash / k1 #2(341) flash+stalactite P=0.74
+  V40 (2 tours) : a 532.0 (même chaîne) ; b 503.9 (même chaîne) ; a − b = +28.1
+      attaque -142.5 | prime +122.0 | défense +23.8 | soin -9.1 | progrès -2.6 | monde tué -103.1 | gardés +81.7 | reste +57.8
+  Kc (2 tours) : a 532.0 (même chaîne) ; b 586.5 (même chaîne) ; a − b = -54.5
+      attaque -142.5 | prime +122.0 | défense +23.8 | soin -9.1 | progrès -2.6 | monde tué -185.7 | gardés +81.7 | reste +57.8
+  écart Kc − V40 de (a − b) : monde tué -82.6
+=== 55487848 T6 Kassbi (K)
+tour 6 : chaîne a (V40 la joue) : k0 #4(122) laser>3:flash TUE / k1 #3(458) sword
+         chaîne b (K la joue) : k0 #2(551) laser+flash / k1 #2(341) flash+stalactite P=0.74
+  V40 (2 tours) : a 532.0 (même chaîne) ; b 503.9 (même chaîne) ; a − b = +28.1
+      attaque -142.5 | prime +122.0 | défense +23.8 | soin -9.1 | progrès -2.6 | monde tué -103.1 | gardés +81.7 | reste +57.8
+  K (2 tours) : a 532.0 (même chaîne) ; b 586.5 (même chaîne) ; a − b = -54.5
+      attaque -142.5 | prime +122.0 | défense +23.8 | soin -9.1 | progrès -2.6 | monde tué -185.7 | gardés +81.7 | reste +57.8
+  écart K − V40 de (a − b) : monde tué -82.6
+=== 55489073 T2 GrosPoivreau (Kc)
+tour 2 : chaîne a (V40 la joue) : k0 #3(934) stalactite+iceberg P=0.01 / k1 #None(-) -
+         chaîne b (Kc la joue) : k0 #3(934) b_laser+rockfall / k1 #3(464) stalactite+rockfall P=0.79
+  V40 (2 tours) : a 1291.2 (même chaîne) ; b 1149.1 (même chaîne) ; a − b = +142.1
+      attaque +162.5 | défense +21.3 | progrès +10.0 | monde tué -186.3 | reste +134.6
+  Kc (2 tours) : a 1291.2 (même chaîne) ; b 1469.1 (même chaîne) ; a − b = -177.9
+      attaque +162.5 | défense +21.3 | progrès +10.0 | monde tué -506.3 | reste +134.6
+  écart Kc − V40 de (a − b) : monde tué -320.0
+=== 55528838 T5 GrosPoivreau (Kc)
+tour 5 : chaîne a (V40 la joue) : k0 #1(753) axe+axe P=0.00 / k1 #1(322) axe P=0.11 / k2 #1(85) b_laser P=0.49
+         chaîne b (Kc la joue) : k0 #1(753) destroyer+stalactite / k1 #1(410) axe+axe P=0.79
+  V40 (2 tours) : a 641.0 (même chaîne) ; b 572.9 (même chaîne) ; a − b = +68.0
+      attaque +46.4 | soin +94.7 | progrès +0.7 | monde tué -111.0 | gardés +24.0 | reste +13.1
+  Kc (2 tours) : a 651.8 (même tour 1) ; b 728.2 (même chaîne) ; a − b = -76.4
+      a lue : k0 #1(753) axe+axe P=0.00 / k1 #1(322) axe+axe P=0.79
+      attaque +71.1 | soin +0.8 | progrès +0.7 | monde tué -0.5 | gardés -149.2 | reste +0.5
+  écart Kc − V40 de (a − b) : attaque +24.7 | soin -93.9 | monde tué +110.5 | gardés -173.2 | reste -12.6
+=== 55528838 T5 GrosPoivreau (K)
+tour 5 : chaîne a (V40 la joue) : k0 #1(753) axe+axe P=0.00 / k1 #1(322) axe P=0.11 / k2 #1(85) b_laser P=0.49
+         chaîne b (K la joue) : k0 #1(753) destroyer+stalactite / k1 #1(410) axe+axe P=0.79
+  V40 (2 tours) : a 641.0 (même chaîne) ; b 572.9 (même chaîne) ; a − b = +68.0
+      attaque +46.4 | soin +94.7 | progrès +0.7 | monde tué -111.0 | gardés +24.0 | reste +13.1
+  K (2 tours) : a 651.8 (même tour 1) ; b 728.2 (même chaîne) ; a − b = -76.4
+      a lue : k0 #1(753) axe+axe P=0.00 / k1 #1(322) axe+axe P=0.79
+      attaque +71.1 | soin +0.8 | progrès +0.7 | monde tué -0.5 | gardés -149.2 | reste +0.5
+  écart K − V40 de (a − b) : attaque +24.7 | soin -93.9 | monde tué +110.5 | gardés -173.2 | reste -12.6
+=== 55451727 T3 GrosPoivreau (Kc)
+tour 3 : chaîne a (V40 la joue) : k0 #3(634) axe+axe P=0.89 / k1 #5(872) axe+axe P=0.00
+         chaîne b (Kc la joue) : k0 #5(843) destroyer+rockfall / k1 #5(441) destroyer+rockfall P=0.79
+  V40 (2 tours) : a 1772.6 (même chaîne) ; b 1499.2 (même chaîne) ; a − b = +273.4
+      attaque -233.8 | défense -23.7 | progrès +2.0 | monde tué +546.0 | gardés -10.1 | reste -7.1
+  Kc (2 tours) : a 1772.6 (même chaîne) ; b 1780.0 (même chaîne) ; a − b = -7.4
+      attaque -233.8 | défense -23.7 | progrès +2.0 | monde tué +265.2 | gardés -10.1 | reste -7.1
+  écart Kc − V40 de (a − b) : monde tué -280.8
+=== 55452064 T7 GrosPoivreau (Kc)
+tour 7 : chaîne a (V40 la joue) : k0 #3(439) destroyer+destroyer P=0.84 / k1 #None(-) - / k2 #8(41) rockfall P=0.49
+         chaîne b (Kc la joue) : k0 #3(439) destroyer / k1 #3(336) iceberg P=0.79
+  V40 (3 tours) : a 990.8 (même chaîne) ; b 897.6 (même chaîne) ; a − b = +93.3
+      attaque +92.0 | défense -1.8 | soin -293.8 | progrès +0.1 | monde tué +300.5 | reste -3.7
+  Kc (2 tours) : a 1008.6 (même tour 1) ; b 1012.6 (même chaîne) ; a − b = -3.9
+      a lue : k0 #3(439) destroyer+destroyer P=0.84 / k1 #3(161) destroyer P=0.79
+      attaque +77.6 | défense +1.3 | soin -294.5 | progrès -0.3 | monde tué +223.5 | reste -11.4
+=== 55452064 T7 GrosPoivreau (K)
+tour 7 : chaîne a (V40 la joue) : k0 #3(439) destroyer+destroyer P=0.84 / k1 #None(-) - / k2 #8(41) rockfall P=0.49
+         chaîne b (K la joue) : k0 #3(439) destroyer / k1 #3(336) iceberg P=0.79
+  V40 (3 tours) : a 990.8 (même chaîne) ; b 897.6 (même chaîne) ; a − b = +93.3
+      attaque +92.0 | défense -1.8 | soin -293.8 | progrès +0.1 | monde tué +300.5 | reste -3.7
+  K (2 tours) : a 1008.6 (même tour 1) ; b 1012.6 (même chaîne) ; a − b = -3.9
+      a lue : k0 #3(439) destroyer+destroyer P=0.84 / k1 #3(161) destroyer P=0.79
+      attaque +77.6 | défense +1.3 | soin -294.5 | progrès -0.3 | monde tué +223.5 | reste -11.4
+=== 55452514 T2 GrosPoivreau (Kc)
+tour 2 : chaîne a (V40 la joue) : k0 #5(520) b_laser+b_laser TUE / k1 #3(1259) rockfall+iceberg / k2 #3(327) stalactite>8:rockfall TUE P=0.49
+         chaîne b (Kc la joue) : k0 #3(1266) stalactite+rockfall / k1 #3(645) rockfall+iceberg P=0.79
+  V40 (3 tours) : a 1701.7 (même chaîne) ; b 1545.7 (même tour 1) ; a − b = +156.0
+      b lue : k0 #3(1266) stalactite+rockfall / k1 #3(645) rockfall+iceberg P=0.79 / k2 #None(-) -
+      attaque -306.8 | prime +646.6 | défense -4.1 | progrès -6.1 | monde tué -114.2 | mort +40.9 | gardés -197.1 | reste +96.8
+  Kc (2 tours) : a 1582.2 (même chaîne) ; b 1742.3 (même chaîne) ; a − b = -160.1
+      attaque -471.4 | prime +520.0 | défense -4.1 | progrès -1.4 | monde tué -200.6 | mort +40.9 | gardés -335.5 | reste +292.0
+=== 55452514 T2 GrosPoivreau (K)
+tour 2 : chaîne a (V40 la joue) : k0 #5(520) b_laser+b_laser TUE / k1 #3(1259) rockfall+iceberg / k2 #3(327) stalactite>8:rockfall TUE P=0.49
+         chaîne b (K la joue) : k0 #3(1266) stalactite+rockfall / k1 #3(645) rockfall+iceberg P=0.79
+  V40 (3 tours) : a 1701.7 (même chaîne) ; b 1545.7 (même tour 1) ; a − b = +156.0
+      b lue : k0 #3(1266) stalactite+rockfall / k1 #3(645) rockfall+iceberg P=0.79 / k2 #None(-) -
+      attaque -306.8 | prime +646.6 | défense -4.1 | progrès -6.1 | monde tué -114.2 | mort +40.9 | gardés -197.1 | reste +96.8
+  K (2 tours) : a 1582.2 (même chaîne) ; b 2028.4 (même chaîne) ; a − b = -446.2
+      attaque -471.4 | prime +520.0 | défense -4.1 | progrès -1.4 | monde tué -200.6 | mort +40.9 | gardés -335.4 | reste +5.9
+=== 55487850 T9 Kassbi (Kc)
+tour 9 : chaîne a (V40 la joue) : k0 #3(192) laser+flash TUE / k1 #None(-) - / k2 #None(-) -
+         chaîne b (Kc la joue) : k0 #3(192) laser P=0.97 / k1 #3(89) stalactite P=0.79 / k2 #None(-) -
+  V40 (3 tours) : a 552.9 (même chaîne) ; b 489.2 (même tour 1) ; a − b = +63.7
+      b lue : k0 #3(192) laser P=0.97 / k1 #None(-) - / k2 #None(-) -
+      attaque +2.1 | prime +192.0 | défense +162.6 | progrès +6.9 | monde tué -267.1 | reste -32.9
+  Kc (3 tours) : a 552.9 (même chaîne) ; b 634.3 (même chaîne) ; a − b = -81.4
+      attaque +0.8 | prime +192.0 | défense +130.1 | soin -2.1 | progrès +10.5 | monde tué -396.6 | reste -16.1
+  écart Kc − V40 de (a − b) : attaque -1.3 | défense -32.5 | soin -2.1 | progrès +3.6 | monde tué -129.6 | reste +16.8
+=== 55487850 T9 Kassbi (K)
+tour 9 : chaîne a (V40 la joue) : k0 #3(192) laser+flash TUE / k1 #None(-) - / k2 #None(-) -
+         chaîne b (K la joue) : k0 #3(192) laser P=0.97 / k1 #3(89) stalactite P=0.79 / k2 #None(-) -
+  V40 (3 tours) : a 552.9 (même chaîne) ; b 489.2 (même tour 1) ; a − b = +63.7
+      b lue : k0 #3(192) laser P=0.97 / k1 #None(-) - / k2 #None(-) -
+      attaque +2.1 | prime +192.0 | défense +162.6 | progrès +6.9 | monde tué -267.1 | reste -32.9
+  K (3 tours) : a 552.9 (même chaîne) ; b 634.1 (même chaîne) ; a − b = -81.2
+      attaque +0.8 | prime +192.0 | défense +130.1 | soin -2.1 | progrès +10.8 | monde tué -396.6 | reste -16.1
+  écart K − V40 de (a − b) : attaque -1.3 | défense -32.5 | soin -2.1 | progrès +3.9 | monde tué -129.6 | reste +16.8
+=== 55489074 T4 GrosPoivreau (Kc)
+tour 4 : chaîne a (V40 la joue) : k0 #8(350) iceberg+rockfall TUE / k1 #5(299) rockfall / k2 #3(1098) stalactite+rockfall
+         chaîne b (Kc la joue) : k0 #8(350) iceberg P=0.87 / k1 #8(3) rockfall P=0.79
+  V40 (2 tours) : a 1141.2 (même chaîne) ; b 1040.6 (même tour 1) ; a − b = +100.6
+      b lue : k0 #8(350) iceberg P=0.87 / k1 #3(1336) rockfall
+      attaque +148.3 | prime +350.0 | défense -31.7 | soin -59.9 | progrès +2.6 | monde tué -307.8 | reste -0.9
+  Kc (2 tours) : a 1141.2 (même chaîne) ; b 1164.9 (même chaîne) ; a − b = -23.7
+      attaque +322.8 | prime +350.0 | défense -176.9 | soin -59.9 | progrès +4.6 | monde tué -473.9 | reste +9.6
+  écart Kc − V40 de (a − b) : attaque +174.5 | défense -145.3 | progrès +2.0 | monde tué -166.1 | reste +10.6
+=== 55528910 T25 Kassbi (K)
+tour 25 : chaîne a (V40 la joue) : k0 #8(126) stalactite TUE / k1 #None(-) - / k2 #None(-) -
+         chaîne b (K la joue) : k0 #8(126) flash P=0.42 / k1 #1(731) stalactite / k2 #None(-) -
+  V40 (3 tours) : a 295.7 (même chaîne) ; b 284.9 (même chaîne) ; a − b = +10.8
+      attaque -210.5 | prime +126.0 | défense +83.5 | soin -7.6 | progrès +5.6 | monde tué -60.0 | reste +74.0
+  K (3 tours) : a 295.7 (même chaîne) ; b 406.6 (même chaîne) ; a − b = -110.8
+      attaque -210.5 | prime +126.0 | défense +83.5 | soin -7.6 | progrès +5.6 | monde tué -60.0 | reste -47.7
+  écart K − V40 de (a − b) : reste -121.6
+=== 55528911 T17 Kassbi (Kc)
+tour 17 : chaîne a (V40 la joue) : k0 #4(125) flash TUE / k1 #None(-) - / k2 #None(-) -
+         chaîne b (Kc la joue) : k0 #4(125) flash P=0.51 / k1 #4(4) flash P=0.79
+  V40 (2 tours) : a 392.7 (même chaîne) ; b 339.2 (même chaîne) ; a − b = +53.5
+      attaque +2.0 | prime +125.0 | soin -0.1 | progrès -4.9 | monde tué -68.5
+  Kc (2 tours) : a 392.7 (même chaîne) ; b 396.7 (même chaîne) ; a − b = -4.0
+      attaque +2.0 | prime +125.0 | soin -0.1 | progrès -4.9 | monde tué -126.0
+  écart Kc − V40 de (a − b) : monde tué -57.5
+=== 55528911 T17 Kassbi (K)
+tour 17 : chaîne a (V40 la joue) : k0 #4(125) flash TUE / k1 #None(-) - / k2 #None(-) -
+         chaîne b (K la joue) : k0 #4(125) flash P=0.51 / k1 #4(4) flash P=0.79
+  V40 (2 tours) : a 392.7 (même chaîne) ; b 339.2 (même chaîne) ; a − b = +53.5
+      attaque +2.0 | prime +125.0 | soin -0.1 | progrès -4.9 | monde tué -68.5
+  K (2 tours) : a 392.7 (même chaîne) ; b 396.7 (même chaîne) ; a − b = -4.0
+      attaque +2.0 | prime +125.0 | soin -0.1 | progrès -4.9 | monde tué -126.0
+  écart K − V40 de (a − b) : monde tué -57.5
+=== 55451518 T10 GrosPoivreau (Kc)
+tour 10 : chaîne a (V40 la joue) : k0 #5(387) stalactite+rockfall TUE / k1 #1(709) iceberg+rockfall P=0.03 / k2 #1(312) axe P=0.40
+         chaîne b (Kc la joue) : k0 #1(703) axe+axe P=0.15 / k1 #5(387) iceberg>1:stalactite TUE P=0.79
+  V40 (3 tours) : a 1557.9 (même chaîne) ; b 1507.1 (même tour 1) ; a − b = +50.8
+      b lue : k0 #1(703) axe+axe P=0.15 / k1 #5(387) iceberg+rockfall P=0.79
+      attaque -108.5 | prime +387.0 | défense +31.6 | soin +16.8 | monde tué -264.9 | reste -11.2
+  Kc (2 tours) : a 1669.7 (même tour 1) ; b 1720.0 (même chaîne) ; a − b = -50.3
+      a lue : k0 #5(387) stalactite+rockfall TUE / k1 #1(709) iceberg+rockfall P=0.03 / k2 #1(312) b_laser+rockfall P=0.49
+      attaque -9.7 | prime +188.6 | défense +20.9 | soin -0.8 | monde tué -259.6 | reste +10.3
+=== 55451518 T10 GrosPoivreau (K)
+tour 10 : chaîne a (V40 la joue) : k0 #5(387) stalactite+rockfall TUE / k1 #1(709) iceberg+rockfall P=0.03 / k2 #1(312) axe P=0.40
+         chaîne b (K la joue) : k0 #1(703) axe+axe P=0.15 / k1 #5(387) iceberg>1:stalactite TUE P=0.79
+  V40 (3 tours) : a 1557.9 (même chaîne) ; b 1507.1 (même tour 1) ; a − b = +50.8
+      b lue : k0 #1(703) axe+axe P=0.15 / k1 #5(387) iceberg+rockfall P=0.79
+      attaque -108.5 | prime +387.0 | défense +31.6 | soin +16.8 | monde tué -264.9 | reste -11.2
+  K (2 tours) : a 1669.7 (même tour 1) ; b 1720.0 (même chaîne) ; a − b = -50.3
+      a lue : k0 #5(387) stalactite+rockfall TUE / k1 #1(709) iceberg+rockfall P=0.03 / k2 #1(312) b_laser+rockfall P=0.49
+      attaque -9.7 | prime +188.6 | défense +20.9 | soin -0.8 | monde tué -259.6 | reste +10.3
+=== 55451801 T3 GrosPoivreau (K)
+tour 3 : chaîne a (V40 la joue) : k0 #5(645) stalactite+iceberg TUE / k1 #3(647) b_laser+rockfall TUE
+         chaîne b (K la joue) : k0 #5(645) destroyer+stalactite P=0.98 / k1 #3(863) iceberg+rockfall P=0.27
+  V40 (2 tours) : a 2400.1 (même chaîne) ; b 2191.7 (même chaîne) ; a − b = +208.3
+      attaque -129.6 | prime +720.2 | défense +38.0 | progrès +3.9 | monde tué -765.0 | gardés +374.0 | reste -33.2
+  K (2 tours) : a 2532.3 (même chaîne) ; b 3327.8 (même chaîne) ; a − b = -795.5
+      attaque -129.6 | prime +765.4 | défense +38.0 | progrès +3.9 | monde tué -765.0 | gardés +461.1 | reste -1169.3
+  écart K − V40 de (a − b) : prime +45.1 | monde tué -0.1 | gardés +87.1 | reste -1136.1
+=== 55451887 T3 AIcoleek (Kc)
+tour 3 : chaîne a (V40 la joue) : k0 #3(373) flash+rockfall TUE / k1 #4(823) spark / k2 #4(818) stalactite
+         chaîne b (Kc la joue) : k0 #3(373) laser+flash P=0.90 / k1 #3(142) rockfall P=0.79
+  V40 (3 tours) : a 991.8 (même chaîne) ; b 936.3 (même tour 1) ; a − b = +55.5
+      b lue : k0 #3(373) laser+flash P=0.90 / k1 #None(-) - / k2 #3(182) rockfall>4:spark TUE
+      attaque +51.7 | prime +185.4 | défense +6.1 | soin allié +55.2 | équipe +78.5 | progrès -1.2 | monde tué -320.4 | reste -0.1
+  Kc (2 tours) : a 904.9 (même chaîne) ; b 931.8 (même chaîne) ; a − b = -26.9
+      attaque +2.2 | prime +186.5 | défense +33.9 | protection +61.4 | équipe +140.2 | progrès +0.5 | monde tué -451.6 | reste -0.1
+=== 55451887 T3 AIcoleek (K)
+tour 3 : chaîne a (V40 la joue) : k0 #3(373) flash+rockfall TUE / k1 #4(823) spark / k2 #4(818) stalactite
+         chaîne b (K la joue) : k0 #3(373) laser+flash P=0.90 / k1 #3(142) rockfall P=0.79
+  V40 (3 tours) : a 991.8 (même chaîne) ; b 936.3 (même tour 1) ; a − b = +55.5
+      b lue : k0 #3(373) laser+flash P=0.90 / k1 #None(-) - / k2 #3(182) rockfall>4:spark TUE
+      attaque +51.7 | prime +185.4 | défense +6.1 | soin allié +55.2 | équipe +78.5 | progrès -1.2 | monde tué -320.4 | reste -0.1
+  K (2 tours) : a 904.9 (même chaîne) ; b 931.9 (même chaîne) ; a − b = -27.0
+      attaque +2.2 | prime +186.5 | défense +33.9 | protection +61.4 | équipe +140.2 | progrès +0.4 | monde tué -451.7 | reste -0.1
+=== 55451909 T4 GrosPoivreau (K)
+tour 4 : chaîne a (V40 la joue) : k0 #5(544) b_laser+rockfall TUE / k1 #4(368) destroyer+rockfall P=0.79
+         chaîne b (K la joue) : k0 #5(544) destroyer+rockfall P=0.55 / k1 #5(140) rockfall>3:destroyer TUE P=0.73
+  V40 (2 tours) : a 1655.6 (même chaîne) ; b 1460.6 (même chaîne) ; a − b = +195.0
+      attaque -11.6 | prime +528.1 | défense -37.0 | progrès -1.4 | monde tué -283.1
+  K (2 tours) : a 1737.2 (même chaîne) ; b 1771.1 (même chaîne) ; a − b = -33.9
+      attaque -11.6 | prime +217.6 | défense -37.0 | progrès -1.2 | monde tué -201.8
+  écart K − V40 de (a − b) : prime -310.5 | progrès +0.2 | monde tué +81.3
+=== 55452107 T4 Kassbi (Kc)
+tour 4 : chaîne a (V40 la joue) : k0 #3(211) laser+laser TUE / k1 #2(918) flash
+         chaîne b (Kc la joue) : k0 #3(211) sword P=0.78 / k1 #3(41) flash P=0.79
+  V40 (2 tours) : a 577.1 (même chaîne) ; b 500.3 (même chaîne) ; a − b = +76.8
+      attaque +99.7 | prime +211.0 | défense -4.7 | équipe +18.7 | progrès +4.2 | monde tué -267.1 | reste +15.0
+  Kc (2 tours) : a 577.1 (même chaîne) ; b 597.6 (même chaîne) ; a − b = -20.5
+      attaque +99.7 | prime +211.0 | défense -4.7 | équipe +18.7 | progrès +4.2 | monde tué -364.4 | reste +15.0
+  écart Kc − V40 de (a − b) : monde tué -97.3
+=== 55452107 T4 Kassbi (K)
+tour 4 : chaîne a (V40 la joue) : k0 #3(211) laser+laser TUE / k1 #2(918) flash
+         chaîne b (K la joue) : k0 #3(211) sword P=0.78 / k1 #3(41) flash P=0.79
+  V40 (2 tours) : a 577.1 (même chaîne) ; b 500.3 (même chaîne) ; a − b = +76.8
+      attaque +99.7 | prime +211.0 | défense -4.7 | équipe +18.7 | progrès +4.2 | monde tué -267.1 | reste +15.0
+  K (2 tours) : a 577.1 (même chaîne) ; b 597.1 (même chaîne) ; a − b = -20.0
+      attaque +99.7 | prime +211.0 | défense -4.7 | équipe +18.7 | progrès +4.7 | monde tué -364.5 | reste +15.0
+  écart K − V40 de (a − b) : progrès +0.5 | monde tué -97.3
+=== 55452509 T3 GrosPoivreau (K)
+tour 3 : chaîne a (V40 la joue) : k0 #4(255) axe+axe TUE / k1 #None(-) - / k2 #3(1465) stalactite
+         chaîne b (K la joue) : k0 #4(255) axe P=0.99 / k1 #None(-) - / k2 #3(1507) stalactite
+  V40 (3 tours) : a 742.6 (même chaîne) ; b 720.0 (même chaîne) ; a − b = +22.5
+      attaque -34.6 | prime +255.0 | défense +151.8 | soin -32.3 | monde tué -404.5 | mort -7.3 | reste +94.4
+  K (3 tours) : a 742.6 (même chaîne) ; b 973.9 (même chaîne) ; a − b = -231.4
+      attaque -34.6 | prime +255.0 | défense +151.8 | soin -32.3 | monde tué -404.5 | mort -7.3 | reste -159.5
+  écart K − V40 de (a − b) : reste -253.9
+=== 55452512 T5 GrosPoivreau (K)
+tour 5 : chaîne a (V40 la joue) : k0 #4(479) axe+axe TUE / k1 #5(842) iceberg
+         chaîne b (K la joue) : k0 #4(479) destroyer+rockfall P=0.44 / k1 #5(842) stalactite
+  V40 (2 tours) : a 1146.0 (même chaîne) ; b 907.7 (même chaîne) ; a − b = +238.3
+      attaque -15.7 | prime +479.0 | défense +131.8 | progrès +1.0 | monde tué -276.6 | reste -81.3
+  K (2 tours) : a 1146.0 (même chaîne) ; b 1358.6 (même chaîne) ; a − b = -212.6
+      attaque -15.7 | prime +479.0 | défense +131.8 | progrès +1.0 | monde tué -276.6 | reste -532.2
+  écart K − V40 de (a − b) : reste -450.9
