@@ -3063,5 +3063,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "e4410f2",
+  "number": 42,
+  "account": "Kassbi",
+  "published_at": 1796762645,
+  "published_at_iso": "2026-12-08T20:44:05Z",
+  "commit": "e4410f2df76e63e4a63068297656ffd475a7f9a8",
+  "committed_at": 1796762535,
+  "subject": "docs(livre): version 42, coût de la recherche",
+  "message": "docs(livre): version 42, coût de la recherche\n\nVersion: La recherche coûte moins quand une mise à mort est à portée, et développe un parent de plus quand le reste le paie.\nStratégie: fiche 194, choix inchangés hors budget. Zone de tir sans visée quand un item direct tire, compteur de travail sans relecture, garde par parent sur la moyenne des coûts prédits. Kassbi en équipe : COUPURE 1 216 -> 1 086 au banc v33-v39 (v39 1 240), 288 -> 260 au rejeu des combats v40 (v39 294) ; niveau 2 sauté 15 -> 14 et 10 -> 9 ; mises à mort et tirs des bulbes inchangés.\nTests: commentaire seul ; typecheck, book-budget-guard et combat-book-standoff-fight-55005067 passés ; suite complète validée sur 4dabfcc (1 658 tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "e4410f2",
+  "number": 42,
+  "account": "Kassbinette",
+  "published_at": 1796762676,
+  "published_at_iso": "2026-12-08T20:44:36Z",
+  "commit": "e4410f2df76e63e4a63068297656ffd475a7f9a8",
+  "committed_at": 1796762535,
+  "subject": "docs(livre): version 42, coût de la recherche",
+  "message": "docs(livre): version 42, coût de la recherche\n\nVersion: La recherche coûte moins quand une mise à mort est à portée, et développe un parent de plus quand le reste le paie.\nStratégie: fiche 194, choix inchangés hors budget. Zone de tir sans visée quand un item direct tire, compteur de travail sans relecture, garde par parent sur la moyenne des coûts prédits. Kassbi en équipe : COUPURE 1 216 -> 1 086 au banc v33-v39 (v39 1 240), 288 -> 260 au rejeu des combats v40 (v39 294) ; niveau 2 sauté 15 -> 14 et 10 -> 9 ; mises à mort et tirs des bulbes inchangés.\nTests: commentaire seul ; typecheck, book-budget-guard et combat-book-standoff-fight-55005067 passés ; suite complète validée sur 4dabfcc (1 658 tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
