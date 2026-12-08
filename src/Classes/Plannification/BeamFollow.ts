@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -194,7 +194,8 @@ export function followReaders(
 			const last = wins(facts, target, other)
 			// Suite au jet incertain (fiche 119, `BeamKill.followKillOdds` ; fiche 185 : dernier ennemi ou non) : lecture du monde raté, notée par son étape.
 			const odds = followSure || ending ? null
-				: killOdds(env, state, k, pv.variant, combo, other, selfGainOf(book.items, finisher.combo.items), selfGainOf(book.items, finisher.combo.items, true), gone)
+				: killOdds(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items),
+					selfGainOf(book.items, finisher.combo.items, true), gone)
 			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other, last)
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)

@@ -3160,6 +3160,26 @@ test("kill chance (fiche 185): at P = 1 to the rounding, the missed world of an 
 	assert.deepEqual([plan.target.id, plan.chips.map((c) => c.name), plan.usefulDamage], [2, ["spark", "spark"], 43])
 })
 
+// (6) Fiche 186, coût : la chance de tuer n'est pas lue quand les dégâts moyens restent sous `KILL_ODDS_FLOOR` (0,5) × les PV de la cible.
+// Une puce de 0 à 100 dégâts sur un ennemi sous 45 de bouclier absolu : moyenne de la table faible, jet maximal 100 − 45 = 55. Sur 40 PV, la
+// moyenne est sous la moitié de ses PV : avant, P lue (jet ≥ 84,5 : 15 %) ; maintenant, aucune (comme P = 0). Sur 8 PV, au-dessus : P lue.
+test("kill chance (fiche 186): no kill chance is read when the mean damage is under half the target's HP", () => {
+	const wide = () => chip(19, "wide", 3, 0, [feature(1, 0, 100)], { maxRange: 10 })
+	const wideSteps = (life) => {
+		const w = world({ tp: 3, chips: [wide()], enemies: [[10, 5, life, { maxLife: 300, absoluteShield: 45 }]] })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		return run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && names(run, step).join() === "wide")
+	}
+	const under = wideSteps(40)
+	assert.ok(under.length > 0, "the wide chip on #2 is a candidate")
+	for (const step of under) {
+		assert.ok(step.outcome.damage < 0.5 * 40, `${step.key}: mean ${step.outcome.damage} under half of 40 HP`)
+		assert.deepEqual([step.win, step.outcome.kills], [undefined, false], step.key)
+	}
+	const over = wideSteps(8)
+	assert.ok(over.length > 0 && over.every((step) => step.win !== undefined && step.win.chance > 0), "8 HP: the chance is read")
+})
+
 // Fiche 185, crédit d'équipe (`BeamTeam.ts`) : une mise à mort vaut aussi ce que l'ennemi tué n'ôtera plus à mes poireaux alliés, au prix d'un
 // de leurs PV (`allyHeal`, 0,5 au profil par défaut) × min(leurs PV, 0,123 × la part de l'ennemi sur leur case) à chacun de ses 3 tours
 // suivants, pesés 1 + 0,6 + 0,4 (`laterWeight`) : 0,5 × 0,123 × 60 × 2 = 7,38 pour une part de 60. Deux invocations de 40 PV d'un poireau

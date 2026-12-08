@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
@@ -191,6 +191,14 @@ export function followSureKill(env: BeamEnv, p: Plan, before: number): number {
 }
 
 /**
+ * Rapport des dégâts moyens de la cible à ses PV (`blowOf.before` / PV) sous lequel la chance de tuer n'est pas lue (`killOdds` : null, comme
+ * P = 0 ; fiche 186, coût : une approximation). Sans bouclier absolu, le jet maximal d'un lancer ne passe pas 1,73 fois sa moyenne (étincelle,
+ * 8 à 16 : 16 × 1,3 contre 12), sauf unstable_destroyer (10 à 90 : 2,34). Banc de la 185 (v33 à v39, version 40) : 85 % des lectures de P sous
+ * ce rapport, 0,2 % de la somme des P lues, P au plus 0,17.
+ */
+export const KILL_ODDS_FLOOR = 0.5
+
+/**
  * Mise à mort qui n'est pas sûre (`killOdds`) : `chance`, P, chance que le jet du combo tue sa cible ; `missed`, dégâts directs moyens du combo
  * sur elle quand il ne la tue pas (monde raté : ses PV au tour suivant, le terme attack de l'étape).
  */
@@ -200,12 +208,13 @@ export interface KillOdds { readonly chance: number; readonly missed: number }
  * Chance que `combo` tue `target` quand sa mise à mort n'est pas sûre (`sureKill` rend `NOT_SURE`), et dégâts du monde où le jet échoue
  * (`KillOdds`). Null quand P = 0 : le jet maximal, critique compris, ne la tue pas (`rollOf`) ; null aussi à défaut de jet connu, comme
  * `sureKill` (soin rendu à la cible par le combo, poison du combo ou déjà posé) : la marge reste alors le seul juge. Entre les deux, P se lit
- * sur la loi du combo (`oddsOf`). `gain`, `low` : force moyenne et minimale que les tirs d'avant posent (suite) ; `gone` : bulbe de soutien
- * tué avant.
+ * sur la loi du combo (`oddsOf`). Null aussi, sans calcul, sous `KILL_ODDS_FLOOR` (`before` : ce que la cible perd en moyenne avant de jouer,
+ * `blowOf.before`). `gain`, `low` : force moyenne et minimale que les tirs d'avant posent (suite) ; `gone` : bulbe de soutien tué avant.
  */
 export function killOdds(
-	env: BeamEnv, state: SimState, k: number, variant: Variant, combo: Combo, target: SimEnemy, gain = 0, low = 0, gone?: number
+	env: BeamEnv, state: SimState, k: number, variant: Variant, combo: Combo, target: SimEnemy, before: number, gain = 0, low = 0, gone?: number
 ): KillOdds | null {
+	if (!(before >= target.life * KILL_ODDS_FLOOR)) return null
 	if ((combo.heal ?? 0) > 0 || combo.poison !== undefined || target.poisoned !== undefined) return null
 	// Mémoïsée sans tir d'avant ni bulbe tué avant (`killMemoOf`).
 	const reads = gain === 0 && low === 0 && gone === undefined ? killMemoOf(state, k, variant, target) : null
@@ -223,11 +232,11 @@ export function killOdds(
 	return odds
 }
 
-/** Chance que la suite du plan `p` tue sa cible (`killOdds`) : après le combo qui achève la cible, comme `followSureKill`. */
-export function followKillOdds(env: BeamEnv, p: Plan): KillOdds | null {
+/** Chance que la suite du plan `p` tue sa cible (`killOdds`, `before` : ce qu'elle perd) : après le combo qui achève la cible, comme `followSureKill`. */
+export function followKillOdds(env: BeamEnv, p: Plan, before: number): KillOdds | null {
 	const follow = p.follow!
 	const items = env.catalog.book.items
-	return killOdds(env, p.state, p.k, p.variant, follow.combo, follow.target, selfGainOf(items, p.combo.items), selfGainOf(items, p.combo.items, true),
+	return killOdds(env, p.state, p.k, p.variant, follow.combo, follow.target, before, selfGainOf(items, p.combo.items), selfGainOf(items, p.combo.items, true),
 		carries(env, p.target!, follow.target) ? p.target!.enemy.id : undefined)
 }
 

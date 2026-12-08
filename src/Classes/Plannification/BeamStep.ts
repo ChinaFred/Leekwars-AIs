@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -256,8 +256,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// score mêle les deux mondes (plus bas). Pas à mon dernier tour : `endScore` y lit sa propre chance de tuer (fiche 156).
 	const ending = env.end !== undefined && p.k === env.end.last
 	const odds = won || ending || blow === null || killed ? null
-		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!))
-		: sure && !followSure ? followKillOdds(env, p) : null
+		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!, blow.before))
+		: sure && !followSure ? followKillOdds(env, p, followBlow!.before) : null
 	// Monde gagné (fiche 119) : la cible est le dernier ennemi, le combat s'arrête ; sinon (fiche 185) le monde tué, lu par `stepReaderOf` en
 	// mode `killed` au premier besoin.
 	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
