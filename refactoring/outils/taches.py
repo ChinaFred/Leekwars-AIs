@@ -1408,3 +1408,5 @@ _fiche("119")["etat"] = "en cours (lancée le 7 décembre sur la version 39 ; pu
 _fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "310", "319"]
 _fiche("177")["par"] = "Non : rejouée après la 119 et la 185 (même terme du score)."
 _fiche("177")["etat"] = "fait (mesurée, non codée ; décision de l'éleveur : la 119, puis la 185 (valeur d'une mise à mort pour l'équipe), puis rejouer la 177)"
+# ---------------------------------------------------------------- Fiche 119 intégrée (8 décembre)
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée : signaux rouges, 3 mises à mort au tour joué perdues contre l'état de départ pour 23 gagnées, ops modélisées +5,5 % en v29 et +1,2 % en v34 ; question de déploiement posée à l'éleveur)"

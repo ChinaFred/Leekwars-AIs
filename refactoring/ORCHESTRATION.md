@@ -165,6 +165,14 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   (aucune perdue), coupures 10 -> 10, ops des tours de bulbe +1,5 % (modélisé), tours du chef 12/659 changés. Combats réels : bulbes de
   GrosPoivreau (v38, 9 combats) touchent un poireau 13,3 % des tours (v33 seul 4,7 %) ; petits bulbes de Kassbi 0/227 en v39 (v38 4/150),
   non expliqué par le code au rejeu. Aucun combat v39 de GrosPoivreau copié : à revoir à la prochaine copie.
+- **Fiche 119 intégrée** (8 décembre, `e89bd03`, deux commits : mise à mort sûre quand le jet minimal tue ; chance P sur le jet pour le dernier
+  ennemi, étape = P x monde gagné + (1 - P) x monde raté, rang inchangé). Signaux rouges, contre l'état de départ (banc v29 à v36, outils
+  `sondes/chance-119/`) : 3 mises à mort au tour joué perdues pour 23 gagnées : 55427139 T3 (Kassbi, ancienne étape à 0 dégât marquée
+  mortelle, douteuse), 55487811 T24 (AIcoleek, équipe : stalactite sur #13 à 175 PV n'est plus sûre et une mise à mort incertaine d'un ennemi
+  qui n'est pas le dernier ne vaut rien, seul le dernier reçoit P), 55487810 T11 (GrosPoivreau, équipe : axe+axe sur #3 pour une tentative à
+  P 0,25 deux tours plus tard, au lieu de tuer #11) ; ops modélisées +5,5 % en v29 (COUPURE 402 -> 394), +1,2 % en v34 (COUPURE 734 -> 746) ;
+  lancers de bulbe sur poireaux 834 -> 834. Prototype de la 177 rejoué : perd encore 12 mises à mort (9 à 10 sûres). Non déployée : question
+  posée à l'éleveur.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
