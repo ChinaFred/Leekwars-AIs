@@ -10,7 +10,7 @@ depend_de: [119, 185]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 186 · Version 40 sans signal rouge : coût de la chance de tuer et mises à mort sûres cédées à une tentative
 
