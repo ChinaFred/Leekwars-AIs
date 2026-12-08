@@ -190,6 +190,17 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   `TeamOrders.ts`, messages d'équipe). Si la 185 change le format des ordres ou des messages d'équipe, le lui écrire avant de fusionner.
   Son commit `bfbcc57` (non fusionné) change déjà l'ordre du chef : champ `expected`, message `["kassbi-orders-1", tour, chef, cible, perte,
   PV]` (ancien format lu), `LeaderLoss.ts` nouveau. Sa courbe de mort est mise de côté : rien d'elle dans `BookObjective.ts` avant la v40.
+- **Fiche 185 intégrée** (8 décembre, `bc05b36` : chance P pour tout ennemi, crédit d'équipe 0,123 par tour de la part du mort sur un poireau
+  allié, mesuré v15 à v39 et confirmé dans 13 versions sur 13 ; victimes bulbes non confirmées, non comptées ; correctif à P = 1 sans mort
+  sûre). Banc v33 à v39 contre la version 39 (119 + 185, `sondes/equipe-185/`) : ops modélisées +4,9 %, COUPURE +7,8 % ; mises à mort de
+  poireau perdues 6, gagnées 34 (27 tentatives à P moyenne 0,20) ; bulbes sur poireaux 125 -> 124. Pertes : 2 sûres cédées à une tentative
+  d'un tour suivant (55487810 T11, 55452514 T2), 2 par la lecture prudente du 30 novembre (55487811 T4 et T24), 1 cas dégénéré probable du
+  dernier ennemi (55528886 T6), 1 douteuse (55487843 T5). 55451518 T25 non confirmé par le score (part de #6 vide sur la case lue). Aucun
+  changement du format des ordres ni des messages d'équipe (`TeamOrders.ts` intact ; test team-orders 302 A réécrit).
+- **Version 40 retenue, sans question** (règle du mode de travail) : signaux rouges allumés, pas de déploiement ; **fiche 186** ouverte et
+  lancée (coût au niveau de la v39, mises à mort sûres cédées à une tentative avec mesure de la calibration de P, cas dégénéré du dernier
+  ennemi). Réponses de l'orchestrateur aux questions de l'agent de la 185 : la lecture prudente reste (décision du 30 novembre) ; le cas
+  dégénéré du dernier ennemi est corrigé dans la 186. Version 40 = 119 + 185 + 186 si plus aucun signal rouge, puis la 177 rejouée.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

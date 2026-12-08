@@ -93,3 +93,8 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   `run-fight119.mjs`, crochet `__chosen119` posé par `hook.py`, lancements `run1.sh`, `run-177.sh`), mises à mort au tour joué, chances P
   et étapes won à P < 1 (`ana119.py`, `ana2.py` côtés nommés, `won.py`), coût modélisé (`instr.mjs`, `run-cost.sh`, `cost.py`, `opscmp.py`),
   sonde d'un tour (`probe.mjs`). Chemins du scratchpad et du worktree de la fiche, à adapter.
+- `equipe-185/` (8 décembre, développeur de la fiche 185) : mesure de ce qu'un ennemi vivant inflige à nos autres entités contre sa part du
+  danger (`meas185.mjs`, `drive185.mjs`, `fit185.py` moindres carrés et validation par version, `perv185.py`) ; banc de tous les tours à
+  plusieurs côtés (`bench185.mjs`, `run185.mjs`, `build.mjs`, `hook.py`, `instr.mjs`, `benchfinal.sh`), mises à mort, lancers des bulbes,
+  coût et COUPURE (`ana185.py`, `opsdiff185.py`), chance de mort (`death185.py`), rejeu d'un tour (`dumpturn.mjs`, `rep3.py`). Chemins du
+  scratchpad, à adapter.

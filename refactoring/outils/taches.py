@@ -1412,3 +1412,13 @@ _fiche("177")["etat"] = "fait (mesurée, non codée ; décision de l'éleveur : 
 _fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée : signaux rouges, 3 mises à mort au tour joué perdues contre l'état de départ pour 23 gagnées, ops modélisées +5,5 % en v29 et +1,2 % en v34 ; question de déploiement posée à l'éleveur)"
 _fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée ; décision de l'éleveur du 8 décembre : elle part avec la 185 en version 40, si plus aucun signal rouge ; 3 mises à mort perdues et coût +1,2 à +5,5 % confiés à la 185)"
 _fiche("185")["etat"] = "en cours (lancée le 8 décembre sur la 119 intégrée ; consigne ajoutée : une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut à sa chance P ; banc contre la version 39)"
+# ---------------------------------------------------------------- Fiche 185 intégrée ; version 40 retenue (8 décembre)
+_fiche("185")["etat"] = "fait (intégrée bc05b36, non déployée : contre la version 39, ops +4,9 %, COUPURE +7,8 %, 6 mises à mort perdues dont 2 par la lecture prudente ; correction : fiche 186)"
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée ; version 40 = 119 + 185 + 186 si aucun signal rouge)"
+_apres("185", id="186", slug="version-40-sans-signal-rouge", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Version 40 sans signal rouge : coût de la chance de tuer et mises à mort sûres cédées à une tentative",
+	par="Non : corrige la 119 et la 185 ; la 177 est rejouée après.", dep=["119", "185"],
+	etat="en cours (lancée le 8 décembre : coût +4,9 % et COUPURE +7,8 % contre la version 39, 2 mises à mort sûres cédées à une tentative, cas dégénéré du dernier ennemi)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119, la 185 et la 186 (même terme du score)."
