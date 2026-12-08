@@ -188,6 +188,8 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   le déploiement fini. Ses deux autres failles, couvertes par aucune fiche, sont lancées chez elle aussi : perte isolé ou accompagné
   (`lossFraction`, `EnemyProfile.ts`, appel côté `expectedLoss`) et marche du soigneur vers le chef (annonce du chef, `BeamAllyHeal.ts`,
   `TeamOrders.ts`, messages d'équipe). Si la 185 change le format des ordres ou des messages d'équipe, le lui écrire avant de fusionner.
+  Son commit `bfbcc57` (non fusionné) change déjà l'ordre du chef : champ `expected`, message `["kassbi-orders-1", tour, chef, cible, perte,
+  PV]` (ancien format lu), `LeaderLoss.ts` nouveau. Sa courbe de mort est mise de côté : rien d'elle dans `BookObjective.ts` avant la v40.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
