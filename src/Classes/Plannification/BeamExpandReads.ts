@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 9
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -11,7 +11,7 @@ import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
-import { type KillOdds, NOT_SURE, killOdds, sureKill } from "./BeamKill.js"
+import { NOT_SURE, killOdds, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
 import { sparedOf } from "./BeamTeam.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
@@ -111,16 +111,6 @@ export function expandReaders(
 	const orderTarget = k === 0 && env.order !== undefined && env.order.kind === "attack" ? env.order.target : null
 	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
 	const ending = env.end !== undefined && k === env.end.last
-	// Chance de tuer par (variante, cible, combo) (`killOdds`) : ni ma case ni la classe lue n'y entrent, une lecture par état suffit.
-	const chances: Array<Map<Combo, KillOdds | null>> = []
-	const chanceOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, target: SimEnemy): KillOdds | null => {
-		const slot = pv.variantIdx * alive.length + enemyIdx
-		let known = chances[slot]
-		if (known === undefined) chances[slot] = known = new Map()
-		let odds = known.get(combo)
-		if (odds === undefined) known.set(combo, odds = killOdds(env, state, k, pv.variant, combo, target))
-		return odds
-	}
 	/** Issue d'un combo sur la cible `enemyIdx` (variante `pv`), comme `stepOf` : groupe, dégâts plafonnés, victoire, mise à mort, vol de vie. */
 	const readOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, net: number): ClassRead => {
 		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
@@ -133,8 +123,9 @@ export function expandReaders(
 		const last = wins(facts, target)
 		const won = sure && last
 		// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non ; comme `stepOf`) : lecture du monde raté, monde tué dans `win`.
-		const odds = sure || ending ? null : chanceOf(pv, enemyIdx, combo, target)
-		const damage = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target, last)
+		// Chance mémoïsée par (état, variante, cible, combo) (`BeamKill.killOdds`) : ni ma case ni la classe lue n'y entrent.
+		const odds = sure || ending ? null : killOdds(env, state, k, pv.variant, combo, target, blow.before)
+		const damage = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target)
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id

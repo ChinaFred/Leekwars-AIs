@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -201,7 +201,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Les autres ennemis des zones de mes lancers perdent ce que la somme de zone leur retire (fiche 145, `TurnStep.zone`).
 	const zone = step.zone
 	// Mise à mort au jet incertain (fiche 119, `TurnStep.win`) : l'état suivant est celui du monde raté, sa cible perd les PV de ce monde
-	// (`StepWin.missed` ; fiche 185 : ses PV à P = 1 à l'arrondi près, hors dernier ennemi, `missedLoss`).
+	// (`StepWin.missed` ; fiches 185 et 186 : ses PV à P = 1 à l'arrondi près, `missedLoss`).
 	const win = step.win
 	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - (win !== undefined && follow === null ? win.missed : blow!.now))
 		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? win.missed : followBlow!.now))

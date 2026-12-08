@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 35
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -256,13 +256,13 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// score mêle les deux mondes (plus bas). Pas à mon dernier tour : `endScore` y lit sa propre chance de tuer (fiche 156).
 	const ending = env.end !== undefined && p.k === env.end.last
 	const odds = won || ending || blow === null || killed ? null
-		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!))
-		: sure && !followSure ? followKillOdds(env, p) : null
+		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!, blow.before))
+		: sure && !followSure ? followKillOdds(env, p, followBlow!.before) : null
 	// Monde gagné (fiche 119) : la cible est le dernier ennemi, le combat s'arrête ; sinon (fiche 185) le monde tué, lu par `stepReaderOf` en
 	// mode `killed` au premier besoin.
 	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
-	// PV que la cible incertaine perd dans le monde raté (`missedLoss` : ses PV à P = 1 à l'arrondi près, hors dernier ennemi).
-	const lost = odds === null ? 0 : missedLoss(odds.chance, odds.missed, follow === undefined ? p.target! : follow.target, last)
+	// PV que la cible incertaine perd dans le monde raté (`missedLoss` : ses PV à P = 1 à l'arrondi près).
+	const lost = odds === null ? 0 : missedLoss(odds.chance, odds.missed, follow === undefined ? p.target! : follow.target)
 	let killedReader: ((q: Plan) => TurnStep) | undefined
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.

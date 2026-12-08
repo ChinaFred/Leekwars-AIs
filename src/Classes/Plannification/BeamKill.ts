@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 2
+// file version: 4
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
-import { CRITICAL_FACTOR, criticalChanceOf } from "./BookDamage.js"
+import { CRITICAL_FACTOR, type Shield, criticalChanceOf } from "./BookDamage.js"
 import type { Combo } from "./CombatBook.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
@@ -28,20 +28,17 @@ function poseAt(step: PoseStep, roll: number, crit: number): number {
 }
 
 /**
- * Jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE au jet du lancer, de `BookItem.lows` à `highs`
- * (facteur d'éclaboussure compris) × (1 + max(0, force) / 100) × critique, boucliers de la cible au tour `k` retirés à chaque coup (fiche 118,
- * `targetOf` ; relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison n'inflige
+ * Jet d'un combo sur la cible vue par la table `view` (`aimOf`) (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE au jet du lancer,
+ * de `BookItem.lows` à `highs` (facteur d'éclaboussure compris) × (1 + max(0, force) / 100) × critique, boucliers de la cible retirés à chaque
+ * coup (fiche 118 ; relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison n'inflige
  * rien ce tour : 0. Un tir d'arme lit aussi le bonus de force de ses tirs d'avant (`BookItem.self`, ordre du combo) ; les puces, lancées avant
- * les tirs, ne le lisent pas. `gone` : bulbe de soutien tué avant ce combo (suite), ses effets sont retirés. `roll` : `ROLL_LOW`, plus petit
- * jet sans critique, vulnérabilités posées et bonus de force à leur minimum ; `ROLL_HIGH`, plus grand jet, critique compris si `critical` > 0,
- * eux à leur maximum ; `ROLL_LAW`, coups de chaque lancer poussés dans `law` (a, b, bouclier : dégâts (a + b × jet) × critique − bouclier,
- * plancher 0), eux à leur moyenne (critique espéré), rendu : la seule mise à mort.
+ * les tirs, ne le lisent pas. `roll` : `ROLL_LOW`, plus petit jet sans critique, vulnérabilités posées et bonus de force à leur minimum ;
+ * `ROLL_HIGH`, plus grand jet, critique compris si `critical` > 0, eux à leur maximum ; `ROLL_LAW`, coups de chaque lancer poussés dans `law`
+ * (a, b, bouclier : dégâts (a + b × jet) × critique − bouclier, plancher 0), eux à leur moyenne (critique espéré), rendu : la seule mise à mort.
  */
 function rollOf(
-	env: BeamEnv, state: SimState, k: number, combo: Combo, target: SimEnemy, force: number, gone: number | undefined, roll: number, critical: number,
-	law: number[][] | null
+	env: BeamEnv, state: SimState, view: Shield, combo: Combo, force: number, roll: number, critical: number, law: number[][] | null
 ): number {
-	const view = targetOf(env, state, target, k, gone)
 	const items = view.summoned === true ? env.catalog.book.summonItems! : env.catalog.book.items
 	const relative = Math.min(100, view.relative)
 	const absolute = view.absolute
@@ -111,6 +108,45 @@ export function carries(env: BeamEnv, bulb: SimEnemy, carrier: SimEnemy): boolea
 	return bulb.support === true && env.supports?.get(bulb.enemy.id)?.carriers.some((entry) => entry.id === carrier.enemy.id) === true
 }
 
+/**
+ * Jet minimal (`sureKill`) et chance de tuer (`killOdds`) du combo d'une cible sans tir d'avant ni bulbe tué avant, au tour `k` de l'état
+ * (fiche 186) : ils ne dépendent que de l'état, de la variante, de la cible et du combo. Lus une fois par (état, variante, cible, combo) au
+ * lieu d'une fois par classe de case, étape construite et ensemble d'aides du raffinement ; la cible vue par la table, la force et la chance de
+ * critique (`aimOf`) une fois par (état, variante, cible).
+ */
+interface KillReads { aim?: KillAim; readonly low: Map<Combo, number>; readonly odds: Map<Combo, KillOdds | null> }
+interface KillMemo { readonly k: number; readonly variants: Map<Variant, Map<SimEnemy, KillReads>> }
+const killMemos = new WeakMap<SimState, KillMemo>()
+
+/** Lectures mémoïsées de (`state`, `k`, `variant`, `target`) ; null si l'état a déjà été lu à un autre tour (aucune mémoire). */
+function killMemoOf(state: SimState, k: number, variant: Variant, target: SimEnemy): KillReads | null {
+	let memo = killMemos.get(state)
+	if (memo === undefined) killMemos.set(state, memo = { k, variants: new Map() })
+	else if (memo.k !== k) return null
+	let targets = memo.variants.get(variant)
+	if (targets === undefined) memo.variants.set(variant, targets = new Map())
+	let reads = targets.get(target)
+	if (reads === undefined) targets.set(target, reads = { low: new Map(), odds: new Map() })
+	return reads
+}
+
+/** Ce que les jets d'une cible lisent de la variante (`aimOf`) : la cible vue par la table (`targetOf`), la force et la chance de critique. */
+interface KillAim { readonly view: Shield; readonly force: number; readonly critical: number }
+
+/**
+ * La cible `target` vue par la table de la variante au tour `k` (`targetOf`, avec la réduction d'effets de la variante, `aimedOf`), sans les
+ * effets de `gone` (bulbe de soutien tué avant le combo, suite), et la force et la chance de critique de la variante ; lues une fois par `reads`.
+ */
+function aimOf(env: BeamEnv, state: SimState, k: number, variant: Variant, target: SimEnemy, gone: number | undefined, reads: KillReads | null): KillAim {
+	const known = reads?.aim
+	if (known !== undefined) return known
+	const aim = {
+		view: targetOf(env, state, aimedOf(target, variant), k, gone), force: forceOf(env, state, variant), critical: criticalChanceOf(agilityOf(env, state, variant))
+	}
+	if (reads !== null) reads.aim = aim
+	return aim
+}
+
 /** Mise à mort pas sûre (`sureKill`). */
 export const NOT_SURE = 0
 /** Mise à mort sûre par la marge `KILL_MARGIN`, à défaut d'un jet minimal connu (`sureKill`). */
@@ -132,7 +168,15 @@ export function sureKill(
 	const life = target.life
 	if (!(before >= life)) return NOT_SURE
 	if ((combo.heal ?? 0) > 0) return before >= life * KILL_MARGIN ? SURE_BY_MARGIN : NOT_SURE
-	if (rollOf(env, state, k, combo, aimedOf(target, variant), forceOf(env, state, variant) + gain, gone, ROLL_LOW, 0, null) >= life) return SURE_BY_ROLL
+	// Jet minimal : mémoïsé sans tir d'avant ni bulbe tué avant (`killMemoOf`).
+	const reads = gain === 0 && gone === undefined ? killMemoOf(state, k, variant, target) : null
+	let low = reads?.low.get(combo)
+	if (low === undefined) {
+		const aim = aimOf(env, state, k, variant, target, gone, reads)
+		low = rollOf(env, state, aim.view, combo, aim.force + gain, ROLL_LOW, 0, null)
+		reads?.low.set(combo, low)
+	}
+	if (low >= life) return SURE_BY_ROLL
 	return (combo.poison !== undefined || target.poisoned !== undefined) && before >= life * KILL_MARGIN ? SURE_BY_MARGIN : NOT_SURE
 }
 
@@ -147,6 +191,14 @@ export function followSureKill(env: BeamEnv, p: Plan, before: number): number {
 }
 
 /**
+ * Rapport des dégâts moyens de la cible à ses PV (`blowOf.before` / PV) sous lequel la chance de tuer n'est pas lue (`killOdds` : null, comme
+ * P = 0 ; fiche 186, coût : une approximation). Sans bouclier absolu, le jet maximal d'un lancer ne passe pas 1,73 fois sa moyenne (étincelle,
+ * 8 à 16 : 16 × 1,3 contre 12), sauf unstable_destroyer (10 à 90 : 2,34). Banc de la 185 (v33 à v39, version 40) : 85 % des lectures de P sous
+ * ce rapport, 0,2 % de la somme des P lues, P au plus 0,17.
+ */
+export const KILL_ODDS_FLOOR = 0.5
+
+/**
  * Mise à mort qui n'est pas sûre (`killOdds`) : `chance`, P, chance que le jet du combo tue sa cible ; `missed`, dégâts directs moyens du combo
  * sur elle quand il ne la tue pas (monde raté : ses PV au tour suivant, le terme attack de l'étape).
  */
@@ -156,28 +208,35 @@ export interface KillOdds { readonly chance: number; readonly missed: number }
  * Chance que `combo` tue `target` quand sa mise à mort n'est pas sûre (`sureKill` rend `NOT_SURE`), et dégâts du monde où le jet échoue
  * (`KillOdds`). Null quand P = 0 : le jet maximal, critique compris, ne la tue pas (`rollOf`) ; null aussi à défaut de jet connu, comme
  * `sureKill` (soin rendu à la cible par le combo, poison du combo ou déjà posé) : la marge reste alors le seul juge. Entre les deux, P se lit
- * sur la loi du combo (`oddsOf`). `gain`, `low` : force moyenne et minimale que les tirs d'avant posent (suite) ; `gone` : bulbe de soutien
- * tué avant.
+ * sur la loi du combo (`oddsOf`). Null aussi, sans calcul, sous `KILL_ODDS_FLOOR` (`before` : ce que la cible perd en moyenne avant de jouer,
+ * `blowOf.before`). `gain`, `low` : force moyenne et minimale que les tirs d'avant posent (suite) ; `gone` : bulbe de soutien tué avant.
  */
 export function killOdds(
-	env: BeamEnv, state: SimState, k: number, variant: Variant, combo: Combo, target: SimEnemy, gain = 0, low = 0, gone?: number
+	env: BeamEnv, state: SimState, k: number, variant: Variant, combo: Combo, target: SimEnemy, before: number, gain = 0, low = 0, gone?: number
 ): KillOdds | null {
+	if (!(before >= target.life * KILL_ODDS_FLOOR)) return null
 	if ((combo.heal ?? 0) > 0 || combo.poison !== undefined || target.poisoned !== undefined) return null
+	// Mémoïsée sans tir d'avant ni bulbe tué avant (`killMemoOf`).
+	const reads = gain === 0 && low === 0 && gone === undefined ? killMemoOf(state, k, variant, target) : null
+	const known = reads?.odds.get(combo)
+	if (known !== undefined) return known
 	const life = target.life
-	const aimed = aimedOf(target, variant)
-	const force = forceOf(env, state, variant)
-	const critical = criticalChanceOf(agilityOf(env, state, variant))
-	if (rollOf(env, state, k, combo, aimed, force + 2 * gain - low, gone, ROLL_HIGH, critical, null) < life) return null
-	const law: number[][] = []
-	const constant = rollOf(env, state, k, combo, aimed, force + gain, gone, ROLL_LAW, critical, law)
-	return oddsOf(law, constant, critical, life)
+	const { view, force, critical } = aimOf(env, state, k, variant, target, gone, reads)
+	let odds: KillOdds | null = null
+	if (rollOf(env, state, view, combo, force + 2 * gain - low, ROLL_HIGH, critical, null) >= life) {
+		const law: number[][] = []
+		const constant = rollOf(env, state, view, combo, force + gain, ROLL_LAW, critical, law)
+		odds = oddsOf(law, constant, critical, life)
+	}
+	reads?.odds.set(combo, odds)
+	return odds
 }
 
-/** Chance que la suite du plan `p` tue sa cible (`killOdds`) : après le combo qui achève la cible, comme `followSureKill`. */
-export function followKillOdds(env: BeamEnv, p: Plan): KillOdds | null {
+/** Chance que la suite du plan `p` tue sa cible (`killOdds`, `before` : ce qu'elle perd) : après le combo qui achève la cible, comme `followSureKill`. */
+export function followKillOdds(env: BeamEnv, p: Plan, before: number): KillOdds | null {
 	const follow = p.follow!
 	const items = env.catalog.book.items
-	return killOdds(env, p.state, p.k, p.variant, follow.combo, follow.target, selfGainOf(items, p.combo.items), selfGainOf(items, p.combo.items, true),
+	return killOdds(env, p.state, p.k, p.variant, follow.combo, follow.target, before, selfGainOf(items, p.combo.items), selfGainOf(items, p.combo.items, true),
 		carries(env, p.target!, follow.target) ? p.target!.enemy.id : undefined)
 }
 

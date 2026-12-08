@@ -160,7 +160,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt
      à coup sûr (fiche 119, `BeamKill.sureKill` : jet minimal du combo ≥ PV ; à défaut, poison ou soin rendu, moyenne ≥ 1,1 × PV) et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ; sinon, si son jet maximal la tue : chance P (`killOdds`, `TurnStep.win` ; 185 : tout ennemi), score P × tué + (1 − P) × raté, issue du raté ;
-     mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison, pur ou d'item mixte, ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ;
+     mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison, pur ou d'item mixte, ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ; jet minimal et P lus une fois par (état, variante, cible, combo) (186, `killMemoOf`) ; P non lue sous 0,5 × PV de dégâts moyens (186, `KILL_ODDS_FLOOR`) ;
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
      `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus ; son corps ne bouche plus les
      chemins ni la vue des survivants, dont la part est relue sans lui (`ThreatMap.withoutBodies`, `BeamEnv.freedAt`, mémoïsé par case
@@ -213,7 +213,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 ### Passage au tour simulé suivant
 
-Pour chaque candidat gardé, on calcule l'état suivant (mise à mort au jet incertain, fiche 119 : celui du monde raté ; fiche 185 : à P = 1 sans mort sûre, une cible qui n'est pas le dernier ennemi y perd ses PV, `missedLoss`) : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
+Pour chaque candidat gardé, on calcule l'état suivant (mise à mort au jet incertain, fiche 119 : celui du monde raté ; fiches 185 et 186 : à P = 1 sans mort sûre, la cible y perd ses PV, dernier ennemi compris, `missedLoss`) : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
 − perte attendue du danger exposé et du poison qui tombe à ce tour, fraction de la case comprise, fiche 176 ; + mon soin, `TurnStep.restored`, puis un tick de mon soin sur la durée, `SimState.healing`, fiche 142), ma vie max (`SimState.maxLife`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143), ma réduction d'effets (`SimEnemy.released`, 152 : boucliers lus et poison réduits),
