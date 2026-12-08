@@ -1458,3 +1458,9 @@ _apres("190", id="191", slug="ce-que-vaut-la-mort-d-un-ennemi", couloir="FSC", p
        titre="Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés",
        par="Oui : mesure seule, aucun code ; la 190 code en parallèle.", dep=["177", "185"],
        etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("190")["etat"] = "fait (intégrée aef92ec, non déployée : chance de vie 1 − P portée par l'état ; banc v40 : 0 mise à mort perdue, 4 P → sûres, 10 tours changés, ops +0,2 %, COUPURE 5 318 -> 5 342 ; 10 tours de type 2 de la 177 retrouvés)"
+_fiche("191")["etat"] = "fait (c564ff2, mesure seule : mort d'un poireau ennemi ≈ 160 + 0,19 × part au-delà de l'horizon, invocation ≈ 13 PV ; prototype M1 sur la v40 : 19 mises à mort perdues, 7 gagnées ; soins, boucliers et boosts donnés à son camp non mesurés : fiche 192)"
+_apres("191", id="192", slug="ce-qu-un-ennemi-donne-a-son-camp", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Ce qu'un ennemi donne à son camp au-delà de l'horizon (soins, boucliers, boosts) : la valeur de sa mort complétée, rejouée sur la 190",
+       par="Non : complète la 191, sur l'état qui porte la 190.", dep=["177", "185", "190", "191"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -73,6 +73,16 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   faisceaux et décomposition terme par terme d'une chaîne (`beamdump.py`, `dumpturn.mjs`, `showdump.py`, `decomp.py`, `pair.sh`, `lost.sh`),
   comptages (`cls.py` corrigés/dégradés, `expkills.py` et `killsplit.py` espérance des mises à mort, `lmturns.py` tours repères, `merge.py`),
   liste des 17 tours perdus (`lost.txt`). Chemins du scratchpad, à adapter.
+- `vie-190/` (8 décembre, développeur de la fiche 190) : chance de vie d'une cible ratée ; banc et lecture (`pair190.sh`, `mkbuild2.sh`,
+  `type2.py` : les 10 tours de type 2 de la 177, `samecalls.py` : tours aux appels identiques relus, `cutsplit.py`), prototype Kc avec la 190
+  (`protoKc190.py`), coût (`opsdiff.py`, `opsdist.py`, `prof190.py`, `proffight.mjs`, `profturns.py`), empreinte de la 165 (`mkprobe165.py`,
+  `probe165.mjs`, `cmp165.py`), rejeu sans compteur d'ops (`unl.mjs`, `unlall.sh`, `unldump.mjs`, `unlfilter.py`), un tour (`showturn.py`).
+  Autres outils : copies de `cout-186/` et `prime-177-v40/`. Chemins du scratchpad, à adapter.
+- `mort-191/` (8 décembre, développeur de la fiche 191) : valeur de la mort d'un ennemi au-delà de l'horizon ; paires décision × ennemi
+  (`build191.py`, sur la mesure de `equipe-185/`), PV au début de chaque tour (`list191.py`, `lives191.mjs`), ajustements et validation croisée
+  par version (`join191.py`, `desc191.py`, `fit191.py`, `fe191.py`, `horizon191.py` : saut au bord de l'horizon, `boot191.py`, `range191.py`),
+  bases comparées (`bases191.py`, `type1.py`), prototype M1 et banc (`protoM.py`, `mkbuild.sh`, `benchside.sh`, `ana191.py`, `turns191.py`),
+  lecture d'un faisceau (`peek.py`, `peekdump.py`). Chemins du scratchpad, à adapter.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

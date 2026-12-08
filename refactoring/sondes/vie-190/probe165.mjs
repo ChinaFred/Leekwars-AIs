@@ -1,0 +1,227 @@
+import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
+
+
+// Fiche 165 : coût des ensembles d'aides (soins, boucliers) que le raffinement essaie sur un groupe (`BeamRefine.bestSupport`, `bestSummon`). Réduction
+// exacte : sur des mondes aléatoires (graines fixes : puces de soin, de bouclier et de boost aux valeurs officielles de GrosPoivreau, invocation,
+// allié blessé ou à protéger, 1 à 3 ennemis tuables ou non, boucliers actifs, duel, fraction de perte apprise, 2 ou 3 tours simulés), le faisceau rend
+// le même meilleur enchaînement, le même faisceau (clés, scores, étapes), les mêmes candidats du tour 1 et le même nombre d'unités de travail.
+// Empreinte relevée sur le code d'avant la fiche (e99f746) ; une empreinte changée veut dire une étape changée.
+globalThis.Effect = {
+	DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13, SUMMON: 14,
+	RAW_BUFF_RESISTANCE: 42, RAW_BUFF_WISDOM: 44
+}
+const { planBeam } = await import(process.env.DIST + "/Classes/Plannification/BookPlanner.js")
+const { betterPlayedStep } = await import(process.env.DIST + "/Classes/Plannification/BeamRank.js")
+const { resetBookCache } = await import(process.env.DIST + "/Classes/Plannification/BookCatalog.js")
+const { computeReachableCells } = await import(process.env.DIST + "/Classes/Context/ReachableCells.js")
+const { ThreatMap } = await import(process.env.DIST + "/Classes/Context/ThreatMap.js")
+const { LeekProfile } = await import(process.env.DIST + "/Classes/LeekProfile.js")
+const { initLeekLogging, LogConfig } = await import(process.env.DIST + "/Toolbox/Logger.js")
+
+const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
+
+function seeded(seed) {
+	let state = seed >>> 0
+	return () => {
+		state = (state + 0x6d2b79f5) >>> 0
+		let t = state
+		t = Math.imul(t ^ (t >>> 15), t | 1)
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+	}
+}
+
+// Effets aux identifiants officiels (`constant/get-all`) ; valeurs de la table officielle (`chip/get-all`) : moyenne = valeur1 + valeur2 / 2.
+const feature = (type, min, max, turns = 0, targets = 31) => ({ type, minValue: min, maxValue: max, turns, targets, modifiers: 0 })
+const chip = (id, name, cost, cooldown, features, extra = {}) => ({
+	id, name, cost, cooldown, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: true, launchType: 7, maxUses: -1, area: 1, features,
+	currentCooldownOf: () => 0, ...extra
+})
+/** Puces de GrosPoivreau (combat 55393481) : soins, protections, boost et attaques ; plus Solidification et Connaissance (boosts de résistance, de sagesse). */
+const POOL = {
+	cure: () => chip(4, "cure", 4, 2, [feature(2, 38, 46)], { maxRange: 5 }),
+	drip: () => chip(10, "drip", 5, 1, [feature(2, 40, 45)], { minRange: 2, maxRange: 6, area: 4 }),
+	vaccine: () => chip(11, "vaccine", 6, 4, [feature(2, 38, 42, 3, 30)]),
+	helmet: () => chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2, 30)], { maxRange: 4 }),
+	armor: () => chip(22, "armor", 6, 5, [feature(6, 25, 25, 4, 30)], { maxRange: 4 }),
+	rampart: () => chip(24, "rampart", 5, 2, [feature(5, 9, 10, 3, 22), feature(5, 4, 5, 3, 14)], { minRange: 2, maxRange: 7 }),
+	regeneration: () => chip(35, "regeneration", 8, -1, [feature(2, 500, 500)], { maxRange: 3 }),
+	loam: () => chip(89, "loam", 4, 2, [feature(12, 43, 48, 0, 22), feature(12, 13, 18, 0, 10)], { minRange: 1, maxRange: 7 }),
+	wall: () => chip(23, "wall", 3, 3, [feature(5, 4, 5, 2, 30)], { maxRange: 3 }),
+	solidification: () => chip(25, "solidification", 6, 5, [feature(42, 180, 200, 3)]),
+	knowledge: () => chip(26, "knowledge", 5, 4, [feature(44, 250, 270, 2)]),
+	protein: () => chip(8, "protein", 3, 3, [feature(3, 80, 100, 2, 30)], { maxRange: 4 }),
+	spark: () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10, needsLos: false }),
+	pebble: () => chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { maxRange: 5 }),
+	stalactite: () => chip(30, "stalactite", 6, 3, [feature(1, 64, 67)], { minRange: 2, maxRange: 7 }),
+	rockfall: () => chip(32, "rockfall", 5, 1, [feature(1, 50, 58)], { minRange: 5, maxRange: 7, area: 4 })
+}
+const SUPPORTS = ["cure", "drip", "vaccine", "helmet", "armor", "regeneration", "wall"]
+/** Bulbe chétif officiel (puny_bulb) et sa trousse, comme `combat-book-beam.test.mjs`. */
+const bulbKit = () => [
+	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { maxRange: 5 }),
+	chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2)], { maxRange: 4 })
+]
+const punyBulb = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
+	minRange: 1, maxRange: 3, bulbChips: bulbKit(), bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
+})
+const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
+const weaponOf = (id, name, cost, damage, extra = {}) =>
+	({ id, name, cost, minRange: 1, maxRange: 7, needsLos: true, launchType: 7, maxUses: 3, area: 1, features: [feature(1, damage, damage + 6)], ...extra })
+
+const WIDTH = 25
+const HEIGHT = 11
+
+/**
+ * Monde aléatoire : grille 25 x 11 (quelques murs, ligne de vue coupée par eux), moi à gauche (8 à 16 PT, 2 à 5 PM, blessé ou non, force, agilité,
+ * sagesse, résistance), une arme et parfois une arme de zone ; de 2 à 6 puces de soin ou de bouclier, des puces d'attaque et de boost, parfois en
+ * recharge ; parfois l'invocation ; 1 à 3 ennemis à droite (PV de 60 à 1 200, boucliers) ; parfois un allié blessé. Danger : par ennemi, des coups
+ * qui baissent avec la distance (parts connues, coup par coup).
+ */
+function world(seed) {
+	const r = seeded(seed)
+	const pick = (list) => list[Math.floor(r() * list.length)]
+	delete globalThis.System
+	resetBookCache()
+	const cells = new Map()
+	for (let x = 0; x < WIDTH; x++) for (let y = 0; y < HEIGHT; y++) cells.set(`${x},${y}`, { id: y * WIDTH + x, x, y, empty: true, obstacle: false, entity: null })
+	const walls = []
+	for (let i = Math.floor(r() * 5); i > 0; i--) walls.push([8 + Math.floor(r() * 9), Math.floor(r() * HEIGHT)])
+	for (const [x, y] of walls) cells.get(`${x},${y}`).obstacle = true
+	const sight = (from, to) => {
+		const steps = 2 * Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))
+		for (let i = 1; i < steps; i++) {
+			const x = Math.round(from.x + (to.x - from.x) * i / steps)
+			const y = Math.round(from.y + (to.y - from.y) * i / steps)
+			if (walls.some(([wx, wy]) => wx === x && wy === y)) return false
+		}
+		return true
+	}
+	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: sight }
+	const free = (x0, x1) => {
+		for (;;) {
+			const cell = cells.get(`${x0 + Math.floor(r() * (x1 - x0))},${Math.floor(r() * HEIGHT)}`)
+			if (!cell.obstacle && cell.entity === null) return cell
+		}
+	}
+	const weapons = [weaponOf(1, "gun", 3 + Math.floor(r() * 3), 20 + Math.floor(r() * 30))]
+	if (r() < 0.4) weapons.push(weaponOf(2, "blaster", 5, 30 + Math.floor(r() * 20), { maxUses: 2, area: 3, maxRange: 6 }))
+	const chips = []
+	const supports = SUPPORTS.filter(() => r() < 0.6)
+	if (supports.length < 2) supports.push(...SUPPORTS.filter((name) => !supports.includes(name)).slice(0, 2 - supports.length))
+	for (const name of supports) chips.push(POOL[name]())
+	for (const name of ["protein", "solidification", "knowledge", "spark", "pebble", "stalactite", "rockfall"]) if (r() < 0.35) chips.push(POOL[name]())
+	const summons = r() < 0.3
+	if (summons) chips.push(punyBulb())
+	for (const one of chips) if (r() < 0.15) one.currentCooldown = 1 + Math.floor(r() * 2)
+	const maxLife = 500 + Math.floor(r() * 400)
+	const effects = []
+	if (r() < 0.3) effects.push({ type: 6, value: 10 + Math.floor(r() * 20), turns: 1 + Math.floor(r() * 3), item: 21 })
+	if (r() < 0.2) effects.push({ type: 5, value: 5 + Math.floor(r() * 10), turns: 1 + Math.floor(r() * 2), item: 23 })
+	if (r() < 0.2) effects.push({ type: 3, value: 50, turns: 2, item: 8 })
+	const me = {
+		id: 1, name: "me", level: 120, life: Math.floor(maxLife * (0.25 + 0.75 * r())), maxLife, mp: 2 + Math.floor(r() * 4), tp: 8 + Math.floor(r() * 9),
+		strength: Math.floor(r() * 300), magic: 0, agility: Math.floor(r() * 150), wisdom: Math.floor(r() * 100), science: 0, resistance: Math.floor(r() * 80),
+		absoluteShield: 0, relativeShield: 0, weapon: weapons[0], weapons, chips, effects, launchedEffects: [], cell: free(2, 8),
+		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) }
+	}
+	if (summons) me.summon = () => 1
+	me.cell.entity = me
+	const foes = []
+	for (let i = 1 + Math.floor(r() * 3); i > 0; i--) {
+		const life = pick([60, 150, 300, 700, 1200]) + Math.floor(r() * 40)
+		const enemy = {
+			id: 2 + foes.length, name: `enemy${foes.length}`, life, maxLife: life + Math.floor(r() * 200), mp: 3, tp: 10, weapon: { maxRange: 6 }, weapons: [], chips: [],
+			absoluteShield: r() < 0.3 ? 10 : 0, relativeShield: r() < 0.2 ? 10 : 0, effects: [], launchedEffects: [], cell: free(10, 20)
+		}
+		enemy.cell.entity = enemy
+		foes.push(enemy)
+	}
+	const friends = []
+	if (r() < 0.4) {
+		const ally = {
+			id: 50, name: "ally", level: 100, life: 200 + Math.floor(r() * 200), maxLife: 500, mp: 3, tp: 10, maxTP: 10, maxMP: 3, strength: 100, agility: 0,
+			wisdom: 0, science: 0, magic: 0, resistance: 0, absoluteShield: 0, relativeShield: 0, weapon: null, weapons: [], chips: [], effects: [], launchedEffects: [],
+			cell: free(1, 9), summoned: false
+		}
+		ally.cell.entity = ally
+		friends.push(ally)
+	}
+	globalThis.Fight = {
+		turn: 2, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes,
+		getAllies: () => [me, ...friends]
+	}
+	const scale = 4 + Math.floor(r() * 10)
+	const partsAt = (cell) => foes.flatMap((foe) => {
+		const distance = Math.abs(foe.cell.x - cell.x) + Math.abs(foe.cell.y - cell.y)
+		if (distance > 10) return []
+		const amount = scale * (11 - distance)
+		const count = 1 + (foe.id % 2)
+		return [{ enemyId: foe.id, name: foe.name, damage: amount * count, hits: [{ amount, count, shielded: true }] }]
+	})
+	const reachable = computeReachableCells(me, me.mp, 2)
+	const threat = new ThreatMap(me.id, 2, new Map([...reachable.entries()].map(({ cell, cost }) => {
+		const breakdown = partsAt(cell)
+		return [cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: breakdown.reduce((sum, part) => sum + part.damage, 0), breakdown }]
+	})), { candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
+	const options = {
+		deepen: true, depth: r() < 0.5 ? 2 : 3, everyCandidate: seed % 2 === 0, ...(friends.length > 0 ? { allies: friends } : {}),
+		...(summons ? { bulbProfile } : {}), ...(r() < 0.3 ? { standoff: { active: true, accept: 2, riskScale: 0.5, beyond: 1 } } : {}),
+		...(r() < 0.5 ? { lossRateOf: (id) => 0.4 + 0.05 * (id % 4) } : {})
+	}
+	return { me, context: { reachable, threat }, profile: new LeekProfile(), options }
+}
+
+/**
+ * Nombres à 12 chiffres significatifs dans l'empreinte : le dernier chiffre d'un calcul à virgule change d'une version de V8 à l'autre (Node 22
+ * et Node 24, même code ; voir `tests/guard-value-cost.test.mjs`) ; une valeur changée par le code change bien avant le 12e chiffre.
+ */
+const digits = (_key, value) => (typeof value === "number" && !Number.isInteger(value) ? Number(value.toPrecision(12)) : value)
+const json = (value) => JSON.stringify(value, digits)
+const stepPrint = (step) => json([
+	step.key, step.group, step.shotCell.id, step.finalCell.id, step.beforeMp, step.afterMp, step.combo.items, step.net, step.boosts.map((b) => b.chip.name),
+	step.supports.map((s) => s.chip.name), step.allyAid === null ? null : [step.allyAid.kind, step.allyAid.chip.name, step.allyAid.ally.entity.id], step.shields,
+	step.tpGain, step.tpUsed, step.danger, step.cellDanger, step.outcome, step.restored, step.lifted ?? null, step.vitality ?? null, step.ticks ?? null,
+	step.retreat, step.certain, step.lethal, step.death ?? null, step.limit, step.score, step.fleePenalty, step.idleCredit, step.target?.enemy.id ?? null,
+	step.target?.life ?? null, step.follow === null ? null : [step.follow.target.enemy.id, step.follow.combo.items, step.follow.net, step.follow.damage],
+	step.summon === null ? null : [step.summon.cell.id, step.summon.value.total], step.zone ?? null, step.guardPhases ?? null
+])
+const sha = (text) => createHash("sha1").update(text).digest("hex").slice(0, 16)
+const nodePrint = (node) => `${node.key}=${json(node.score)}:${sha(node.steps.map(stepPrint).join("|"))}`
+
+/** Empreinte d'un monde : profondeur, coupure, travail, meilleur, faisceau, candidats du tour 1 (triés), groupes ; et ce que les étapes lisent. */
+function printOf(seed) {
+	const w = world(seed)
+	const run = planBeam(w.me, w.context, w.profile, w.options)
+	const { result, trace } = run
+	const candidates = [...trace.candidates].sort(betterPlayedStep)
+	const steps = [...candidates, ...result.beam.flatMap((node) => node.steps.slice(1))]
+	const counts = {
+		supported: steps.filter((step) => step.supports.length > 0).length,
+		summoned: steps.filter((step) => step.summon !== null).length,
+		aided: steps.filter((step) => step.allyAid !== null).length,
+		// Fiche 119 : une mise à mort incertaine porte sa chance (`TurnStep.win`), `outcome` est son monde raté.
+		killing: steps.filter((step) => step.supports.length > 0 && (step.outcome.kills || step.win !== undefined)).length
+	}
+	return {
+		text: [
+			`depth ${result.depth} cut ${result.cut} work ${run.work}`, `best ${result.best === null ? "-" : nodePrint(result.best)}`,
+			...result.beam.map(nodePrint), `candidates ${candidates.length} ${sha(candidates.map(stepPrint).join("|"))}`,
+			`groups ${sha(json([...trace.groups].map(([group, g]) => [group, g.stay.key, g.retreat?.key ?? null, g.reachedMp])))}`
+		].join("\n"),
+		work: run.work, counts
+	}
+}
+
+const hash = createHash("sha256")
+let work = 0
+const totals = { supported: 0, summoned: 0, aided: 0, killing: 0 }
+for (let seed = 1; seed <= 80; seed++) {
+	const { text, work: units, counts } = printOf(seed)
+	hash.update(`${seed}\n${text}\n`)
+	work += units
+	for (const name of Object.keys(totals)) totals[name] += counts[name]
+	process.stdout.write(`### seed ${seed} work ${units} counts ${JSON.stringify(counts)}\n${text}\n`)
+}
+process.stdout.write(`TOTALS ${JSON.stringify(totals)} WORK ${work} HASH ${hash.digest("hex").slice(0, 16)}\n`)

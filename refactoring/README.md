@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-152 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+153 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -107,8 +107,9 @@ P3 : à décider sur mesures, gain non démontré.
 | [187](187-cout-de-la-version-40.md) | Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer | P1 | Opus | `xhigh` | non | 119, 185, 186 | M | fait (intégrée 96a9790, close par l'orchestrateur : contre la version 39, ops +0,74 % (critère atteint), COUPURE +2,6 % (garde par parent : fiche 189), 55452514 T2 retrouvée, 55528903 T3 perdue par le budget) |
 | [188](188-certitude-des-tours-simules.md) | Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise | P1 | Opus | `xhigh` | non | 119, 185, 186, 187 | M | fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesurés v15 à v39, validation croisée ; 55487810 T11 retrouvée ; contre l'état de départ : ops +0,66 %, COUPURE +8 ; 2 mises à mort immédiates perdues contre la v39 par la décote c_2, chaînes presque à égalité : 55528835 T7, 55452094 T5) |
 | [189](189-garde-par-parent-du-faisceau.md) | Garde par parent du faisceau : développer autant de parents que le budget le permet, sans relever le budget | P1 | Opus | `xhigh` | oui | 187 | S | fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond) |
-| [190](190-une-cible-ratee-ne-vit-plus-qu-a-1-moins-p.md) | Une cible visée au jet incertain ne vit plus qu'à 1 − P : ce qu'on gagne encore sur elle aux tours suivants à ce poids | P1 | Opus | `xhigh` | non | 119, 177, 185, 186, 187, 188 | M | a-faire |
-| [191](191-ce-que-vaut-la-mort-d-un-ennemi.md) | Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés | P1 | Opus | `xhigh` | oui | 177, 185 | M | a-faire |
+| [190](190-une-cible-ratee-ne-vit-plus-qu-a-1-moins-p.md) | Une cible visée au jet incertain ne vit plus qu'à 1 − P : ce qu'on gagne encore sur elle aux tours suivants à ce poids | P1 | Opus | `xhigh` | non | 119, 177, 185, 186, 187, 188 | M | fait (intégrée aef92ec, non déployée : chance de vie 1 − P portée par l'état ; banc v40 : 0 mise à mort perdue, 4 P → sûres, 10 tours changés, ops +0,2 %, COUPURE 5 318 -> 5 342 ; 10 tours de type 2 de la 177 retrouvés) |
+| [191](191-ce-que-vaut-la-mort-d-un-ennemi.md) | Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés | P1 | Opus | `xhigh` | oui | 177, 185 | M | fait (c564ff2, mesure seule : mort d'un poireau ennemi ≈ 160 + 0,19 × part au-delà de l'horizon, invocation ≈ 13 PV ; prototype M1 sur la v40 : 19 mises à mort perdues, 7 gagnées ; soins, boucliers et boosts donnés à son camp non mesurés : fiche 192) |
+| [192](192-ce-qu-un-ennemi-donne-a-son-camp.md) | Ce qu'un ennemi donne à son camp au-delà de l'horizon (soins, boucliers, boosts) : la valeur de sa mort complétée, rejouée sur la 190 | P1 | Opus | `xhigh` | non | 177, 185, 190, 191 | M | a-faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
