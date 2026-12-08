@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -104,8 +104,9 @@ function firingCells(env: BeamEnv, grid: WalkGrid, target: Cell): SupportCells {
 				const seen = book.usableAt(distance, true, shape)
 				if ((seen & (mask | splash)) === 0) continue
 				const los = seen !== blind && env.lineOfSight(cell, target)
-				const aimed = splash === 0 ? 0 : env.aim(cell, target, distance, los, shape) & splash
-				fires = (book.usableAt(distance, los, shape) & (mask | aimed)) !== 0
+				const usable = book.usableAt(distance, los, shape)
+				// Un item direct tire déjà : la visée d'éclaboussure n'y change rien, elle n'est pas lue (fiche 194).
+				fires = (usable & mask) !== 0 || (splash !== 0 && (usable & env.aim(cell, target, distance, los, shape) & splash) !== 0)
 			}
 			if (!fires) continue
 			cells.push(cell)

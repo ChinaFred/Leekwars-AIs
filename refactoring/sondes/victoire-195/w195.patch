@@ -1,0 +1,155 @@
+diff --git a/docs/observation-et-faisceau.md b/docs/observation-et-faisceau.md
+index c9c7d49..55e4d9c 100644
+--- a/docs/observation-et-faisceau.md
++++ b/docs/observation-et-faisceau.md
+@@ -168,7 +168,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
+      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
+    - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, vulnérabilités en négatif ; rien
+      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
+-     `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
++     `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ; dans son monde gagné (sûr au tour simulé, ou P), mes PV manquants non rendus (`unhealedOf`) comptent soignés : plus aucune perte (195) ;
+    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut changer de plan), atteint mes PV (soin compris) ; au tour simulé d'un poireau, ceux d'un des deux mondes de la phase adverse d'avant (181, `SimState.worlds`) : touché à p = perte attendue / (0,713 × exposé), − 0,713 × exposé ; sinon intact ; P et coût pesés par p.
+      Son score perd `deathCost` = survie × P × ma vie, sans rang (129) ; P, chance mesurée d'y mourir (150, `chanceOf`, `TurnStep.death`) ; poireau, P × (1000 + excès) ; bulbe (132, `BeamEnv.death`), P × sa valeur ; à chaque tour mortel (`deathOf`, 178 : avant, le bulbe au 1er seulement). Un tour gagné n'est létal que si mes tirs me tuent ;
+    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition, un bouclier brut sur moi (épée) la baisse.
+diff --git a/docs/strategies.md b/docs/strategies.md
+index a7489ae..d6dca0d 100644
+--- a/docs/strategies.md
++++ b/docs/strategies.md
+@@ -59,7 +59,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
+ | `survival` | coût de mort d'un tour mortel, ôté du score (`deathCost` : poids × P × ma vie) ; P, chance mesurée d'y mourir (150, `LEEK_DEATH`, 70 morts sur 128) : u/(1+u), u = (x/1,6)^1,14, x = exposé / PV ; ma vie : poireau, `LETHAL_PENALTY` 1 000 + excès sur ma limite ; bulbe, sa valeur (132) ; chaque tour mortel le paie (178 ; deux mondes, 181) ; à 0, rien | important 1 | important 1 |
+ 
+ - Part d'un mort (`defense`, `BeamEnv.partAt`) : tué à coup sûr (tour simulé : dans le monde tué, 188), invocations comprises ; il ne frappe plus (ma case, repli, PV simulés), son corps ne bouche plus chemin ni vue (`ThreatMap.withoutBodies`). **Mort sûre** (119, `sureKill`) : jet minimal du combo ≥ PV (sans critique, boucliers par coup) ; à défaut (poison, soin rendu), moyenne ≥ 1,1 × PV.
+-- **Mort incertaine** (119, 185, 187 : `TurnStep.win`, jet maximal tueur) : P × monde tué (ses PV en dégâts, prime ; dernier : gagné, ni exposé ni invoqué ; sinon l'étape où elle meurt) + (1 − P) × raté (dégâts ratés, ses PV à P = 1, danger entier). Du raté : létalité, rang, état suivant (cible : PV − ces dégâts ; dernier : survie et alliés × (1 − P), 178). Tour simulé k : c_k × P, sûre c_k (188).
++- **Mort incertaine** (119, 185, 187, `TurnStep.win`, jet max. tueur) : P × tué (ses PV en dégâts, prime ; dernier : gagné, ni exposé ni invoqué, mes PV manquants soignés, 195 ; sinon l'étape de sa mort) + (1 − P) × raté (dégâts ratés, ses PV à P = 1, danger entier). Du raté : létalité, rang, suite (cible : PV − dégâts ; dernier : survie et alliés × (1 − P), 178). Tour k : c_k × P, sûre c_k (188).
+ - **Chance de vie** (190, `SimEnemy.alive`) : une mort incertaine de chance q (P au tour joué, puis c_k × a × P) laisse sa cible et ses invocations à a − q (dernier : (a − q)/(1 − q)). Ses gains ensuite (dégâts, prime, équipe, zone, tour de mes bulbes, bonus au-delà) × a, au raté × (a − q)/(1 − q) ; danger et létalité entiers (lecture prudente). Non pesés : progrès, invocation, fin du combat.
+ - Rang du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : gagnant (`winsFight` : mort sûre, plus d'ennemi hors invocations des morts, je survis à mes tirs) ; entre gagnants, `betterWin` (jet minimal tueur, moindre danger, marge, PM). Tour mortel (exposé ≥ PV + soin ; duel : « Profondeur et budget ») : aucun rang (129), coût `survival`. À score égal : moindre danger, PT, PM.
+ 
+diff --git a/src/Classes/Plannification/BeamExpand.ts b/src/Classes/Plannification/BeamExpand.ts
+index cd1d904..95450e2 100644
+--- a/src/Classes/Plannification/BeamExpand.ts
++++ b/src/Classes/Plannification/BeamExpand.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 34
++// file version: 35
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { BookCut } from "./BookBudget.js"
+ import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+@@ -362,6 +362,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 								scratch.ordered = win.ordered
+ 								scratch.spared = win.spared
+ 								if (win.last) {
++									// Fiche 195 : mes PV manquants valent comme rendus dans le monde gagné (comme `stepOf`).
++									scratch.heal = creditable
+ 									scratch.shield = 0
+ 									scratch.exposed = 0
+ 									scratch.rate = undefined
+diff --git a/src/Classes/Plannification/BeamRefine.ts b/src/Classes/Plannification/BeamRefine.ts
+index 1b2219e..964adf4 100644
+--- a/src/Classes/Plannification/BeamRefine.ts
++++ b/src/Classes/Plannification/BeamRefine.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 16
++// file version: 17
+ import type { SummonOption } from "./BookSummon.js"
+ import type { Combo } from "./CombatBook.js"
+ import {
+@@ -7,7 +7,7 @@ import {
+ 	type TurnStep, type Zone, type ZoneCell
+ } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+-import { type StateFacts, factsOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
++import { type StateFacts, factsOf, nearestAlive, openingShareOf, stateDanger, unhealedOf, withFreed, withoutPart } from "./BeamFacts.js"
+ import { phaseEnemiesOf } from "./BeamShackle.js"
+ import { finishedOf } from "./BeamKill.js"
+ import { supportSubsets } from "./BeamVariants.js"
+@@ -311,11 +311,12 @@ export function refineGroups(
+ 			boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
+ 			...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {}), ...(spared === undefined ? {} : { spared })
+ 		})
+-		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi).
++		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi : mes
++		// PV manquants y valent comme rendus, fiche 195, comme `stepOf`).
+ 		rated.push({
+ 			group, tpUsed: best.tpUsed, ceiling: win === undefined ? missed : win.chance * env.objective.score({
+-				damage: win.damage, heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress, tpSpent: best.tpUsed,
+-				boostsCast: group.pv.variant.boosts.length, killed: win.killed, ...(win.regained > 0 ? { regained: win.regained } : {}),
++				damage: win.damage, heal: win.last ? unhealedOf(env, state) : heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress,
++				tpSpent: best.tpUsed, boostsCast: group.pv.variant.boosts.length, killed: win.killed, ...(win.regained > 0 ? { regained: win.regained } : {}),
+ 				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {}), ...(win.spared === undefined ? {} : { spared: win.spared })
+ 			}) + (1 - win.chance) * missed
+ 		})
+diff --git a/src/Classes/Plannification/BeamStep.ts b/src/Classes/Plannification/BeamStep.ts
+index 615b4cc..71dff33 100644
+--- a/src/Classes/Plannification/BeamStep.ts
++++ b/src/Classes/Plannification/BeamStep.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 38
++// file version: 39
+ import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
+ import type { TurnOutcome } from "./BookObjective.js"
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+@@ -600,7 +600,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
+ 		}
+ 		// Mise à mort au jet incertain (fiche 119) : score = P × monde gagné + (1 − P) × monde raté (ci-dessus). Monde gagné : la cible meurt (ses
+ 		// PV en dégâts, prime de mise à mort), rien d'exposé, ni bouclier crédité, ni invocation, ni collatéral ; mort seulement si mes tirs me
+-		// tuent (`fateIn`) ; mes pertes sûres (mes tirs sur moi, mes amis touchés, réduction d'effets) dans les deux mondes.
++		// tuent (`fateIn`) ; mes pertes sûres (mes tirs sur moi, mes amis touchés, réduction d'effets) dans les deux mondes. Fiche 195 : le combat
++		// s'y arrête gagné, aucun PV ne s'y perdra plus : mes PV manquants que l'enchaînement ne m'a pas rendus (`unhealedOf`) y valent comme rendus
++		// (soin crédité entier, celui de l'étape n'y ajoute rien), le plus grand soin qu'un enchaînement qui ne gagne pas puisse créditer.
+ 		// Fiche 185 : la cible n'est pas le dernier ennemi ; le monde tué est l'étape où elle meurt à coup sûr (`killed` : ses PV en dégâts, prime,
+ 		// sa part ôtée du danger de ma case, ma mort et mon invocation lues dans ce monde) ; rang, létalité et état suivant restent du monde raté.
+ 		let win: StepWin | undefined
+@@ -627,7 +629,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
+ 			const wonOrdered = orderedOf(wonFirst)
+ 			const wonSpared = env.team === undefined ? 0 : sparedOf(env, state.enemies, p.k, wonIds(), weightsOf(facts, p, wonWeight, 1))
+ 			const value = env.objective.score({
+-				damage: wonFirst * wonWeight + wonSecond + (zone === null ? 0 : zone.damage), heal: outcome.heal, shield: 0, exposed: 0, kills: true, won: true,
++				damage: wonFirst * wonWeight + wonSecond + (zone === null ? 0 : zone.damage), heal: unhealedOf(env, state), shield: 0, exposed: 0, kills: true, won: true,
+ 				...(share !== 1 ? { share } : {}), progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
+ 				...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}),
+ 				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonKilled, ...(wonRegained > 0 ? { regained: wonRegained } : {}),
+diff --git a/tests/combat-book-beam.test.mjs b/tests/combat-book-beam.test.mjs
+index 33bf5c0..0f4a871 100644
+--- a/tests/combat-book-beam.test.mjs
++++ b/tests/combat-book-beam.test.mjs
+@@ -3200,6 +3200,37 @@ test("kill chance (fiche 185): at P = 1 to the rounding, the missed world of an
+ 	assert.deepEqual([plan.target.id, plan.chips.map((c) => c.name), plan.usefulDamage], [2, ["spark", "spark"], 43])
+ })
+ 
++// Fiche 195 : le monde gagné d'une mise à mort incertaine du dernier ennemi finit le combat gagné : plus rien ne s'y perd, et mes PV manquants
++// que l'enchaînement ne m'a pas rendus (`unhealedOf`) y valent comme rendus, au poids `selfHeal`. Avant, il ne valait que les termes du tour
++// qui tue (combat 55581121, tour 7 : soin 352,3 contre victoire à P 0,99, 265,3). Même tir que (3), moi à 150 PV sur 300 : monde gagné
++// 85 + 0,5 × 85 + 0,5 × 150 = 202,5 (avant : 127,5) ; note = P × 202,5 + (1 − P) × monde raté (inchangé : dégâts ratés, perte 0,5 × 100).
++test("won world (fiche 195): an uncertain kill of the last enemy counts my missing HP as healed in its won world; the step mixes both worlds", () => {
++	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
++	const w = world({ tp: 9, life: 150, strength: 160, agility: 10, chips: [spark()], enemies: [[10, 5, 85, { maxLife: 300 }]], threats: () => [[2, 100]] })
++	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
++	const sparks = run.trace.candidates.filter((step) => step.combo.items.length === 3 && names(run, step).every((n) => n === "spark"))
++	assert.ok(sparks.length > 0, "three sparks are a candidate")
++	for (const step of sparks) {
++		assert.ok(step.win !== undefined && Math.abs(step.win.chance - 0.804) < 0.03, `${step.key}: P ${step.win?.chance} near 80,4 %`)
++		assert.deepEqual([step.win.last, step.outcome.won, step.outcome.heal, step.outcome.exposed, step.lethal, step.win.score], [true, false, 0, 100, false, 202.5], step.key)
++		const missed = step.outcome.damage - DAMAGE_TAKEN_FRACTION * step.outcome.exposed
++		const mixed = step.win.chance * step.win.score + (1 - step.win.chance) * missed
++		assert.ok(Math.abs(step.score - mixed) < 1e-9, `${step.key}: ${step.score} = P x ${step.win.score} + (1 − P) x ${missed}`)
++	}
++})
++
++// Fiche 195, le choix : moi à 150 PV sur 600, 9 PT, force 160, sans PM ; trois étincelles (8 à 16, portée 10) sur le dernier ennemi à 75 PV,
++// à 8 cases (hors de portée du pistolet) : jet minimal 62, P ≈ 0,97. Ou soin de 300 (4 PT, 0,5 × 300 = 150) et une étincelle. Danger 100
++// partout (perte 50). Avant : soin + étincelle ≈ 131 contre 0,97 × 112,5 (75 PV et leur prime) + 0,03 × raté ≈ 109 : le soin passait devant
++// la victoire presque sûre. Après : monde gagné 112,5 + 0,5 × 450 PV manquants = 337,5, la tentative passe devant.
++test("won world (fiche 195): a nearly sure win on the last enemy passes before a heal worth more than the kill alone", () => {
++	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
++	const w = world({ tp: 9, mp: 0, life: 150, maxLife: 600, strength: 160, chips: [spark(), cure(300)], enemies: [[14, 5, 75, { maxLife: 300 }]],
++		threats: () => [[2, 100]] })
++	const plan = planWithBook(w.me, w.context, w.profile, { depth: 1 })
++	assert.deepEqual([plan.target?.id, plan.chips.map((c) => c.name), plan.weaponShots, plan.protection.map((c) => c.name)], [2, ["spark", "spark", "spark"], 0, []])
++})
++
+ // (6) Fiche 187, borne exacte de la chance de tuer (remplace le seuil de la 186, `KILL_ODDS_FLOOR` : P non lue sous 0,5 × PV de dégâts
+ // moyens). Une puce de 0 à 100 dégâts sur un ennemi sous 45 de bouclier absolu : moyenne de la table 15,1, jet maximal 100 − 45 = 55 (× 1,3
+ // avec une chance de critique : 85). P se lit dès que le jet maximal tue, même sous la moitié des PV (40 PV : jet ≥ 84,5, 15,5 % ; avant :

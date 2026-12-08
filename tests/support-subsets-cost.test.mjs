@@ -311,6 +311,14 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// étapes devant, donc scores et PV simulés). Les 68 autres : inchangés. Meilleur enchaînement changé dans 2 (graines 27 et 66) ; clés du
 	// faisceau dans 4 (6, 27, 57, 66) ; profondeurs inchangées ; travail 538 526 → 537 058 (graines 27 : −1 473, 66 : +52, 46 : −43, 62 : −6,
 	// 57 : +2).
-	assert.equal(work, 537058)
-	assert.equal(hash.digest("hex").slice(0, 16), "2346674a2ffbddf2")
+	// Fiche 194 (la zone de tir de la marche ne lit la visée d'éclaboussure que si aucun item direct n'y tire) : relevée de nouveau (aussi sous
+	// Node 24). Travail 538 526 → 523 395 dans 17 mondes sur 80 (graines 72 : −2 053, 77 : −1 571, 26 : −1 311 ; tables de visée non
+	// construites) ; étapes, scores, faisceau, plan, candidats et groupes inchangés partout (empreinte sans le travail identique).
+	// Sur Master seul : 523 395, empreinte 1a6e2600e12a0931.
+	// Fusion de la version 42 avec la part de la perte devant (Node 22 seul), monde par monde contre les deux côtés : l'empreinte sans le
+	// travail est celle de la branche d'avant fusion (537 058, 2346674a2ffbddf2) dans les 80 mondes ; le travail baisse dans les 17 mondes de la
+	// fiche 194, des mêmes écarts que sur Master (−15 131 ; graine 57 : −955 au lieu de −957, la part y coûte +2) : 537 058 → 521 927, soit
+	// 523 395 − 1 468 (la part : graines 27, 46, 62, 57, 66). Les deux effets s'ajoutent.
+	assert.equal(work, 521927)
+	assert.equal(hash.digest("hex").slice(0, 16), "db914e141e12270e")
 })

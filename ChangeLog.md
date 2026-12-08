@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Coût du livre (194) : zone de tir sans visée inutile, travail non relu, garde par parent sur la moyenne prédite ; banc v33-v39, Kassbi en équipe : ops −0,8 %, COUPURE 1 216 → 1 086.
 - 2026-12-08 — Prime de mise à mort (193) : poireau ennemi non dernier à 434 + 0,19 × sa part du danger de nos cases (avant : ses PV) ; banc v33-v39 : morts +8 −3, ops −0,1 %, COUPURE 5 342 → 5 322.
 - 2026-12-08 — Chance de vie (190) : cible visée au jet incertain en vie à 1 − P, ses gains ensuite pesés d'autant ; banc v33-v39 : 0 mort perdue, 4 P → sûres, ops +0,2 %, COUPURE 5 318 → 5 342.
 - 2026-12-08 — Garde par parent (189) : un parent de plus si le reste couvre son coût estimé (cases, variantes, ennemis) ; banc v33 à v39 : COUPURE 5 470 → 5 304 (v39 5 330), ops 4,384 → 4,402 M.
@@ -174,8 +175,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
-- 2026-11-29 — Livre : achever puis entamer ; un plan qui achève sa cible peut frapper un 2e ennemi avec les PT restants, depuis la même case (deux cibles au plus).
-- 2026-11-29 — Livre : un ennemi tué ne menace plus ; sa part du danger quitte ma case finale, ma case de repli et les tours simulés (avant, seul le dernier ennemi tué l'annulait).
+- 2026-11-29 — Livre : achever puis entamer un 2e ennemi avec les PT restants (même case, deux cibles au plus) ; un ennemi tué ne menace plus (case finale, repli, tours simulés).
 - 2026-11-29 — Journal : messages d'équipe en vert foncé (`team_message`), récit de fin de tour par poireau ; mémoire : zone et carte de danger d'un allié rangées dans son entrée.
 - 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
