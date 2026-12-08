@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Coût de la mise à mort (186) : jet minimal et P lus une fois par (état, variante, cible, combo) ; banc v33 à v39 : ops 4,567 → 4,495 M (v39 4,352), calcul inchangé.
 - 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
 - 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
 - 2026-11-27 — Ennemi sous 30 % : risque 0 pour le poursuivre (létal 75 %) ; stagnation : route +4 %/tour bloqué (max 30 %) ; zone visée (`TARGET_ZONE`) marquée, recherche bornée à 50 % des ops.
-- 2026-11-27 — Rangement (repli historique et code mort retirés, 52 → 33 fichiers) ; plan conjoint : danger et approche par rôle, recul sans dégâts cédé sous 0,75 × PV de danger.
-- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.
+- 2026-11-24/27 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint par rôle, replis, `AGGRESSIVE`, tag `leek-*` ; rangement 52 → 33 fichiers.
