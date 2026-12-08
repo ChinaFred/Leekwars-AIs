@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 117
+// file version: 118
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -246,6 +246,7 @@ function parentScale(env: BeamEnv, state: SimState, k: number): number {
  * tenait dans le reste) 290 -> 151, passages à tort (coupé) 128 -> 173, erreurs en baisse ou égales dans chaque version ; rejeu v40 : 76 -> 69.
  * Combat 55528903, tour 3 : au niveau 2, après 2 parents (1,89 M pour 217 cases × 4 variantes × 2 ennemis, puis 0,22 M pour 39 × 2 × 1), reste
  * 1,72 M ; la garde du plus cher (1,89 M) arrêtait là, le 3e (118 × 4 × 1) est estimé à 0,50 M (mesuré 0,46 M) et se développe.
+ * Version 42 : fiche 194 (cette garde, zone de tir sans visée quand un item direct tire, compteur de travail sans relecture du livre lié).
  */
 function covers(
 	env: BeamEnv, node: BeamNode, k: number, dearest: number, grown: readonly BeamNode[], spent: readonly number[], scales: number[]
