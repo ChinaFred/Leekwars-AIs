@@ -1436,3 +1436,11 @@ _apres("187", id="188", slug="certitude-des-tours-simules", couloir="FSC", prio=
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "187", "188", "310", "319"]
 _fiche("177")["par"] = "Non : rejouée après la 119, la 185, la 186, la 187 et la 188 (même terme du score)."
+# ---------------------------------------------------------------- Fiche 187 intégrée ; 188 et 189 en parallèle (8 décembre)
+_fiche("187")["etat"] = "fait (intégrée 96a9790, close par l'orchestrateur : contre la version 39, ops +0,74 % (critère atteint), COUPURE +2,6 % (garde par parent : fiche 189), 55452514 T2 retrouvée, 55528903 T3 perdue par le budget)"
+_fiche("188")["etat"] = "en cours (relancée le 8 décembre sur la 187 intégrée ; n'avait pas tourné : le couloir s'arrête sur une fiche non finie)"
+_apres("188", id="189", slug="garde-par-parent-du-faisceau", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Garde par parent du faisceau : développer autant de parents que le budget le permet, sans relever le budget",
+	par="Oui : en même temps que la 188 (fichiers distincts).", dep=["187"],
+	etat="en cours (lancée le 8 décembre : COUPURE +2,6 % contre la version 39, garde par parent qui s'arrête plus tôt ; 55528903 T3)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -10,7 +10,7 @@ depend_de: [119, 185, 186]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 187 · Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer
 

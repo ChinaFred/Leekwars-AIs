@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-149 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+150 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -104,8 +104,9 @@ P3 : à décider sur mesures, gain non démontré.
 | [119](119-probabilite-de-tuer-exacte.md) | Juger une mise à mort sur ses jets, pas sur la moyenne × 1,1 : la mise à mort sans marge qui finit le combat garde sa valeur | P1 | Opus | `xhigh` | non | 103, 118, 177, 178, 179, 180, 181, 182 | M | fait (intégrée e89bd03, non déployée ; version 40 = 119 + 185 + 186 si aucun signal rouge) |
 | [185](185-une-mise-a-mort-vaut-pour-toute-l-equipe.md) | Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités | P1 | Opus | `xhigh` | non | 119, 128, 146, 176, 178, 179, 181, 184 | M | fait (intégrée bc05b36, non déployée : contre la version 39, ops +4,9 %, COUPURE +7,8 %, 6 mises à mort perdues dont 2 par la lecture prudente ; correction : fiche 186) |
 | [186](186-version-40-sans-signal-rouge.md) | Version 40 sans signal rouge : coût de la chance de tuer et mises à mort sûres cédées à une tentative | P1 | Opus | `xhigh` | non | 119, 185 | M | fait (intégrée 59b2823, critère de coût non atteint : contre la version 39, ops +2,6 %, COUPURE +4,6 % ; P calibrée au tour joué, pas aux tours suivants ; seuil KILL_ODDS_FLOOR à remplacer par une borne exacte : fiche 187) |
-| [187](187-cout-de-la-version-40.md) | Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer | P1 | Opus | `xhigh` | non | 119, 185, 186 | M | en cours (lancée le 8 décembre : ops +2,6 % et COUPURE +4,6 % contre la version 39 ; 55452514 T2 et 55528903 T3 perdent une mise à mort par le budget) |
-| [188](188-certitude-des-tours-simules.md) | Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise | P1 | Opus | `xhigh` | non | 119, 185, 186, 187 | M | en cours (lancée le 8 décembre, après la 187 : mises à mort sûres réalisées 0,80 un tour plus loin et 0,64 deux tours plus loin) |
+| [187](187-cout-de-la-version-40.md) | Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer | P1 | Opus | `xhigh` | non | 119, 185, 186 | M | fait (intégrée 96a9790, close par l'orchestrateur : contre la version 39, ops +0,74 % (critère atteint), COUPURE +2,6 % (garde par parent : fiche 189), 55452514 T2 retrouvée, 55528903 T3 perdue par le budget) |
+| [188](188-certitude-des-tours-simules.md) | Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise | P1 | Opus | `xhigh` | non | 119, 185, 186, 187 | M | en cours (relancée le 8 décembre sur la 187 intégrée ; n'avait pas tourné : le couloir s'arrête sur une fiche non finie) |
+| [189](189-garde-par-parent-du-faisceau.md) | Garde par parent du faisceau : développer autant de parents que le budget le permet, sans relever le budget | P1 | Opus | `xhigh` | oui | 187 | S | en cours (lancée le 8 décembre : COUPURE +2,6 % contre la version 39, garde par parent qui s'arrête plus tôt ; 55528903 T3) |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |

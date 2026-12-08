@@ -214,6 +214,12 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Décisions de l'orchestrateur, sans question** : version 40 toujours retenue (coût) ; **fiche 187** (coût au niveau de la v39, borne
   exacte à la place de `KILL_ODDS_FLOOR`) puis **fiche 188** (certitude des tours simulés, mesurée par validation croisée), lancées à la suite
   dans le couloir FSC. Version 40 = 119 + 185 + 186 + 187 + 188 si plus aucun signal rouge, puis la 177 rejouée.
+- **Fiche 187 intégrée** (8 décembre, `96a9790`, close ici) : borne exacte au jet maximal à la place de `KILL_ODDS_FLOOR` (aucune chance
+  perdue, 845 389 appels sur 965 929 coupés sans calcul), cinq coupes exactes (-2,8 % d'ops). Contre la version 39 : ops +0,74 %, médiane des
+  pics +0,26 %, COUPURE +2,6 % (garde par parent qui s'arrête plus tôt : parents plus chers) ; mises à mort perdues 5 (3 par la lecture
+  prudente, 55487810 T11 par le modèle, 55528903 T3 par le budget), 55452514 T2 retrouvée ; bulbes sur poireaux 121 -> 120. La 188 n'a pas
+  tourné (le couloir s'arrête sur une fiche non finie). **Décision, sans question** : 188 relancée, et **fiche 189** (garde par parent,
+  mécanisme de budget et non décision tactique) en parallèle, fichiers distincts. Banc final 119 à 189 par l'orchestrateur avant la v40.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

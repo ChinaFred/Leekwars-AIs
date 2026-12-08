@@ -102,3 +102,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   `bench186.mjs`, `run186.mjs`, `one186.mjs`, `prof186.py`, `profana.py`, `profcmp.py`, `turnops.py`, `budgetdiff.py` : tours changés par le
   budget), calibration de P contre les morts réelles (`calib.py`, `chainhook.py`, `realturns.mjs`), lectures de P par rapport dégâts / PV
   (`diag186.py`, `diagana.py`), lancers des bulbes (`bulbcast.py`), décomposition (`dec186.py`, `instr186.py`). Chemins du scratchpad, à adapter.
+- `garde-187/` (8 décembre, développeur de la fiche 187) : lignes COUPURE par côté et par motif (`cuts.py`, `cutdiff.py`), ops par tour entre
+  bancs (`cmpturns.py`, `turns2.py`), profil par ligne de code (`instrument-lines.mjs`, `instr-lines.mjs`, `lineana.py`, `linecmp.py`,
+  `fncmp.py`), lectures de la chance de tuer et de sa borne (`diagk.py`, `kana.py`), rejeu (`run187.mjs`). Chemins du scratchpad, à adapter.
