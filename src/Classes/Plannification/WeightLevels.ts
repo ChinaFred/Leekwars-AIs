@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -46,24 +46,28 @@ export const ATTACK = {
 } as const
 
 /**
- * Mise à mort (`kill`) : prime en part des dégâts du tour sur les cibles qu'il tue (un mort ne frappe plus), ajoutée au poids `ATTACK`.
- * @simple À quel point il cherche à achever un ennemi.
+ * Mise à mort (`kill`) : prime en part de la base des cibles que le tour tue, ajoutée au poids `ATTACK` (`BeamKill.killBaseOf`, fiche 193).
+ * Poireau ennemi qui n'est pas le dernier : ce que sa mort épargne à mon équipe (PV qu'il n'ôtera plus) et retire à son camp (soins,
+ * boucliers, boosts qu'il ne donnera plus) après les 3 tours simulés, mesuré 434 + 0,19 × sa part du danger de nos cases (fiches 191 et 192 ;
+ * poireau tué médian : 534). Invocation et dernier poireau : les PV qu'ôte le tour qui tue (v40). Le niveau est le prix d'un point de base.
+ * @simple À quel point il compte ce qu'un ennemi tué ne fera plus : coups sur nous, soins aux siens.
  */
 export const KILL = {
-	/** Pas de prime : un coup qui tue ne vaut que ses dégâts, achever une cible n'a pas de priorité.
-	 * @simple Aucune préférence pour achever : un coup qui tue vaut ses seuls dégâts. */
+	/** Pas de prime : une mort ne vaut que ce qu'en voient les 3 tours simulés (danger ôté, alliés épargnés), un coup qui tue que ses dégâts.
+	 * @simple Ne compte pas ce qu'un ennemi tué aurait fait après les 3 prochains tours. */
 	nul: 0,
-	/** Un coup qui tue vaut 1,2 fois ses dégâts au poids `ATTACK.principal`.
-	 * @simple Préfère un peu le coup qui achève un ennemi. */
+	/** Un point de base vaut 0,2 point : poireau tué médian 107 (v40 : 48) ; invocation, dernier poireau : 1,2 fois les dégâts du coup.
+	 * @simple Compte un peu ce qu'un poireau tué ne fera plus ensuite (coups, soins, boucliers). */
 	faible: 0.2,
-	/** Un coup qui tue vaut 1,5 fois ses dégâts au poids `ATTACK.principal`.
-	 * @simple Préfère nettement achever un ennemi quand c'est possible. */
+	/** Un point de base vaut 0,5 point : poireau tué médian 267 (v40 : 120) ; invocation, dernier poireau : 1,5 fois les dégâts du coup.
+	 * @simple Compte à moitié ce qu'un poireau tué ne fera plus ensuite (coups, soins, boucliers). */
 	normal: 0.5,
-	/** Un coup qui tue vaut 2 fois ses dégâts au poids `ATTACK.principal` : il passe devant un tir qui ne tue pas jusqu'à deux fois plus fort.
-	 * @simple Achève en priorité, même si un autre tir ferait jusqu'à deux fois plus de dégâts. */
+	/** Un point de base vaut un point de dégât à `ATTACK.principal` : poireau tué médian 534 (v40 : 240) ; invocation, dernier poireau : 2 fois
+	 * les dégâts du coup.
+	 * @simple Compte en entier ce qu'un poireau tué ne fera plus ensuite (coups, soins, boucliers). */
 	fort: 1,
-	/** Un coup qui tue vaut 3 fois ses dégâts au poids `ATTACK.principal` : il passe devant un tir qui ne tue pas jusqu'à trois fois plus fort.
-	 * @simple Achève avant presque tout, même si un autre tir ferait trois fois plus de dégâts. */
+	/** Un point de base vaut 2 points : poireau tué médian 1 068 (v40 : 480) ; invocation, dernier poireau : 3 fois les dégâts du coup.
+	 * @simple Compte double ce qu'un poireau tué ne fera plus ensuite : achever passe avant tout. */
 	prioritaire: 2
 } as const
 

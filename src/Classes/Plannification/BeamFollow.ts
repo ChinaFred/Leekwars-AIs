@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 16
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -7,7 +7,7 @@ import { type ClassRead, type Finisher, type FollowQuery, type Group, type Plan,
 	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, blowOf, critHealOf, eatenOf, fallenWith, signatureOf, stealOf, wins } from "./BeamFacts.js"
-import { NOT_SURE, carries, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
+import { NOT_SURE, carries, killBaseOf, killOdds, missedWeight, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { sparedOf } from "./BeamTeam.js"
 
 const NO_IDS: readonly number[] = []
@@ -185,8 +185,8 @@ export function followReaders(
 			const target = alive[a]!
 			const other = alive[b]!
 			const net = combo.total * resolved.netFactor
-			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
-			// victoire si rien d'autre ne reste (`wins`).
+			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées à leur base (`killBaseOf`, fiche 193), PV regagnés
+			// retirés d'abord sans crédit, victoire si rien d'autre ne reste (`wins`).
 			const finished = blowOf(target, finisher.combo, finisher.net)
 			const first = finished.damage
 			const blow = blowOf(other, combo, net)
@@ -201,6 +201,12 @@ export function followReaders(
 				selfGainOf(book.items, finisher.combo.items, true), gone)
 			const odds = world ? rollOdds : stepOddsOf(k, rolled, rollOdds, other)
 			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other)
+			// Gains pesés par la chance de vie de chaque cible (fiche 190, comme `stepOf`) : la cible achevée la sienne, celle de la suite la sienne,
+			// au monde raté sa chance d'y vivre ; au monde tué, elle y meurt (poids 1).
+			const targetWeight = target.alive ?? 1
+			const followWeight = odds === null ? other.alive ?? 1 : missedWeight(other, odds.chance)
+			const weights = targetWeight === 1 && followWeight === 1 ? undefined
+				: new Map([...fallenWith(facts, other).map((id): [number, number] => [id, followWeight]), ...fallenWith(facts, target).map((id): [number, number] => [id, targetWeight])])
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
@@ -208,18 +214,23 @@ export function followReaders(
 			const hit = other.support === true ? 0 : other.life
 			// Crédit d'équipe (fiche 185, comme `stepOf`) : les cibles tuées à coup sûr (les deux dans le monde tué) et leurs invocations.
 			const both = env.team === undefined || ending ? NO_IDS : [...fallenWith(facts, target), ...fallenWith(facts, other)]
-			const spared = both.length === 0 ? 0 : sparedOf(env, state.enemies, k, followSure ? both : fallenWith(facts, target))
-			const winSpared = odds === null || both.length === 0 ? 0 : sparedOf(env, state.enemies, k, both)
+			const spared = both.length === 0 ? 0 : sparedOf(env, state.enemies, k, followSure ? both : fallenWith(facts, target), weights)
+			const winSpared = odds === null || both.length === 0 ? 0
+				: sparedOf(env, state.enemies, k, both, targetWeight === 1 ? undefined : new Map(fallenWith(facts, target).map((id) => [id, targetWeight])))
 			found = {
-				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && last, kills: true, finishes: true,
-				killed: first - (target.regained ?? 0) + (blow.before >= other.life && odds === null ? second - (other.regained ?? 0) : 0), followSure,
-				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
+				combo: finisher.combo, net: finisher.net, group, damage: first * targetWeight + second * followWeight, won: followSure && last, kills: true, finishes: true,
+				killed: killBaseOf(env, facts, target, first - (target.regained ?? 0)) * targetWeight +
+					(blow.before >= other.life && odds === null ? killBaseOf(env, facts, other, second - (other.regained ?? 0), target) * followWeight : 0),
+				followSure, regained: facts.regaining ? eatenOf(target, first) * targetWeight + eatenOf(other, second) * followWeight : 0,
 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
 					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }, ...ordered, ...(spared > 0 ? { spared } : {}),
 				...(odds === null ? {} : {
 					win: {
-						chance: odds.chance, damage: first + hit, regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, hit) : 0, ...ordered, last,
+						chance: odds.chance, damage: first * targetWeight + hit,
+						regained: facts.regaining ? eatenOf(target, first) * targetWeight + eatenOf(other, hit) : 0, ...ordered, last,
+						killed: killBaseOf(env, facts, target, first - (facts.regaining ? eatenOf(target, first) : 0)) * targetWeight +
+							killBaseOf(env, facts, other, hit - (facts.regaining ? eatenOf(other, hit) : 0), target),
 						...(winSpared > 0 ? { spared: winSpared } : {})
 					}
 				})

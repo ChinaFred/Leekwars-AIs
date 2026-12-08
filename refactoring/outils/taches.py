@@ -1447,3 +1447,27 @@ _apres("188", id="189", slug="garde-par-parent-du-faisceau", couloir="FSC", prio
 # ---------------------------------------------------------------- Fiches 188 et 189 intégrées (8 décembre)
 _fiche("188")["etat"] = "fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesurés v15 à v39, validation croisée ; 55487810 T11 retrouvée ; contre l'état de départ : ops +0,66 %, COUPURE +8 ; 2 mises à mort immédiates perdues contre la v39 par la décote c_2, chaînes presque à égalité : 55528835 T7, 55452094 T5)"
 _fiche("189")["etat"] = "fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond)"
+_fiche("177")["etat"] = "en cours (relancée sur la version 40 déployée, dca146a : prototype rejoué contre la v40 ; s'il perd encore des mises à mort, fiche de la valeur qui corrige)"
+_fiche("177")["par"] = "Non : rejouée sur la version 40 (119, 185 à 189 déployées)."
+_fiche("177")["etat"] = "fait (relancée sur la v40, af84cb7 : règle d'arrêt, K 4 mises à mort perdues et 10 sûres devenues P, Kc 6 et 6 ; corrigés 54/35 et 53/29 ; deux défauts : type 1 base de la prime (7 tours), type 2 monde raté à poids plein (10 tours) ; fiches 190 et 191)"
+_apres("189", id="190", slug="une-cible-ratee-ne-vit-plus-qu-a-1-moins-p", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Une cible visée au jet incertain ne vit plus qu'à 1 − P : ce qu'on gagne encore sur elle aux tours suivants à ce poids",
+       par="Non : suit la mesure de la 177 sur la v40 ; la 191 (mesure seule) en parallèle.", dep=["119", "177", "185", "186", "187", "188"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("190", id="191", slug="ce-que-vaut-la-mort-d-un-ennemi", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés",
+       par="Oui : mesure seule, aucun code ; la 190 code en parallèle.", dep=["177", "185"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("190")["etat"] = "fait (intégrée aef92ec, non déployée : chance de vie 1 − P portée par l'état ; banc v40 : 0 mise à mort perdue, 4 P → sûres, 10 tours changés, ops +0,2 %, COUPURE 5 318 -> 5 342 ; 10 tours de type 2 de la 177 retrouvés)"
+_fiche("191")["etat"] = "fait (c564ff2, mesure seule : mort d'un poireau ennemi ≈ 160 + 0,19 × part au-delà de l'horizon, invocation ≈ 13 PV ; prototype M1 sur la v40 : 19 mises à mort perdues, 7 gagnées ; soins, boucliers et boosts donnés à son camp non mesurés : fiche 192)"
+_apres("191", id="192", slug="ce-qu-un-ennemi-donne-a-son-camp", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Ce qu'un ennemi donne à son camp au-delà de l'horizon (soins, boucliers, boosts) : la valeur de sa mort complétée, rejouée sur la 190",
+       par="Non : complète la 191, sur l'état qui porte la 190.", dep=["177", "185", "190", "191"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("192")["etat"] = "fait (cdf223e, mesure seule : dons d'un poireau ennemi presque mort 275 PV au-delà de l'horizon (IC 117-507, 45 % d'un combat), d'une invocation 67 ; base complétée poireau 434 + 0,19 × part, invocation 74 + 0,53 × part ; banc sur la 190 : (b) espérance +4,40, 12 gagnées / 7 perdues ; (c) +5,08, 8 / 3 ; pertes voulues par la mesure ; question à l'éleveur)"
+_apres("192", id="193", slug="prime-de-mise-a-mort-sur-la-base-mesuree", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Prime de mise à mort d'un poireau ennemi sur la base mesurée : ce que sa mort épargne à l'équipe au-delà de l'horizon",
+       par="Non : code la variante (c) de la 192, sur l'état qui porte la 190.", dep=["177", "190", "191", "192"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("193")["etat"] = "fait (intégrée 748764e, version 41 avec la 190 : base 434 + 0,19 × part pour un poireau ennemi non dernier ; contre la v40 : 8 mises à mort gagnées, 3 perdues acceptées, ops +0,1 %, COUPURE 5 318 -> 5 322, bulbes sur poireaux 143 -> 143)"
+_fiche("190")["etat"] = "fait (intégrée aef92ec, déployée en version 41 avec la 193)"

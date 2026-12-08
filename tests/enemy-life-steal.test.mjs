@@ -37,9 +37,10 @@ function world({ tp = 10, chips = [], foes: specs = [] } = {}) {
 		absoluteShield: 0, relativeShield: 0, weapon: gun, weapons: [gun], chips, effects: [], launchedEffects: [], cell: cells.get("6,5"),
 		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
 	me.cell.entity = me
-	const foes = specs.map(({ x, life, maxLife = life, wisdom = 0, agility = 0, weapons = [], part = 0, hits }, i) => {
+	const foes = specs.map(({ x, life, maxLife = life, wisdom = 0, agility = 0, weapons = [], part = 0, hits, summoned }, i) => {
 		const foe = { id: 2 + i, name: `foe${i}`, life, maxLife, mp: 0, tp: 10, weapon: weapons[0] ?? { maxRange: 6 }, weapons, chips: [], absoluteShield: 0,
-			relativeShield: 0, effects: [], launchedEffects: [], strength: 0, agility, wisdom, resistance: 0, science: 0, magic: 0, cell: cells.get(`${x},5`), part, hits }
+			relativeShield: 0, effects: [], launchedEffects: [], strength: 0, agility, wisdom, resistance: 0, science: 0, magic: 0, cell: cells.get(`${x},5`), part, hits,
+			...(summoned ? { summoned } : {}) }
 		foe.cell.entity = foe
 		return foe
 	})
@@ -88,8 +89,10 @@ test("life steal (fiche 218): a plan that kills him over two turns no longer out
 	// Ennemi à 60 / 300 PV et sagesse 500 qui pèse 100 sur mes cases, un second à 1 000 PV. Spark (3 PT, 31) et blast (7 PT, 150, recharge 2).
 	// Sans son vol de vie, l'enchaînement qui le finit au tour suivant passe devant ; avec, il regagne 25 PV et ce tour le tue. Fiche 188 : la
 	// mise à mort du tour simulé suivant compte à c_1 (`win`, étape du monde raté), sauf la cible achevée d'une suite (deux étincelles, puis #3).
+	// Fiche 193 : il est une invocation ; poireau non dernier, sa mort vaudrait la base mesurée (434 + 0,19 x 100) et ce tour le tuerait même sans
+	// son vol de vie.
 	const plan = (read) => {
-		const w = world({ chips: [spark, blast], foes: [{ x: 10, life: 60, maxLife: 300, wisdom: 500, part: 100 }, { x: 11, life: 1000 }] })
+		const w = world({ chips: [spark, blast], foes: [{ x: 10, life: 60, maxLife: 300, wisdom: 500, part: 100, summoned: true }, { x: 11, life: 1000 }] })
 		const memory = memoryOf(w.foes)
 		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, advanceOf: () => 0, lossRateOf: () => 0.5,
 			...(read ? { stealOf: (enemy) => memory.stealOf(enemy) } : {}) })

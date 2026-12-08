@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 38
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -18,7 +18,9 @@ import {
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { sparedOf } from "./BeamTeam.js"
-import { NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
+import {
+	NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killBaseOf, killOdds, missedWeight, stepOddsOf, sureInWorld, sureKill
+} from "./BeamKill.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -192,8 +194,8 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 		for (const shot of shots) taken += zone.hurtOn(shot, enemy.cell, enemy.enemy.summoned === true, shield, stats)
 		taken = Math.min(Math.max(0, enemy.life), taken)
 		if (!(taken > 0)) return
-		// Bulbe de soutien (fiche 160) : ses PV retirés, sans crédit.
-		if (enemy.support !== true) damage += taken
+		// Bulbe de soutien (fiche 160) : ses PV retirés, sans crédit. Crédit pesé par sa chance de vie (fiche 190, `SimEnemy.alive`).
+		if (enemy.support !== true) damage += taken * (enemy.alive ?? 1)
 		;(hurts ??= new Array<number>(enemies.length).fill(0))[i] = taken
 	})
 	return hurts === null ? null : { damage, hurts }
@@ -252,6 +254,18 @@ interface MyCare {
 }
 
 /**
+ * Poids du crédit d'équipe (`BeamTeam.sparedOf`) des ennemis que la mort de la cible du plan `p` (poids `target`) et celle de la cible de sa
+ * suite (poids `follow`) font tomber, leurs invocations comprises (fiche 190 : la chance de vie de la cible) ; undefined si tous valent 1.
+ */
+function weightsOf(facts: StateFacts, p: Plan, target: number, follow: number): ReadonlyMap<number, number> | undefined {
+	if (target === 1 && follow === 1) return undefined
+	const weights = new Map<number, number>()
+	if (p.follow !== undefined) for (const id of fallenWith(facts, p.follow.target)) weights.set(id, follow)
+	if (p.target !== null) for (const id of fallenWith(facts, p.target)) weights.set(id, target)
+	return weights
+}
+
+/**
  * Lecture de l'étape du plan `p` sans ses soins et boucliers sur moi (`Plan.supports`) ni son invocation (`Plan.summon`) : ennemis de la phase
  * adverse (entraves), danger de ma case finale sans les cibles tuées, coups (dégâts, mise à mort, victoire, vol de vie), aide d'allié, coups sur
  * mes amis et sur les autres ennemis de la zone, progrès, fraction de perte et jet minimal. Elle rend la fonction qui finit l'étape d'un plan
@@ -306,6 +320,17 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
 	// PV que la cible incertaine perd dans le monde raté (`missedLoss` : ses PV à P = 1 à l'arrondi près).
 	const lost = odds === null ? 0 : missedLoss(odds.chance, odds.missed, follow === undefined ? p.target! : follow.target)
+	// Fiche 190 : gains sur chaque cible (dégâts, prime, crédit d'équipe) pesés par sa chance de vie (`SimEnemy.alive`), lus seulement si un
+	// ennemi de l'état en a une (`StateFacts.living`). Monde tué (`killed`) : la cible qu'il tue y vit (ce monde pèse la chance de l'étape, qui
+	// comprend la sienne, `stepOddsOf`) ; monde raté d'une mise à mort incertaine : sa chance d'y vivre (`missedWeight`). Le danger et la
+	// létalité restent lus en entier (lecture prudente).
+	let targetWeight = 1, followWeight = 1
+	if (facts.living) {
+		if (p.target !== null && !(killed && follow === undefined)) {
+			targetWeight = odds !== null && follow === undefined ? missedWeight(p.target, odds.chance) : p.target.alive ?? 1
+		}
+		if (follow !== undefined && !killed) followWeight = odds !== null ? missedWeight(follow.target, odds.chance) : follow.target.alive ?? 1
+	}
 	let killedReader: ((q: Plan, mine?: MyCare) => TurnStep) | undefined
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
@@ -320,7 +345,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// Fiche 185 (`BeamTeam.ts`) : ce que ces cibles et leurs invocations (au tour gagné : tous les ennemis qui restent) n'ôteront plus à mes
 	// poireaux alliés. Pas à mon dernier tour : `endScore` vaut l'issue.
 	const wonIds = (): readonly number[] => follow === undefined ? fallenWith(facts, p.target!) : [...fallenWith(facts, p.target!), ...fallenWith(facts, follow.target)]
-	const spared = env.team === undefined || ending ? 0 : sparedOf(env, state.enemies, p.k, won ? wonIds() : fallen)
+	const spared = env.team === undefined || ending ? 0
+		: sparedOf(env, state.enemies, p.k, won ? wonIds() : fallen, facts.living ? weightsOf(facts, p, targetWeight, followWeight) : undefined)
 	let allyHeal = 0
 	let allyBoost = 0
 	let allyGuard = 0
@@ -356,7 +382,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
 			critHealOf(env, p.combo, critical) + critHealOf(env, follow?.combo, critical)
 	}
-	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
+	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`), à
+	// leur base (`killBaseOf`, fiche 193 : un poireau ennemi qui n'est pas le dernier vaut la base mesurée, les autres ces dégâts).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
 	// Jet incertain (`odds`) : la cible qu'il ne tue pas perd les dégâts du monde raté, sans prime. Monde tué (`killed`) : elle perd ses PV.
 	const missedFirst = odds !== null && follow === undefined
@@ -366,11 +393,12 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		: killed ? (follow!.target.support === true ? 0 : follow!.target.life) : followBlow.damage
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
 	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : killed ? twin.zone : zoneOf(env, p)
-	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
+	// Dégâts crédités : pesés par la chance de vie de chaque cible (fiche 190) ; `first` et `second` restent les PV retirés.
+	const damage = (follow === undefined ? first * targetWeight : first * targetWeight + second * followWeight) + (zone === null ? 0 : zone.damage)
 	const kills = blow !== null && ((killed && follow === undefined) || blow.before >= p.target!.life) && !missedFirst
 	const followKills = followBlow !== null && (killed || followBlow.before >= follow!.target.life) && odds === null
 	const regained = !facts.regaining ? 0
-		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+		: (p.target === null ? 0 : eatenOf(p.target, first) * targetWeight) + (follow === undefined ? 0 : eatenOf(follow.target, second) * followWeight)
 	// Objectif du bulbe (fiche 308), tour joué seulement : crédit de l'action demandée, compté une fois de plus au poids de l'ordre.
 	const order = env.order
 	// Crédit de l'ordre pour `hit` dégâts sur la cible (`first`, ou ceux du monde gagné).
@@ -539,17 +567,14 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won, ...(share !== 1 ? { share } : {}), ...(spared > 0 ? { spared } : {}),
 			progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
 			...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
-			...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
-			...(regained > 0 ? {
-				regained, ...(kills || followKills ? {
-					killed: (kills ? first - (p.target!.regained ?? 0) : 0) + (followKills ? second - (follow!.target.regained ?? 0) : 0)
-				} : {})
-			} : {})
+			...(kills || followKills ? {
+				killed: (kills ? killBaseOf(env, facts, p.target!, regained > 0 ? first - (p.target!.regained ?? 0) : first) * targetWeight : 0) +
+					(followKills ? killBaseOf(env, facts, follow!.target, regained > 0 ? second - (follow!.target.regained ?? 0) : second, p.target!) * followWeight : 0)
+			} : {}),
+			...(regained > 0 ? { regained } : {})
 		}
 		if (self > 0) outcome = { ...outcome, self }
 		if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
-		// Somme de zone (fiche 145) : la prime de mise à mort reste sur les cibles tuées, pas sur les PV retirés aux autres ennemis.
-		if (zone !== null && outcome.kills && outcome.killed === undefined) outcome = { ...outcome, killed: first }
 		const judged = duel !== null && duel.riskScale !== 1
 			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
@@ -589,16 +614,23 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			score = odds.chance * other.score + (1 - odds.chance) * score
 			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: lost, last }
 		} else if (odds !== null) {
+			// Monde gagné : la cible incertaine y meurt (poids 1, fiche 190) ; la cible achevée d'une suite garde sa chance de vie.
+			const wonWeight = follow === undefined ? 1 : targetWeight
 			const wonFirst = follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : first
 			const wonSecond = follow === undefined ? 0 : follow.target.support === true ? 0 : follow.target.life
-			const wonRegained = !facts.regaining ? 0 : eatenOf(p.target!, wonFirst) + (follow === undefined ? 0 : eatenOf(follow.target, wonSecond))
+			const firstEaten = !facts.regaining ? 0 : eatenOf(p.target!, wonFirst)
+			const secondEaten = !facts.regaining || follow === undefined ? 0 : eatenOf(follow.target, wonSecond)
+			const wonRegained = firstEaten * wonWeight + secondEaten
+			// Base de la prime (fiche 193) : la cible incertaine est le dernier ennemi ; la cible achevée d'une suite ne l'est pas.
+			const wonKilled = killBaseOf(env, facts, p.target!, wonFirst - firstEaten) * wonWeight +
+				(follow === undefined ? 0 : killBaseOf(env, facts, follow.target, wonSecond - secondEaten, p.target!))
 			const wonOrdered = orderedOf(wonFirst)
-			const wonSpared = env.team === undefined ? 0 : sparedOf(env, state.enemies, p.k, wonIds())
+			const wonSpared = env.team === undefined ? 0 : sparedOf(env, state.enemies, p.k, wonIds(), weightsOf(facts, p, wonWeight, 1))
 			const value = env.objective.score({
-				damage: wonFirst + wonSecond + (zone === null ? 0 : zone.damage), heal: outcome.heal, shield: 0, exposed: 0, kills: true, won: true,
+				damage: wonFirst * wonWeight + wonSecond + (zone === null ? 0 : zone.damage), heal: outcome.heal, shield: 0, exposed: 0, kills: true, won: true,
 				...(share !== 1 ? { share } : {}), progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 				...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}),
-				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonFirst + wonSecond - wonRegained, ...(wonRegained > 0 ? { regained: wonRegained } : {}),
+				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonKilled, ...(wonRegained > 0 ? { regained: wonRegained } : {}),
 				...(wonSpared > 0 ? { spared: wonSpared } : {})
 			})
 			let wonScore = value

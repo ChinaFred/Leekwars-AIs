@@ -68,6 +68,29 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   banc et lecture (`bench177.mjs`, `run-fight.mjs`, `run-fight-all.mjs`, `compare-all.mjs`, `ana177.py`, `sum177.py`, `kills.py` : mises à
   mort gagnées et perdues), tours repères (`landmarks.sh`, `probe.mjs`, `lmsum.py`), lots (`run.sh`, `run2.sh`, `build.mjs`, `index.mjs`,
   `old.mjs`). Chemins du scratchpad, à adapter.
+- `prime-177-v40/` (8 décembre, développeur de la fiche 177 relancée) : prototype de la prime porté sur la version 40 (`protoK.py`, `--core`
+  pour Kc ; `prototype-K-v40.patch`, `prototype-Kc-v40.patch`), construction et banc d'un côté (`mkbuild.sh`, `benchside.sh`), vidage des
+  faisceaux et décomposition terme par terme d'une chaîne (`beamdump.py`, `dumpturn.mjs`, `showdump.py`, `decomp.py`, `pair.sh`, `lost.sh`),
+  comptages (`cls.py` corrigés/dégradés, `expkills.py` et `killsplit.py` espérance des mises à mort, `lmturns.py` tours repères, `merge.py`),
+  liste des 17 tours perdus (`lost.txt`). Chemins du scratchpad, à adapter.
+- `vie-190/` (8 décembre, développeur de la fiche 190) : chance de vie d'une cible ratée ; banc et lecture (`pair190.sh`, `mkbuild2.sh`,
+  `type2.py` : les 10 tours de type 2 de la 177, `samecalls.py` : tours aux appels identiques relus, `cutsplit.py`), prototype Kc avec la 190
+  (`protoKc190.py`), coût (`opsdiff.py`, `opsdist.py`, `prof190.py`, `proffight.mjs`, `profturns.py`), empreinte de la 165 (`mkprobe165.py`,
+  `probe165.mjs`, `cmp165.py`), rejeu sans compteur d'ops (`unl.mjs`, `unlall.sh`, `unldump.mjs`, `unlfilter.py`), un tour (`showturn.py`).
+  Autres outils : copies de `cout-186/` et `prime-177-v40/`. Chemins du scratchpad, à adapter.
+- `mort-191/` (8 décembre, développeur de la fiche 191) : valeur de la mort d'un ennemi au-delà de l'horizon ; paires décision × ennemi
+  (`build191.py`, sur la mesure de `equipe-185/`), PV au début de chaque tour (`list191.py`, `lives191.mjs`), ajustements et validation croisée
+  par version (`join191.py`, `desc191.py`, `fit191.py`, `fe191.py`, `horizon191.py` : saut au bord de l'horizon, `boot191.py`, `range191.py`),
+  bases comparées (`bases191.py`, `type1.py`), prototype M1 et banc (`protoM.py`, `mkbuild.sh`, `benchside.sh`, `ana191.py`, `turns191.py`),
+  lecture d'un faisceau (`peek.py`, `peekdump.py`). Chemins du scratchpad, à adapter.
+- `dons-192/` (8 décembre, développeur de la fiche 192) : ce qu'un ennemi donne à son camp au-delà de l'horizon (`gift192.mjs` : soins, vitalité,
+  absorption des boucliers, surplus des boosts, action par action ; `join192.py`, `cap192.py`), ajustements et validation croisée par version
+  (`fit192.py`, `boot192.py`, `sum192.py`, `bases192.py`), prototype de la base complétée et bancs (b) et (c) sur la 190 (`proto192.py`,
+  `mkbuild192.sh`, `benchside192.sh`, `same192.py`, `pair192.sh`, `dumpturn.mjs` modifié). Chemins du scratchpad, à adapter.
+- `base-193/` (8 décembre, développeur de la fiche 193) : banc de la base mesurée de la prime (`mkbuild193.sh`, `benchside193.sh`,
+  `pair193.sh`, `opsdiff.py`), empreinte de la 165 graine par graine (`seeds165.py`), fixture et rejeu de 55487843 T4 (`make_fixture.py`,
+  `replay843.mjs`, `turnlines.mjs`, `lives.py`, `showdiff.py`), édition des textes `KILL` et des docs (`killtexts.py`, `killrow.py`,
+  `obsdoc.py`, `changelog193.py`). Autres outils : `dons-192/`, `cout-186/`. Chemins du scratchpad, à adapter.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

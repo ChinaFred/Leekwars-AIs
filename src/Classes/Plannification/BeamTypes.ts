@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 45
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -100,6 +100,14 @@ export interface SimEnemy {
 	readonly released?: Released
 	/** Bulbe de soutien ennemi (fiche 160, `BookSupportBulbs.ts`) : mes coups ne valent que les PV retirés (`blowOf`), sa mort retire ses effets. */
 	readonly support?: true
+	/**
+	 * Chance qu'il vive encore à cet état (fiche 190) : l'enchaînement continue dans le monde raté d'une mise à mort au jet incertain
+	 * (`TurnStep.win`), où il ne vit qu'à 1 − la chance de chaque étape qui a tenté de le tuer (P au tour joué, c_k × P ensuite, `nextState`) ;
+	 * ses invocations, qui meurent avec lui, la partagent. Les gains sur lui (dégâts, prime, crédit d'équipe, mise à mort et danger qu'elle ôte :
+	 * `BeamKill.stepOddsOf`) en sont pesés, dans mes étapes et le tour de mes bulbes ; le danger qu'il fait peser et la létalité restent lus en
+	 * entier (lecture prudente). Absente : 1.
+	 */
+	readonly alive?: number
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -318,7 +326,10 @@ export interface SummonStep {
  */
 export interface SummonCredit { readonly at: number; readonly planned: readonly number[]; readonly value: SummonValue }
 
-/** Mise à mort au jet incertain d'une étape (`TurnStep.win`) ; `last` : sa cible est le dernier ennemi (monde gagné). */
+/**
+ * Mise à mort au jet incertain d'une étape (`TurnStep.win`) ; `chance` : celle que l'étape la tue, sa chance de vie comprise (fiche 190,
+ * `BeamKill.stepOddsOf`) ; `last` : sa cible est le dernier ennemi (monde gagné).
+ */
 export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number; readonly last: boolean }
 
 /**
@@ -384,7 +395,8 @@ export interface TurnStep {
 	 * dans le monde raté (`missedLoss`). L'étape est celle du monde raté (`outcome`, `lethal`, rang) et son `score` vaut P × monde tué + (1 − P) × monde
 	 * raté ; l'état suivant est celui du monde raté. `last` : la cible est le dernier ennemi, le monde tué est gagné et l'état suivant pesé par
 	 * 1 − P (`SimState.alive`) ; sinon (fiche 185) le monde tué est l'étape où elle meurt à coup sûr, et l'état suivant n'est pas pesé.
-	 * Absente : P vaut 0 ou 1.
+	 * Fiche 190 : P comprend sa chance de vie (`SimEnemy.alive`) ; dans le monde raté, ses dégâts sont pesés par sa chance d'y vivre
+	 * (`BeamKill.missedWeight`), et l'état suivant porte celle qui lui reste. Absente : P vaut 0 ou 1.
 	 */
 	readonly win?: StepWin
 	readonly lethal: boolean
@@ -528,9 +540,13 @@ export interface PreparedVariant {
 }
 
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
-/** Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `last` : la cible est le dernier ennemi (monde gagné). */
+/**
+ * Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `chance` : celle que le tir la tue, sa chance de vie comprise (fiche 190,
+ * comme `StepWin`) ; `last` : la cible est le dernier ennemi (monde gagné) ; `killed` : base de la prime des cibles tuées (fiche 193,
+ * `BeamKill.killBaseOf`, `TurnOutcome.killed`).
+ */
 export interface ReadWin {
-	readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean
+	readonly chance: number; readonly damage: number; readonly regained: number; readonly killed: number; readonly ordered?: number; readonly last: boolean
 	/** Crédit d'équipe du monde tué (fiche 185, `TurnOutcome.spared`) ; absent : 0. */
 	readonly spared?: number
 }
@@ -541,8 +557,9 @@ export interface ClassRead {
 	/** Groupe d'actions du tir ; null : combo vide, pas de tir. */
 	readonly group: Group | null
 	/**
-	 * Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner par le jet minimal (`finishes`,
-	 * qui ouvre les suites ; au tour simulé, elle vaut c_k et se lit dans `win`, fiche 188).
+	 * Issue du tir, comme `stepOf` : dégâts plafonnés par les PV (pesés par la chance de vie de la cible, fiche 190 : `damage`, `regained`,
+	 * `killed`, `spared`), tour gagné, cible tuée, cible tuée sans gagner par le jet minimal (`finishes`, qui ouvre les suites ; au tour
+	 * simulé, elle vaut c_k et se lit dans `win`, fiche 188).
 	 */
 	readonly damage: number
 	readonly won: boolean
@@ -554,8 +571,8 @@ export interface ClassRead {
 	readonly heal: number
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
-	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées hors PV regagnés (`TurnOutcome.killed`, présent aussi pour une seule
-	 * cible tuée qui en a), `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible.
+	 * `damage` les dégâts des deux, `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible. `killed` : base
+	 * de la prime des cibles tuées (`TurnOutcome.killed`, `BeamKill.killBaseOf`, fiche 193), présente dès que la lecture tue.
 	 */
 	readonly follow?: FollowUp
 	readonly killed?: number

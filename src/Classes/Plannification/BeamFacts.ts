@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -183,6 +183,8 @@ export interface StateFacts {
 	readonly duel: DuelState | null
 	/** Un ennemi vivant de l'état a des PV regagnés (`SimEnemy.regained`) ; faux : rien de plus n'est calculé pour eux. */
 	readonly regaining: boolean
+	/** Un ennemi de l'état n'y vit qu'à une chance < 1 (`SimEnemy.alive`, fiche 190) ; faux : gains sur les cibles pesés 1. */
+	readonly living: boolean
 }
 
 export const NO_DEAD: readonly number[] = []
@@ -198,6 +200,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let dead: number[] | null = null
 	let summons: Map<number, number[]> | null = null
 	let regaining = false
+	let living = false
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
 	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN` sur son tick moyen : le jet minimal d'un tick n'est
 	// pas gardé, fiche 119) : il ne joue plus, ses invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
@@ -205,6 +208,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	for (const enemy of state.enemies) {
 		const tick = enemy.poisoned?.[0]
 		if (tick !== undefined && enemy.life > 0 && tick >= enemy.life * KILL_MARGIN) (doomed ??= new Set()).add(enemy.enemy.id)
+		if (enemy.alive !== undefined) living = true
 	}
 	if (doomed !== null && summoners !== null) {
 		for (const enemy of state.enemies) {
@@ -233,7 +237,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	}
 	return {
 		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, summons: summons ?? NO_SUMMONS,
-		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining
+		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, living
 	}
 }
 

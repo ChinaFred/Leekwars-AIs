@@ -188,21 +188,17 @@ function followerShots(focus, setup, ally = focus !== undefined) {
 // le livre libre se joue dans le même monde, Kassbi compris, sans message, et tire toujours deux fois sur B (enchaînement 85,4 ; A puis B : 80,6).
 // Avec l'ordre, le crédit de l'objectif sur A (fiche 312 : 15,0 au tour joué, +5,0 sur l'étape) et celui d'équipe de la mort d'A (0,4 ; 0,6
 // au tour simulé 2) portent A puis B à 85,6 : l'ordre départage ce quasi-nul (avant ce crédit : 85,2, B deux fois). Le suiveur ne tire
-// toujours qu'une fois sur A.
-// Fusion avec la part de la perte selon l'écart aux alliés (8 décembre 2026, `LossShare.ts`) : les cases des tours simulés reculent derrière
-// Kassbi (189, 186, 93 au lieu de 160) et la perte attendue baisse plus pour B deux fois (danger 6 : 85,4 -> 87,7) que pour A puis B (danger
-// 3 : 85,6 -> 86,5) ; la marge de 0,2 était fortuite, l'ordre ne départageait plus. Monde rendu net : A à 12 PV au lieu de 10 (toujours tuée
-// d'un tir, 20 au moins). Livre libre : B deux fois 87,7 contre A puis B 84,5 (marge 3,2) ; avec l'ordre : A puis B 90,5 contre 87,7 (marge 2,8).
-test("fiche 302 A: the leader designates A (12 PV): the follower never fires twice at A; the order breaks a near tie with B twice (fiche 185)", () => {
-	const life = 12
-	const setup = (world) => { world.enemy.life = life }
+// toujours qu'une fois sur A. Fiche 193 : A est un poireau qui n'est pas le dernier ennemi ; sa mort vaut la base mesurée (434 + 0,19 × sa
+// part du danger de nos cases), plus ses 10 PV : le livre libre l'achève déjà, puis entame B, sans l'ordre.
+test("fiche 302 A: the leader designates A (10 PV): the follower never fires twice at A; A then B, as the free book since fiche 193", () => {
+	const setup = (world) => { world.enemy.life = 10 }
 	const free = followerShots(undefined, setup, true)
 	const { shots, a, b } = followerShots(2, setup)
 	assert.ok(shots.filter((id) => id === a.id).length <= 1, `shots: ${shots.join(",")}`)
-	const useful = (life - Math.max(0, a.life)) + (300 - b.life)
-	assert.ok(useful > life, `useful damage ${useful}, shots ${shots.join(",")}`)
-	assert.deepEqual(free.shots, [b.id, b.id], "the free book, Kassbi present: B twice")
-	assert.deepEqual(shots, [a.id, b.id], "the order on A breaks the near tie: A then B")
+	const useful = (10 - Math.max(0, a.life)) + (300 - b.life)
+	assert.ok(useful > 10, `useful damage ${useful}, shots ${shots.join(",")}`)
+	assert.deepEqual(free.shots, [a.id, b.id], "the free book, Kassbi present: A then B (fiche 193; before: B twice)")
+	assert.deepEqual(shots, [a.id, b.id], "with the order on A: A then B")
 })
 
 // Test B (sonde `refactoring/sondes/equipe-protocole/v2-plan-perime.mjs`, cas 3). A désignée sous un bouclier absolu de 30 (chaque tir de 20 à

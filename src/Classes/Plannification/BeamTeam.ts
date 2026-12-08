@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BeamEnv } from "./BeamEnv.js"
@@ -66,11 +66,14 @@ function threatsOf(env: BeamEnv, enemies: readonly SimEnemy[], k: number): Map<n
 	return found
 }
 
-/** Crédit des ennemis `ids` (cibles tuées et leurs invocations) tués à mon tour `k` depuis l'état d'ennemis `enemies` ; 0 sans allié. */
-export function sparedOf(env: BeamEnv, enemies: readonly SimEnemy[], k: number, ids: readonly number[]): number {
+/**
+ * Crédit des ennemis `ids` (cibles tuées et leurs invocations) tués à mon tour `k` depuis l'état d'ennemis `enemies` ; 0 sans allié. `weights`
+ * (fiche 190) : poids du crédit de chaque identifiant présent, la chance de vie de la cible qui le fait tomber (absent : 1).
+ */
+export function sparedOf(env: BeamEnv, enemies: readonly SimEnemy[], k: number, ids: readonly number[], weights?: ReadonlyMap<number, number>): number {
 	if (env.team === undefined || ids.length === 0) return 0
 	const found = threatsOf(env, enemies, k)
 	let sum = 0
-	for (let i = 0; i < ids.length; i++) if (ids.indexOf(ids[i]!) === i) sum += found.get(ids[i]!) ?? 0
+	for (let i = 0; i < ids.length; i++) if (ids.indexOf(ids[i]!) === i) sum += (found.get(ids[i]!) ?? 0) * (weights?.get(ids[i]!) ?? 1)
 	return sum
 }

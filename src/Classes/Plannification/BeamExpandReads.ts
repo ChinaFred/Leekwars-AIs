@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 12
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -11,7 +11,7 @@ import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
-import { NOT_SURE, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
+import { NOT_SURE, killBaseOf, killOdds, missedWeight, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
 import { sparedOf } from "./BeamTeam.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
@@ -131,7 +131,10 @@ export function expandReaders(
 		// Chance mémoïsée par (état, variante, cible, combo) (`BeamKill.killOdds`) : ni ma case ni la classe lue n'y entrent.
 		const rollOdds = rolled || ending ? null : killOdds(env, state, k, pv.variant, combo, target, blow.before)
 		const odds = world ? rollOdds : stepOddsOf(k, rolled, rollOdds, target)
-		const damage = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target)
+		// PV retirés (`hit`) ; crédités à la chance de vie de la cible, au monde raté à sa chance d'y vivre (fiche 190, comme `stepOf`).
+		const hit = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target)
+		const weight = !facts.living ? 1 : odds === null ? target.alive ?? 1 : missedWeight(target, odds.chance)
+		const damage = hit * weight
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
@@ -141,21 +144,26 @@ export function expandReaders(
 			if (odds === null) return undefined
 			const hit = target.support === true ? 0 : target.life
 			const regained = regaining ? eatenOf(target, hit) : 0
-			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}), last, ...(spared > 0 ? { spared } : {}) }
+			return {
+				chance: odds.chance, damage: hit, regained, killed: killBaseOf(env, facts, target, hit - regained),
+				...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}), last, ...(spared > 0 ? { spared } : {})
+			}
 		}
-		const sureSpared = sure && spared > 0 ? { spared } : {}
+		const sureSpared = sure && spared > 0 ? { spared: spared * weight } : {}
+		// Base de la prime des cibles tuées (fiche 193, `killBaseOf`, comme `stepOf`).
 		if (target.regained === undefined) {
 			const win = winOf(false)
 			return {
-				combo, net, group, damage, won, kills, finishes: rolled && !last, regained: 0, heal, ...(ordered ? { ordered: damage } : {}),
-				...(win === undefined ? {} : { win }), ...sureSpared
+				combo, net, group, damage, won, kills, finishes: rolled && !last, regained: 0, heal, ...(kills ? { killed: killBaseOf(env, facts, target, hit) * weight } : {}),
+				...(ordered ? { ordered: damage } : {}), ...(win === undefined ? {} : { win }), ...sureSpared
 			}
 		}
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
-		const regained = eatenOf(target, damage)
+		const eaten = eatenOf(target, hit)
+		const regained = eaten * weight
 		const win = winOf(true)
 		return {
-			combo, net, group, damage, won, kills, finishes: rolled && !last, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
+			combo, net, group, damage, won, kills, finishes: rolled && !last, regained, heal, ...(kills ? { killed: killBaseOf(env, facts, target, hit - eaten) * weight } : {}),
 			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {}), ...(win === undefined ? {} : { win }), ...sureSpared
 		}
 	}
