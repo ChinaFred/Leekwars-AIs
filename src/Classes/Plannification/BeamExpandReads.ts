@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -130,8 +130,8 @@ export function expandReaders(
 		const sure = sureKill(env, state, k, pv.variant, combo, target, blow.before) !== NOT_SURE
 		const last = wins(facts, target)
 		const won = sure && last
-		// Mise à mort au jet incertain qui gagnerait (fiche 119, comme `stepOf`) : lecture du monde raté, monde gagné dans `win`.
-		const odds = sure || !last || ending ? null : chanceOf(pv, enemyIdx, combo, target)
+		// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non ; comme `stepOf`) : lecture du monde raté, monde tué dans `win`.
+		const odds = sure || ending ? null : chanceOf(pv, enemyIdx, combo, target)
 		const damage = odds === null ? blow.damage : target.support === true ? 0 : odds.missed
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
@@ -140,7 +140,7 @@ export function expandReaders(
 			if (odds === null) return undefined
 			const hit = target.support === true ? 0 : target.life
 			const regained = regaining ? eatenOf(target, hit) : 0
-			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}) }
+			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}), last }
 		}
 		if (target.regained === undefined) {
 			const win = winOf(false)

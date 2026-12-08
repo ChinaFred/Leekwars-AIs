@@ -4,8 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-08 — Mort incertaine (119) : chance P du jet ; étape = P × gagné + (1 − P) × raté, rang du raté ; banc v29 à v36 : 99/7 444 tours changés, tentatives +25, mises à mort −2 ; ops +1 à +5,5 %.
-- 2026-12-08 — Mise à mort sûre (119) : jet minimal du combo ≥ PV (avant : moyenne ≥ 1,1 × PV) ; banc v29 à v36 : 112/6 993 tours changés, mises à mort au tour joué −4 +3.
+- 2026-12-08 — Mort incertaine (185) : tout ennemi vaut sa chance P (P × tué + (1 − P) × raté), plus le seul dernier ; état suivant : le raté.
+- 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
 - 2026-12-07 — Contact du bulbe (183) : mesuré (0 s'il tire ce tour, sinon 1 tour de retard), lu aussi par sa vie ; banc v33 à v35 : 20/1 651 tours changés ; rejeu complet : invocations 396 → 375.
 - 2026-12-07 — Objectif des bulbes (327) : le tir vaut ce que sa zone touche ce tour, seul tour où l'ordre pèse ; banc v33 à v36 : lancers sur poireaux 193 → 197 (196 avant la 326).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -188,8 +188,8 @@ export function followReaders(
 			const gone = carries(env, target, other) ? target.enemy.id : undefined
 			const followSure = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true), gone) !== NOT_SURE
 			const last = wins(facts, target, other)
-			// Suite au jet incertain qui gagnerait (fiche 119, `BeamKill.followKillOdds`) : lecture du monde raté, notée par son étape.
-			const odds = followSure || !last || ending ? null
+			// Suite au jet incertain (fiche 119, `BeamKill.followKillOdds` ; fiche 185 : dernier ennemi ou non) : lecture du monde raté, notée par son étape.
+			const odds = followSure || ending ? null
 				: killOdds(env, state, k, pv.variant, combo, other, selfGainOf(book.items, finisher.combo.items), selfGainOf(book.items, finisher.combo.items, true), gone)
 			const second = odds === null ? blow.damage : other.support === true ? 0 : odds.missed
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
@@ -205,7 +205,7 @@ export function followReaders(
 					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }, ...ordered,
 				...(odds === null ? {} : {
-					win: { chance: odds.chance, damage: first + hit, regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, hit) : 0, ...ordered }
+					win: { chance: odds.chance, damage: first + hit, regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, hit) : 0, ...ordered, last }
 				})
 			}
 		}

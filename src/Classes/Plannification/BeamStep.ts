@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -226,9 +226,10 @@ export interface CellView {
  * adverse (entraves), danger de ma case finale sans les cibles tuées, coups (dégâts, mise à mort, victoire, vol de vie), aide d'allié, coups sur
  * mes amis et sur les autres ennemis de la zone, progrès, fraction de perte et jet minimal. Elle rend la fonction qui finit l'étape d'un plan
  * `q` : `p`, ou une copie de `p` qui n'en diffère que par ses soins et boucliers et son invocation. Les ensembles d'aides d'un même combo relu
- * la partagent (fiche 165, `BeamRefine.sharedReader`) ; `stepOf` la finit sur `p`.
+ * la partagent (fiche 165, `BeamRefine.sharedReader`) ; `stepOf` la finit sur `p`. `killed` (interne, fiche 185) : lecture du monde où la mise à
+ * mort incertaine d'un ennemi qui n'est pas le dernier réussit (sa cible, ou celle de la suite, tuée à coup sûr).
  */
-export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): (q: Plan) => TurnStep {
+export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string, killed = false): (q: Plan) => TurnStep {
 	const { state, variant } = p
 	// Promesse d'ouverture (fiche 174) : part tenue de mes dégâts et de ma mise à mort au tour simulé 2, la même pour toute étape de cet état.
 	const share = openingShareOf(env, state, p.k)
@@ -245,17 +246,21 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net)
 	const sureBy = blow === null ? NOT_SURE : sureKill(env, state, p.k, variant, p.combo, p.target!, blow.before)
 	const followBy = followBlow === null ? NOT_SURE : followSureKill(env, p, followBlow.before)
-	const sure = sureBy !== NOT_SURE
-	const followSure = followBy !== NOT_SURE
+	const sure = (killed && follow === undefined) || sureBy !== NOT_SURE
+	const followSure = (killed && follow !== undefined) || followBy !== NOT_SURE
 	// Tour gagné : la cible (et celle de la suite) meurt à coup sûr et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
 	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
-	// Mise à mort au jet incertain qui gagnerait (fiche 119) : la cible (ou celle de la suite, l'autre tuée à coup sûr) est le dernier ennemi et
-	// sa mort n'est pas sûre ; P et dégâts du monde raté (`killOdds`, null si P = 0 ou sans jet connu). L'étape est celle du monde raté ; son
+	// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non) : la cible (ou celle de la suite, l'autre tuée à coup sûr)
+	// n'est pas tuée à coup sûr ; P et dégâts du monde raté (`killOdds`, null si P = 0 ou sans jet connu). L'étape est celle du monde raté ; son
 	// score mêle les deux mondes (plus bas). Pas à mon dernier tour : `endScore` y lit sa propre chance de tuer (fiche 156).
 	const ending = env.end !== undefined && p.k === env.end.last
-	const odds = won || ending || blow === null ? null
-		: follow === undefined ? (sure || !wins(facts, p.target!) ? null : killOdds(env, state, p.k, variant, p.combo, p.target!))
-		: sure && !followSure && wins(facts, p.target!, follow.target) ? followKillOdds(env, p) : null
+	const odds = won || ending || blow === null || killed ? null
+		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!))
+		: sure && !followSure ? followKillOdds(env, p) : null
+	// Monde gagné (fiche 119) : la cible est le dernier ennemi, le combat s'arrête ; sinon (fiche 185) le monde tué, lu par `stepReaderOf` en
+	// mode `killed` au premier besoin.
+	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
+	let killedReader: ((q: Plan) => TurnStep) | undefined
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
 	let danger = cellDanger
@@ -302,15 +307,17 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	}
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
-	// Jet incertain (`odds`) : la cible qu'il ne tue pas perd les dégâts du monde raté, sans prime.
+	// Jet incertain (`odds`) : la cible qu'il ne tue pas perd les dégâts du monde raté, sans prime. Monde tué (`killed`) : elle perd ses PV.
 	const missedFirst = odds !== null && follow === undefined
-	const first = blow === null ? 0 : missedFirst ? (p.target!.support === true ? 0 : odds!.missed) : blow.damage
-	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : odds.missed) : followBlow.damage
+	const first = blow === null ? 0 : missedFirst ? (p.target!.support === true ? 0 : odds!.missed)
+		: killed && follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : blow.damage
+	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : odds.missed)
+		: killed ? (follow!.target.support === true ? 0 : follow!.target.life) : followBlow.damage
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
 	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : zoneOf(env, p)
 	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
-	const kills = blow !== null && blow.before >= p.target!.life && !missedFirst
-	const followKills = followBlow !== null && followBlow.before >= follow!.target.life && odds === null
+	const kills = blow !== null && ((killed && follow === undefined) || blow.before >= p.target!.life) && !missedFirst
+	const followKills = followBlow !== null && (killed || followBlow.before >= follow!.target.life) && odds === null
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
 	// Objectif du bulbe (fiche 308), tour joué seulement : crédit de l'action demandée, compté une fois de plus au poids de l'ordre.
@@ -513,8 +520,14 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Mise à mort au jet incertain (fiche 119) : score = P × monde gagné + (1 − P) × monde raté (ci-dessus). Monde gagné : la cible meurt (ses
 		// PV en dégâts, prime de mise à mort), rien d'exposé, ni bouclier crédité, ni invocation, ni collatéral ; mort seulement si mes tirs me
 		// tuent (`fateIn`) ; mes pertes sûres (mes tirs sur moi, mes amis touchés, réduction d'effets) dans les deux mondes.
+		// Fiche 185 : la cible n'est pas le dernier ennemi ; le monde tué est l'étape où elle meurt à coup sûr (`killed` : ses PV en dégâts, prime,
+		// sa part ôtée du danger de ma case, ma mort et mon invocation lues dans ce monde) ; rang, létalité et état suivant restent du monde raté.
 		let win: StepWin | undefined
-		if (odds !== null) {
+		if (odds !== null && !last) {
+			const other = (killedReader ??= stepReaderOf(env, p, view, groupName, true))(q)
+			score = odds.chance * other.score + (1 - odds.chance) * score
+			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: odds.missed, last }
+		} else if (odds !== null) {
 			const wonFirst = follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : first
 			const wonSecond = follow === undefined ? 0 : follow.target.support === true ? 0 : follow.target.life
 			const wonRegained = !facts.regaining ? 0 : eatenOf(p.target!, wonFirst) + (follow === undefined ? 0 : eatenOf(follow.target, wonSecond))
@@ -534,7 +547,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			if (friendly !== null) wonScore -= friendly.loss
 			if (variant.release !== undefined) wonScore -= releaseCost(env, variant.release.lost)
 			score = odds.chance * wonScore + (1 - odds.chance) * score
-			win = { chance: odds.chance, score: value, missed: odds.missed }
+			win = { chance: odds.chance, score: value, missed: odds.missed, last }
 		}
 		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 		const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +

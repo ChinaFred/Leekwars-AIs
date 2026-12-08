@@ -3117,6 +3117,29 @@ test("kill chance (fiche 119): the step is worth P x the won world + (1 − P) x
 	assert.ok(threeSparks(162, 10).some((step) => step.win !== undefined), "162 PV: three critical maximal rolls kill")
 })
 
+// (4) Fiche 185 (décision de l'éleveur du 8 décembre) : même tir, mais la cible n'est plus le dernier ennemi (un second à 1 000 PV, loin).
+// Parts du danger de chaque case : 100 pour la cible (#2), 50 pour l'autre (#3). Avant : l'étape comptait la mise à mort pour sûre dès que la
+// moyenne tuait (prime entière, `kills`), sans ôter la part de la cible du danger de sa case : 85 + 42,5 − 0,5 × 150 = 52,5. Après : P × monde
+// tué (85 PV et leur prime, seule la part de #3 exposée : 127,5 − 25) + (1 − P) × monde raté (dégâts du raté, sans prime, 150 exposés) ; rang
+// et létalité du monde raté (danger 150).
+test("kill chance (fiche 185): an uncertain kill of an enemy that is not the last is worth P x the killed world + (1 − P) x the missed one", () => {
+	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
+	const w = world({ tp: 9, strength: 160, agility: 10, chips: [spark()], enemies: [[10, 5, 85, { maxLife: 300 }], [24, 10, 1000]],
+		threats: () => [[2, 100], [3, 50]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const sparks = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.combo.items.length === 3 && names(run, step).every((n) => n === "spark"))
+	assert.ok(sparks.length > 0, "three sparks on #2 are a candidate")
+	for (const step of sparks) {
+		assert.ok(step.win !== undefined && Math.abs(step.win.chance - 0.804) < 0.03, `${step.key}: P ${step.win?.chance} near 80,4 %`)
+		assert.deepEqual([step.win.last, step.outcome.won, step.outcome.kills, step.outcome.exposed, step.danger, step.lethal, step.win.score],
+			[false, false, false, 150, 150, false, 127.5], step.key)
+		const killed = 127.5 - DAMAGE_TAKEN_FRACTION * 50
+		const missed = step.outcome.damage - DAMAGE_TAKEN_FRACTION * step.outcome.exposed
+		const mixed = step.win.chance * killed + (1 - step.win.chance) * missed
+		assert.ok(Math.abs(step.score - mixed) < 1e-9, `${step.key}: ${step.score} = P x ${killed} + (1 − P) x ${missed}`)
+	}
+})
+
 // Fiche 105 : les tours simulés partent des PT et PM du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas de ce qu'il reste au plan
 // (un PT dépensé avant le plan : piège du coffre, salutation). L'état racine garde le reste.
 const big = () => chip(14, "big", 6, 0, [feature(1, 60, 60)])

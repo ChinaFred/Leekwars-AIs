@@ -228,8 +228,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
-	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49.
-	assert.deepEqual(totals, { supported: 536, summoned: 117, aided: 1770, killing: 49 })
+	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49. Fiche 185, commit 1 (chance P d'une mise à mort qui n'est pas la
+	// dernière) : 533, 117, 1 770, 68.
+	assert.deepEqual(totals, { supported: 533, summoned: 117, aided: 1770, killing: 68 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -273,6 +274,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// l'enchaînement, le monde raté joue un tour 2), même meilleur à un autre score dans 3 (6, 14, 23), clés du faisceau dans 6 (16, 30, 34, 36,
 	// 63, 74) ; comptes inchangés (les mises à mort incertaines comptées par leur chance) ; travail 546 841 → 549 525 (graines 55 : +1 343, 63 :
 	// +1 389).
-	assert.equal(work, 549525)
-	assert.equal(hash.digest("hex").slice(0, 16), "044cdaad1f63039e")
+	// Fiche 185, commit 1 (une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut P × monde tué + (1 − P) × monde raté, au lieu
+	// d'une mise à mort entière sans retirer sa part du danger ; état suivant : le monde raté) : relevée (aussi sous Node 24), 27 mondes sur 80
+	// changés. Meilleur enchaînement changé dans 4, plus bas (graines 6 : 407,48 → 391,51, l'attaque sur #2 à 184 PV vaut P 0,73 ; 46 : 771,50 →
+	// 735,41, #4 à 307 PV à P 0,74 ; 30 : 461,09 → 414,19, profondeur 3 → 2 ; 7 : 307,01 → 306,87), même meilleur à un autre score dans 3 (3, 9,
+	// 40) ; clés du faisceau dans 9 (6, 7, 17, 23, 30, 46, 63, 76, 80), candidats du tour 1 dans 13 ; travail 549 525 → 550 213.
+	assert.equal(work, 550213)
+	assert.equal(hash.digest("hex").slice(0, 16), "b9492b70d9896337")
 })

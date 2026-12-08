@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -201,9 +201,12 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Les autres ennemis des zones de mes lancers perdent ce que la somme de zone leur retire (fiche 145, `TurnStep.zone`).
 	const zone = step.zone
 	// Mise à mort au jet incertain (fiche 119, `TurnStep.win`) : l'état suivant est celui du monde raté, sa cible perd les dégâts de ce monde.
+	// Fiche 185, cible qui n'est pas le dernier ennemi, P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans
+	// poids, ses dégâts réduits à la part constante) : elle perd ses PV, la limite des dégâts du monde raté quand P tend vers 1.
 	const win = step.win
-	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - (win !== undefined && follow === null ? win.missed : blow!.now))
-		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? win.missed : followBlow!.now))
+	const missedOn = (enemy: SimEnemy): number => win!.last || win!.chance < 1 - 1e-9 ? win!.missed : enemy.life
+	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - (win !== undefined && follow === null ? missedOn(enemy) : blow!.now))
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? missedOn(enemy) : followBlow!.now))
 		: Math.max(0, enemy.life - (zone?.[i] ?? 0)))
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
@@ -364,9 +367,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)
 	// Ma vie a un prix (fiches 132 et 178, poireau comme bulbe) : chance d'être encore en vie au début du tour suivant, produit des 1 − chance d'y
 	// mourir (`TurnStep.death`, fiche 150) des tours mortels de l'enchaînement. Elle pèse le tour suivant et ses crédits (`childOf`). Mise à
-	// mort au jet incertain (fiche 119) : × (1 − P), le monde gagné n'a pas de tour suivant.
+	// mort au jet incertain du dernier ennemi (fiche 119) : × (1 − P), le monde gagné n'a pas de tour suivant ; d'un autre (fiche 185), l'avenir
+	// du monde tué est lu sur celui du monde raté.
 	const lived = step.lethal ? (state.alive ?? 1) * (1 - (step.death ?? 0)) : state.alive
-	const alive = win === undefined ? lived : (lived ?? 1) * (1 - win.chance)
+	const alive = win === undefined || !win.last ? lived : (lived ?? 1) * (1 - win.chance)
 	// Mes PV du tour suivant perdent la perte attendue du score (fiche 176 : fraction apprise de la case × exposition et poison qui tombe,
 	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels. C'est une
 	// moyenne : sa mort se lit en deux mondes (`worldsAfter`, fiche 181).
@@ -394,7 +398,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			...(state.opening === true && !(step.outcome.damage > 0) ? { opening: true } : {})
 		},
 		// Tour de mes bulbes et soin de mes alliés : dans le monde raté seulement (fiche 119).
-		allies: win === undefined ? allies : allies * (1 - win.chance), beyond: beyondDamage(env, state, step, active, posed, enemies)
+		allies: win === undefined || !win.last ? allies : allies * (1 - win.chance), beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}
 }
 

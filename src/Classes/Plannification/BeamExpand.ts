@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -295,7 +295,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						// Même calcul que `stepOf` sans soin ni bouclier lancé : tir (issue de la classe) ou sans tir (une note par case).
 						const tpUsed = read.combo.tp + pv.variant.cost
 						const finishes = read.finishes
-						if (finishes && killDanger < 0) {
+						// Monde tué d'une mise à mort incertaine d'un ennemi qui n'est pas le dernier (fiche 185) : les mêmes termes.
+						const killing = read.win !== undefined && !read.win.last
+						if ((finishes || killing) && killDanger < 0) {
 							killDanger = withFreed(env, facts, withoutFallen(env, facts, danger, cell, k, enemy), cell, k, fallenWith(facts, enemy))
 							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
 							killExposed = killDanger - bounded
@@ -340,18 +342,30 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							// Mise à mort au jet incertain (fiche 119, comme `stepOf`) : P × monde gagné (rien d'exposé, ni mort ni collatéral) + (1 − P) × monde raté.
+							// Fiche 185, cible qui n'est pas le dernier ennemi : P × monde tué (termes `kill*`, sa mort, le collatéral) + (1 − P) × monde raté.
 							const win = read.win
 							if (win !== undefined) {
 								scratch.damage = win.damage
-								scratch.shield = 0
-								scratch.exposed = 0
-								scratch.rate = undefined
-								scratch.lossCap = undefined
 								scratch.kills = true
-								scratch.won = true
 								if (facts.regaining) { scratch.regained = win.regained; scratch.killed = win.damage - win.regained }
 								scratch.ordered = win.ordered
-								score = win.chance * env.objective.score(scratch) + (1 - win.chance) * score
+								if (win.last) {
+									scratch.shield = 0
+									scratch.exposed = 0
+									scratch.rate = undefined
+									scratch.lossCap = undefined
+									scratch.won = true
+									score = win.chance * env.objective.score(scratch) + (1 - win.chance) * score
+								} else {
+									scratch.shield = killCredit
+									scratch.exposed = killJudged
+									scratch.rate = killRate
+									scratch.lossCap = killLoss > life && killLoss > life + heal ? (life + heal) * riskScale : undefined
+									let killedScore = env.objective.score(scratch) -
+										((heal > 0 ? lethalOf(killExposed, heal) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal) : 0)
+									if (charged) killedScore -= collateral!
+									score = win.chance * killedScore + (1 - win.chance) * score
+								}
 							}
 							if (!shot) idleScore = score
 						} else score = idleScore
@@ -478,7 +492,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						}
 						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo))) ||
 							spreads(followRead.combo, enemyIdx) || spreads(follow.combo, other) || boosting[enemyIdx]! || boosting[other]!
-						// Suite au jet incertain qui gagnerait (fiche 119, `ClassRead.win`) : notée par son étape (`stepOf` mêle les deux mondes).
+						// Suite au jet incertain (fiches 119 et 185, `ClassRead.win`) : notée par son étape (`stepOf` mêle les deux mondes).
 						if (harmed || followRead.win !== undefined || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)
