@@ -3023,5 +3023,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5ad1b42",
+  "number": 41,
+  "account": "Kassbi",
+  "published_at": 1796753760,
+  "published_at_iso": "2026-12-08T18:16:00Z",
+  "commit": "5ad1b42f350790ec3eebe4eb6dfe5b6d226a7faa",
+  "committed_at": 1796753629,
+  "subject": "docs(livre): version 41, chance de vie et base mesurée de la prime",
+  "message": "docs(livre): version 41, chance de vie et base mesurée de la prime\n\nVersion: Une cible ratée ne compte plus qu'à sa chance d'être en vie, et la mort d'un poireau ennemi vaut ce qu'il aurait encore fait contre nous et pour les siens.\nStratégie: fiches 190 et 193. Cible visée au jet incertain en vie à 1 - P aux tours suivants ; prime d'un poireau ennemi non dernier 434 + 0,19 × sa part du danger (avant : PV ôtés par le tour qui tue), invocations et dernier poireau inchangés. Banc v33-v39 contre la v40 : mises à mort au tour joué +8 / -3 (acceptées par l'éleveur), espérance +5,1 ; ops +0,1 %, pics stables, COUPURE 5 318 -> 5 322 ; lancers des bulbes sur poireaux 143 -> 143.\nTests: commentaire seul ; typecheck, kill-base et kill-living-chance passés ; suite complète validée sur 748764e (1 656 tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5ad1b42",
+  "number": 41,
+  "account": "Kassbinette",
+  "published_at": 1796753792,
+  "published_at_iso": "2026-12-08T18:16:32Z",
+  "commit": "5ad1b42f350790ec3eebe4eb6dfe5b6d226a7faa",
+  "committed_at": 1796753629,
+  "subject": "docs(livre): version 41, chance de vie et base mesurée de la prime",
+  "message": "docs(livre): version 41, chance de vie et base mesurée de la prime\n\nVersion: Une cible ratée ne compte plus qu'à sa chance d'être en vie, et la mort d'un poireau ennemi vaut ce qu'il aurait encore fait contre nous et pour les siens.\nStratégie: fiches 190 et 193. Cible visée au jet incertain en vie à 1 - P aux tours suivants ; prime d'un poireau ennemi non dernier 434 + 0,19 × sa part du danger (avant : PV ôtés par le tour qui tue), invocations et dernier poireau inchangés. Banc v33-v39 contre la v40 : mises à mort au tour joué +8 / -3 (acceptées par l'éleveur), espérance +5,1 ; ops +0,1 %, pics stables, COUPURE 5 318 -> 5 322 ; lancers des bulbes sur poireaux 143 -> 143.\nTests: commentaire seul ; typecheck, kill-base et kill-living-chance passés ; suite complète validée sur 748764e (1 656 tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
