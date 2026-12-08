@@ -1410,3 +1410,5 @@ _fiche("177")["par"] = "Non : rejouée après la 119 et la 185 (même terme du s
 _fiche("177")["etat"] = "fait (mesurée, non codée ; décision de l'éleveur : la 119, puis la 185 (valeur d'une mise à mort pour l'équipe), puis rejouer la 177)"
 # ---------------------------------------------------------------- Fiche 119 intégrée (8 décembre)
 _fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée : signaux rouges, 3 mises à mort au tour joué perdues contre l'état de départ pour 23 gagnées, ops modélisées +5,5 % en v29 et +1,2 % en v34 ; question de déploiement posée à l'éleveur)"
+_fiche("119")["etat"] = "fait (intégrée e89bd03, non déployée ; décision de l'éleveur du 8 décembre : elle part avec la 185 en version 40, si plus aucun signal rouge ; 3 mises à mort perdues et coût +1,2 à +5,5 % confiés à la 185)"
+_fiche("185")["etat"] = "en cours (lancée le 8 décembre sur la 119 intégrée ; consigne ajoutée : une mise à mort incertaine d'un ennemi qui n'est pas le dernier vaut à sa chance P ; banc contre la version 39)"
