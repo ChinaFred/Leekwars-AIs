@@ -308,6 +308,8 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () => 
 // niveau 1 602 unités au lieu de 430, deux premiers parents 1 646 au lieu de 1 818, total inchangé (3 560, relevé). L'unité du test
 // grandit : 5 fois le niveau 1 restant (3 010 unités) arrêtent le niveau avant le 3e (2 parents de 4,6 à 5,4 fois, 3 de 5,6 à 6,4).
 // Fiche 189 (garde sur le coût estimé du parent suivant, relevé) : 2 parents à 4,6 et 5 fois, 3 à 5,4 et 5,6 fois, 4 de 5,8 à 6,5 fois.
+// Fiche 194 (moyenne des coûts que les parents développés prédisent, relevé par pas de 0,1) : 2 parents de 4 à 4,8 fois, 3 de 4,9 à 5,3
+// fois, 4 de 5,4 à 6,1 fois, 5 dès 6,2 fois, sans jamais dépasser le reste. À 5 fois, le 3e parent (602 unités) tient dans les 762 restantes.
 test("step 3: the next level opens only the nodes the measured cost of a node allows, and none if it cannot pay one", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	// 250 opérations simulées par unité de travail ; `cap` : opérations permises au total.
@@ -326,7 +328,8 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	assert.equal(roomy.result.depth, 2)
 	const opened = new Set(roomy.result.beam.map((node) => node.steps[0].key))
 	const firstLevel = one.result.beam.map((node) => node.steps[0].key)
-	assert.ok(opened.size <= 2 && [...opened].every((key) => firstLevel.slice(0, 2).includes(key)), "only the 2 best nodes of turn 1 were opened")
+	assert.ok(opened.size <= 3 && [...opened].every((key) => firstLevel.slice(0, 3).includes(key)), "only the 3 best nodes of turn 1 were opened")
+	assert.equal(roomy.result.levels[1].nodes, 3, "3 parents developed within the rest")
 	w = fresh()
 	const poor = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 1.5) })
 	assert.equal(poor.result.depth, 1)
@@ -412,10 +415,10 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		assert.equal(roomy.result.result.depth, 2)
 		assert.deepEqual(roomy.lines, [])
 		// 5 fois le niveau 1 restant (avant la fiche 158 : 7,5 ; avant la fiche 111 : 2,5) : la garde par parent arrête le niveau 2 après
-		// 2 parents (voir « step 3 »).
+		// 3 parents (2 avant la fiche 194, voir « step 3 »).
 		const narrow = run({ depth: 2, budget: budgetOf(level1 * 5) })
 		assert.equal(narrow.lines.length, 1, narrow.lines.join("\n"))
-		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 2\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
+		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 3\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })
 		assert.equal(poor.lines.length, 1, poor.lines.join("\n"))
 		assert.match(poor.lines[0], /^SEARCH CUT \[livre\] cause=remaining ops < node cost ops=\d+\/\? profondeur=2 niveau_atteint=1$/)

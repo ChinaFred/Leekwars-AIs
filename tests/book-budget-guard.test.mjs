@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { selectTop } from "../dist/Classes/Plannification/BeamRank.js"
-import { BookCut } from "../dist/Classes/Plannification/BookBudget.js"
+import { BookBudget, BookCut } from "../dist/Classes/Plannification/BookBudget.js"
 import { WalkField, WalkGrid } from "../dist/Classes/Plannification/BookWalk.js"
 
 // Garde de budget du livre (fiche 135) : les travaux du faisceau qui passaient sans contrôle du budget. Le contrôle à chaque unité et la
@@ -103,4 +103,27 @@ test("walk: the grid guards the budget at each cell read and each cell of the wa
 		assert.equal(walk.distanceOf(far), 29, "resumed after the cut")
 		assert.equal(walk.distanceOf(cells.get(7)), 7)
 	} finally { globalThis.Field = field }
+})
+
+// Fiche 194 : `tick` ne relit plus le travail du livre lié (une addition avant la garde) ; `work` le lit quand on le demande. Le travail des
+// tables construites après la dernière unité compte donc dès sa lecture, et un nouveau `link` garde celui du livre lié avant (avant : perdu).
+test("budget work (fiche 194): own units plus the linked book's work up to the read, kept across a new link", () => {
+	const budget = new BookBudget()
+	const first = { work: 40 }
+	budget.tick(3)
+	budget.link(first)
+	first.work += 5
+	budget.tick(2)
+	assert.equal(budget.work, 10)
+	first.work += 4
+	assert.equal(budget.work, 14, "tables built after the last unit count at the read")
+	const second = { work: 100 }
+	budget.link(second)
+	second.work += 1
+	budget.tick()
+	assert.equal(budget.work, 16, "the first book's work stays counted")
+	const capped = new BookBudget(6)
+	capped.link(second)
+	second.work += 6
+	assert.throws(() => capped.tick(), (error) => error instanceof BookCut && error.message === "work limit")
 })

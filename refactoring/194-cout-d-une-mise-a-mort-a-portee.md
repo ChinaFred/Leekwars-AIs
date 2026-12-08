@@ -10,7 +10,7 @@ depend_de: [186, 187, 189, 190, 193]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 194 · Coût d'une mise à mort à portée : préparation et niveau 1 du faisceau dans les combats réels de la version 40
 
