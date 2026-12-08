@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -23,6 +23,7 @@ import { expandBasis, expandReaders } from "./BeamExpandReads.js"
 
 const NO_PREPARED: readonly PreparedVariant[] = []
 
+const NO_OPTIONS: readonly number[] = []
 const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 
 /**
@@ -115,10 +116,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const guardAt: number[] = new Array(allyOptions.length).fill(-1)
 	const guardOk: boolean[] = new Array(allyOptions.length).fill(false)
 	// Fiche 187 : la puce de l'option atteint-elle son allié depuis la case (`canCastFrom`), lu une fois par (case, option) au lieu d'une fois par
-	// (case, cible, variante, option) ; la variante lance-t-elle déjà cette puce sur moi, une fois par (variante, option).
+	// (case, cible, variante, option) ; options que la variante peut payer et ne lance pas déjà sur moi, une fois par variante.
 	const castAt: number[] = new Array(allyOptions.length).fill(-1)
 	const castOk: boolean[] = new Array(allyOptions.length).fill(false)
-	const boostedChips: Array<readonly boolean[] | undefined> = []
+	const payable: Array<readonly number[] | undefined> = []
 	let guardStats: CareStats | null = null
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
@@ -393,12 +394,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						}
 					}
 					// Une puce de boost lancée sur moi par cette variante ne peut pas l'être aussi sur l'allié.
-					const boosted = allyOptions.length === 0 ? undefined : boostedChips[pv.variantIdx] ??=
-						allyOptions.map((allyAid) => pv.variant.boosts.some((boost) => boost.chip === allyAid.chip))
-					for (let h = 0; h < allyOptions.length; h++) {
+					const options = allyOptions.length === 0 ? NO_OPTIONS : payable[pv.variantIdx] ??= allyOptions.flatMap((allyAid, h) =>
+						pv.variant.tp - allyAid.cost < 0 || pv.variant.boosts.some((boost) => boost.chip === allyAid.chip) ? [] : [h])
+					for (const h of options) {
 						const allyAid = allyOptions[h]!
 						const tp = pv.variant.tp - allyAid.cost
-						if (tp < 0 || boosted![h]!) continue
 						if (castAt[h] !== cellIdx) { castAt[h] = cellIdx; castOk[h] = canCastFrom(env, allyAid.chip, cell, allyAid.ally.cell) }
 						if (!castOk[h]) continue
 						if (allyAid.kind === "protect") {
