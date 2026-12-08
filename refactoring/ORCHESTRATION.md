@@ -190,6 +190,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   `TeamOrders.ts`, messages d'équipe). Si la 185 change le format des ordres ou des messages d'équipe, le lui écrire avant de fusionner.
   Son commit `bfbcc57` (non fusionné) change déjà l'ordre du chef : champ `expected`, message `["kassbi-orders-1", tour, chef, cible, perte,
   PV]` (ancien format lu), `LeaderLoss.ts` nouveau. Sa courbe de mort est mise de côté : rien d'elle dans `BookObjective.ts` avant la v40.
+  Ordre convenu (8 décembre, midi ; l'éleveur ne testera en combat qu'après la v40) : la v40 part seule ; message à la session parallèle ;
+  elle fusionne `Master`, résout ses conflits (`file version`, `tests/team-orders.test.mjs`, `BookPlanner.ts`, docs, `support-subsets-cost`)
+  et l'éleveur décide de ses deux changements (annonce du chef ; fraction de perte selon l'écart aux alliés, `LossShare.ts`, +0,5 à +3 % d'ops
+  en équipe) comme version suivante, mesurés contre la v40.
 - **Fiche 185 intégrée** (8 décembre, `bc05b36` : chance P pour tout ennemi, crédit d'équipe 0,123 par tour de la part du mort sur un poireau
   allié, mesuré v15 à v39 et confirmé dans 13 versions sur 13 ; victimes bulbes non confirmées, non comptées ; correctif à P = 1 sans mort
   sûre). Banc v33 à v39 contre la version 39 (119 + 185, `sondes/equipe-185/`) : ops modélisées +4,9 %, COUPURE +7,8 % ; mises à mort de
