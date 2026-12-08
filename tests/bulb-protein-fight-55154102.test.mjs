@@ -14,13 +14,15 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // `/api/summon/get-templates`, 1er décembre 2026). Tour 1 : Kassbi lance motivation et invoque le bulbe #2 ; son plan se lance sa propre
 // protéine à son tour suivant (`PlannedTurn.own`, coût 3 PT). Au combat (J5.2), le bulbe lançait la sienne sur Kassbi. J6 (fiche 308) : elle ne
 // valait rien (pas d'empilement) et le bulbe se la lançait à lui-même. Après (fiche 311) : elle vaut les 3 PT qu'elle épargne à Kassbi (ses dégâts
-// prévus ÷ ses PT × 3) ; le bulbe la lance sur Kassbi.
+// prévus ÷ ses PT × 3) ; le bulbe la lance sur Kassbi. Fiche 188 (une mise à mort des tours simulés compte à c_k) : le plan de Kassbi au tour 2
+// tire encore, mais sans sa propre protéine (motivation seule, `own` : PT) ; le bulbe lance toujours la sienne sur Kassbi (objectif 121,3 contre
+// 80,3 avant), lue sur ces dégâts prévus. Les PT épargnés (fiche 311) restent vérifiés par `team-support` et `team-bulbs`.
 const fight = readFight("55154102")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
 const itemsFile = fileURLToPath(new URL("./data/items-55154102.json", import.meta.url))
 const BULB = 2
 
-test("fight 55154102, turn 1, bulb #2: Kassbi plans his own protein next turn: the bulb casts its protein on Kassbi (fiche 311)", async () => {
+test("fight 55154102, turn 1, bulb #2: Kassbi plans to fire next turn: the bulb casts its protein on Kassbi (fiche 311, fiche 188)", async () => {
 	const real = fight.turns.find((turn) => turn.entity === BULB && turn.round === 1)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen:") && line.includes("ally boost:protein>#0 ")), "the fight: protein on Kassbi")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === kassbi.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
@@ -56,7 +58,8 @@ test("fight 55154102, turn 1, bulb #2: Kassbi plans his own protein next turn: t
 	}
 	assert.ok(found !== null, "the bulb turn is replayed")
 	const next = found.planned?.[0]
-	assert.ok(next?.own?.includes("strength") && next.damage > 0, `Kassbi's plan fires and boosts his own strength next turn: ${JSON.stringify(found.planned)}`)
+	assert.ok(next !== undefined && next.damage > 0 && !next.own?.includes("strength"),
+		`Kassbi's plan fires next turn, without his own protein (fiche 188): ${JSON.stringify(found.planned)}`)
 	const chosen = found.lines.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(found.lines.join("\n"))
 	assert.match(chosen, / ally boost:protein>#0 /, `the protein on Kassbi, not on itself: ${chosen}`)
 	// Étape 2 : au tour 2 de Kassbi, la protéine du bulbe (posée au combat) est sur lui : la sienne reste bloquée (`bestReadyBoost`), pas doublée.

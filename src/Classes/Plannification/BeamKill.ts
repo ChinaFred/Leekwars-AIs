@@ -1,19 +1,57 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
 import { CRITICAL_FACTOR, type Shield, criticalChanceOf } from "./BookDamage.js"
 import type { Combo } from "./CombatBook.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
-import type { Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
+import { type Plan, type SimEnemy, type SimState, type Variant, missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { NO_DEAD, type StateFacts, agilityOf, blowOf, targetOf, wins } from "./BeamFacts.js"
 
 /**
  * Mise à mort d'une cible par un combo du faisceau (fiche 119) : jets du combo (`rollOf`), certitude de la mise à mort (`sureKill`, seul
- * endroit de la règle), chance de tuer quand elle n'est pas sûre (`killOdds`) et cibles tuées sans gagner (`finishedOf`).
+ * endroit de la règle), chance de tuer quand elle n'est pas sûre (`killOdds`), sa certitude aux tours simulés (`stepOddsOf`, fiche 188) et
+ * cibles tuées sans gagner (`finishedOf`).
  */
+
+/**
+ * Certitude c_k d'une mise à mort prévue au tour simulé k (fiche 188) : elle compte à c_k × P (sûre : c_k). Mesure (archive v15 à v39,
+ * 16 versions, enchaînements choisis par l'état de départ de la fiche, rejoués sur 672 poireaux) : 1 612 mises à mort prévues aux tours
+ * simulés 2 et 3 dont l'étape du tour joué a été jouée au combat, cible vivante au début du tour r + k ; réalisée : le même build, rejoué au
+ * tour réel r + k, la tue au tour joué (1 sûre, P sinon : P y est calibrée, fiche 186). Rapportée à la part réalisée des dégâts prévus des
+ * étapes du même tour qui tirent sans tuer (0,637 et 0,534 : ce que les poids des tours couvrent déjà, rien n'est compté deux fois), par
+ * moindres carrés : c_1 = 0,79 (IC95 0,72 à 0,86), c_2 = 0,49 (0,43 à 0,56). Validation croisée par version : erreur quadratique 329,9 sans
+ * facteur, 279,1 avec (11 versions sur 16 mieux prédites) ; avec la mort réelle de la cible au combat : 0,74 et 0,49, 359,5 → 301,7. Sûres
+ * seules 0,80 et 0,49 ; tentatives seules 1,19 et 0,66 (la forme c_k × P les traite ensemble). Tour joué : 1 (P y est calibrée).
+ */
+export const KILL_CERTAINTY: readonly number[] = [1, 0.79, 0.49]
+
+/** Certitude d'une mise à mort prévue au tour `k` du faisceau (`KILL_CERTAINTY`, la dernière au-delà). */
+export function certaintyOf(k: number): number {
+	return KILL_CERTAINTY[Math.min(k, KILL_CERTAINTY.length - 1)]!
+}
+
+/**
+ * Une mise à mort sûre (`sureKill`) l'est-elle dans le monde de l'étape du tour `k` ? Au tour joué (c_0 = 1) ; à mon dernier tour du combat
+ * aussi (`BeamEnd.endScore` y lit sa propre chance de victoire, fiche 156). Aux autres tours simulés, elle vaut c_k (`stepOddsOf`) : l'étape
+ * est celle du monde raté (lecture prudente : létalité et état suivant de ce monde), son score mêle les deux mondes.
+ */
+export function sureInWorld(env: BeamEnv, k: number): boolean {
+	return k === 0 || (env.end !== undefined && k === env.end.last)
+}
+
+/**
+ * Chance de la mise à mort de `target` au tour simulé `k`, hors du monde sûr (`sureInWorld`, fiche 188) : c_k si le jet minimal la tue
+ * (`rolled`, `sureKill`), sinon c_k × sa chance au jet `odds` (`killOdds` ; null si P = 0 ou sans jet connu : aucune mise à mort). Le monde
+ * raté garde les PV perdus à la chance du jet (`missedLoss` : ses PV si elle est sûre, comme à P = 1). Au monde sûr, l'appelant lit `odds`.
+ */
+export function stepOddsOf(k: number, rolled: boolean, odds: KillOdds | null, target: SimEnemy): KillOdds | null {
+	const certainty = certaintyOf(k)
+	if (rolled) return { chance: certainty, missed: target.life }
+	return odds === null ? null : { chance: certainty * odds.chance, missed: missedLoss(odds.chance, odds.missed, target) }
+}
 
 /** Jet lu par `rollOf` : le plus petit (sans critique). */
 const ROLL_LOW = 0
@@ -416,11 +454,15 @@ export function fallenOf(facts: StateFacts, p: Plan, sure: boolean, followSure: 
 	return ids.length === 0 ? NO_DEAD : ids
 }
 
-/** Cibles du plan `p` tuées sans gagner (`fallenOf`), leurs certitudes lues (`sureKill`, mort avant de jouer : direct et 1er tick de poison). */
+/**
+ * Cibles du plan `p` tuées sans gagner (`fallenOf`), leurs certitudes lues (`sureKill`, mort avant de jouer : direct et 1er tick de poison)
+ * dans le monde de l'étape (`sureInWorld`, fiche 188 : aux tours simulés, monde raté ; la cible achevée d'une suite reste tuée).
+ */
 export function finishedOf(env: BeamEnv, p: Plan, facts: StateFacts): readonly number[] {
 	if (p.target === null) return NO_DEAD
-	const sure = sureKill(env, p.state, p.k, p.variant, p.combo, p.target, blowOf(p.target, p.combo, p.net).before) !== NOT_SURE
 	const follow = p.follow
-	const followSure = follow !== undefined && followSureKill(env, p, blowOf(follow.target, follow.combo, follow.net).before) !== NOT_SURE
+	const world = sureInWorld(env, p.k)
+	const sure = (world || follow !== undefined) && sureKill(env, p.state, p.k, p.variant, p.combo, p.target, blowOf(p.target, p.combo, p.net).before) !== NOT_SURE
+	const followSure = world && follow !== undefined && followSureKill(env, p, blowOf(follow.target, follow.combo, follow.net).before) !== NOT_SURE
 	return fallenOf(facts, p, sure, followSure)
 }

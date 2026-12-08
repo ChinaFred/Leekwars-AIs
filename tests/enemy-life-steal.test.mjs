@@ -86,7 +86,8 @@ test("life steal (fiche 218): capped with his heal at his missing HP", () => {
 
 test("life steal (fiche 218): a plan that kills him over two turns no longer outranks this turn's kill", () => {
 	// Ennemi à 60 / 300 PV et sagesse 500 qui pèse 100 sur mes cases, un second à 1 000 PV. Spark (3 PT, 31) et blast (7 PT, 150, recharge 2).
-	// Sans son vol de vie, l'enchaînement qui le finit au tour suivant passe devant ; avec, il regagne 25 PV et ce tour le tue.
+	// Sans son vol de vie, l'enchaînement qui le finit au tour suivant passe devant ; avec, il regagne 25 PV et ce tour le tue. Fiche 188 : la
+	// mise à mort du tour simulé suivant compte à c_1 (`win`, étape du monde raté), sauf la cible achevée d'une suite (deux étincelles, puis #3).
 	const plan = (read) => {
 		const w = world({ chips: [spark, blast], foes: [{ x: 10, life: 60, maxLife: 300, wisdom: 500, part: 100 }, { x: 11, life: 1000 }] })
 		const memory = memoryOf(w.foes)
@@ -101,7 +102,8 @@ test("life steal (fiche 218): a plan that kills him over two turns no longer out
 	const seen = plan(true)
 	assert.equal(seen.kills, true, `avec son vol de vie, la mise à mort de ce tour : ${names(seen.run, seen.first)}`)
 	assert.equal(seen.first.target?.enemy.id, 2)
-	const delayed = seen.run.result.beam.find((node) => node.steps[1]?.outcome.kills === true && node.steps[1].target?.enemy.id === 2 && !node.steps[0].outcome.kills)
+	const delayed = seen.run.result.beam.find((node) => (node.steps[1]?.outcome.kills === true || node.steps[1]?.win !== undefined) &&
+		node.steps[1].target?.enemy.id === 2 && !node.steps[0].outcome.kills)
 	assert.ok(delayed !== undefined && delayed.steps[1].plan.state.enemies[0].regained === 25, "l'enchaînement retardé compte ses 25 PV regagnés")
 	assert.ok(delayed.score < seen.run.result.best.score)
 })

@@ -82,6 +82,7 @@ test("fight 55452070, turn 4 of GrosPoivreau: winning copies of one turn 1 no lo
 	assert.match(chosen, /\[256>272 rockfall\* support:regeneration dmg /, chosen)
 	const best = Number(/^\[Book\] beam (-?[\d.]+):/.exec(played.lines.find((line) => line.startsWith("[Book] beam ")))[1])
 	// Fiche 183 : 807,7 → 787,3, seule la prochaine invocation au-delà de l'horizon change (64,1 → 43,7 : contact du bulbe à venir mesuré) ;
-	// mêmes étapes, même ordre du faisceau (destroyer × 2 : 787,4 → 767,0), même choix.
-	assert.ok(best > 780, `best chain ${best}`)
+	// mêmes étapes, même ordre du faisceau (destroyer × 2 : 787,4 → 767,0), même choix. Fiche 188 : la victoire prévue au tour simulé 3 ne
+	// compte plus qu'à c_2 = 0,49 : 787,5 → 696,7 (destroyer × 2 : 767,0 → 686,7), même choix.
+	assert.ok(best > 690, `best chain ${best}`)
 })

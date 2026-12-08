@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -540,7 +540,10 @@ export interface ClassRead {
 	readonly net: number
 	/** Groupe d'actions du tir ; null : combo vide, pas de tir. */
 	readonly group: Group | null
-	/** Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner (`finishedOf`). */
+	/**
+	 * Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner par le jet minimal (`finishes`,
+	 * qui ouvre les suites ; au tour simulé, elle vaut c_k et se lit dans `win`, fiche 188).
+	 */
 	readonly damage: number
 	readonly won: boolean
 	readonly kills: boolean

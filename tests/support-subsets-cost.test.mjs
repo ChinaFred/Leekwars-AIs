@@ -230,7 +230,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
 	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49. Fiche 185, commit 1 (chance P d'une mise à mort qui n'est pas la
 	// dernière) : 533, 117, 1 770, 68. Commit 2 (crédit d'équipe, protection d'un allié lue sans les ennemis tués) : 533, 117, 1 766, 68.
-	assert.deepEqual(totals, { supported: 533, summoned: 117, aided: 1766, killing: 68 })
+	// Fiche 188 (mise à mort des tours simulés à c_k × P, sûre comprise, comptée par sa chance) : 540, 118, 1 765, 76.
+	assert.deepEqual(totals, { supported: 540, summoned: 118, aided: 1765, killing: 76 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -286,6 +287,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 185, correctif (à P = 1 à l'arrondi près, le monde raté d'un ennemi qui n'est pas le dernier ôte ses PV, `missedLoss` ; avant : la
 	// part constante des dégâts) : relevée (aussi sous Node 24), 2 mondes sur 80 changés (63, 80), dans les seules étapes (dégâts du monde
 	// raté) : scores, meilleur enchaînement, clés du faisceau et travail inchangés (le monde raté n'a aucun poids).
-	assert.equal(work, 550823)
-	assert.equal(hash.digest("hex").slice(0, 16), "216930054c3c852a")
+	// Fiche 188 (au tour simulé k, une mise à mort vaut c_k × P, une sûre c_k : 0,79 puis 0,49 ; l'étape est le monde raté) : relevée (aussi sous
+	// Node 24), 39 mondes sur 80 changés. Tour 1 du meilleur enchaînement inchangé partout ; ses tours simulés changés dans 10 (graines 7, 11,
+	// 30, 62, 63, 65, 72, 74, 75, 79), même meilleur plus bas dans 19 autres (36 : 609,52 → 569,09 ; 67 : 1 127,80 → 1 079,95) ; clés du faisceau
+	// dans 25 ; candidats du tour 1 et profondeurs inchangés ; travail 550 823 → 553 346 (graines 41 : +1 545, 11 : +1 269).
+	assert.equal(work, 553346)
+	assert.equal(hash.digest("hex").slice(0, 16), "98b15153c5baac59")
 })

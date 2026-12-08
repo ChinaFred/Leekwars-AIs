@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -11,7 +11,7 @@ import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
-import { NOT_SURE, killOdds, sureKill } from "./BeamKill.js"
+import { NOT_SURE, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
 import { sparedOf } from "./BeamTeam.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
@@ -111,6 +111,8 @@ export function expandReaders(
 	const orderTarget = k === 0 && env.order !== undefined && env.order.kind === "attack" ? env.order.target : null
 	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
 	const ending = env.end !== undefined && k === env.end.last
+	// Une mise à mort sûre l'est dans le monde lu (fiche 188, `BeamKill.sureInWorld`) : au tour joué et à mon dernier tour.
+	const world = sureInWorld(env, k)
 	/** Issue d'un combo sur la cible `enemyIdx` (variante `pv`), comme `stepOf` : groupe, dégâts plafonnés, victoire, mise à mort, vol de vie. */
 	const readOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, net: number): ClassRead => {
 		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
@@ -119,12 +121,16 @@ export function expandReaders(
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
 		const target = alive[enemyIdx]!
 		const blow = blowOf(target, combo, net)
-		const sure = sureKill(env, state, k, pv.variant, combo, target, blow.before) !== NOT_SURE
+		// Fiche 188 (comme `stepOf`) : aux tours simulés, une mise à mort sûre vaut c_k (`stepOddsOf`) : monde raté lu, monde tué dans `win` ;
+		// le combo qui la tue au jet minimal ouvre encore les suites (`finishes`).
+		const rolled = sureKill(env, state, k, pv.variant, combo, target, blow.before) !== NOT_SURE
+		const sure = rolled && world
 		const last = wins(facts, target)
 		const won = sure && last
 		// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non ; comme `stepOf`) : lecture du monde raté, monde tué dans `win`.
 		// Chance mémoïsée par (état, variante, cible, combo) (`BeamKill.killOdds`) : ni ma case ni la classe lue n'y entrent.
-		const odds = sure || ending ? null : killOdds(env, state, k, pv.variant, combo, target, blow.before)
+		const rollOdds = rolled || ending ? null : killOdds(env, state, k, pv.variant, combo, target, blow.before)
+		const odds = world ? rollOdds : stepOddsOf(k, rolled, rollOdds, target)
 		const damage = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target)
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
@@ -141,7 +147,7 @@ export function expandReaders(
 		if (target.regained === undefined) {
 			const win = winOf(false)
 			return {
-				combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}),
+				combo, net, group, damage, won, kills, finishes: rolled && !last, regained: 0, heal, ...(ordered ? { ordered: damage } : {}),
 				...(win === undefined ? {} : { win }), ...sureSpared
 			}
 		}
@@ -149,7 +155,7 @@ export function expandReaders(
 		const regained = eatenOf(target, damage)
 		const win = winOf(true)
 		return {
-			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
+			combo, net, group, damage, won, kills, finishes: rolled && !last, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
 			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {}), ...(win === undefined ? {} : { win }), ...sureSpared
 		}
 	}

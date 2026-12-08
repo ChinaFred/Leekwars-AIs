@@ -10,7 +10,7 @@ depend_de: [119, 185, 186, 187]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 188 · Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise
 
