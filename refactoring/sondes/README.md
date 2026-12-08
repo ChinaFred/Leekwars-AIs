@@ -83,6 +83,10 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   par version (`join191.py`, `desc191.py`, `fit191.py`, `fe191.py`, `horizon191.py` : saut au bord de l'horizon, `boot191.py`, `range191.py`),
   bases comparées (`bases191.py`, `type1.py`), prototype M1 et banc (`protoM.py`, `mkbuild.sh`, `benchside.sh`, `ana191.py`, `turns191.py`),
   lecture d'un faisceau (`peek.py`, `peekdump.py`). Chemins du scratchpad, à adapter.
+- `dons-192/` (8 décembre, développeur de la fiche 192) : ce qu'un ennemi donne à son camp au-delà de l'horizon (`gift192.mjs` : soins, vitalité,
+  absorption des boucliers, surplus des boosts, action par action ; `join192.py`, `cap192.py`), ajustements et validation croisée par version
+  (`fit192.py`, `boot192.py`, `sum192.py`, `bases192.py`), prototype de la base complétée et bancs (b) et (c) sur la 190 (`proto192.py`,
+  `mkbuild192.sh`, `benchside192.sh`, `same192.py`, `pair192.sh`, `dumpturn.mjs` modifié). Chemins du scratchpad, à adapter.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

@@ -1464,3 +1464,4 @@ _apres("191", id="192", slug="ce-qu-un-ennemi-donne-a-son-camp", couloir="FSC", 
        titre="Ce qu'un ennemi donne à son camp au-delà de l'horizon (soins, boucliers, boosts) : la valeur de sa mort complétée, rejouée sur la 190",
        par="Non : complète la 191, sur l'état qui porte la 190.", dep=["177", "185", "190", "191"],
        etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("192")["etat"] = "fait (cdf223e, mesure seule : dons d'un poireau ennemi presque mort 275 PV au-delà de l'horizon (IC 117-507, 45 % d'un combat), d'une invocation 67 ; base complétée poireau 434 + 0,19 × part, invocation 74 + 0,53 × part ; banc sur la 190 : (b) espérance +4,40, 12 gagnées / 7 perdues ; (c) +5,08, 8 / 3 ; pertes voulues par la mesure ; question à l'éleveur)"
