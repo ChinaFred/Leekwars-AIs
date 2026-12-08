@@ -4,9 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-08 — Mise à mort du dernier ennemi (186) : à P = 1 sans mort sûre, son monde raté perd ses PV, comme les autres (le plan laser n'est plus écarté pour 0 dégât).
+- 2026-12-08 — Coût de la version 40 (187) : coupes exactes (visée de zone, aides d'allié, motif CIRCLE, budget) ; banc v33 à v39 : ops 4,466 → 4,384 M (v39 4,352), COUPURE 5 576 → 5 470 (v39 5 330).
 - 2026-12-08 — Chance de tuer (187) : le seuil de la 186 (P non lue sous 0,5 × PV) devient une borne exacte, le jet maximal du combo : P lue dès qu'il tue.
-- 2026-12-08 — Coût de la mise à mort (186) : jet minimal et P lus une fois par (état, variante, cible, combo), P non lue sous 0,5 × PV ; ops 4,567 → 4,468 M (v39 4,352).
+- 2026-12-08 — Mise à mort (186) : jet minimal et P lus une fois par (état, variante, cible, combo) ; à P = 1, le monde raté du dernier ennemi perd ses PV ; ops 4,567 → 4,468 M.
 - 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
 - 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
