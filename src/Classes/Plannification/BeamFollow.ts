@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -196,7 +196,7 @@ export function followReaders(
 			const odds = followSure || ending ? null
 				: killOdds(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items),
 					selfGainOf(book.items, finisher.combo.items, true), gone)
-			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other, last)
+			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other)
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }

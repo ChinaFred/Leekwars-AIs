@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Mise à mort du dernier ennemi (186) : à P = 1 sans mort sûre, son monde raté perd ses PV, comme les autres (le plan laser n'est plus écarté pour 0 dégât).
 - 2026-12-08 — Coût de la mise à mort (186) : P non lue sous 0,5 × PV de dégâts moyens (85 % des lectures, 0,2 % des P) ; banc v33 à v39 : ops 4,495 → 4,468 M (v39 4,352).
 - 2026-12-08 — Coût de la mise à mort (186) : jet minimal et P lus une fois par (état, variante, cible, combo) ; banc v33 à v39 : ops 4,567 → 4,495 M (v39 4,352), calcul inchangé.
 - 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
@@ -175,9 +176,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre : un ennemi tué ne menace plus ; sa part du danger quitte ma case finale, ma case de repli et les tours simulés (avant, seul le dernier ennemi tué l'annulait).
 - 2026-11-29 — Journal : messages d'équipe reçus en vert foncé (`team_message`), ligne `RAM:` ; récit de fin de tour par poireau (Poireautecteur : mangeaille et fête).
 - 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
-- 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
+- 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
-- 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
 - 2026-11-29 — Équipe : messages par `Network`, `Message.Type.CUSTOM` (avant, canal introuvable : ni ordre ni plan) ; Livre : booster un allié est une option (`allyBoost` : Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.

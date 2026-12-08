@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -323,12 +323,13 @@ export interface StepWin { readonly chance: number; readonly score: number; read
 
 /**
  * PV que la cible d'une mise à mort au jet incertain perd dans le monde raté, de chance `chance` et de dégâts `missed` (`BeamKill.KillOdds`).
- * Fiche 185 : à P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans poids, ses dégâts réduits à la part
- * constante), une cible qui n'est pas le dernier ennemi (`last`) perd ses PV, la limite du monde raté quand P tend vers 1. Lu par l'étape
- * (`stepOf` : ses dégâts, dont ceux du plan, `TacticalPlan.usefulDamage`), la notation élaguée et l'état suivant (`StepWin.missed`).
+ * À P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans poids, ses dégâts réduits à la part constante),
+ * la cible perd ses PV, la limite du monde raté quand P tend vers 1 (fiche 185 ; fiche 186 : le dernier ennemi aussi, sans quoi le plan d'un
+ * laser valait 0 dégât et la vérification de sa ligne l'écartait). Lu par l'étape (`stepOf` : ses dégâts, dont ceux du plan,
+ * `TacticalPlan.usefulDamage`), la notation élaguée et l'état suivant (`StepWin.missed`).
  */
-export function missedLoss(chance: number, missed: number, target: SimEnemy, last: boolean): number {
-	return last || chance < 1 - 1e-9 ? missed : target.life
+export function missedLoss(chance: number, missed: number, target: SimEnemy): number {
+	return chance < 1 - 1e-9 ? missed : target.life
 }
 
 export interface TurnStep {
