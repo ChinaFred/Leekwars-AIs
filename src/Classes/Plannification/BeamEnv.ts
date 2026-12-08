@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -196,6 +196,12 @@ export interface BeamEnv {
 	 * Absent : aucun allié, ou un objectif qui n'en paie pas les PV.
 	 */
 	readonly team?: readonly TeamMate[]
+	/**
+	 * Part de l'ennemi `enemyId` du danger de nos cases au tour réel : ma case et celles de mes alliés vivants, poireaux et bulbes (`partsAt` au
+	 * tour 0, ennemis de la racine), lue une fois par recherche au premier besoin. Base de la prime de mise à mort d'un poireau ennemi (fiche
+	 * 193, `BeamKill.killBaseOf`). Absente : 0 pour tout ennemi.
+	 */
+	teamPartOf?(enemyId: number): number
 	/**
 	 * Objectif du bulbe pour ce tour (fiche 308, `BookOptions.order`) : l'action demandée (soin ou boost du poireau allié `target`, tir sur
 	 * l'ennemi `target`). Au tour joué, son crédit (`TurnOutcome.ordered`) compte au poids de l'ordre (`objectiveOf`) ; un soin ou un boost

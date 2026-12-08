@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 116
+// file version: 117
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -439,6 +439,18 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const maxTurns = fightMaxTurns()
 	const end = fightEndOf(me, living, Fight.turn, maxTurns, options.depth ?? BEAM_DEPTH)
 	const depth = end === null ? options.depth ?? BEAM_DEPTH : Math.min(options.depth ?? BEAM_DEPTH, end.last + 1)
+	// Part de chaque ennemi du danger de nos cases au tour réel (fiche 193, `BeamEnv.teamPartOf`) : ma case et celles de mes alliés vivants, lue
+	// une fois, à la première prime d'un poireau ennemi qui n'est pas le dernier.
+	let teamParts: Map<number, number> | null = null
+	const teamPartOf = (enemyId: number): number => {
+		if (teamParts === null) {
+			const parts = teamParts = new Map<number, number>()
+			for (const cell of [me.cell, ...Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0).map((ally) => ally.cell)]) {
+				for (const part of partsOf(entryAt(cell, 0, rootEnemies))) parts.set(part.enemyId, (parts.get(part.enemyId) ?? 0) + part.damage)
+			}
+		}
+		return teamParts.get(enemyId) ?? 0
+	}
 	const env: BeamEnv = endedEnv({
 		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
@@ -479,7 +491,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
 		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
-		...(collateral === null ? {} : { collateral }), ...(team.length === 0 ? {} : { team }),
+		...(collateral === null ? {} : { collateral }), ...(team.length === 0 ? {} : { team }), teamPartOf,
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),

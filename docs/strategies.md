@@ -49,7 +49,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
 | Poids | Terme du tour | Défaut | Bulbe |
 |---|---|---|---|
 | `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | principal 1 | appoint 0,4 |
-| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés ; plus (185, `BeamTeam.ts`, `spared`) par poireau allié : `allyHeal` × min(PV, 0,123 × part du mort sur sa case ; mesuré v15 à v39) à ses 3 tours suivants, au poids de leur tour (`laterWeight`), sans bulbe ; sa protection lue sans le mort | normal 0,5 | faible 0,2 |
+| `kill` | prime : part de la base des tués (`killBaseOf`, 193) ; poireau non dernier : 434 + 0,19 × sa part du danger de nos cases au tour réel (ce qu'il n'ôtera ni ne donnera plus après 3 tours, 191-192) ; invocation, dernier : PV ôtés hors regagnés. Plus (185, `spared`) par poireau allié : `allyHeal` × min(PV, 0,123 × part du mort sur sa case) à 3 tours, sans bulbe | normal 0,5 | faible 0,2 |
 | `defense` | prix d'un PV perdu : perte attendue du danger exposé de la case finale (fraction apprise par ennemi, « Tours simulés »), retranchée, sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi à coup sûr ; mise à mort à la chance P (119, 185) : P × monde tué + (1 − P) × monde raté | normal 1 | indifferent 0 |
 | `shield` | danger évité par mes boucliers | inclus 0 | inclus 0 |
 | `selfHeal` | mon soin, crédité sur mes PV manquants du tour réel non rendus (130, `SimState.unhealed`), soin sur la durée compris ; l'état regagne tout (`restored`) | accessoire 0,5 | indifferent 0 |

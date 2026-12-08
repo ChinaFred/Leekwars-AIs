@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -542,10 +542,11 @@ export interface PreparedVariant {
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
 /**
  * Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `chance` : celle que le tir la tue, sa chance de vie comprise (fiche 190,
- * comme `StepWin`) ; `last` : la cible est le dernier ennemi (monde gagné).
+ * comme `StepWin`) ; `last` : la cible est le dernier ennemi (monde gagné) ; `killed` : base de la prime des cibles tuées (fiche 193,
+ * `BeamKill.killBaseOf`, `TurnOutcome.killed`).
  */
 export interface ReadWin {
-	readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean
+	readonly chance: number; readonly damage: number; readonly regained: number; readonly killed: number; readonly ordered?: number; readonly last: boolean
 	/** Crédit d'équipe du monde tué (fiche 185, `TurnOutcome.spared`) ; absent : 0. */
 	readonly spared?: number
 }
@@ -570,8 +571,8 @@ export interface ClassRead {
 	readonly heal: number
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
-	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées hors PV regagnés (`TurnOutcome.killed`, présent aussi pour une seule
-	 * cible tuée qui en a), `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible.
+	 * `damage` les dégâts des deux, `followSure` : cible de la suite tuée à coup sûr (`sureKill`). Absents : une seule cible. `killed` : base
+	 * de la prime des cibles tuées (`TurnOutcome.killed`, `BeamKill.killBaseOf`, fiche 193), présente dès que la lecture tue.
 	 */
 	readonly follow?: FollowUp
 	readonly killed?: number

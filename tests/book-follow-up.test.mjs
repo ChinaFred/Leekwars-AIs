@@ -80,18 +80,20 @@ const names = (run, combo) => combo.items.map((i) => run.catalog.book.items[i].r
 const bestOf = (steps, keep) => steps.filter(keep).sort((a, b) => b.score - a.score)[0]
 
 test("regression (2 v 2, turn 4): the beam finishes A with 7 TP and hits B with the 5 left, instead of spending everything on one enemy", () => {
-	// Tout sur B : 170 - 0,5 x (60 + 100) = 90. Tout sur A : 81 + 0,5 x 81 (prime) - 0,5 x 100 = 71,5. Achever A (flame + spark, 7 PT,
-	// jet minimal 95 >= 81) puis magnum sur B (5 PT, 75) : 81 + 75 + 0,5 x 81 (prime sur A seul) - 0,5 x 100 = 146,5. Avant : B retenu (90).
+	// Tout sur B : 170 - 0,5 x (60 + 100) = 90. Tout sur A : 81 + 0,5 x 445,4 (prime) - 0,5 x 100 = 253,7. Achever A (flame + spark, 7 PT,
+	// jet minimal 95 >= 81) puis magnum sur B (5 PT, 75) : 81 + 75 + 0,5 x 445,4 (prime sur A seul) - 0,5 x 100 = 328,7. Avant : B retenu (90).
+	// Fiche 193 : A est un poireau qui n'est pas le dernier ennemi, la base de sa prime est 434 + 0,19 x 60 (sa part sur ma case) = 445,4
+	// (avant : ses 81 PV ; tout sur A 71,5, achever puis entamer 146,5).
 	const w = world()
 	// Fiche 139 : les concurrents sont lus parmi chaque candidat du tour joué : construction complète (`everyCandidate`).
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	const chosen = run.result.best.steps[0]
 	assert.deepEqual([chosen.target.enemy.id, chosen.follow?.target.enemy.id], [2, 3], "A finished, then B (before: B alone, [3, undefined])")
 	assert.deepEqual([names(run, chosen.combo), names(run, chosen.follow.combo)], ["flame+spark", "magnum"])
-	assert.deepEqual([chosen.outcome.damage, chosen.outcome.killed, chosen.danger, chosen.tpUsed, chosen.score], [156, 81, 100, 12, 146.5])
+	assert.deepEqual([chosen.outcome.damage, chosen.outcome.killed, chosen.danger, chosen.tpUsed, chosen.score], [156, 445.4, 100, 12, 328.7])
 	const allOnB = bestOf(run.trace.candidates, (step) => step.target?.enemy.id === 3)
 	const allOnA = bestOf(run.trace.candidates, (step) => step.target?.enemy.id === 2 && step.follow === null)
-	assert.deepEqual([allOnB.score, allOnA.score], [90, 71.5], "competitors unchanged, still in the beam")
+	assert.deepEqual([allOnB.score, allOnA.score], [90, 253.7], "competitors still in the beam")
 	// Deux tours : le tour 1 reste « achever puis entamer ».
 	const deep = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.steps[0]
 	assert.equal(deep.follow?.target.enemy.id, 3)
@@ -115,7 +117,7 @@ test("journal: beam, chosen and plan before execution show the follow-up", () =>
 	try {
 		const lines = captureLines(() => executeTacticalPlan(w.me, planWithBook(w.me, w.context, w.profile, { depth: 1 })))
 		assert.ok(lines.some((line) => line.startsWith("[Book] chosen: [") && line.includes("flame+spark>#2 puis magnum>#3")), lines.join("\n"))
-		assert.ok(lines.some((line) => line.startsWith("[Book] beam 146.5") && line.includes("flame+spark>#2 puis magnum>#3")))
+		assert.ok(lines.some((line) => line.startsWith("[Book] beam 328.7") && line.includes("flame+spark>#2 puis magnum>#3")))
 		const before = lines.find((line) => line.startsWith("[Tactical] plan before execution"))
 		const json = JSON.parse(before.slice(before.indexOf("{")))
 		assert.deepEqual([json.order.includes("follow-up"), json.followUp.target.id, json.followUp.weaponSegments[0].name, json.tp.planned], [true, 3, "magnum", 12])

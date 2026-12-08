@@ -10,7 +10,7 @@ const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT } = await import("../dist/Classes/Plan
 const { LOSS_HIT_SHARE } = await import("../dist/Classes/Context/EnemyProfile.js")
 const { penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
-const { KILL_CERTAINTY } = await import("../dist/Classes/Plannification/BeamKill.js")
+const { KILL_CERTAINTY, LEEK_KILL_BASE } = await import("../dist/Classes/Plannification/BeamKill.js")
 const { nextPoison } = await import("../dist/Classes/Plannification/BeamNext.js")
 const { selectTop, ceilingOf } = await import("../dist/Classes/Plannification/BeamRank.js")
 const { bestReadyBoost } = await import("../dist/Classes/Plannification/BeamVariants.js")
@@ -2490,7 +2490,8 @@ test("kill without winning: the finished enemy's share of the danger leaves my f
 	// A (#2, 30 PV, 3 tirs = 60 >= 1,1 x 30) menace chaque case de 100, B (#3, 1000 PV) de 50. Tuer A : 30 + 15 (prime) - 0,5 x 50 = 20 ;
 	// frapper B : 60 - 0,5 x 150 = -15. Avant : A gardait sa part (45 - 75 = -30) et B l'emportait. Depuis la fiche 110, deux tirs
 	// achèvent A (40 >= 33) et le 3e va sur B (suite au même pistolet) : 30 + 15 + 20 - 25 = 40 ; avant, la suite interdisait le
-	// pistolet et le plan tirait 3 fois sur A (20).
+	// pistolet et le plan tirait 3 fois sur A (20). Fiche 193 : la prime de A (poireau qui n'est pas le dernier) prend la base mesurée,
+	// 434 + 0,19 x 100 (sa part sur ma case) = 453 : 30 + 0,5 x 453 + 20 - 25 = 251,5 ; la part de A quitte toujours ma case finale.
 	const w = finishable()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
 	const chosen = run.result.best.steps[0]
@@ -2499,7 +2500,7 @@ test("kill without winning: the finished enemy's share of the danger leaves my f
 	assert.ok(chosen.outcome.kills && !chosen.outcome.won)
 	assert.deepEqual([chosen.danger, chosen.outcome.exposed], [50, 50], "seule la part de B reste sur la case finale")
 	assert.deepEqual([names(run, chosen), chosen.follow?.target.enemy.id, chosen.follow?.combo.items.length], [["gun", "gun"], 3, 1])
-	assert.deepEqual([chosen.score, rival.score], [40, -15])
+	assert.deepEqual([chosen.score, rival.score], [251.5, -15])
 	const plan = planWithBook(w.me, w.context, w.profile, { depth: 1 })
 	assert.deepEqual([plan.target.id, plan.danger], [2, 50], "danger du plan : celui retenu après la mise à mort")
 })
@@ -3159,7 +3160,8 @@ test("kill chance (fiche 119): the step is worth P x the won world + (1 − P) x
 // Parts du danger de chaque case : 100 pour la cible (#2), 50 pour l'autre (#3). Avant : l'étape comptait la mise à mort pour sûre dès que la
 // moyenne tuait (prime entière, `kills`), sans ôter la part de la cible du danger de sa case : 85 + 42,5 − 0,5 × 150 = 52,5. Après : P × monde
 // tué (85 PV et leur prime, seule la part de #3 exposée : 127,5 − 25) + (1 − P) × monde raté (dégâts du raté, sans prime, 150 exposés) ; rang
-// et létalité du monde raté (danger 150).
+// et létalité du monde raté (danger 150). Fiche 193 : la prime du monde tué prend la base mesurée de #2, poireau qui n'est pas le dernier
+// (434 + 0,19 × 100, sa part sur ma case = 453) : 85 + 0,5 × 453 = 311,5 au lieu de 127,5.
 test("kill chance (fiche 185): an uncertain kill of an enemy that is not the last is worth P x the killed world + (1 − P) x the missed one", () => {
 	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
 	const w = world({ tp: 9, strength: 160, agility: 10, chips: [spark()], enemies: [[10, 5, 85, { maxLife: 300 }], [24, 10, 1000]],
@@ -3170,8 +3172,8 @@ test("kill chance (fiche 185): an uncertain kill of an enemy that is not the las
 	for (const step of sparks) {
 		assert.ok(step.win !== undefined && Math.abs(step.win.chance - 0.804) < 0.03, `${step.key}: P ${step.win?.chance} near 80,4 %`)
 		assert.deepEqual([step.win.last, step.outcome.won, step.outcome.kills, step.outcome.exposed, step.danger, step.lethal, step.win.score],
-			[false, false, false, 150, 150, false, 127.5], step.key)
-		const killed = 127.5 - DAMAGE_TAKEN_FRACTION * 50
+			[false, false, false, 150, 150, false, 311.5], step.key)
+		const killed = 311.5 - DAMAGE_TAKEN_FRACTION * 50
 		const missed = step.outcome.damage - DAMAGE_TAKEN_FRACTION * step.outcome.exposed
 		const mixed = step.win.chance * killed + (1 - step.win.chance) * missed
 		assert.ok(Math.abs(step.score - mixed) < 1e-9, `${step.key}: ${step.score} = P x ${killed} + (1 − P) x ${missed}`)
@@ -3549,11 +3551,12 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
 		const label = `A ${aLife}, regained ${regained}, retreat ${allowRetreat}`
 		if (aLife === 50) assert.ok(full.some((step) => step.follow !== null), `${label}: follow-up after the kill of A`)
 		if (regained[0] === 40) {
-			// Fiche 188 : la mise à mort sûre de A vaut c_1 ; sa prime, dans le monde tué (`win.score`), ne porte que sur ses 10 PV du tour joué.
+			// Fiche 188 : la mise à mort sûre de A vaut c_1. Fiche 193 : A, poireau qui n'est pas le dernier, a la base mesurée (sans part sur nos
+			// cases : 434), pas ses PV ; ses PV regagnés n'y entrent pas (avant : ses 10 PV du tour joué ; le dernier ennemi garde cette règle).
 			const objective = objectiveOf(w.profile.weights)
 			assert.ok(full.some((step) => step.target?.enemy.id === 2 && step.follow === null && step.win?.chance === KILL_CERTAINTY[1] &&
-				Math.abs(step.win.score - objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined, kills: true, killed: 10 })) < 1e-9),
-			`${label}: the kill bonus of A counts its 10 HP of the played turn`)
+				Math.abs(step.win.score - objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined, kills: true, killed: LEEK_KILL_BASE })) < 1e-9),
+			`${label}: the kill bonus of A is the measured base of an enemy leek that is not the last`)
 		}
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal, step.outcome.regained ?? 0, step.outcome.killed])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
@@ -4239,9 +4242,10 @@ test("progress after a shot (fiche 138), objective: a step that shoots counts th
 // après 3 pas, duel au risque × 0) et un ennemi faible (3 PV) en (2,0), à 5 cases de ma case : toute case de repli à danger 0 reste à sa
 // portée. Avant : zone unique, le repli finit dans la zone, progrès 0 à la case de tir comme à la case finale ; le départage par le danger
 // rendait le repli. Après : sa zone ne vaut que son tir (3 PV et la prime : 4,5), celle du soigneur 44 (pistolet et 2 étincelles) ; le repli
-// paie les pas perdus vers le soigneur, pesés par leur valeur.
+// paie les pas perdus vers le soigneur, pesés par leur valeur. Fiche 193 : l'ennemi faible est une invocation ; poireau non dernier, sa mort
+// vaudrait la base mesurée (434 et plus) et le tour le tuerait.
 const weakNearRetreat = () => {
-	const w = world({ me: [2, 5], mp: 6, chips: [sparkChip()], enemies: [[15, 5, 2000, { mp: 0, chips: [cure()] }], [2, 0, 3, { mp: 0 }]],
+	const w = world({ me: [2, 5], mp: 6, chips: [sparkChip()], enemies: [[15, 5, 2000, { mp: 0, chips: [cure()] }], [2, 0, 3, { mp: 0, summoned: true }]],
 		danger: (cell) => toHealer(cell) <= 11 ? 120 : 0 })
 	globalThis.Field.lineOfSight = () => false
 	return w

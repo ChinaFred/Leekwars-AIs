@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -315,7 +315,7 @@ export function refineGroups(
 		rated.push({
 			group, tpUsed: best.tpUsed, ceiling: win === undefined ? missed : win.chance * env.objective.score({
 				damage: win.damage, heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress, tpSpent: best.tpUsed,
-				boostsCast: group.pv.variant.boosts.length, killed: win.damage - win.regained, ...(win.regained > 0 ? { regained: win.regained } : {}),
+				boostsCast: group.pv.variant.boosts.length, killed: win.killed, ...(win.regained > 0 ? { regained: win.regained } : {}),
 				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {}), ...(win.spared === undefined ? {} : { spared: win.spared })
 			}) + (1 - win.chance) * missed
 		})
