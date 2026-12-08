@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 28
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -104,7 +104,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
 	const distances: number[] = new Array(alive.length)
 	// Suites (« achever puis entamer ») et relecture à PT réduits (`BeamFollow.ts`).
-	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
+	const { followOf, reread } = followReaders(env, state, k, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
 		geometry, shotGroups, newGroup, orderTarget)
 	// Soutiens d'allié du tour (`allyOptionsOf`, au tour joué et aux tours simulés, fiche 318 : puce de soin pur prête × allié blessé ; boost prêt ×
 	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, fiche 146), essayés à chaque case candidate d'où la puce atteint l'allié (une
@@ -339,6 +339,20 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							score = env.objective.score(scratch) -
 								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
+							// Mise à mort au jet incertain (fiche 119, comme `stepOf`) : P × monde gagné (rien d'exposé, ni mort ni collatéral) + (1 − P) × monde raté.
+							const win = read.win
+							if (win !== undefined) {
+								scratch.damage = win.damage
+								scratch.shield = 0
+								scratch.exposed = 0
+								scratch.rate = undefined
+								scratch.lossCap = undefined
+								scratch.kills = true
+								scratch.won = true
+								if (facts.regaining) { scratch.regained = win.regained; scratch.killed = win.damage - win.regained }
+								scratch.ordered = win.ordered
+								score = win.chance * env.objective.score(scratch) + (1 - win.chance) * score
+							}
 							if (!shot) idleScore = score
 						} else score = idleScore
 						if (played && !atLethal && read.damage > fleeing.lost) fleeing.lost = read.damage
@@ -464,7 +478,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						}
 						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo))) ||
 							spreads(followRead.combo, enemyIdx) || spreads(follow.combo, other) || boosting[enemyIdx]! || boosting[other]!
-						if (harmed || (played && (followRead.won || followRead.damage === 0))) {
+						// Suite au jet incertain qui gagnerait (fiche 119, `ClassRead.win`) : notée par son étape (`stepOf` mêle les deux mondes).
+						if (harmed || followRead.win !== undefined || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)
 							if (played && settled(step)) noteDirect(step, followRead, followGroup, entry, enemyIdx, nearest, progress, danger)
@@ -472,7 +487,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							continue
 						}
 						// Même calcul que `stepOf` : sans la part de la cible achevée (`killDanger`, lu par le tir ordinaire ; à défaut ici : tir noté par
-						// son étape) ni, tuée avec la marge, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
+						// son étape) ni, tuée à coup sûr, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
 						if (killDanger < 0) killDanger = withFreed(env, facts, withoutFallen(env, facts, danger, cell, k, enemy), cell, k, fallenWith(facts, enemy))
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won

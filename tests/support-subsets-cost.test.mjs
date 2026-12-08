@@ -201,7 +201,8 @@ function printOf(seed) {
 		supported: steps.filter((step) => step.supports.length > 0).length,
 		summoned: steps.filter((step) => step.summon !== null).length,
 		aided: steps.filter((step) => step.allyAid !== null).length,
-		killing: steps.filter((step) => step.supports.length > 0 && step.outcome.kills).length
+		// Fiche 119 : une mise à mort incertaine porte sa chance (`TurnStep.win`), `outcome` est son monde raté.
+		killing: steps.filter((step) => step.supports.length > 0 && (step.outcome.kills || step.win !== undefined)).length
 	}
 	return {
 		text: [
@@ -227,7 +228,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
-	assert.deepEqual(totals, { supported: 537, summoned: 118, aided: 1770, killing: 49 })
+	// Fiche 119 (mise à mort sûre au jet minimal) : 536, 117, 1 770, 49.
+	assert.deepEqual(totals, { supported: 536, summoned: 117, aided: 1770, killing: 49 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -261,6 +263,16 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// inconnue) : relevée de nouveau (aussi sous Node 24), 24 mondes sur 80 changés (valeur de la prochaine invocation au-delà de l'horizon,
 	// valeur des invocations du tour 1 dans 6 : graines 6, 13, 36, 39, 42, 77). Meilleur enchaînement et clés du faisceau inchangés partout,
 	// scores un peu plus bas ; profondeurs et comptes inchangés ; travail 542 395 → 543 155 (graines 6 : +143, 29 : +108, 36 : +99).
-	assert.equal(work, 543155)
-	assert.equal(hash.digest("hex").slice(0, 16), "2ce745d8a032084b")
+	// Fiche 119, commit 1 (une mise à mort est sûre quand le jet minimal du combo tue, plus sur 1,1 x PV de la moyenne) : relevée de nouveau,
+	// 12 mondes sur 80 changés. Meilleur enchaînement changé dans 1 (graine 30 : 414,19 → 461,09 ; au tour 2, 168,3 de moyenne sur 154 PV,
+	// sous la marge, tuent au jet minimal : suite sur l'autre ennemi, niveau 3 ouvert, profondeur 2 → 3) ; même meilleur plus bas dans 1
+	// (graine 6 : 425,90 → 407,90 ; 204,6 de moyenne sur 184 PV ne tuent plus à coup sûr, la part de la cible reste dans le danger, 36 → 72) ;
+	// clés du faisceau dans 5 (6, 21, 30, 63, 80) ; travail 543 155 → 546 841 (graines 6 : +555, 30 : +2 495, 63 : +753).
+	// Fiche 119, commit 2 (mise à mort incertaine du dernier ennemi : P × monde gagné + (1 − P) × monde raté) : relevée (aussi sous Node 24), 13 mondes
+	// sur 80 changés, 43 étapes portent une chance. Meilleur enchaînement changé dans 1 (graine 55 : 474,24 → 441,18 ; le tour 1 ne finit plus
+	// l'enchaînement, le monde raté joue un tour 2), même meilleur à un autre score dans 3 (6, 14, 23), clés du faisceau dans 6 (16, 30, 34, 36,
+	// 63, 74) ; comptes inchangés (les mises à mort incertaines comptées par leur chance) ; travail 546 841 → 549 525 (graines 55 : +1 343, 63 :
+	// +1 389).
+	assert.equal(work, 549525)
+	assert.equal(hash.digest("hex").slice(0, 16), "044cdaad1f63039e")
 })

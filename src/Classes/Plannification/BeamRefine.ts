@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -7,8 +7,9 @@ import {
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
-import { type StateFacts, factsOf, finishedOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+import { type StateFacts, factsOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
+import { finishedOf } from "./BeamKill.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
@@ -324,7 +325,7 @@ export function refineGroups(
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached,
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(env, stay.plan, facts), facts, reached,
 				k === 0 ? { state, plan: stay.plan } : undefined)
 			// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 			const stepAt = (at: RetreatCell): TurnStep => {

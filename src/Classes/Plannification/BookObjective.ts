@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -37,7 +37,7 @@ export interface TurnOutcome {
 	readonly shield: number
 	/**
 	 * Danger de la case finale après boucliers, sans la part des ennemis morts (morts d'un tour simulé précédent, et cible tuée ce tour
-	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi. Ce n'est pas ce que je perds : la perte
+	 * à coup sûr, `BeamKill.sureKill` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi. Ce n'est pas ce que je perds : la perte
 	 * attendue en est une part (`BookObjective.expectedLoss`).
 	 */
 	readonly exposed: number

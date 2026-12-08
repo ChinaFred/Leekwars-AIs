@@ -1,16 +1,16 @@
 // @version:5.8
-// file version: 1
+// file version: 3
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
 import type { Combo, CombatBook } from "./CombatBook.js"
-import { KILL_MARGIN } from "./TacticalScore.js"
-import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
+import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, ReadWin, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
+import { type KillOdds, NOT_SURE, killOdds, sureKill } from "./BeamKill.js"
 import { boostVariants, prepareVariants } from "./BeamVariants.js"
 import { bodiesOf, hurtsMe } from "./BeamStep.js"
 import { otherCells } from "./BookZoneSum.js"
@@ -107,6 +107,18 @@ export function expandReaders(
 	}
 	// Ordre de tir du tour joué (fiche 308, `BeamEnv.order`) : cible désignée, dont les dégâts hors PV regagnés sont crédités (`ClassRead.ordered`).
 	const orderTarget = k === 0 && env.order !== undefined && env.order.kind === "attack" ? env.order.target : null
+	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
+	const ending = env.end !== undefined && k === env.end.last
+	// Chance de tuer par (variante, cible, combo) (`killOdds`) : ni ma case ni la classe lue n'y entrent, une lecture par état suffit.
+	const chances: Array<Map<Combo, KillOdds | null>> = []
+	const chanceOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, target: SimEnemy): KillOdds | null => {
+		const slot = pv.variantIdx * alive.length + enemyIdx
+		let known = chances[slot]
+		if (known === undefined) chances[slot] = known = new Map()
+		let odds = known.get(combo)
+		if (odds === undefined) known.set(combo, odds = killOdds(env, state, k, pv.variant, combo, target))
+		return odds
+	}
 	/** Issue d'un combo sur la cible `enemyIdx` (variante `pv`), comme `stepOf` : groupe, dégâts plafonnés, victoire, mise à mort, vol de vie. */
 	const readOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, net: number): ClassRead => {
 		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
@@ -115,20 +127,34 @@ export function expandReaders(
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
 		const target = alive[enemyIdx]!
 		const blow = blowOf(target, combo, net)
-		const damage = blow.damage
-		const sure = blow.before >= target.life * KILL_MARGIN
-		const won = sure && wins(facts, target)
-		const kills = blow.before >= target.life
+		const sure = sureKill(env, state, k, pv.variant, combo, target, blow.before) !== NOT_SURE
+		const last = wins(facts, target)
+		const won = sure && last
+		// Mise à mort au jet incertain qui gagnerait (fiche 119, comme `stepOf`) : lecture du monde raté, monde gagné dans `win`.
+		const odds = sure || !last || ending ? null : chanceOf(pv, enemyIdx, combo, target)
+		const damage = odds === null ? blow.damage : target.support === true ? 0 : odds.missed
+		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
+		const winOf = (regaining: boolean): ReadWin | undefined => {
+			if (odds === null) return undefined
+			const hit = target.support === true ? 0 : target.life
+			const regained = regaining ? eatenOf(target, hit) : 0
+			return { chance: odds.chance, damage: hit, regained, ...(ordered ? { ordered: hit - (facts.regaining ? regained : 0) } : {}) }
+		}
 		if (target.regained === undefined) {
-			return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}) }
+			const win = winOf(false)
+			return {
+				combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}),
+				...(win === undefined ? {} : { win })
+			}
 		}
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
 		const regained = eatenOf(target, damage)
+		const win = winOf(true)
 		return {
 			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
-			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {})
+			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {}), ...(win === undefined ? {} : { win })
 		}
 	}
 	// Items qui agissent sur moi (`BookItem.onMe`), bits dans `book.items` ; 0 sans tel item.

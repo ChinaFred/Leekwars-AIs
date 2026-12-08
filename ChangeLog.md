@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Mort incertaine (119) : chance P du jet ; étape = P × gagné + (1 − P) × raté, rang du raté ; banc v29 à v36 : 99/7 444 tours changés, tentatives +25, mises à mort −2 ; ops +1 à +5,5 %.
+- 2026-12-08 — Mise à mort sûre (119) : jet minimal du combo ≥ PV (avant : moyenne ≥ 1,1 × PV) ; banc v29 à v36 : 112/6 993 tours changés, mises à mort au tour joué −4 +3.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
 - 2026-12-07 — Contact du bulbe (183) : mesuré (0 s'il tire ce tour, sinon 1 tour de retard), lu aussi par sa vie ; banc v33 à v35 : 20/1 651 tours changés ; rejeu complet : invocations 396 → 375.
 - 2026-12-07 — Objectif des bulbes (327) : le tir vaut ce que sa zone touche ce tour, seul tour où l'ordre pèse ; banc v33 à v36 : lancers sur poireaux 193 → 197 (196 avant la 326).
@@ -190,11 +192,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance, arrêt par majorant (÷6 à ÷16 paires et LoS, mêmes résultats) ; plafonds d'ops : plan B 3 → 30 %, stagnation 4 → 10 %/tour bloqué (max 45 %).
-- 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
-- 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
+- 2026-11-28 — Équipe : IA du subalterne (`Kassbi_Subordinate.ts`), sonde `Probe_Team.ts` ; livre : bouclier avec durée, résistance et sagesse appliquées, Solidification et Connaissance d'abord.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
 - 2026-11-27 — Ennemi sous 30 % : risque 0 pour le poursuivre (létal 75 %) ; stagnation : route +4 %/tour bloqué (max 30 %) ; zone visée (`TARGET_ZONE`) marquée, recherche bornée à 50 % des ops.
-- 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
-- 2026-11-27 — Plan conjoint : danger 0,5/1/1,5 et approche 1,25/1/0,75 par rôle ; un recul sans dégâts cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli).
+- 2026-11-27 — Rangement (repli historique et code mort retirés, 52 → 33 fichiers) ; plan conjoint : danger et approche par rôle, recul sans dégâts cédé sous 0,75 × PV de danger.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.
