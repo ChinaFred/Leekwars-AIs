@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
-import type { ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
+import { type ClassRead, type Finisher, type FollowQuery, type Group, type Plan, type PreparedVariant, type Reread, type SimEnemy, type SimState,
+	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, blowOf, critHealOf, eatenOf, fallenWith, signatureOf, stealOf, wins } from "./BeamFacts.js"
 import { NOT_SURE, carries, killOdds, sureKill } from "./BeamKill.js"
@@ -194,7 +195,7 @@ export function followReaders(
 			// Suite au jet incertain (fiche 119, `BeamKill.followKillOdds` ; fiche 185 : dernier ennemi ou non) : lecture du monde raté, notée par son étape.
 			const odds = followSure || ending ? null
 				: killOdds(env, state, k, pv.variant, combo, other, selfGainOf(book.items, finisher.combo.items), selfGainOf(book.items, finisher.combo.items, true), gone)
-			const second = odds === null ? blow.damage : other.support === true ? 0 : odds.missed
+			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other, last)
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }

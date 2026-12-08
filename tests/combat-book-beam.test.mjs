@@ -3140,6 +3140,26 @@ test("kill chance (fiche 185): an uncertain kill of an enemy that is not the las
 	}
 })
 
+// (5) Fiche 185, P = 1 à l'arrondi près sans mort sûre (combat 55489064, tour 4 d'AIcoleek : laser + flash sur #5, `kill 1.00`) : le jet
+// minimal ne tue pas, chaque point de la grille du jet (`BeamKill.oddsOf`, le plus bas à 1/16) tue ; le monde raté n'a aucun poids et
+// `oddsFrom` réduit ses dégâts à leur part constante, 0. Avant : l'étape et son plan valaient 0 dégât (`dmg 0.0`), la vérification du laser
+// (`BookToPlan.laserChecked`) écartait le plan pour un bilan nul et le tour passait au repli. Après : ses PV, comme l'état suivant
+// (`missedLoss`). Ici deux étincelles (force 160, sans critique) sur 43 PV : jet minimal 2 x 21 = 42 ; grille : 22,1 + 20,8 >= 42,5.
+test("kill chance (fiche 185): at P = 1 to the rounding, the missed world of an enemy that is not the last loses its HP, as the next state; the plan's useful damage reads them", () => {
+	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
+	const sparkWorld = () => world({ tp: 6, strength: 160, chips: [spark()], enemies: [[10, 5, 43, { maxLife: 300 }], [24, 10, 1000]] })
+	let w = sparkWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2 })
+	const sparks = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.combo.items.length === 2 && names(run, step).every((n) => n === "spark"))
+	assert.ok(sparks.length > 0, "two sparks on #2 are a candidate")
+	for (const step of sparks) {
+		assert.deepEqual([step.win?.chance, step.win?.last, step.win?.missed, step.outcome.damage, step.outcome.kills], [1, false, 43, 43, false], step.key)
+	}
+	w = sparkWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 2 })
+	assert.deepEqual([plan.target.id, plan.chips.map((c) => c.name), plan.usefulDamage], [2, ["spark", "spark"], 43])
+})
+
 // Fiche 185, crédit d'équipe (`BeamTeam.ts`) : une mise à mort vaut aussi ce que l'ennemi tué n'ôtera plus à mes poireaux alliés, au prix d'un
 // de leurs PV (`allyHeal`, 0,5 au profil par défaut) × min(leurs PV, 0,123 × la part de l'ennemi sur leur case) à chacun de ses 3 tours
 // suivants, pesés 1 + 0,6 + 0,4 (`laterWeight`) : 0,5 × 0,123 × 60 × 2 = 7,38 pour une part de 60. Deux invocations de 40 PV d'un poireau

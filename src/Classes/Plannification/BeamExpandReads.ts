@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
 import type { Combo, CombatBook } from "./CombatBook.js"
-import type { AllyAid, ClassRead, FollowUp, Group, Plan, PreparedVariant, ReadWin, SimEnemy, SimState, ZoneCell } from "./BeamTypes.js"
+import { type AllyAid, type ClassRead, type FollowUp, type Group, type Plan, type PreparedVariant, type ReadWin, type SimEnemy, type SimState, type ZoneCell,
+	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
@@ -133,7 +134,7 @@ export function expandReaders(
 		const won = sure && last
 		// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non ; comme `stepOf`) : lecture du monde raté, monde tué dans `win`.
 		const odds = sure || ending ? null : chanceOf(pv, enemyIdx, combo, target)
-		const damage = odds === null ? blow.damage : target.support === true ? 0 : odds.missed
+		const damage = odds === null ? blow.damage : target.support === true ? 0 : missedLoss(odds.chance, odds.missed, target, last)
 		const kills = blow.before >= target.life && odds === null
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -200,13 +200,11 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net)
 	// Les autres ennemis des zones de mes lancers perdent ce que la somme de zone leur retire (fiche 145, `TurnStep.zone`).
 	const zone = step.zone
-	// Mise à mort au jet incertain (fiche 119, `TurnStep.win`) : l'état suivant est celui du monde raté, sa cible perd les dégâts de ce monde.
-	// Fiche 185, cible qui n'est pas le dernier ennemi, P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans
-	// poids, ses dégâts réduits à la part constante) : elle perd ses PV, la limite des dégâts du monde raté quand P tend vers 1.
+	// Mise à mort au jet incertain (fiche 119, `TurnStep.win`) : l'état suivant est celui du monde raté, sa cible perd les PV de ce monde
+	// (`StepWin.missed` ; fiche 185 : ses PV à P = 1 à l'arrondi près, hors dernier ennemi, `missedLoss`).
 	const win = step.win
-	const missedOn = (enemy: SimEnemy): number => win!.last || win!.chance < 1 - 1e-9 ? win!.missed : enemy.life
-	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - (win !== undefined && follow === null ? missedOn(enemy) : blow!.now))
-		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? missedOn(enemy) : followBlow!.now))
+	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - (win !== undefined && follow === null ? win.missed : blow!.now))
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - (win !== undefined ? win.missed : followBlow!.now))
 		: Math.max(0, enemy.life - (zone?.[i] ?? 0)))
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -10,7 +10,7 @@ import { type Care, type CareStats, careAt, healAt } from "../Context/ItemCare.j
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { addTicks } from "../Context/ShotPlan.js"
-import type { Plan, SimEnemy, SimState, StepWin, TurnStep } from "./BeamTypes.js"
+import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
@@ -261,6 +261,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// Monde gagné (fiche 119) : la cible est le dernier ennemi, le combat s'arrête ; sinon (fiche 185) le monde tué, lu par `stepReaderOf` en
 	// mode `killed` au premier besoin.
 	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
+	// PV que la cible incertaine perd dans le monde raté (`missedLoss` : ses PV à P = 1 à l'arrondi près, hors dernier ennemi).
+	const lost = odds === null ? 0 : missedLoss(odds.chance, odds.missed, follow === undefined ? p.target! : follow.target, last)
 	let killedReader: ((q: Plan) => TurnStep) | undefined
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
@@ -314,9 +316,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
 	// Jet incertain (`odds`) : la cible qu'il ne tue pas perd les dégâts du monde raté, sans prime. Monde tué (`killed`) : elle perd ses PV.
 	const missedFirst = odds !== null && follow === undefined
-	const first = blow === null ? 0 : missedFirst ? (p.target!.support === true ? 0 : odds!.missed)
+	const first = blow === null ? 0 : missedFirst ? (p.target!.support === true ? 0 : lost)
 		: killed && follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : blow.damage
-	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : odds.missed)
+	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : lost)
 		: killed ? (follow!.target.support === true ? 0 : follow!.target.life) : followBlow.damage
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
 	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : zoneOf(env, p)
@@ -531,7 +533,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		if (odds !== null && !last) {
 			const other = (killedReader ??= stepReaderOf(env, p, view, groupName, true))(q)
 			score = odds.chance * other.score + (1 - odds.chance) * score
-			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: odds.missed, last }
+			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: lost, last }
 		} else if (odds !== null) {
 			const wonFirst = follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : first
 			const wonSecond = follow === undefined ? 0 : follow.target.support === true ? 0 : follow.target.life
@@ -554,7 +556,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			if (friendly !== null) wonScore -= friendly.loss
 			if (variant.release !== undefined) wonScore -= releaseCost(env, variant.release.lost)
 			score = odds.chance * wonScore + (1 - odds.chance) * score
-			win = { chance: odds.chance, score: value, missed: odds.missed, last }
+			win = { chance: odds.chance, score: value, missed: lost, last }
 		}
 		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 		const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +

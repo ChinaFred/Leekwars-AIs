@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-08 — Mise à mort (185) : vaut sa chance P pour tout ennemi, et les PV épargnés à mes poireaux alliés (allyHeal × 0,123 × part du mort, 3 tours) ; état suivant : le raté.
+- 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
 - 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.
 - 2026-12-07 — Contact du bulbe (183) : mesuré (0 s'il tire ce tour, sinon 1 tour de retard), lu aussi par sa vie ; banc v33 à v35 : 20/1 651 tours changés ; rejeu complet : invocations 396 → 375.

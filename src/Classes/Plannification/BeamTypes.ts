@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -321,6 +321,16 @@ export interface SummonCredit { readonly at: number; readonly planned: readonly 
 /** Mise à mort au jet incertain d'une étape (`TurnStep.win`) ; `last` : sa cible est le dernier ennemi (monde gagné). */
 export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number; readonly last: boolean }
 
+/**
+ * PV que la cible d'une mise à mort au jet incertain perd dans le monde raté, de chance `chance` et de dégâts `missed` (`BeamKill.KillOdds`).
+ * Fiche 185 : à P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans poids, ses dégâts réduits à la part
+ * constante), une cible qui n'est pas le dernier ennemi (`last`) perd ses PV, la limite du monde raté quand P tend vers 1. Lu par l'étape
+ * (`stepOf` : ses dégâts, dont ceux du plan, `TacticalPlan.usefulDamage`), la notation élaguée et l'état suivant (`StepWin.missed`).
+ */
+export function missedLoss(chance: number, missed: number, target: SimEnemy, last: boolean): number {
+	return last || chance < 1 - 1e-9 ? missed : target.life
+}
+
 export interface TurnStep {
 	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
 	readonly target: SimEnemy | null
@@ -369,8 +379,8 @@ export interface TurnStep {
 	readonly certain: boolean
 	/**
 	 * Mise à mort au jet incertain (fiche 119, `BeamKill.killOdds`) : le jet minimal ne tue pas la cible (ou celle de la suite), son jet maximal
-	 * si. `chance` : P ; `score` : note de l'objectif dans le monde tué, rien d'exposé (dégâts = ses PV, prime) ; `missed` : dégâts directs sur
-	 * elle dans le monde raté. L'étape est celle du monde raté (`outcome`, `lethal`, rang) et son `score` vaut P × monde tué + (1 − P) × monde
+	 * si. `chance` : P ; `score` : note de l'objectif dans le monde tué, rien d'exposé (dégâts = ses PV, prime) ; `missed` : PV qu'elle perd
+	 * dans le monde raté (`missedLoss`). L'étape est celle du monde raté (`outcome`, `lethal`, rang) et son `score` vaut P × monde tué + (1 − P) × monde
 	 * raté ; l'état suivant est celui du monde raté. `last` : la cible est le dernier ennemi, le monde tué est gagné et l'état suivant pesé par
 	 * 1 − P (`SimState.alive`) ; sinon (fiche 185) le monde tué est l'étape où elle meurt à coup sûr, et l'état suivant n'est pas pesé.
 	 * Absente : P vaut 0 ou 1.

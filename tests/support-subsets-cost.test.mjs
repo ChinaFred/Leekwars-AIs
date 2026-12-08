@@ -283,6 +283,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// allié lue sans les ennemis tués) : relevée (aussi sous Node 24), 20 mondes sur 80 changés. Même meilleur enchaînement à un score plus haut
 	// dans 4 (graines 21 : 401,06 → 401,41 ; 46 : 735,41 → 737,23 ; 62 : 392,79 → 394,17 ; 73 : 369,73 → 374,16), clés du faisceau dans 1 (73),
 	// candidats du tour 1 dans 3 (27, 46, 73) ; travail 550 213 → 550 823 (lecture des parts par état et tour, protection relue sans les morts).
+	// Fiche 185, correctif (à P = 1 à l'arrondi près, le monde raté d'un ennemi qui n'est pas le dernier ôte ses PV, `missedLoss` ; avant : la
+	// part constante des dégâts) : relevée (aussi sous Node 24), 2 mondes sur 80 changés (63, 80), dans les seules étapes (dégâts du monde
+	// raté) : scores, meilleur enchaînement, clés du faisceau et travail inchangés (le monde raté n'a aucun poids).
 	assert.equal(work, 550823)
-	assert.equal(hash.digest("hex").slice(0, 16), "0caf4e9d62b7ee1c")
+	assert.equal(hash.digest("hex").slice(0, 16), "216930054c3c852a")
 })
