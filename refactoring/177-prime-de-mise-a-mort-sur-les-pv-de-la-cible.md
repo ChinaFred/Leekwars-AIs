@@ -6,11 +6,11 @@ priorite: P1
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [174, 176, 178, 180, 181, 182, 310, 319]
+depend_de: [119, 174, 176, 178, 180, 185, 186, 187, 188, 310, 319]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: fait
+etat: a-faire
 ---
 # 177 · Prime de mise à mort : les PV de la cible au poids du tour où elle meurt, sans payer le report des dégâts
 
@@ -77,3 +77,27 @@ Avant de commencer : lire `refactoring/CONTRAT.md`, les fiches 174, 176, 178, 18
 - Rejeu présenté avant tout code ; tests ; `npm run typecheck` et `npm test` passent ; empreintes vérifiées sous Node 24 si elles changent ; banc.
 - Indicateurs en combat : tours où la prime est le terme dominant d'un report (6 dans 14 combats v32) → 0 ; tours à 0 PT avec un ennemi sous 40 %
   et sans danger. Garde-fou : mises à mort au tour joué, engagement aux tours simulés 2 et 3.
+
+## Relance sur la version 40 (8 décembre, décision de l'orchestrateur)
+
+- **Ce qui a changé** : la version 40 (fiches 119, 185 à 189) est déployée. Une mise à mort au tour joué est sûre quand le jet minimal tue
+  (`sureKill`) ; sinon elle vaut à sa chance P (`killOdds`, bornée par le jet maximal) pour tout ennemi : P × monde gagné + (1 − P) × monde raté.
+  Un ennemi mort donne un crédit d'équipe (`BeamTeam.ts`) ; une mise à mort au tour simulé k vaut à c_k × P (`KILL_CERTAINTY` : 1 ; 0,79 ; 0,49).
+  La cause relevée par la 177 (une chaîne finie sans marge paie encore le danger de la cible morte) relève de la 119, intégrée.
+- **Dernier rejeu du prototype** (agent de la 119, état 119 seul) : 12 mises à mort perdues, dont 9 à 10 sûres, d'ennemis intermédiaires.
+- **Banc de référence** : banc combiné de la version 40 (orchestrateur, combats v33 à v39, une sortie par tour joué, outils de
+  `sondes/cout-186/` ; chemins dans les précisions du lancement). La v40 y perd 6 mises à mort de bulbes ennemis contre la v39 (lecture prudente 2,
+  budget 1, valeur 3) : la relance se mesure **contre la v40**, pas contre la v39.
+
+### Travail de la relance
+
+1. Porter le prototype (variantes K et Kc, `sondes/prime-177/prototype-177.patch`) sur la version 40, hors commit. La prime remplace `killed`
+   dans le monde gagné ; la v40 pondère déjà ce monde par P (tour joué) ou c_k × P (tours simulés) : ne pas pondérer deux fois.
+2. Rejouer contre la v40 à état égal : banc de référence, tours repères de la 177 (6 tours, 55449543 T8 et T9) et combats d'équipe v33. Compter
+   les tours changés, les dégâts au tour joué, les mises à mort au tour joué gagnées et perdues (poireaux et bulbes à part), les tirs des
+   bulbes sur les poireaux, les ops modélisées et les lignes COUPURE.
+3. **Règle d'arrêt inchangée** : une mise à mort au tour joué perdue contre la v40, ou plus de tours dégradés que corrigés, et tu ne codes pas.
+   Pour chaque mise à mort perdue, décompose le score des deux chaînes terme par terme et nomme le terme qui la fait perdre. Propose la
+   correction de sa valeur : une valeur mesurée (moindres carrés, validation croisée par version), jamais un seuil. L'orchestrateur en écrit
+   la fiche suivante.
+4. Sinon : « Travail demandé » 2 à 5 (code, tests, banc, docs), version 41 candidate.

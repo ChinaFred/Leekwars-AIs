@@ -1447,3 +1447,5 @@ _apres("188", id="189", slug="garde-par-parent-du-faisceau", couloir="FSC", prio
 # ---------------------------------------------------------------- Fiches 188 et 189 intégrées (8 décembre)
 _fiche("188")["etat"] = "fait (intégrée 85f6312 : c_k = 1 ; 0,79 ; 0,49 mesurés v15 à v39, validation croisée ; 55487810 T11 retrouvée ; contre l'état de départ : ops +0,66 %, COUPURE +8 ; 2 mises à mort immédiates perdues contre la v39 par la décote c_2, chaînes presque à égalité : 55528835 T7, 55452094 T5)"
 _fiche("189")["etat"] = "fait (intégrée 67f72ff : garde par parent sur le coût estimé du parent suivant, modèle en log validé par version ; sur la 187 : COUPURE 5 470 -> 5 304 (v39 5 330), ops +0,40 % ; 55528903 T3 toujours perdue, niveau 3 coupé par le plafond)"
+_fiche("177")["etat"] = "en cours (relancée sur la version 40 déployée, dca146a : prototype rejoué contre la v40 ; s'il perd encore des mises à mort, fiche de la valeur qui corrige)"
+_fiche("177")["par"] = "Non : rejouée sur la version 40 (119, 185 à 189 déployées)."
