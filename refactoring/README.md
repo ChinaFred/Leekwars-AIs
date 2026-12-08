@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-153 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+154 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -110,6 +110,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [190](190-une-cible-ratee-ne-vit-plus-qu-a-1-moins-p.md) | Une cible visée au jet incertain ne vit plus qu'à 1 − P : ce qu'on gagne encore sur elle aux tours suivants à ce poids | P1 | Opus | `xhigh` | non | 119, 177, 185, 186, 187, 188 | M | fait (intégrée aef92ec, non déployée : chance de vie 1 − P portée par l'état ; banc v40 : 0 mise à mort perdue, 4 P → sûres, 10 tours changés, ops +0,2 %, COUPURE 5 318 -> 5 342 ; 10 tours de type 2 de la 177 retrouvés) |
 | [191](191-ce-que-vaut-la-mort-d-un-ennemi.md) | Ce que vaut la mort d'un ennemi : les PV qu'il n'ôtera plus à mon équipe, mesurés | P1 | Opus | `xhigh` | oui | 177, 185 | M | fait (c564ff2, mesure seule : mort d'un poireau ennemi ≈ 160 + 0,19 × part au-delà de l'horizon, invocation ≈ 13 PV ; prototype M1 sur la v40 : 19 mises à mort perdues, 7 gagnées ; soins, boucliers et boosts donnés à son camp non mesurés : fiche 192) |
 | [192](192-ce-qu-un-ennemi-donne-a-son-camp.md) | Ce qu'un ennemi donne à son camp au-delà de l'horizon (soins, boucliers, boosts) : la valeur de sa mort complétée, rejouée sur la 190 | P1 | Opus | `xhigh` | non | 177, 185, 190, 191 | M | fait (cdf223e, mesure seule : dons d'un poireau ennemi presque mort 275 PV au-delà de l'horizon (IC 117-507, 45 % d'un combat), d'une invocation 67 ; base complétée poireau 434 + 0,19 × part, invocation 74 + 0,53 × part ; banc sur la 190 : (b) espérance +4,40, 12 gagnées / 7 perdues ; (c) +5,08, 8 / 3 ; pertes voulues par la mesure ; question à l'éleveur) |
+| [193](193-prime-de-mise-a-mort-sur-la-base-mesuree.md) | Prime de mise à mort d'un poireau ennemi sur la base mesurée : ce que sa mort épargne à l'équipe au-delà de l'horizon | P1 | Opus | `xhigh` | non | 177, 190, 191, 192 | M | a-faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |

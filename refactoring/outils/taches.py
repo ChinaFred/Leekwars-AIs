@@ -1465,3 +1465,7 @@ _apres("191", id="192", slug="ce-qu-un-ennemi-donne-a-son-camp", couloir="FSC", 
        par="Non : complète la 191, sur l'état qui porte la 190.", dep=["177", "185", "190", "191"],
        etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("192")["etat"] = "fait (cdf223e, mesure seule : dons d'un poireau ennemi presque mort 275 PV au-delà de l'horizon (IC 117-507, 45 % d'un combat), d'une invocation 67 ; base complétée poireau 434 + 0,19 × part, invocation 74 + 0,53 × part ; banc sur la 190 : (b) espérance +4,40, 12 gagnées / 7 perdues ; (c) +5,08, 8 / 3 ; pertes voulues par la mesure ; question à l'éleveur)"
+_apres("192", id="193", slug="prime-de-mise-a-mort-sur-la-base-mesuree", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Prime de mise à mort d'un poireau ennemi sur la base mesurée : ce que sa mort épargne à l'équipe au-delà de l'horizon",
+       par="Non : code la variante (c) de la 192, sur l'état qui porte la 190.", dep=["177", "190", "191", "192"],
+       etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
