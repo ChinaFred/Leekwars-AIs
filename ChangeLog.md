@@ -4,9 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Garde par parent (189) : un parent de plus si le reste couvre son coût estimé (cases, variantes, ennemis) ; banc v33 à v39 : COUPURE 5 470 → 5 304 (v39 5 330), ops 4,384 → 4,402 M.
 - 2026-12-08 — Certitude des tours simulés (188) : mise à mort au tour simulé k à c_k × P, sûre c_k (0,79 puis 0,49, mesurés) ; banc v33-v39 : morts +14 −3, ops 4,384 → 4,413 M, COUPURE 5 470 → 5 478.
-- 2026-12-08 — Version 40 (187) : P lue dès que le jet maximal du combo tue (avant : seuil 0,5 × PV) ; coupes exactes ; banc v33 à v39 : ops 4,466 → 4,384 M (v39 4,352), COUPURE 5 576 → 5 470.
-- 2026-12-08 — Mise à mort (186) : jet minimal et P lus une fois par (état, variante, cible, combo) ; à P = 1, le monde raté du dernier ennemi perd ses PV ; ops 4,567 → 4,468 M.
+- 2026-12-08 — Coût de la chance de tuer (186, 187) : P lue une fois par état et bornée par le jet maximal (sans seuil), coupes exactes ; dernier ennemi à P = 1 ; ops 4,567 → 4,384 M (v39 4,352).
 - 2026-12-08 — Mise à mort (185) : à sa chance P pour tout ennemi, plus les PV épargnés aux alliés (0,123 × part du mort, 3 tours) ; banc v33 à v39 : 106/5 699 tours changés, ops +2,4 %.
 - 2026-12-08 — Mise à mort (119) : sûre si le jet minimal tue (avant : moyenne ≥ 1,1 × PV), P du jet pour le dernier ennemi ; banc v29 à v36 : mises à mort −2, ops +1 à +5,5 %.
 - 2026-12-07 — Perte d'un bulbe (179) : 0,051 du danger (avant 0,5 ; erreur hors version 217 → 68 PV) ; banc v33 à v35 : 391/4 482 tours de bulbe changés, tirs +20 −10, lancers sur poireaux 216 → 224.

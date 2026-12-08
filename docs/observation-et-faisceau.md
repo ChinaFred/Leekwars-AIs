@@ -254,8 +254,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) × ma chance d'êtr
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
   (× `NODE_COST_MARGIN`, 1,0 ; au niveau 1, sans les lectures de sortie des cases de repli, fiche 158 : un nœud du niveau 2 ne les paie pas). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
-  `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
-  couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
+  `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne couvre ni le plus cher déjà développé ni le coût estimé du suivant (fiche 189,
+  `covers`, lu seulement dans ce cas : le plus grand des coûts que chaque parent développé lui prédit, × (cases/cases)^0,445 × (variantes/variantes)^0,532 × (ennemis vivants/ennemis vivants)^1,065, ÷ e^0,345 depuis le 1er développé ; moindres carrés, banc v33 à v39) (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
   au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé (lecture ou regroupement des
   candidats, fiche 158) construit les retenus de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
