@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LOSS_TEAM_EXPONENT } from "./EnemyProfile.js"
 
 /**
@@ -79,6 +79,9 @@ interface PlacedEnemy {
  * Facteur de part lu par le livre (`BookPlanner.rateOfEntry`) : pour ma case finale `cell` et l'ennemi `enemyId`, à sa case de l'état
  * (`enemies`), sinon à sa case réelle (`realOf` : un ennemi de la carte hors de l'état), sinon 1. La case d'un allié (jamais une de mes cases
  * finales : elle est occupée) rend 1 : le danger qu'il y court (`BeamGuard`, fiche 146) garde la part moyenne. Null sans allié poireau vivant.
+ * Coût (8 décembre 2026, banc v33 à v39 : 1 308 lectures par tour de Kassbi en équipe, 13 états, 172 couples ennemi et case distincts) : la
+ * case de l'ennemi est cherchée une fois par état (`enemies`, comparé par identité) et le facteur calculé une fois par case d'ennemi et case
+ * finale ; mêmes valeurs qu'un calcul à chaque lecture.
  */
 export function cellShareOf(
 	allies: readonly Entity[], realOf: (enemyId: number) => { readonly x: number; readonly y: number } | undefined
@@ -87,10 +90,30 @@ export function cellShareOf(
 	if (share === null) return null
 	const held = new Set<number>()
 	for (const ally of allies) if (ally.life > 0) held.add(ally.cell.id)
+	/** Facteurs déjà calculés pour un ennemi à cette case, par case finale ; `x` null : ennemi sans case connue, facteur 1. */
+	interface Row { readonly x: number | null; readonly y: number; readonly at: Map<number, number> }
+	const rows = new Map<number, Row>()
+	const rowAt = (at: { readonly x: number; readonly y: number } | undefined): Row => {
+		const key = at === undefined ? -1 : (at.x + 64) * 128 + at.y + 64
+		let row = rows.get(key)
+		if (row === undefined) rows.set(key, row = { x: at === undefined ? null : at.x, y: at === undefined ? 0 : at.y, at: new Map() })
+		return row
+	}
+	let state: readonly PlacedEnemy[] | null = null
+	let rowOf = new Map<number, Row>()
 	return (cell, enemyId, enemies) => {
-		if (held.has(cell.id)) return 1
-		for (const enemy of enemies) if (enemy.enemy.id === enemyId) return share(cell.x, cell.y, enemy.cell.x, enemy.cell.y)
-		const at = realOf(enemyId)
-		return at === undefined ? 1 : share(cell.x, cell.y, at.x, at.y)
+		if (enemies !== state) {
+			state = enemies
+			rowOf = new Map()
+		}
+		let row = rowOf.get(enemyId)
+		if (row === undefined) {
+			let at: { readonly x: number; readonly y: number } | undefined
+			for (const enemy of enemies) if (enemy.enemy.id === enemyId) { at = enemy.cell; break }
+			rowOf.set(enemyId, row = rowAt(at ?? realOf(enemyId)))
+		}
+		let value = row.at.get(cell.id)
+		if (value === undefined) row.at.set(cell.id, value = row.x === null || held.has(cell.id) ? 1 : share(cell.x, cell.y, row.x, row.y))
+		return value
 	}
 }
