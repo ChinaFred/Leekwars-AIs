@@ -92,6 +92,8 @@ const chosenLine = (lines) => lines.find((text) => text.startsWith("[Book] chose
 // (10,5), l'allié en (5,7) à 7 cases : je suis 2 cases devant lui. Chaque plan commence maintenant par un pas en (4,5), à portée 6 de mon arme
 // et encore à portée du soin et du boost (3 cases de l'allié) : même exposition (3 PV), mêmes lancers, écart −1 au lieu de −2, perte attendue
 // 0,8 au lieu de 1,1 (avant : part moyenne à deux, la même sur les deux cases, donc aucun pas). Les lancers et leur ordre sont inchangés.
+// Part devant seule (même jour, réécrit : facteur 1 dès l'écart −1, 1,064 à −2) : le même pas reste joué, perte attendue 1,1 en (4,5) contre 1,2
+// en (5,5) ; les quatre attentes de d585a70 tiennent, tracées (celles de Master, sans le pas, ne reviennent pas).
 test("leader: the plan heals a wounded allied leek when its PT pay for both the heal and the shots", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 100), allyAt: [5, 7] })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 118
+// file version: 119
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -312,8 +312,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Fraction de la perte attendue d'une case (fiche 116) : moyenne des fractions apprises (`lossRateOf`, lue une fois par ennemi) des ennemis de
 	// son entrée, sans ceux de `removed`, pondérée par leur part de la carte ; le danger forfaitaire d'un coffre (`chest`) y garde la fraction de
-	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif. En équipe, la fraction de chaque ennemi suit
-	// l'écart de la case à mes poireaux alliés face à lui (`LossShare.ts`).
+	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif. En équipe, la fraction de chaque ennemi monte
+	// quand la case est devant mes poireaux alliés face à lui ; à hauteur et derrière : inchangée (`LossShare.ts`).
 	const lossRateOf = options.lossRateOf
 	const shareAt = lossRateOf === undefined ? null : cellShareOf(options.allies ?? [], (id) => bodyAt.get(id))
 	const enemyRates = new Map<number, number>()

@@ -99,6 +99,7 @@ function giveHeal(world) {
 // Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`, réécrit) : avec l'allié en (5,7), à 7 cases de l'ennemi, moi en (5,5) à 5
 // cases, les deux poireaux font d'abord un pas en (4,5) (portée 6 de l'arme, 3 cases de l'allié : mêmes lancers, même exposition de 3 PV, écart
 // −1 au lieu de −2, perte attendue 0,8 au lieu de 1,1) ; seul (`self heal`), aucun pas, comme avant.
+// Part devant seule (même jour, réécrit) : même pas (facteur 1 à l'écart −1, 1,064 à −2 : perte 1,1 au lieu de 1,2).
 test("Poireautecteur heals himself or a wounded allied leek where Kassbi, same world, fires both shots", () => {
 	const cases = [
 		{ name: "self heal", options: {}, wound: (world) => { world.me.life = 100 }, patient: 1, step: [] },

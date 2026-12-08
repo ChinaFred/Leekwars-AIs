@@ -298,6 +298,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 67 (perte attendue des étapes, donc scores et PV simulés), les mêmes qu'avant la fusion. Les 68 autres : inchangés. Meilleur enchaînement
 	// changé dans 2, par la case de son tour 2 (graines 27 et 66) ; clés du faisceau dans 4 (6, 27, 57, 66) ; profondeurs inchangées ; travail
 	// 553 346 → 554 511 (graines 27 : +1 169, 57 : +2, 62 : −6).
-	assert.equal(work, 554511)
-	assert.equal(hash.digest("hex").slice(0, 16), "450518d656911e35")
+	// Part devant seule (8 décembre 2026, `LossShare.ts`, réécrit : facteur 1 à hauteur et derrière, de 1 vers n^0,4 devant), relevée contre la
+	// forme à deux côtés (77ae0a9, empreinte 450518d656911e35 retrouvée) : les mêmes 12 mondes changés (perte attendue des étapes), aucun
+	// autre ; comptes inchangés ; meilleur enchaînement changé dans 1 (graine 27) ; travail 554 511 → 552 442 (graines 27 : −2 121, 66 : +52).
+	assert.equal(work, 552442)
+	assert.equal(hash.digest("hex").slice(0, 16), "9e44278898a49d0e")
 })

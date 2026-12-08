@@ -1,38 +1,41 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { LOSS_TEAM_EXPONENT } from "./EnemyProfile.js"
 
 /**
- * Part des tirs d'un ennemi que je prends selon mon écart à mes poireaux alliés face à lui : écart = ma distance à l'ennemi moins celle de mon
- * allié poireau vivant le plus proche de lui (négatif : je suis devant). Fonction lisse et décroissante, 1 loin devant (la fraction du duel), 0
- * loin derrière : `½ × (1 − u / √(1 + u²))`, `u = (écart − LOSS_GAP_CENTER) / LOSS_GAP_WIDTH`. Ajustée par moindres carrés sur toute l'archive
- * (8 décembre 2026 : 5 332 phases en équipe, 6 617 parts d'ennemi annoncées, 364 combats, 31 versions ; exposition sous mes boucliers de la
- * carte rejouée, perte par ennemi lue dans `fight.json`, fraction apprise simulée phase après phase). Perte réelle / exposition : 0,479 à
- * l'écart −6 et moins, 0,297 de −2 à −1, 0,226 à 0, 0,089 de 3 à 5, 0,034 de 6 à 9 ; seul : 0,470. Chaque version jugée avec les deux
- * paramètres appris sur les autres (16 plis) : erreur quadratique de la perte prévue par ennemi 111,9 -> 105,8 PV (gain 6,1, intervalle par
- * combat 4,3 à 7,8) ; erreur absolue par tour 88,1 -> 75,1 (gain 13,1, 11,8 à 14,4) ; subi / prévu hors pli devant (écart ≤ −3) 1,33 -> 1,05
- * (1,01 à 1,09), à hauteur (−2 à 2) 0,76 -> 1,03 (0,95 à 1,11), derrière (≥ 3) 0,25 -> 1,14 (0,89 à 1,44). Logistique et arc tangente :
- * même erreur (105,6 et 105,7), queue derrière moins juste (1,27 et 1,06 ; 6 et plus : 1,36 et 0,68 contre 0,88).
- * Hypothèses du modèle : distance de Manhattan sans obstacle ni ligne de vue ; alliés à leur case du moment (ils ne bougent pas avant la phase
- * adverse, ni aux tours simulés) ; mes bulbes et ceux des alliés ne comptent pas (comptés comme alliés : gain 5,3 au lieu de 6,1, devant 1,15,
- * derrière 0,70) ; mesuré sur les cases que le livre a choisies. Non corrigé : subi / prévu 1,24 en équipe sans bulbe à moi (1,00 avec), 1,13
- * à deux poireaux et 0,95 à trois (amplitude et exposant de n libres : gain 6,3 au lieu de 6,1, non gardés).
+ * Part de la perte devant mes alliés. Écart = ma distance à l'ennemi moins celle de mon poireau allié vivant le plus proche de lui (négatif : je
+ * suis devant). Seul devant, je prends plus que la part moyenne d'un poireau parmi n (`n^-LOSS_TEAM_EXPONENT`, `EnemyProfile.lossFraction`) : le
+ * facteur `frontShare` monte de 1 (écart ≥ `LOSS_FRONT_START`) vers `n^LOSS_TEAM_EXPONENT` (la fraction du duel) loin devant, sans marche :
+ * `1 + (n^0,4 − 1) × u² / (1 + u²)`, `u = (LOSS_FRONT_START − écart) / LOSS_FRONT_WIDTH`. Derrière un allié et à sa hauteur le facteur vaut
+ * exactement 1 : la perte attendue reste celle de la part moyenne. Hypothèse de modèle assumée (décision de l'éleveur, 8 décembre 2026) : la perte
+ * réelle derrière un allié est bien plus basse (réel / prévu 0,26 à l'écart ≥ 3) mais elle est mesurée sur les cases que le livre choisissait
+ * avec la part moyenne, sans preuve hors de cette politique ; la baisser faisait avancer les suiveurs sans gain sur des cases plus dangereuses
+ * (banc v33 à v40 : 35 tours, +148 de danger brut en moyenne).
+ * Ajusté par moindres carrés sur toute l'archive (8 décembre 2026, version 40 comprise : 380 combats en équipe, 31 versions, 7 292 parts d'ennemi
+ * annoncées ; exposition sous mes boucliers de la carte rejouée à la case réellement jouée, perte par ennemi lue dans `fight.json`, fraction
+ * apprise simulée phase après phase). Chaque version jugée avec les deux paramètres appris sur les autres (18 plis, −1 et 2 dans 16) : erreur
+ * quadratique de la perte prévue par ennemi 116,5 -> 114,4 PV (gain 2,1, intervalle par combat 1,4 à 2,9 ; 23 versions sur 31 ; la version 40
+ * seule, 178 parts : 114,3 -> 117,6) ; réel / prévu hors pli devant (écart ≤ −3) 1,37 -> 1,10 (1,06 à 1,15), à hauteur (−2 à 2) 0,81 -> 0,83,
+ * derrière (≥ 3) 0,26 -> 0,27 (non corrigés, voulu). La forme à deux côtés d'avant (part réduite derrière) gagnait 5,6 sur les mêmes données.
+ * Hypothèses : distance de Manhattan sans obstacle ni ligne de vue ; alliés à leur case du moment (ils ne bougent pas avant la phase adverse, ni
+ * aux tours simulés) ; mes bulbes et ceux des alliés ne comptent pas.
  */
-export const LOSS_GAP_CENTER = -0.5
-export const LOSS_GAP_WIDTH = 4.5
-
-/** Part des tirs à cet écart (`LOSS_GAP_CENTER`, `LOSS_GAP_WIDTH`), entre 0 et 1 ; la fraction du duel en est multipliée. */
-export function lossShare(gap: number): number {
-	const u = (gap - LOSS_GAP_CENTER) / LOSS_GAP_WIDTH
-	return 0.5 * (1 - u / Math.sqrt(1 + u * u))
-}
+export const LOSS_FRONT_START = -1
+export const LOSS_FRONT_WIDTH = 2
 
 /**
- * Facteur de ma part face à un ennemi en (`ex`, `ey`) si je finis en (`x`, `y`) : `lossShare(écart)` / part moyenne d'un poireau parmi n
- * (`n^-LOSS_TEAM_EXPONENT`, déjà dans `EnemyProfile.lossFraction`). Il multiplie la fraction apprise à la lecture (livre) et l'exposition
- * annoncée à l'apprentissage (`EnemyMemory.endMyTurn`) : le relevé reste à l'échelle de la part moyenne, que lisent sans position la garde d'un
- * allié, la sortie du chef et le journal.
+ * Facteur de ma part à cet écart, parmi `leeks` poireaux vivants de mon camp (moi compris) : 1 à `LOSS_FRONT_START` et au-delà (à hauteur,
+ * derrière), croissant devant jusqu'à `leeks^LOSS_TEAM_EXPONENT`. Il multiplie la fraction apprise à la lecture (livre) et l'exposition annoncée à
+ * l'apprentissage (`EnemyMemory.endMyTurn`).
  */
+export function frontShare(gap: number, leeks: number): number {
+	if (gap >= LOSS_FRONT_START) return 1
+	const u = (LOSS_FRONT_START - gap) / LOSS_FRONT_WIDTH
+	const v = u * u
+	return 1 + (Math.pow(leeks, LOSS_TEAM_EXPONENT) - 1) * v / (1 + v)
+}
+
+/** Facteur de ma part face à un ennemi en (`ex`, `ey`) si je finis en (`x`, `y`) (`frontShare` de l'écart). */
 export type TeamShare = (x: number, y: number, ex: number, ey: number) => number
 
 /**
@@ -50,7 +53,6 @@ export function teamShareOf(allies: readonly Entity[]): TeamShare | null {
 	}
 	const count = xs.length
 	if (count === 0) return null
-	const scale = Math.pow(count + 1, LOSS_TEAM_EXPONENT)
 	const fronts = new Map<number, number>()
 	const shares = new Map<number, number>()
 	return (x, y, ex, ey) => {
@@ -63,8 +65,9 @@ export function teamShareOf(allies: readonly Entity[]): TeamShare | null {
 			fronts.set(key, front)
 		}
 		const gap = Math.abs(x - ex) + Math.abs(y - ey) - front
+		if (gap >= LOSS_FRONT_START) return 1
 		let share = shares.get(gap)
-		if (share === undefined) shares.set(gap, share = scale * lossShare(gap))
+		if (share === undefined) shares.set(gap, share = frontShare(gap, count + 1))
 		return share
 	}
 }
