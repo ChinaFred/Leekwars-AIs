@@ -87,6 +87,10 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   absorption des boucliers, surplus des boosts, action par action ; `join192.py`, `cap192.py`), ajustements et validation croisée par version
   (`fit192.py`, `boot192.py`, `sum192.py`, `bases192.py`), prototype de la base complétée et bancs (b) et (c) sur la 190 (`proto192.py`,
   `mkbuild192.sh`, `benchside192.sh`, `same192.py`, `pair192.sh`, `dumpturn.mjs` modifié). Chemins du scratchpad, à adapter.
+- `base-193/` (8 décembre, développeur de la fiche 193) : banc de la base mesurée de la prime (`mkbuild193.sh`, `benchside193.sh`,
+  `pair193.sh`, `opsdiff.py`), empreinte de la 165 graine par graine (`seeds165.py`), fixture et rejeu de 55487843 T4 (`make_fixture.py`,
+  `replay843.mjs`, `turnlines.mjs`, `lives.py`, `showdiff.py`), édition des textes `KILL` et des docs (`killtexts.py`, `killrow.py`,
+  `obsdoc.py`, `changelog193.py`). Autres outils : `dons-192/`, `cout-186/`. Chemins du scratchpad, à adapter.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.
