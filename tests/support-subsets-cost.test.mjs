@@ -227,7 +227,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
 	// 1 765, 54 ; (soin du bulbe 0,75) : 538, 116, 1 768, 55. Fiche 176 (PV simulés suivants à la perte attendue) : 538, 116, 1 767, 55.
 	// Fiche 180 (une copie finie par tour 1) : 537, 118, 1 770, 49 (les étapes des tours simulés comptées viennent d'autres nœuds du faisceau).
-	assert.deepEqual(totals, { supported: 537, summoned: 118, aided: 1770, killing: 49 })
+	// Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`) : 536, 118, 1 770, 50 (graines 6 et 57).
+	assert.deepEqual(totals, { supported: 536, summoned: 118, aided: 1770, killing: 50 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -261,6 +262,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// inconnue) : relevée de nouveau (aussi sous Node 24), 24 mondes sur 80 changés (valeur de la prochaine invocation au-delà de l'horizon,
 	// valeur des invocations du tour 1 dans 6 : graines 6, 13, 36, 39, 42, 77). Meilleur enchaînement et clés du faisceau inchangés partout,
 	// scores un peu plus bas ; profondeurs et comptes inchangés ; travail 542 395 → 543 155 (graines 6 : +143, 29 : +108, 36 : +99).
-	assert.equal(work, 543155)
-	assert.equal(hash.digest("hex").slice(0, 16), "2ce745d8a032084b")
+	// Part de la perte selon l'écart aux alliés (8 décembre 2026, `LossShare.ts` : en équipe, la fraction de chaque ennemi suit l'écart de la
+	// case à mon allié le plus proche de lui) : relevée de nouveau (Node 22 seul), 12 mondes sur 80 changés, tous parmi les 20 qui ont un
+	// allié ET une fraction apprise (`lossRateOf`) : graines 5, 6, 11, 24, 27, 31, 46, 48, 57, 62, 66, 67 (perte attendue des étapes, donc
+	// scores et PV simulés). Les 60 autres (seul, ou sans fraction apprise) : inchangés. Meilleur enchaînement changé dans 2, par la case de son
+	// tour 2 (graines 27 et 66) ; clés du faisceau dans 3 (27, 57, 66) ; travail 543 155 → 544 320 (graines 27 : +1 169, 57 : +2, 62 : −6).
+	assert.equal(work, 544320)
+	assert.equal(hash.digest("hex").slice(0, 16), "cf56896cc7f69ec3")
 })

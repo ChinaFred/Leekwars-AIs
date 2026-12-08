@@ -54,10 +54,13 @@ test("leader: at the end of its turn, the target of its plan is published on the
 	const sent = withChannel([], () => kassbi.turn())
 	assert.ok(world.actions.includes("shoot"))
 	assert.deepEqual(sent.map((params) => params[0]), [PROFILE_TAG, TAG])
-	// Faille 3 (7 décembre 2026, réécrit) : l'ordre porte aussi la perte attendue du plan joué (ici 1,1 PV : l'arme de l'ennemi fait 1 par tir)
-	// et les PV du chef ; avant : `[TAG, 3, chef, cible]` seuls.
-	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id, 1.1, 300])
-	assert.deepEqual(orders.boardOrders(world.me.id), { turn: 3, leader: world.me.id, focus: world.enemy.id, expected: { loss: 1.1, life: 300 } })
+	// Faille 3 (7 décembre 2026, réécrit) : l'ordre porte aussi la perte attendue du plan joué (l'arme de l'ennemi fait 1 par tir, 3 PV
+	// d'exposition) et les PV du chef ; avant : `[TAG, 3, chef, cible]` seuls. Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`,
+	// réécrit) : 1,0 PV, avant 1,1 (3 × 0,381, part moyenne à deux). Devant son allié de 3 cases en (5,5), le chef recule d'un pas en (4,5), à
+	// portée 6 : même exposition, mêmes tirs, écart −2, 3 × 0,503 × 0,658 = 0,99.
+	assert.deepEqual(world.actions, ["move", "shoot", "shoot"])
+	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id, 1, 300])
+	assert.deepEqual(orders.boardOrders(world.me.id), { turn: 3, leader: world.me.id, focus: world.enemy.id, expected: { loss: 1, life: 300 } })
 })
 
 test("leader alone: the board is written, nothing is sent", () => {
@@ -83,8 +86,9 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 		const leaderLines = captureLines(kassbi.turn)
 		assert.ok(leaderLines.some((text) => text.includes("[Team] orders: focus #2 (leader plan), sent (Network)")), leaderLines.join("\n"))
 		assert.deepEqual(inbox.map((message) => [message.type, message.params[0]]), [[MESSAGE_TYPE.CUSTOM, PROFILE_TAG], [MESSAGE_TYPE.CUSTOM, TAG]])
-		// Faille 3 (réécrit) : avec la perte attendue du plan joué (1,1) et les PV du chef (300).
-		assert.deepEqual(inbox[1].params, [TAG, 4, leader.id, 2, 1.1, 300])
+		// Faille 3 (réécrit) : avec la perte attendue du plan joué et les PV du chef (300). Part selon l'écart (`LossShare.ts`, réécrit) : 1,0,
+		// avant 1,1 (le chef recule d'un pas vers son allié, voir le test du chef plus haut).
+		assert.deepEqual(inbox[1].params, [TAG, 4, leader.id, 2, 1, 300])
 		// Tour du suiveur (#5) dans un monde neuf : son allié Kassbi est le chef, même id que l'auteur du message.
 		orders.resetTeamOrders()
 		channel.resetTeamMessages()
@@ -94,8 +98,8 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 	})
 	// Fiche 302 (réécrit) : avant, le suiveur visait la cible reçue (`[Team] follow leader #… : focus #2 (message)`). Après : il recopie
 	// l'ordre sur son tableau, que lisent ses bulbes (objectif, fiche 308) ; son propre livre n'en tient pas compte.
-	assert.deepEqual(orders.boardOrders(leader.id), { turn: 4, leader: leader.id, focus: 2, expected: { loss: 1.1, life: 300 } }, lines.join("\n"))
-	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2,1.1,300]`), lines.join("\n"))
+	assert.deepEqual(orders.boardOrders(leader.id), { turn: 4, leader: leader.id, focus: 2, expected: { loss: 1, life: 300 } }, lines.join("\n"))
+	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2,1,300]`), lines.join("\n"))
 	assert.ok(!lines.some((text) => text.includes("[object Object]")))
 })
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 60
+// file version: 61
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -86,6 +86,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// PM du tour avant toute dépense, et plan du livre : lus en fin de tour par `equipOpeningWeapon`.
 		const mpStart = me.mp
 		let plan: TacticalPlan | null = null
+		// Mes poireaux alliés, lus avec le plan : la fin de tour les relit pour la part de la perte annoncée (`LossShare.ts`).
+		let allies: Entity[] = []
 		// Un seul tir sur le coffre contesté (il se réveille), puis le plan normal joue avec les PT restants.
 		springChestTrap(me)
 		// `hitMe` : règle des cibles (`livingTargets`) commune au livre, au plan conjoint et au plan B.
@@ -109,7 +111,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		const before = operations()
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
 		plan = guarded(FILE, "planWithBook", () => {
-			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
 			const leeks = teamLeeks(me, allies)
 			// Suiveur : objectif du tour, même règle que les bulbes (fiche 312), avec l'ordre du chef sur mon tableau ; le chef n'en a pas. Protection
@@ -137,7 +139,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
 		// Mon tour est clos (PV de fin de tour, historique, paroles) avant l'ordre de l'équipe.
-		recordMyTurnEnd(me)
+		recordMyTurnEnd(me, allies)
 		actionHistory.end()
 		// Aides reçues (fiche 153) : PT d'un boost d'un autre lanceur dépensés, boost de dégâts d'un autre servi si j'ai infligé des dégâts.
 		guarded(FILE, "observeAidTurn", () => {

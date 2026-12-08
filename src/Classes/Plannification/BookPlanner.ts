@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 116
+// file version: 117
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+import { cellShareOf } from "../Context/LossShare.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { aliveChests } from "../Context/Targets.js"
@@ -310,11 +311,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Fraction de la perte attendue d'une case (fiche 116) : moyenne des fractions apprises (`lossRateOf`, lue une fois par ennemi) des ennemis de
 	// son entrée, sans ceux de `removed`, pondérée par leur part de la carte ; le danger forfaitaire d'un coffre (`chest`) y garde la fraction de
-	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif.
+	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif. En équipe, la fraction de chaque ennemi suit
+	// l'écart de la case à mes poireaux alliés face à lui (`LossShare.ts`).
 	const lossRateOf = options.lossRateOf
+	const shareAt = lossRateOf === undefined ? null : cellShareOf(options.allies ?? [], (id) => bodyAt.get(id))
 	const enemyRates = new Map<number, number>()
 	const chestRate = lossRateOf === undefined ? 0 : objective.expectedLoss(1)
-	const rateOfEntry = (entry: KnownDanger | null, removed: readonly number[], chest: number): number | undefined => {
+	const rateOfEntry = (entry: KnownDanger | null, removed: readonly number[], chest: number, cell: Cell, enemies: readonly SimEnemy[]): number | undefined => {
 		if (lossRateOf === undefined || entry === null || entry.parts === undefined) return undefined
 		let total = 0
 		let weighted = 0
@@ -323,7 +326,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			let rate = enemyRates.get(part.enemyId)
 			if (rate === undefined) enemyRates.set(part.enemyId, rate = lossRateOf(part.enemyId))
 			total += part.damage
-			weighted += part.damage * rate
+			weighted += part.damage * (shareAt === null ? rate : rate * shareAt(cell, part.enemyId, enemies))
 		}
 		return total > 0 ? (weighted + chest * chestRate) / (total + chest) : undefined
 	}
@@ -462,7 +465,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
 		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
 		...(lossRateOf === undefined ? {} : {
-			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell))
+			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell), cell, enemies)
 		}),
 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
 		...(threat.rereadsBodies ? { freedAt } : {}),

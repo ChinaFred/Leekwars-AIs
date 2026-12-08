@@ -88,12 +88,16 @@ test("bulb: its plan walks within reach of a wounded leek to heal it and still s
 // Le soin d'un poireau allié est une option du livre (tour 1), notée par le même score que les tirs et que mon propre soin.
 const chosenLine = (lines) => lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
 
+// Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`, réécrit) : dans les mondes de ce fichier, moi en (5,5) à 5 cases de l'ennemi
+// (10,5), l'allié en (5,7) à 7 cases : je suis 2 cases devant lui. Chaque plan commence maintenant par un pas en (4,5), à portée 6 de mon arme
+// et encore à portée du soin et du boost (3 cases de l'allié) : même exposition (3 PV), mêmes lancers, écart −1 au lieu de −2, perte attendue
+// 0,8 au lieu de 1,1 (avant : part moyenne à deux, la même sur les deux cases, donc aucun pas). Les lancers et leur ordre sont inchangés.
 test("leader: the plan heals a wounded allied leek when its PT pay for both the heal and the shots", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 100), allyAt: [5, 7] })
 	giveHeal(world, healChip({ cost: 2 }))
 	const lines = captureLines(kassbi.turn)
-	assert.deepEqual(world.actions, ["heal:4", "shoot", "shoot"])
+	assert.deepEqual(world.actions, ["move", "heal:4", "shoot", "shoot"])
 	assert.equal(world.ally.life, 130)
 	assert.match(chosenLine(lines), /ally heal:bandage>#4 30\.0/)
 })
@@ -104,7 +108,7 @@ test("leader: the plan keeps its shots when the heal would cost one of them, wha
 	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 100), allyAt: [5, 7] })
 	giveHeal(world)
 	kassbi.turn()
-	assert.deepEqual(world.actions, ["shoot", "shoot"])
+	assert.deepEqual(world.actions, ["move", "shoot", "shoot"])
 })
 
 test("leader: with no shot possible this turn, the plan heals the ally", () => {
@@ -141,7 +145,7 @@ test("follower: the plan heals the wounded leader", () => {
 	const world = makeTurnWorld({ turnNumber: 4, ally: leek(0, "Kassbi", 100), allyAt: [5, 7] })
 	giveHeal(world, healChip({ cost: 2 }))
 	subordinate.turn()
-	assert.deepEqual(world.actions, ["heal:0", "shoot", "shoot"])
+	assert.deepEqual(world.actions, ["move", "heal:0", "shoot", "shoot"])
 })
 
 test("leek: an allied bulb is not a patient of the plan", () => {
@@ -298,7 +302,8 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 		assert.equal(world.actions.includes("boost:4"), boosted, world.actions.join(","))
 		assert.ok(world.actions.includes("shoot"))
 		if (boosted) {
-			assert.equal(world.actions[0], "boost:4", "cast before the shots")
+			// Le pas en (4,5) d'abord (part de la perte selon l'écart, voir plus haut), puis le boost, puis le tir.
+			assert.deepEqual(world.actions, ["move", "boost:4", "shoot"], "cast before the shots")
 			const covered = (TURN_WEIGHTS[0] + TURN_WEIGHTS[1] + TURN_WEIGHTS[2]) / TURN_WEIGHTS[0]
 			assert.match(chosenLine(lines), new RegExp(`ally boost:protein>#4 ${(covered * BULB_BEHAVIOR.boost * 80 * DAMAGE_SHARE).toFixed(1).replace(".", "\\.")}`))
 		}

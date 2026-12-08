@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 59
+// file version: 60
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
+import { teamShareOf } from "./LossShare.js"
 import { leapOf, pullOf } from "./Movement.js"
 import { sideOf } from "./Targets.js"
 import { infoOf, multipliesTargets, selfBoostOf, threatens } from "./ShotPlan.js"
@@ -129,8 +130,10 @@ export class EnemyMemory extends EnemyAttribution {
 	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; mes poisons en cours et mes soins sur la
 	 * durée (fiche 221 : un effet de soin gardé sur moi est périodique, `EffectHeal.applyStartTurn` : un tick de sa valeur au début de mon tour). Mon tour
 	 * le presse (fiche 217) si je finis plus près de lui qu'au début de mon tour (`update`) et sur une case où il a une part de la carte.
+	 * `allies` : mes poireaux alliés vivants (sans moi ni invocations) ; l'exposition annoncée est multipliée par le facteur de ma part face à cet
+	 * ennemi (`LossShare.teamShareOf`), celui que le livre applique à la fraction : la fraction apprise ne dérive pas avec ma position.
 	 */
-	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = []): void {
+	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = [], allies: readonly Entity[] = []): void {
 		this.lastLife = me.life
 		this.lastLifeTurn = turn
 		this.poisonsAtEnd = poisonsOn(me)
@@ -141,6 +144,7 @@ export class EnemyMemory extends EnemyAttribution {
 		const parts = map !== null && map.turn === turn && map.entityId === me.id ? map.breakdownAt(me.cell) : []
 		const absolute = me.absoluteShield || 0
 		const relative = Math.min(100, me.relativeShield || 0)
+		const share = teamShareOf(allies)
 		for (const enemy of enemies) {
 			const profile = this.profiles.get(enemy.id)
 			if (profile !== undefined) {
@@ -150,7 +154,8 @@ export class EnemyMemory extends EnemyAttribution {
 				const start = profile.atMyStart
 				const pressed = part !== undefined && start !== null && start.turn === turn && manhattan(cell, myCell) < start.distance
 				profile.afterMyTurn = { turn, cell, life: enemy.life, myCell, ...(pressed ? { pressed } : {}) }
-				profile.announced = part === undefined ? 0 : exposureOf(part, absolute, relative)
+				profile.announced = part === undefined ? 0
+					: exposureOf(part, absolute, relative) * (share === null ? 1 : share(myCell.x, myCell.y, cell.x, cell.y))
 				profile.announcedTurn = turn
 				profile.healAnnounced = this.healAnnounce(enemy, profile, turn)
 			}
