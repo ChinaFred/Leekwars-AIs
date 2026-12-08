@@ -265,6 +265,10 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   baisse, COUPURE 5 318 -> 5 322 ; lancers des bulbes sur les poireaux 143 -> 143. Aucun autre signal rouge : **version 41 déployée** selon la
   règle de l'éleveur (`5ad1b42`, tag `leek-20261208-1815`, publication `54af362` : 16 IA mises à jour). Restent à la base de la v40 : tour simulé de mes bulbes (`BeamSummon`), zones de marche (`BeamWalk`), fin du combat
   (`BeamEnd`) ; le banc ne montre aucun écart. Test 302 A : le livre libre achève maintenant A (A puis B) : prévenir la session parallèle.
+- **Session parallèle, état du 8 décembre au soir** : fusion de la v41 non conclue. Banc des signaux rouges (outils du plan, v41 contre sa
+  fusion, v33 à v40, 639 poireaux) : aucun signal allumé (2 mises à mort perdues, 6 gagnées ; ops +0,20 % ; COUPURE égale ; bulbes égaux),
+  mais `LossShare` pousse des poireaux « derrière » vers des cases plus exposées sans gain (35 tours ; biais de sélection probable de la part
+  mesurée) : rien n'arrive sur Master. Tests `two-worlds-fight-55452112` T1 et `kill-living-chance-fight-55487810` T5 inchangés.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
