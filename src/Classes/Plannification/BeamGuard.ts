@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { type GuardDanger, type GuardFacts, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import type { CareBase, CareStats } from "../Context/ItemCare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -17,7 +17,9 @@ import { shackledAfter, weakeningOf } from "./BeamShackle.js"
  * valait moins que reporté (combat 55375835, bulbe #7, tours 1, 3 et 4). La valeur dépend donc de ma case finale : `BeamExpand` n'essaie une
  * protection qu'aux cases où elle vaut quelque chose, `stepOf` la lit à la case finale de l'étape. Chaque phase compte au poids de son tour relatif
  * à celui du lancer (fiche 321, `laterWeight`, l'étape du tour `k` étant pesée par `TURN_WEIGHTS[k]`) : la même phase pèse pareil, couverte par
- * une protection posée maintenant ou au tour suivant.
+ * une protection posée maintenant ou au tour suivant. Fiche 185 : les ennemis que l'étape tue (`removed`, cibles et leurs invocations) ne
+ * comptent dans le danger d'aucune phase (leur part retirée, la fraction de perte lue sans eux) : ce que l'allié n'en subira plus est le crédit de
+ * la mise à mort (`TurnOutcome.spared`), pas celui de la protection.
  */
 
 /**
@@ -70,8 +72,16 @@ function enemiesAfter(env: BeamEnv, enemies: readonly SimEnemy[], to: Cell): rea
 	return next
 }
 
-/** Danger de la case de `ally` au tour `turn` sur les ennemis `enemies` : parts (`BeamEnv.partsAt`) et fraction apprise, lus une fois. */
-function dangerAt(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnemy[], ally: AllyTarget, turn: number): GuardDanger {
+/**
+ * Danger de la case de `ally` au tour `turn` sur les ennemis `enemies` : parts (`BeamEnv.partsAt`) et fraction apprise, lus une fois ; sans les
+ * ennemis `removed` (tués par l'étape), relus à chaque fois.
+ */
+function dangerAt(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnemy[], ally: AllyTarget, turn: number, removed: readonly number[]): GuardDanger {
+	if (removed.length > 0) {
+		env.budget.tick(1)
+		const parts = (env.partsAt?.(ally.cell, turn, enemies) ?? []).filter((part) => !removed.includes(part.enemyId))
+		return guardDangerOf(parts, env.lossRateAt?.(ally.cell, turn, enemies, removed))
+	}
 	let byCell = memo.dangers.get(enemies)
 	if (byCell === undefined) memo.dangers.set(enemies, byCell = new Map())
 	const at = turn * 4096 + ally.cell.id
@@ -95,21 +105,26 @@ function memoOf(env: BeamEnv): GuardMemo {
 	return memo
 }
 
-/** Dangers des phases de la protection `care` sur `ally`, lancée au tour `k` depuis l'état d'ennemis `enemies`, ma case finale `to`. */
-function phaseDangersOf(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnemy[], care: CareBase, ally: AllyTarget, k: number, to: Cell): PhaseDangers {
+/**
+ * Dangers des phases de la protection `care` sur `ally`, lancée au tour `k` depuis l'état d'ennemis `enemies`, ma case finale `to`, sans les
+ * ennemis `removed`.
+ */
+function phaseDangersOf(
+	env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnemy[], care: CareBase, ally: AllyTarget, k: number, to: Cell, removed: readonly number[]
+): PhaseDangers {
 	const reads = laterReads(env, care, k)
 	let byKey = memo.phases.get(enemies)
 	if (byKey === undefined) memo.phases.set(enemies, byKey = new Map())
-	const key = `${k}:${ally.cell.id}:${reads}:${reads > 0 ? to.id : -1}`
+	const key = `${k}:${ally.cell.id}:${reads}:${reads > 0 ? to.id : -1}${removed.length > 0 ? `:-${removed.join(",")}` : ""}`
 	let found = byKey.get(key)
 	if (found === undefined) {
-		const first = dangerAt(env, memo, enemies, ally, k)
+		const first = dangerAt(env, memo, enemies, ally, k, removed)
 		const later: GuardDanger[] = []
 		let list = enemies
 		let cells = reads > 0 ? "" : "-"
 		for (let j = 1; j <= reads; j++) {
 			list = enemiesAfter(env, list, to)
-			later.push(dangerAt(env, memo, list, ally, k + j))
+			later.push(dangerAt(env, memo, list, ally, k + j, removed))
 			for (const enemy of list) cells += `${enemy.cell.id},`
 			cells += "|"
 		}
@@ -128,7 +143,7 @@ function phaseDangersOf(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnem
  */
 export function guardReadOf(
 	env: BeamEnv, enemies: readonly SimEnemy[], chip: Chip, care: CareBase, relaunch: { readonly stacks: boolean; readonly locked: boolean },
-	ally: AllyTarget, stats: CareStats, k: number, to: Cell
+	ally: AllyTarget, stats: CareStats, k: number, to: Cell, removed: readonly number[] = []
 ): GuardRead {
 	const facts = ally.guard
 	if (facts === undefined) return NOTHING
@@ -136,13 +151,14 @@ export function guardReadOf(
 	let values = memo.values.get(facts)
 	if (values === undefined) memo.values.set(facts, values = new Map())
 	const reads = laterReads(env, care, k)
-	const key = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${reads > 0 ? to.id : -1}`
+	const gone = removed.length > 0 ? `:-${removed.join(",")}` : ""
+	const key = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${reads > 0 ? to.id : -1}${gone}`
 	let read = values.get(key)
 	if (read === undefined) {
-		const { first, later, cells } = phaseDangersOf(env, memo, enemies, care, ally, k, to)
+		const { first, later, cells } = phaseDangersOf(env, memo, enemies, care, ally, k, to, removed)
 		let shared = memo.shared.get(facts)
 		if (shared === undefined) memo.shared.set(facts, shared = new Map())
-		const same = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${k}:${ally.cell.id}:${cells}`
+		const same = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${k}:${ally.cell.id}:${cells}${gone}`
 		read = shared.get(same)
 		if (read === undefined) {
 			const value = guardCredit({ chip, care, ...relaunch }, facts, first, stats, env.objective, isAllySummon(env.me), later, k)

@@ -10,7 +10,7 @@ depend_de: [119, 128, 146, 176, 178, 179, 181, 184]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 185 · Une mise à mort vaut pour toute l'équipe : le score compte les dégâts que l'ennemi tué ne fera plus à nos autres entités
 

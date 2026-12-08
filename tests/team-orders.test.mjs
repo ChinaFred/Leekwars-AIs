@@ -158,12 +158,13 @@ function recordShots(world) {
 
 /**
  * Tour du subalterne (#1) contre A (#2, en (10,5)) et B (#3, en (8,7)) : avec Kassbi chef (#0) et l'ordre `focus` reçu par message, ou seul
- * (`focus` undefined : aucun chef, livre libre). `setup(world, b)` prépare les ennemis. Rend les cibles des tirs et les ennemis.
+ * (`focus` undefined : aucun chef, livre libre ; `ally` : Kassbi présent, sans message). `setup(world, b)` prépare les ennemis. Rend les cibles
+ * des tirs et les ennemis.
  */
-function followerShots(focus, setup) {
+function followerShots(focus, setup, ally = focus !== undefined) {
 	orders.resetTeamOrders()
 	const led = focus !== undefined
-	const world = led ? makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] }) : makeTurnWorld({ turnNumber: 4 })
+	const world = ally ? makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] }) : makeTurnWorld({ turnNumber: 4 })
 	const other = addEnemy(world, 3, 8, 7)
 	setup(world, other)
 	const shots = recordShots(world)
@@ -175,15 +176,20 @@ function followerShots(focus, setup) {
 // Test A. A (10 PV) désignée, B (300 PV), les deux à portée (2 tirs de 4 PT, 20 à 25 dégâts). Sonde de la fiche (791ed05) : deux tirs sur A,
 // 10 dégâts utiles. Au commit de départ (16ee2d9), la suite « achever puis entamer » libérait déjà le 2e tir : A puis B (32,5 prévus, 32 réels),
 // alors que le livre libre, sur le même état, tire deux fois sur B (beam 84,0 contre 81,6 : A, presque inoffensive, ne vaut pas plus que ses
-// 10 PV). Après : le suiveur joue les tirs du livre libre.
-test("fiche 302 A: the leader designates A (10 PV): the follower never fires twice at A and plays the free book's shots", () => {
+// 10 PV). Après : le suiveur joue les tirs du livre libre. Fiche 185 (une mise à mort vaut aussi les PV qu'elle épargne à mes poireaux alliés) :
+// le livre libre se joue dans le même monde, Kassbi compris, sans message, et tire toujours deux fois sur B (enchaînement 85,4 ; A puis B : 80,6).
+// Avec l'ordre, le crédit de l'objectif sur A (fiche 312 : 15,0 au tour joué, +5,0 sur l'étape) et celui d'équipe de la mort d'A (0,4 ; 0,6
+// au tour simulé 2) portent A puis B à 85,6 : l'ordre départage ce quasi-nul (avant ce crédit : 85,2, B deux fois). Le suiveur ne tire
+// toujours qu'une fois sur A.
+test("fiche 302 A: the leader designates A (10 PV): the follower never fires twice at A; the order breaks a near tie with B twice (fiche 185)", () => {
 	const setup = (world) => { world.enemy.life = 10 }
-	const free = followerShots(undefined, setup)
+	const free = followerShots(undefined, setup, true)
 	const { shots, a, b } = followerShots(2, setup)
 	assert.ok(shots.filter((id) => id === a.id).length <= 1, `shots: ${shots.join(",")}`)
 	const useful = (10 - Math.max(0, a.life)) + (300 - b.life)
 	assert.ok(useful > 10, `useful damage ${useful}, shots ${shots.join(",")}`)
-	assert.deepEqual(shots, free.shots, "the order does not change the follower's shots")
+	assert.deepEqual(free.shots, [b.id, b.id], "the free book, Kassbi present: B twice")
+	assert.deepEqual(shots, [a.id, b.id], "the order on A breaks the near tie: A then B")
 })
 
 // Test B (sonde `refactoring/sondes/equipe-protocole/v2-plan-perime.mjs`, cas 3). A désignée sous un bouclier absolu de 30 (chaque tir de 20 à

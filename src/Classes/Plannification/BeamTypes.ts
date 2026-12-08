@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 41
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -149,8 +149,8 @@ export interface SimState {
 	readonly poison?: readonly PendingPoison[]
 	/**
 	 * Chance d'arriver à cet état en vie, le combat pas encore gagné (fiches 132, 178 et 119, poireau comme bulbe) : produit des 1 − chance d'y
-	 * mourir (`TurnStep.death`) des tours mortels d'avant dans l'enchaînement et des 1 − P de ses mises à mort au jet incertain (`TurnStep.win` :
-	 * dans le monde gagné, rien ne suit). Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
+	 * mourir (`TurnStep.death`) des tours mortels d'avant dans l'enchaînement et des 1 − P de ses mises à mort au jet incertain du dernier ennemi
+	 * (`TurnStep.win`, `last` : dans le monde gagné, rien ne suit). Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
 	 * Absent : 1.
 	 */
 	readonly alive?: number
@@ -318,8 +318,18 @@ export interface SummonStep {
  */
 export interface SummonCredit { readonly at: number; readonly planned: readonly number[]; readonly value: SummonValue }
 
-/** Mise à mort au jet incertain d'une étape (`TurnStep.win`). */
-export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number }
+/** Mise à mort au jet incertain d'une étape (`TurnStep.win`) ; `last` : sa cible est le dernier ennemi (monde gagné). */
+export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number; readonly last: boolean }
+
+/**
+ * PV que la cible d'une mise à mort au jet incertain perd dans le monde raté, de chance `chance` et de dégâts `missed` (`BeamKill.KillOdds`).
+ * Fiche 185 : à P = 1 à l'arrondi près (`BeamKill.oddsFrom` : jet minimal sous ses PV, monde raté sans poids, ses dégâts réduits à la part
+ * constante), une cible qui n'est pas le dernier ennemi (`last`) perd ses PV, la limite du monde raté quand P tend vers 1. Lu par l'étape
+ * (`stepOf` : ses dégâts, dont ceux du plan, `TacticalPlan.usefulDamage`), la notation élaguée et l'état suivant (`StepWin.missed`).
+ */
+export function missedLoss(chance: number, missed: number, target: SimEnemy, last: boolean): number {
+	return last || chance < 1 - 1e-9 ? missed : target.life
+}
 
 export interface TurnStep {
 	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
@@ -368,11 +378,12 @@ export interface TurnStep {
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`BeamKill.SURE_BY_ROLL`, pas la marge) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	/**
-	 * Mise à mort au jet incertain qui gagnerait le combat (fiche 119, `BeamKill.killOdds`) : la cible, ou celle de la suite, est le dernier
-	 * ennemi, son jet minimal ne la tue pas, son jet maximal si. `chance` : P ; `score` : note de l'objectif dans le monde gagné (dégâts = ses PV,
-	 * prime, rien d'exposé) ; `missed` : dégâts directs sur elle dans le monde raté. L'étape est celle du monde raté (`outcome`, `lethal`, rang)
-	 * et son `score` vaut P × monde gagné + (1 − P) × monde raté ; l'état suivant est celui du monde raté, pesé par 1 − P (`SimState.alive`).
-	 * Absente : P vaut 0 ou 1 (`outcome.won`).
+	 * Mise à mort au jet incertain (fiche 119, `BeamKill.killOdds`) : le jet minimal ne tue pas la cible (ou celle de la suite), son jet maximal
+	 * si. `chance` : P ; `score` : note de l'objectif dans le monde tué, rien d'exposé (dégâts = ses PV, prime) ; `missed` : PV qu'elle perd
+	 * dans le monde raté (`missedLoss`). L'étape est celle du monde raté (`outcome`, `lethal`, rang) et son `score` vaut P × monde tué + (1 − P) × monde
+	 * raté ; l'état suivant est celui du monde raté. `last` : la cible est le dernier ennemi, le monde tué est gagné et l'état suivant pesé par
+	 * 1 − P (`SimState.alive`) ; sinon (fiche 185) le monde tué est l'étape où elle meurt à coup sûr, et l'état suivant n'est pas pesé.
+	 * Absente : P vaut 0 ou 1.
 	 */
 	readonly win?: StepWin
 	readonly lethal: boolean
@@ -516,8 +527,12 @@ export interface PreparedVariant {
 }
 
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
-/** Monde gagné d'une lecture au jet incertain (`ClassRead.win`). */
-export interface ReadWin { readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number }
+/** Monde tué d'une lecture au jet incertain (`ClassRead.win`) ; `last` : la cible est le dernier ennemi (monde gagné). */
+export interface ReadWin {
+	readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number; readonly last: boolean
+	/** Crédit d'équipe du monde tué (fiche 185, `TurnOutcome.spared`) ; absent : 0. */
+	readonly spared?: number
+}
 
 export interface ClassRead {
 	readonly combo: Combo
@@ -541,12 +556,14 @@ export interface ClassRead {
 	readonly follow?: FollowUp
 	readonly killed?: number
 	readonly followSure?: boolean
+	/** Crédit d'équipe des cibles tuées à coup sûr (fiche 185, `TurnOutcome.spared`, comme `stepOf`) ; absent : 0. */
+	readonly spared?: number
 	/** Tour joué avec un ordre de tir (fiche 308, `BeamEnv.order`) : crédit de l'ordre, dégâts sur la cible désignée hors PV regagnés, comme `stepOf`. */
 	readonly ordered?: number
 	/**
-	 * Mise à mort au jet incertain qui gagnerait (fiche 119, `BeamKill.killOdds`, `TurnStep.win`) : `chance`, P ; issue du monde gagné comme
-	 * `stepOf` : dégâts, PV regagnés qu'ils retirent d'abord, crédit de l'ordre. `damage` et `kills` de la lecture sont ceux du monde raté.
-	 * Absente : P vaut 0 ou 1. Une suite qui l'a est notée par son étape.
+	 * Mise à mort au jet incertain (fiche 119, `BeamKill.killOdds`, `TurnStep.win` ; fiche 185 : dernier ennemi ou non) : `chance`, P ; issue du
+	 * monde tué comme `stepOf` : dégâts, PV regagnés qu'ils retirent d'abord, crédit de l'ordre. `damage` et `kills` de la lecture sont ceux du
+	 * monde raté. Absente : P vaut 0 ou 1. Une suite qui l'a est notée par son étape.
 	 */
 	readonly win?: ReadWin
 	/** Lecture qui achève sa cible : combo le moins cher qui le fait et suites par classe de case de l'autre ennemi, au premier besoin. */
