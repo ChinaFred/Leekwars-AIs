@@ -302,6 +302,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 63, 67, 70, 78, 80 ; 63 : 803,01 → 1 045,85), même meilleur à un autre score dans 15 (34 : 434,53 → 575,03) ; profondeur 3 → 2 dans 2 (45
 	// et 78 : les mises à mort plus tôt finissent l'enchaînement) ; candidats du tour 1 dans 14 ; travail 553 660 → 538 526 (graines 45 : −7 962,
 	// 78 : −3 101, 7 : −2 177, 46 : +1 978).
-	assert.equal(work, 538526)
-	assert.equal(hash.digest("hex").slice(0, 16), "dacd0d4ea070c1ea")
+	// Fiche 194 (la zone de tir de la marche ne lit la visée d'éclaboussure que si aucun item direct n'y tire) : relevée de nouveau (aussi sous
+	// Node 24). Travail 538 526 → 523 395 dans 17 mondes sur 80 (graines 72 : −2 053, 77 : −1 571, 26 : −1 311 ; tables de visée non
+	// construites) ; étapes, scores, faisceau, plan, candidats et groupes inchangés partout (empreinte sans le travail identique).
+	assert.equal(work, 523395)
+	assert.equal(hash.digest("hex").slice(0, 16), "1a6e2600e12a0931")
 })
