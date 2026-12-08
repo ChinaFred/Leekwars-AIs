@@ -185,8 +185,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
 - **Session parallèle** (8 décembre, « Analyse de 100 combats », branche `ccr-601393ed-idrexq`, à la demande de l'éleveur) : recalibre la
   courbe de mort d'un poireau (`LEEK_DEATH`, `deathChance`, `deathCost` dans `BookObjective.ts`, section de `docs/strategies.md`, tests).
   Aucune fiche du plan n'y touche. Elle fusionnera `Master` après la version 40 : lui écrire (send_message) dès que `Master` est poussé et
-  le déploiement fini. Ses deux autres failles (perte isolé ou accompagné dans `lossFraction`, marche du soigneur vers le chef) ne sont
-  couvertes par aucune fiche.
+  le déploiement fini. Ses deux autres failles, couvertes par aucune fiche, sont lancées chez elle aussi : perte isolé ou accompagné
+  (`lossFraction`, `EnemyProfile.ts`, appel côté `expectedLoss`) et marche du soigneur vers le chef (annonce du chef, `BeamAllyHeal.ts`,
+  `TeamOrders.ts`, messages d'équipe). Si la 185 change le format des ordres ou des messages d'équipe, le lui écrire avant de fusionner.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
