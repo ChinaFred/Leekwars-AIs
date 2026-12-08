@@ -1482,3 +1482,15 @@ _apres("194", id="195", slug="une-victoire-presque-sure-vaut-la-victoire", coulo
 _fiche("194")["etat"] = "fait (intégrée 4dabfcc : zone de tir, compteur de travail, garde par parent sur la moyenne ; Kassbi en équipe COUPURE 1 216 -> 1 086 au banc, 288 -> 260 au rejeu v40 ; choix inchangés hors budget)"
 _fiche("195")["etat"] = "fait (9903945, mesure seule : prototype W perd 2 mises à mort et tente des victoires à P faible depuis des cases à risque ; en attente, piste « meilleure étape qui ne gagne pas + mise à mort »)"
 _fiche("194")["etat"] = "fait (intégrée 4dabfcc, déployée en version 42, tag leek-20261208-2043)"
+_apres("195", id="196", slug="poison-pose-dans-la-limite-letale", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+       titre="Le poison déjà posé compte dans la limite létale du tour joué",
+       par="Oui : couloir à part de la 198.", dep=["150", "181"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("196", id="197", slug="base-de-la-prime-d-un-poireau-faible", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Base de la prime d'un poireau ennemi faible : la constante 434 surpaie-t-elle un ennemi qui frappe peu ?",
+       par="Non : suit la 196.", dep=["191", "192", "193", "196"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("197", id="198", slug="convoitise-et-gain-de-pt", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+       titre="Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas",
+       par="Oui : couloir à part de la 196.", dep=[], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("198", id="199", slug="cout-de-poireautecteur-en-equipe", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Coût de Poireautecteur en équipe et carte de danger à 5 ennemis",
+       par="Non : suit la 198.", dep=["194", "198"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

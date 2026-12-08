@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-156 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+160 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -113,6 +113,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [193](193-prime-de-mise-a-mort-sur-la-base-mesuree.md) | Prime de mise à mort d'un poireau ennemi sur la base mesurée : ce que sa mort épargne à l'équipe au-delà de l'horizon | P1 | Opus | `xhigh` | non | 177, 190, 191, 192 | M | fait (intégrée 748764e, version 41 avec la 190 : base 434 + 0,19 × part pour un poireau ennemi non dernier ; contre la v40 : 8 mises à mort gagnées, 3 perdues acceptées, ops +0,1 %, COUPURE 5 318 -> 5 322, bulbes sur poireaux 143 -> 143) |
 | [194](194-cout-d-une-mise-a-mort-a-portee.md) | Coût d'une mise à mort à portée : préparation et niveau 1 du faisceau dans les combats réels de la version 40 | P1 | Opus | `xhigh` | oui | 186, 187, 189, 190, 193 | M | fait (intégrée 4dabfcc, déployée en version 42, tag leek-20261208-2043) |
 | [195](195-une-victoire-presque-sure-vaut-la-victoire.md) | Une victoire presque sûre vaut la victoire : le monde gagné d'une tentative sur le dernier ennemi | P1 | Opus | `xhigh` | oui | 119, 181, 186, 190, 193 | M | fait (9903945, mesure seule : prototype W perd 2 mises à mort et tente des victoires à P faible depuis des cases à risque ; en attente, piste « meilleure étape qui ne gagne pas + mise à mort ») |
+| [196](196-poison-pose-dans-la-limite-letale.md) | Le poison déjà posé compte dans la limite létale du tour joué | P1 | Opus | `high` | oui | 150, 181 | S | a-faire |
+| [197](197-base-de-la-prime-d-un-poireau-faible.md) | Base de la prime d'un poireau ennemi faible : la constante 434 surpaie-t-elle un ennemi qui frappe peu ? | P1 | Opus | `xhigh` | non | 191, 192, 193, 196 | M | a-faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
@@ -211,6 +213,8 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
+| [198](198-convoitise-et-gain-de-pt.md) | Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas | P1 | Opus | `high` | oui | — | S | a-faire |
+| [199](199-cout-de-poireautecteur-en-equipe.md) | Coût de Poireautecteur en équipe et carte de danger à 5 ennemis | P1 | Opus | `xhigh` | non | 194, 198 | M | a-faire |
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | fait (commit 2 et retrait des options focus et allyAid, J6) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
