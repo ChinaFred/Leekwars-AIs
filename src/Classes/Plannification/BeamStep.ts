@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -10,14 +10,14 @@ import { type Care, type CareStats, careAt, healAt } from "../Context/ItemCare.j
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { addTicks } from "../Context/ShotPlan.js"
-import type { Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+import type { Plan, SimEnemy, SimState, StepWin, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fateIn, maxLifeOf,
 	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
-import { NOT_SURE, SURE_BY_ROLL, fallenOf, followSureKill, sureKill } from "./BeamKill.js"
+import { NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killOdds, sureKill } from "./BeamKill.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -249,6 +249,13 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const followSure = followBy !== NOT_SURE
 	// Tour gagné : la cible (et celle de la suite) meurt à coup sûr et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
 	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
+	// Mise à mort au jet incertain qui gagnerait (fiche 119) : la cible (ou celle de la suite, l'autre tuée à coup sûr) est le dernier ennemi et
+	// sa mort n'est pas sûre ; P et dégâts du monde raté (`killOdds`, null si P = 0 ou sans jet connu). L'étape est celle du monde raté ; son
+	// score mêle les deux mondes (plus bas). Pas à mon dernier tour : `endScore` y lit sa propre chance de tuer (fiche 156).
+	const ending = env.end !== undefined && p.k === env.end.last
+	const odds = won || ending || blow === null ? null
+		: follow === undefined ? (sure || !wins(facts, p.target!) ? null : killOdds(env, state, p.k, variant, p.combo, p.target!))
+		: sure && !followSure && wins(facts, p.target!, follow.target) ? followKillOdds(env, p) : null
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
 	let danger = cellDanger
@@ -295,21 +302,25 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	}
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
-	const first = blow === null ? 0 : blow.damage
-	const second = followBlow === null ? 0 : followBlow.damage
+	// Jet incertain (`odds`) : la cible qu'il ne tue pas perd les dégâts du monde raté, sans prime.
+	const missedFirst = odds !== null && follow === undefined
+	const first = blow === null ? 0 : missedFirst ? (p.target!.support === true ? 0 : odds!.missed) : blow.damage
+	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : odds.missed) : followBlow.damage
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
 	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : zoneOf(env, p)
 	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
-	const kills = blow !== null && blow.before >= p.target!.life
-	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
+	const kills = blow !== null && blow.before >= p.target!.life && !missedFirst
+	const followKills = followBlow !== null && followBlow.before >= follow!.target.life && odds === null
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
 	// Objectif du bulbe (fiche 308), tour joué seulement : crédit de l'action demandée, compté une fois de plus au poids de l'ordre.
 	const order = env.order
-	const ordered = order === undefined || p.k !== 0 ? 0
-		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
+	// Crédit de l'ordre pour `hit` dégâts sur la cible (`first`, ou ceux du monde gagné).
+	const orderedOf = (hit: number): number => order === undefined || p.k !== 0 ? 0
+		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? hit - (facts.regaining ? eatenOf(p.target, hit) : 0) : 0)
 		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target
 			? (order.kind === "heal" ? allyHeal : order.kind === "boost" ? allyBoost : allyGuard) : 0
+	const ordered = orderedOf(first)
 	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), p.finalCell) : view.progress
 	// Étape qui tire puis se déplace (fiche 138) : le score compte le progrès de la case de tir à la case finale (`TurnOutcome.shotProgress`) ;
 	// un tour gagné n'en compte pas, comme il n'expose rien (le combat s'arrête).
@@ -493,11 +504,37 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		}
 		// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
 		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts ; deux mondes, fiche 181) ; rien d'autre.
-		if (env.end !== undefined && p.k === env.end.last) {
+		if (ending) {
 			death = worlds === undefined ? lastDeath(env, state.life, restored, self, bound)
 				: worlds.chance * lastDeath(env, worlds.hit, hitRestored, self, bound) + (1 - worlds.chance) * lastDeath(env, worlds.miss, missRestored, self, bound)
 			score = endScore(env, facts, p) - death
 			collateral = 0
+		}
+		// Mise à mort au jet incertain (fiche 119) : score = P × monde gagné + (1 − P) × monde raté (ci-dessus). Monde gagné : la cible meurt (ses
+		// PV en dégâts, prime de mise à mort), rien d'exposé, ni bouclier crédité, ni invocation, ni collatéral ; mort seulement si mes tirs me
+		// tuent (`fateIn`) ; mes pertes sûres (mes tirs sur moi, mes amis touchés, réduction d'effets) dans les deux mondes.
+		let win: StepWin | undefined
+		if (odds !== null) {
+			const wonFirst = follow === undefined ? (p.target!.support === true ? 0 : p.target!.life) : first
+			const wonSecond = follow === undefined ? 0 : follow.target.support === true ? 0 : follow.target.life
+			const wonRegained = !facts.regaining ? 0 : eatenOf(p.target!, wonFirst) + (follow === undefined ? 0 : eatenOf(follow.target, wonSecond))
+			const wonOrdered = orderedOf(wonFirst)
+			const value = env.objective.score({
+				damage: wonFirst + wonSecond + (zone === null ? 0 : zone.damage), heal: outcome.heal, shield: 0, exposed: 0, kills: true, won: true,
+				...(share !== 1 ? { share } : {}), progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
+				...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}),
+				...(wonOrdered > 0 ? { ordered: wonOrdered } : {}), killed: wonFirst + wonSecond - wonRegained, ...(wonRegained > 0 ? { regained: wonRegained } : {})
+			})
+			let wonScore = value
+			if (self > 0) {
+				wonScore -= (worlds === undefined ? fateIn(env, duel, true, state.life, restored, self, 0).death
+					: worlds.chance * fateIn(env, duel, true, worlds.hit, hitRestored, self, 0).death +
+						(1 - worlds.chance) * fateIn(env, duel, true, worlds.miss, missRestored, self, 0).death) + env.objective.sureLoss(self)
+			}
+			if (friendly !== null) wonScore -= friendly.loss
+			if (variant.release !== undefined) wonScore -= releaseCost(env, variant.release.lost)
+			score = odds.chance * wonScore + (1 - odds.chance) * score
+			win = { chance: odds.chance, score: value, missed: odds.missed }
 		}
 		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 		const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
@@ -509,7 +546,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
 			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }), castShield,
-			retreat, certain, lethal, ...(lethal ? { death: chance } : {}), limit,
+			retreat, certain, ...(win === undefined ? {} : { win }), lethal, ...(lethal ? { death: chance } : {}), limit,
 			deathCost: death, collateral, score, fleePenalty: 0,
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,

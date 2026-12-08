@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import type { BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { blowOf } from "./BeamFacts.js"
@@ -16,7 +16,9 @@ export function betterStep(a: Rank, b: Rank): number {
 
 /**
  * L'étape gagne le combat : le dernier ennemi meurt à coup sûr (`outcome.won`, `BeamKill.sureKill` : son jet minimal le tue) et je survis
- * à mes propres tirs (une étape gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
+ * à mes propres tirs (une étape gagnante n'est mortelle que si `self` me tue : les deux camps meurent). Une mise à mort au jet incertain
+ * (`TurnStep.win`, 0 < P < 1) n'y entre pas : P n'agit que sur le score, et l'étape garde la létalité de son monde raté (décision de
+ * l'éleveur du 30 novembre, fiche 119).
  */
 function winsFight(step: TurnStep | undefined): boolean {
 	return step !== undefined && step.outcome.won && !step.lethal
@@ -107,11 +109,14 @@ function bestOf<T extends { key: string; group: string }>(
 /**
  * Score d'une étape si son danger final était nul : le plafond de ce que ses actions peuvent valoir (hors repli, soin, bouclier), moins ce que
  * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`). Sans
- * exposition, pas de perte attendue : le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas.
+ * exposition, pas de perte attendue : le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas. Mise à mort au jet
+ * incertain (fiche 119, `TurnStep.win`) : P × note du monde gagné + (1 − P) × ce plafond du monde raté.
  */
 export function ceilingOf(env: BeamEnv, step: TurnStep): number {
 	const self = step.outcome.self
-	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined }) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
+	const missed = env.objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined })
+	const win = step.win
+	return (win === undefined ? missed : win.chance * win.score + (1 - win.chance) * missed) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
 		(step.outcome.allyLoss ?? 0)
 }
 

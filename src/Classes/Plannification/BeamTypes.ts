@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -148,9 +148,10 @@ export interface SimState {
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
 	/**
-	 * Chance d'être encore en vie à cet état (fiches 132 et 178, poireau comme bulbe) : produit des 1 − chance d'y mourir (`TurnStep.death`) des
-	 * tours mortels d'avant dans l'enchaînement. Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
-	 * Absent : aucun tour mortel avant, 1.
+	 * Chance d'arriver à cet état en vie, le combat pas encore gagné (fiches 132, 178 et 119, poireau comme bulbe) : produit des 1 − chance d'y
+	 * mourir (`TurnStep.death`) des tours mortels d'avant dans l'enchaînement et des 1 − P de ses mises à mort au jet incertain (`TurnStep.win` :
+	 * dans le monde gagné, rien ne suit). Elle pèse le tour suivant, son coût de mort (`deathOf`) compris, et ses crédits (`childOf`).
+	 * Absent : 1.
 	 */
 	readonly alive?: number
 	readonly worlds?: TwoWorlds
@@ -317,6 +318,9 @@ export interface SummonStep {
  */
 export interface SummonCredit { readonly at: number; readonly planned: readonly number[]; readonly value: SummonValue }
 
+/** Mise à mort au jet incertain d'une étape (`TurnStep.win`). */
+export interface StepWin { readonly chance: number; readonly score: number; readonly missed: number }
+
 export interface TurnStep {
 	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
 	readonly target: SimEnemy | null
@@ -363,6 +367,14 @@ export interface TurnStep {
 	readonly retreat: boolean
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`BeamKill.SURE_BY_ROLL`, pas la marge) ; faux pour toute autre étape. */
 	readonly certain: boolean
+	/**
+	 * Mise à mort au jet incertain qui gagnerait le combat (fiche 119, `BeamKill.killOdds`) : la cible, ou celle de la suite, est le dernier
+	 * ennemi, son jet minimal ne la tue pas, son jet maximal si. `chance` : P ; `score` : note de l'objectif dans le monde gagné (dégâts = ses PV,
+	 * prime, rien d'exposé) ; `missed` : dégâts directs sur elle dans le monde raté. L'étape est celle du monde raté (`outcome`, `lethal`, rang)
+	 * et son `score` vaut P × monde gagné + (1 − P) × monde raté ; l'état suivant est celui du monde raté, pesé par 1 − P (`SimState.alive`).
+	 * Absente : P vaut 0 ou 1 (`outcome.won`).
+	 */
+	readonly win?: StepWin
 	readonly lethal: boolean
 	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150 ; 181 : deux mondes), au coût de mort et au journal. */
 	readonly death?: number
@@ -504,6 +516,9 @@ export interface PreparedVariant {
 }
 
 /** Lecture de la table pour (variante, cible, classe de case : distance, ligne de vue, forme) : commune aux cases de la classe. */
+/** Monde gagné d'une lecture au jet incertain (`ClassRead.win`). */
+export interface ReadWin { readonly chance: number; readonly damage: number; readonly regained: number; readonly ordered?: number }
+
 export interface ClassRead {
 	readonly combo: Combo
 	readonly net: number
@@ -528,6 +543,12 @@ export interface ClassRead {
 	readonly followSure?: boolean
 	/** Tour joué avec un ordre de tir (fiche 308, `BeamEnv.order`) : crédit de l'ordre, dégâts sur la cible désignée hors PV regagnés, comme `stepOf`. */
 	readonly ordered?: number
+	/**
+	 * Mise à mort au jet incertain qui gagnerait (fiche 119, `BeamKill.killOdds`, `TurnStep.win`) : `chance`, P ; issue du monde gagné comme
+	 * `stepOf` : dégâts, PV regagnés qu'ils retirent d'abord, crédit de l'ordre. `damage` et `kills` de la lecture sont ceux du monde raté.
+	 * Absente : P vaut 0 ou 1. Une suite qui l'a est notée par son étape.
+	 */
+	readonly win?: ReadWin
 	/** Lecture qui achève sa cible : combo le moins cher qui le fait et suites par classe de case de l'autre ennemi, au premier besoin. */
 	finisher?: Finisher
 	/** Lecture qui me blesse (`hurtsMe`) : ses combos de rechange de la même classe (`alternativesOf`), au premier besoin. */

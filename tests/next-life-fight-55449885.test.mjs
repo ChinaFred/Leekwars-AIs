@@ -64,5 +64,7 @@ test("fight 55449885, turn 12 of GrosPoivreau: the simulated turn 2 loses the ex
 	const lines = leekTurn("55449885", "GrosPoivreau", () => playBookTurn(leekProfile, bulbProfile), 12)
 	const chosen = lines.find((line) => line.startsWith("[Book] chosen: "))
 	assert.ok(chosen !== undefined)
-	assert.ok(Number(firstStep(chosen)[3]) >= 400, `the played plan shoots at least 400: ${chosen}`)
+	// Fiche 119 : le tir tue Ramdamm à la chance p (` win p`) ; dmg est alors celui du monde où il survit, sous la moyenne.
+	assert.match(chosen, /^\[Book\] chosen: \[533>\d+ stalactite\+rockfall /, "the 419 shot is played")
+	assert.ok(/ win 0\.\d\d/.test(chosen) || Number(firstStep(chosen)[3]) >= 400, `the played plan shoots at least 400: ${chosen}`)
 })

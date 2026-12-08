@@ -93,6 +93,9 @@
 // sur l'autre ennemi), 475,34 → 480,28, travail 52 799 → 53 305 ; « hard: … duel » : travail seul, 28 245 → 29 381 ; « two weak enemies » :
 // même meilleur, rangs 2 à 5 du faisceau changés (deux suites entrent), candidats 501 → 519, groupes, travail 21 272 → 23 675. Les 10
 // autres sont identiques ; la recherche élaguée rend toujours le faisceau de la construction complète.
+// Fiche 119, commit 2 (une mise à mort incertaine du dernier ennemi vaut P × monde gagné + (1 − P) × monde raté) : seul « two weak enemies »
+// relevé de nouveau : rang 5 du faisceau 154,944 → 155,6316, hachages des candidats, travail 23 675 → 23 635. Meilleur enchaînement, rangs 1
+// à 4, profondeurs et groupes inchangés ; les 12 autres cas sont identiques, la recherche élaguée rend le faisceau de la construction complète.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -737,7 +740,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two weak enemies (kill, then win), 6 MP": {
   "depth": 3,
   "cut": null,
-  "work": 23675,
+  "work": 23635,
   "best": {
    "key": "/128:131:2:0x2+1:1:0/128:128:3:1+3x3:0:0",
    "score": 189,
@@ -766,13 +769,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/109:109:2:1+2x2:1:0>3:2x2/80:80:3:1+3x3:0:0",
-    "score": 154.944,
-    "steps": "7a229f0b36cf65d4"
+    "score": 155.6316,
+    "steps": "197eda518244c712"
    }
   ],
   "candidates": {
    "count": 519,
-   "hash": "39abe1fcb3d371fe"
+   "hash": "24733549f6de5753"
   },
   "groups": "9f9c054371f5978e"
  }

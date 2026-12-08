@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
 import type { ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, blowOf, critHealOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
-import { NOT_SURE, carries, sureKill } from "./BeamKill.js"
+import { NOT_SURE, carries, killOdds, sureKill } from "./BeamKill.js"
 
 /**
  * Suites d'un tour simulé du faisceau (« achever puis entamer », `FollowUp`) pour `expandTurn` : combo le moins cher qui achève la cible,
@@ -36,6 +36,8 @@ export function followReaders(
 	const { budget } = env
 	const book = env.catalog.book
 	const classCount = (book.maxDistance + 1) * 6
+	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
+	const ending = env.end !== undefined && k === env.end.last
 	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
 	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
 	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible `a`, dont les tirs d'arme à bonus posent de la
@@ -182,21 +184,29 @@ export function followReaders(
 			const finished = blowOf(target, finisher.combo, finisher.net)
 			const first = finished.damage
 			const blow = blowOf(other, combo, net)
-			const second = blow.damage
 			// Mort sûre de la suite (`BeamKill.followSureKill`) : jet minimal après les tirs du combo qui achève `a`, sans ses effets s'il la portait.
-			const followSure = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true),
-				carries(env, target, other) ? target.enemy.id : undefined) !== NOT_SURE
+			const gone = carries(env, target, other) ? target.enemy.id : undefined
+			const followSure = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true), gone) !== NOT_SURE
+			const last = wins(facts, target, other)
+			// Suite au jet incertain qui gagnerait (fiche 119, `BeamKill.followKillOdds`) : lecture du monde raté, notée par son étape.
+			const odds = followSure || !last || ending ? null
+				: killOdds(env, state, k, pv.variant, combo, other, selfGainOf(book.items, finisher.combo.items), selfGainOf(book.items, finisher.combo.items, true), gone)
+			const second = odds === null ? blow.damage : other.support === true ? 0 : odds.missed
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
+			const ordered = orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {}
+			const hit = other.support === true ? 0 : other.life
 			found = {
-				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
-				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
+				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && last, kills: true, finishes: true,
+				killed: first - (target.regained ?? 0) + (blow.before >= other.life && odds === null ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
 					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
-				follow: { target: other, enemyIdx: b, combo, net, query: followQuery },
-				...(orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {})
+				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }, ...ordered,
+				...(odds === null ? {} : {
+					win: { chance: odds.chance, damage: first + hit, regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, hit) : 0, ...ordered }
+				})
 			}
 		}
 		finisher.follows.set(slot, found)

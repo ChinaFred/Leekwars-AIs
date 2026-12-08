@@ -10,7 +10,7 @@ depend_de: [103, 118, 177, 178, 179, 180, 181, 182]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 119 · Juger une mise à mort sur ses jets, pas sur la moyenne × 1,1 : la mise à mort sans marge qui finit le combat garde sa valeur
 

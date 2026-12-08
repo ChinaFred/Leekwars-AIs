@@ -201,7 +201,8 @@ function printOf(seed) {
 		supported: steps.filter((step) => step.supports.length > 0).length,
 		summoned: steps.filter((step) => step.summon !== null).length,
 		aided: steps.filter((step) => step.allyAid !== null).length,
-		killing: steps.filter((step) => step.supports.length > 0 && step.outcome.kills).length
+		// Fiche 119 : une mise à mort incertaine porte sa chance (`TurnStep.win`), `outcome` est son monde raté.
+		killing: steps.filter((step) => step.supports.length > 0 && (step.outcome.kills || step.win !== undefined)).length
 	}
 	return {
 		text: [
@@ -267,6 +268,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// sous la marge, tuent au jet minimal : suite sur l'autre ennemi, niveau 3 ouvert, profondeur 2 → 3) ; même meilleur plus bas dans 1
 	// (graine 6 : 425,90 → 407,90 ; 204,6 de moyenne sur 184 PV ne tuent plus à coup sûr, la part de la cible reste dans le danger, 36 → 72) ;
 	// clés du faisceau dans 5 (6, 21, 30, 63, 80) ; travail 543 155 → 546 841 (graines 6 : +555, 30 : +2 495, 63 : +753).
-	assert.equal(work, 546841)
-	assert.equal(hash.digest("hex").slice(0, 16), "d6d72c84cdeef610")
+	// Fiche 119, commit 2 (mise à mort incertaine du dernier ennemi : P × monde gagné + (1 − P) × monde raté) : relevée (aussi sous Node 24), 13 mondes
+	// sur 80 changés, 43 étapes portent une chance. Meilleur enchaînement changé dans 1 (graine 55 : 474,24 → 441,18 ; le tour 1 ne finit plus
+	// l'enchaînement, le monde raté joue un tour 2), même meilleur à un autre score dans 3 (6, 14, 23), clés du faisceau dans 6 (16, 30, 34, 36,
+	// 63, 74) ; comptes inchangés (les mises à mort incertaines comptées par leur chance) ; travail 546 841 → 549 525 (graines 55 : +1 343, 63 :
+	// +1 389).
+	assert.equal(work, 549525)
+	assert.equal(hash.digest("hex").slice(0, 16), "044cdaad1f63039e")
 })
