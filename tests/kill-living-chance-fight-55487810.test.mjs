@@ -22,6 +22,8 @@ const { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIEL
 // −87,9), la mise à mort sûre reprend la tête (−28,2). Au banc de la v40 (ops modélisées, recherche coupée), les deux jouent la case 487.
 // Fiche 193 : la prime de #5 (poireau qui n'est pas le dernier) prend la base mesurée, 434 + 0,19 × 114 (sa part du danger de nos cases) =
 // 455,7 au lieu de ses 512 PV : même choix, score de l'étape 1 760,6 → 1 704,3.
+// Part devant (8 décembre 2026, `LossShare.ts`) : même choix (enchaînement 2 499,4 contre 2 467,2) ; la perte attendue en 556, devant ses alliés,
+// coûte plus : score de l'étape 1 704,3 → 1 682,7.
 const items = tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55487810.json", import.meta.url), "utf8")))
 const PROFILE = "attack offensif, kill fort, defense normal, shield inclus, selfHeal accessoire, allyHeal indifferent, allyBoost indifferent, " +
 	"progress presse, survival important"
@@ -31,9 +33,9 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 const ROUND = 5
-/** Ligne du combat (v34, celle du rejeu de la fiche 190), puis celle du rejeu (fiche 193 : même choix, prime de #5 sur la base mesurée). */
+/** Ligne du combat (v34, celle du rejeu de la fiche 190), puis celle du rejeu (fiche 193 : même choix, prime de #5 sur la base mesurée ; part devant : 1 682,7). */
 const PLAYED = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1760.6]"
-const CHOSEN = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1704.3]"
+const CHOSEN = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1682.7]"
 
 test("fight 55487810, turn 5 of GrosPoivreau: the sure kill from cell 504 beats a 0.96 try whose missed world counted #5 alive", () => {
 	const fight = readFight("55487810")

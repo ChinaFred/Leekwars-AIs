@@ -233,7 +233,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 188 (mise à mort des tours simulés à c_k × P, sûre comprise, comptée par sa chance) : 540, 118, 1 765, 76.
 	// Fiche 190 (chance de vie d'une cible déjà visée) : 540, 118, 1 765, 75 (graine 75 : un nœud à mise à mort aidée sort du faisceau).
 	// Fiche 193 (base mesurée de la prime d'un poireau qui n'est pas le dernier) : 546, 120, 1 751, 93.
-	assert.deepEqual(totals, { supported: 546, summoned: 120, aided: 1751, killing: 93 })
+	// Part de la perte devant mes alliés (8 décembre 2026, `LossShare.ts`), relevée à la fusion avec la version 41 : 545, 119, 1 753, 91
+	// (graines 6, 27 et 57).
+	assert.deepEqual(totals, { supported: 545, summoned: 119, aided: 1753, killing: 91 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -302,9 +304,21 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 63, 67, 70, 78, 80 ; 63 : 803,01 → 1 045,85), même meilleur à un autre score dans 15 (34 : 434,53 → 575,03) ; profondeur 3 → 2 dans 2 (45
 	// et 78 : les mises à mort plus tôt finissent l'enchaînement) ; candidats du tour 1 dans 14 ; travail 553 660 → 538 526 (graines 45 : −7 962,
 	// 78 : −3 101, 7 : −2 177, 46 : +1 978).
+	// Part de la perte devant mes alliés (8 décembre 2026, `LossShare.ts` : en équipe, la fraction de chaque ennemi monte quand ma case est
+	// devant mon allié le plus proche de lui ; à hauteur et derrière : la part moyenne, comme Master), relevée à la fusion avec la version 41
+	// (Node 22 seul), monde par monde contre Master (54af362, empreinte dacd0d4ea070c1ea retrouvée) : 12 mondes sur 80 changés, tous parmi les
+	// 20 qui ont un allié ET une fraction apprise (`lossRateOf`) : graines 5, 6, 11, 24, 27, 31, 46, 48, 57, 62, 66, 67 (perte attendue des
+	// étapes devant, donc scores et PV simulés). Les 68 autres : inchangés. Meilleur enchaînement changé dans 2 (graines 27 et 66) ; clés du
+	// faisceau dans 4 (6, 27, 57, 66) ; profondeurs inchangées ; travail 538 526 → 537 058 (graines 27 : −1 473, 66 : +52, 46 : −43, 62 : −6,
+	// 57 : +2).
 	// Fiche 194 (la zone de tir de la marche ne lit la visée d'éclaboussure que si aucun item direct n'y tire) : relevée de nouveau (aussi sous
 	// Node 24). Travail 538 526 → 523 395 dans 17 mondes sur 80 (graines 72 : −2 053, 77 : −1 571, 26 : −1 311 ; tables de visée non
 	// construites) ; étapes, scores, faisceau, plan, candidats et groupes inchangés partout (empreinte sans le travail identique).
-	assert.equal(work, 523395)
-	assert.equal(hash.digest("hex").slice(0, 16), "1a6e2600e12a0931")
+	// Sur Master seul : 523 395, empreinte 1a6e2600e12a0931.
+	// Fusion de la version 42 avec la part de la perte devant (Node 22 seul), monde par monde contre les deux côtés : l'empreinte sans le
+	// travail est celle de la branche d'avant fusion (537 058, 2346674a2ffbddf2) dans les 80 mondes ; le travail baisse dans les 17 mondes de la
+	// fiche 194, des mêmes écarts que sur Master (−15 131 ; graine 57 : −955 au lieu de −957, la part y coûte +2) : 537 058 → 521 927, soit
+	// 523 395 − 1 468 (la part : graines 27, 46, 62, 57, 66). Les deux effets s'ajoutent.
+	assert.equal(work, 521927)
+	assert.equal(hash.digest("hex").slice(0, 16), "db914e141e12270e")
 })

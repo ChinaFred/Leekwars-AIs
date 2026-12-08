@@ -96,22 +96,26 @@ function giveHeal(world) {
 // dégâts moyens chacun) ou le soin (3 PT, 30 PV ; 200 PV manquants : crédit non plafonné) + un tir. Kassbi : 2 tirs = 45 >
 // 0,5 x 30 + 22,5 = 37,5, il tire deux fois ; Poireautecteur : 2 x 30 + 22,5 = 82,5 > 45, il soigne puis tire (bascule à un poids
 // de soin > 22,5 / 30 = 0,75). Pas de Kassbi parmi les alliés : chacun est chef (plus petit id) et planifie lui-même.
+// Part de la perte selon l'écart (8 décembre 2026, `LossShare.ts`, réécrit) : avec l'allié en (5,7), à 7 cases de l'ennemi, moi en (5,5) à 5
+// cases, les deux poireaux font d'abord un pas en (4,5) (portée 6 de l'arme, 3 cases de l'allié : mêmes lancers, même exposition de 3 PV, écart
+// −1 au lieu de −2, perte attendue 0,8 au lieu de 1,1) ; seul (`self heal`), aucun pas, comme avant.
+// Part devant seule (même jour, réécrit) : même pas (facteur 1 à l'écart −1, 1,064 à −2 : perte 1,1 au lieu de 1,2).
 test("Poireautecteur heals himself or a wounded allied leek where Kassbi, same world, fires both shots", () => {
 	const cases = [
-		{ name: "self heal", options: {}, wound: (world) => { world.me.life = 100 }, patient: 1 },
+		{ name: "self heal", options: {}, wound: (world) => { world.me.life = 100 }, patient: 1, step: [] },
 		{
-			name: "ally heal", wound: () => {}, patient: 4,
+			name: "ally heal", wound: () => {}, patient: 4, step: ["move"],
 			options: { ally: { id: 4, name: "Sub", life: 100, maxLife: 300, weapons: [], chips: [], effects: [], launchedEffects: [] }, allyAt: [5, 7] }
 		}
 	]
-	for (const { name, options, wound, patient } of cases) {
+	for (const { name, options, wound, patient, step } of cases) {
 		for (const [entry, expected] of [[kassbi, ["shoot", "shoot"]], [poireautecteur, [`heal:${patient}`, "shoot"]]]) {
 			orders.resetTeamOrders()
 			const world = makeTurnWorld({ turnNumber: 4, ...options })
 			wound(world)
 			giveHeal(world)
 			captureLines(entry.turn)
-			assert.deepEqual(world.actions, expected, `${name}, ${entry === kassbi ? "Kassbi" : "Poireautecteur"}`)
+			assert.deepEqual(world.actions, [...step, ...expected], `${name}, ${entry === kassbi ? "Kassbi" : "Poireautecteur"}`)
 		}
 	}
 })

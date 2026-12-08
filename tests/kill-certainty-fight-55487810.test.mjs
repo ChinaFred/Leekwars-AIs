@@ -7,6 +7,8 @@ import { causesOf, createReplay, nextTurn } from "../scripts/bench/replay-state.
 import { installWorld } from "../scripts/bench/world.mjs"
 
 const { playBookTurn } = await import("../dist/Brain/BookTurn.js")
+const { recordMyTurnEnd } = await import("../dist/Brain/TurnObservation.js")
+const { isAllySummon } = await import("../dist/Team/TeamRoles.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } = await import("../dist/Classes/Plannification/WeightLevels.js")
@@ -18,6 +20,13 @@ const { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIEL
 // tour joué : deux coups de hache sur Plouar #3 maintenant, la même mise à mort reportée au tour suivant, passaient devant (enchaînement
 // 1 817,7 contre 1 800,9). L'archive v15 à v39 dit qu'une mise à mort prévue au 2e tour n'en vaut que 0,79 et au 3e 0,49 (c_k,
 // `KILL_CERTAINTY`) : le report vaut 1 726,1, la mise à mort immédiate reprend la tête (1 799,1).
+// Fusion avec la part de la perte selon l'écart aux alliés (8 décembre 2026, `LossShare.ts`) : GrosPoivreau, seul devant, compte une fraction
+// plus forte et le build rejoue les tours 9 et 10 en retrait (610 puis 538 au lieu de 434 puis 330, sa case du combat). Sa mémoire annonçait
+// alors l'exposition de 538, où Bulbe l'Éponge #11 n'a aucune part : au tour 11, le bulbe n'était plus suspect, restait un bulbe de soutien, et
+// sa mise à mort ne valait plus rien (étape −237,2 ; deux coups de hache joués). Le test juge le tour 11 à l'état du combat réel : aux tours
+// d'avant, la clôture du tour est refaite sur la case réellement occupée (option `realEnd` de `world.play`, `scripts/bench/world.mjs`).
+// Avec cette mémoire, destructeur + stalactite tue toujours #11 de la case 330 (enchaînement 1 797,9 ; le report 1 733,3), puis recule en 399
+// au lieu de rester en 330 : derrière ses alliés, la fraction de la case baisse (0,148 contre 0,198 en 330 ; perte attendue 85,7).
 const items = tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55487810.json", import.meta.url), "utf8")))
 const PROFILE = "attack offensif, kill fort, defense normal, shield inclus, selfHeal accessoire, allyHeal indifferent, allyBoost indifferent, " +
 	"progress presse, survival important"
@@ -27,7 +36,10 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
-/** Lignes et appels du tour `round` de `name`, rejoué avec ses bulbes ; le poireau joue `turn`. */
+/** Clôture du tour du poireau sur l'état réel de la fin de son tour (`BookTurn.ts` : mêmes alliés, poireaux seuls). */
+const realEnd = () => recordMyTurnEnd(Fight.me, Fight.getAllies().filter((ally) => ally.id !== Fight.me.id && !isAllySummon(ally)))
+
+/** Lignes et appels du tour `round` de `name`, rejoué avec ses bulbes ; le poireau joue `turn` ; mémoire des tours d'avant alignée sur le combat. */
 function leekTurn(id, name, turn, round) {
 	const fight = readFight(id)
 	const leek = fight.leeks.find((candidate) => candidate.name === name)
@@ -40,7 +52,7 @@ function leekTurn(id, name, turn, round) {
 		if (ai === undefined || replay.state.entities.get(now.entity)?.alive !== true) continue
 		const causes = causesOf(replay.state)
 		lines = []
-		const { calls } = world.play(now.entity, ai)
+		const { calls } = world.play(now.entity, ai, now.entity === leek.id && now.round < round ? { realEnd } : {})
 		if (now.entity === leek.id && now.round === round) played = { causes, lines: [...lines], calls }
 	}
 	assert.ok(played !== null, `${name} plays turn ${round} of ${id}`)
@@ -57,7 +69,7 @@ test("fight 55487810, turn 11 of GrosPoivreau: the kill now beats a kill planned
 		"[Book] chosen: [330>330 destroyer+stalactite dmg 493.0 heal 14.8 danger 603.9 s 1015.7]")
 	const played = leekTurn("55487810", "GrosPoivreau", () => playBookTurn(leekProfile, bulbProfile), 11)
 	const chosen = played.lines.find((line) => line.startsWith("[Book] chosen: ")) ?? assert.fail(played.lines.join("\n"))
-	assert.match(chosen, /^\[Book\] chosen: \[330>330 destroyer\+stalactite /, chosen)
+	assert.match(chosen, /^\[Book\] chosen: \[330>399 destroyer\+stalactite dmg 493\.0 /, chosen)
 	assert.ok(played.calls.includes("destroyer>#11"), `the destroyer hits Bulbe l'Éponge #11: ${played.calls.join(" ")}`)
 	assert.ok(!played.calls.some((call) => call.startsWith("axe>")), `no axe on Plouar: ${played.calls.join(" ")}`)
 })

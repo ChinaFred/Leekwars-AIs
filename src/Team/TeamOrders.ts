@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { teamChannel } from "./TeamChannel.js"
@@ -17,12 +17,19 @@ import { isOurs } from "./TeamRoles.js"
  * poids par son livre).
  * Cible de l'ordre morte : la règle locale (ennemi le plus proche du chef, à égalité le plus petit `id`, `designatedFocus`).
  * Les soins ne passent pas par l'ordre : l'objectif et le livre de chaque allié les choisissent sur les PV visibles au moment de son tour.
+ * Perte annoncée (`expected`) : la perte attendue du plan que le chef vient de jouer et ses PV à la publication ; un suiveur en tire les PV que
+ * le chef s'attend encore à perdre (`LeaderLoss.ts`) : sa marche vise la portée de ses soins avant le premier coup.
  */
 export interface TeamOrders {
 	readonly turn: number
 	readonly leader: number
 	/** Ennemi désigné (id), null s'il n'y en a aucun. */
 	readonly focus: number | null
+	/**
+	 * Perte attendue du plan joué par le chef sur sa case finale (`TacticalPlan.expectedLoss`, > 0) et ses PV à la publication. Absent : aucune
+	 * perte attendue, plan du livre absent ou case finale du plan non atteinte.
+	 */
+	readonly expected?: { readonly loss: number; readonly life: number }
 }
 
 const TAG = "kassbi-orders-1"
@@ -36,14 +43,19 @@ export function resetTeamOrders(): void {
 }
 
 export function encodeOrders(orders: TeamOrders): unknown[] {
-	return [TAG, orders.turn, orders.leader, orders.focus ?? -1]
+	const out: unknown[] = [TAG, orders.turn, orders.leader, orders.focus ?? -1]
+	if (orders.expected !== undefined) out.push(orders.expected.loss, orders.expected.life)
+	return out
 }
 
 export function decodeOrders(params: unknown): TeamOrders | null {
 	if (!Array.isArray(params) || params[0] !== TAG || params.length < 4) return null
-	const [, turn, leader, focus] = params
+	const [, turn, leader, focus, loss, life] = params as unknown[]
 	if (!Number.isInteger(turn) || !Number.isInteger(leader) || !Number.isInteger(focus)) return null
-	return { turn: turn as number, leader: leader as number, focus: (focus as number) < 0 ? null : focus as number }
+	const orders = { turn: turn as number, leader: leader as number, focus: (focus as number) < 0 ? null : focus as number }
+	// Perte annoncée : deux nombres finis, perte > 0 ; sinon l'ordre vaut sans elle.
+	if (typeof loss !== "number" || typeof life !== "number" || !Number.isFinite(life) || !(loss > 0) || !Number.isFinite(loss)) return orders
+	return { ...orders, expected: { loss, life } }
 }
 
 function distance(a: Cell, b: Cell): number {
@@ -71,11 +83,18 @@ function ruleTargets(): Entity[] {
 
 export type FocusSource = "leader plan" | "local rule"
 
-/** Ordre du chef : la cible de son plan si elle vit encore, sinon la règle locale depuis sa case. */
-export function issueOrders(leader: Entity, planTarget: Entity | null): { orders: TeamOrders; source: FocusSource } {
+/**
+ * Ordre du chef : la cible de son plan si elle vit encore, sinon la règle locale depuis sa case ; `loss` : la perte attendue de son plan joué
+ * (`LeaderLoss.plannedLoss`, 0 : aucune), annoncée au dixième de PV avec ses PV de maintenant.
+ */
+export function issueOrders(leader: Entity, planTarget: Entity | null, loss = 0): { orders: TeamOrders; source: FocusSource } {
 	const alive = planTarget === null ? undefined : aliveEnemies().find((enemy) => enemy.id === planTarget.id && enemy.life > 0)
 	const focus = alive ?? nearestTo(leader.cell, ruleTargets())
-	return { orders: { turn: Fight.turn, leader: leader.id, focus: focus?.id ?? null }, source: alive === undefined ? "local rule" : "leader plan" }
+	const expected = Math.round(loss * 10) / 10
+	return {
+		orders: { turn: Fight.turn, leader: leader.id, focus: focus?.id ?? null, ...(expected > 0 ? { expected: { loss: expected, life: leader.life } } : {}) },
+		source: alive === undefined ? "local rule" : "leader plan"
+	}
 }
 
 /**

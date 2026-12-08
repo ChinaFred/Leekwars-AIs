@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 37
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -443,9 +443,9 @@ export function enemyModelOptions(): {
 	}
 }
 
-/** Mémorise mes PV de fin de tour (attribution des dégâts subis au tour suivant). */
-export function recordMyTurnEnd(me: Me): void {
+/** Mémorise mes PV de fin de tour (attribution des dégâts subis au tour suivant) ; `allies` : mes poireaux alliés (part de la perte, `LossShare.ts`). */
+export function recordMyTurnEnd(me: Me, allies: readonly Entity[] = []): void {
 	guarded("recordMyTurnEnd", () => {
-		enemyMemory.endMyTurn(me, Fight.turn, aliveEnemies())
+		enemyMemory.endMyTurn(me, Fight.turn, aliveEnemies(), allies)
 	})
 }

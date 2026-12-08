@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 117
+// file version: 120
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+import { cellShareOf } from "../Context/LossShare.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { aliveChests } from "../Context/Targets.js"
@@ -311,11 +312,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Fraction de la perte attendue d'une case (fiche 116) : moyenne des fractions apprises (`lossRateOf`, lue une fois par ennemi) des ennemis de
 	// son entrée, sans ceux de `removed`, pondérée par leur part de la carte ; le danger forfaitaire d'un coffre (`chest`) y garde la fraction de
-	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif.
+	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif. En équipe, la fraction de chaque ennemi monte
+	// quand la case est devant mes poireaux alliés face à lui ; à hauteur et derrière : inchangée (`LossShare.ts`).
 	const lossRateOf = options.lossRateOf
+	const shareAt = lossRateOf === undefined ? null : cellShareOf(options.allies ?? [], (id) => bodyAt.get(id))
 	const enemyRates = new Map<number, number>()
 	const chestRate = lossRateOf === undefined ? 0 : objective.expectedLoss(1)
-	const rateOfEntry = (entry: KnownDanger | null, removed: readonly number[], chest: number): number | undefined => {
+	const rateOfEntry = (entry: KnownDanger | null, removed: readonly number[], chest: number, cell: Cell, enemies: readonly SimEnemy[]): number | undefined => {
 		if (lossRateOf === undefined || entry === null || entry.parts === undefined) return undefined
 		let total = 0
 		let weighted = 0
@@ -324,7 +327,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			let rate = enemyRates.get(part.enemyId)
 			if (rate === undefined) enemyRates.set(part.enemyId, rate = lossRateOf(part.enemyId))
 			total += part.damage
-			weighted += part.damage * rate
+			weighted += part.damage * (shareAt === null ? rate : rate * shareAt(cell, part.enemyId, enemies))
 		}
 		return total > 0 ? (weighted + chest * chestRate) / (total + chest) : undefined
 	}
@@ -410,8 +413,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// soutiens du tour 1 avec les poireaux alliés.
 	const bulbTargets = bulbAidTargets(me, catalog, objective, foes, rootBulbs)
 	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
-	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
-	const needy = needyAids(me, catalog, aidTargets, profile.weights)
+	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme ;
+	// le soin d'un allié qui annonce une perte attendue (`BookOptions.expectedLossOf`) compte ses PV manquants prévus.
+	const needy = needyAids(me, catalog, aidTargets, profile.weights, profile.allowHealing ? options.expectedLossOf : undefined)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	// Poireaux alliés soigneurs (fiche 136) : leurs puces, sagesse et zone lues une fois par recherche ; leur soin me revient après mes tours simulés.
@@ -476,7 +480,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
 		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
 		...(lossRateOf === undefined ? {} : {
-			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell))
+			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell), cell, enemies)
 		}),
 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
 		...(threat.rereadsBodies ? { freedAt } : {}),
@@ -569,7 +573,8 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
-		return plan
+		// Perte attendue de l'étape retenue, la valeur de la ligne `danger by enemy` : annoncée par le chef avec son ordre (`Team/LeaderLoss.ts`).
+		return { ...plan, expectedLoss: first.outcome.lossCap ?? run.objective.expectedLoss(first.outcome.exposed, first.outcome.rate) }
 	}
 	return null
 }

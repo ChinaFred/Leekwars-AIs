@@ -3103,5 +3103,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "4bf2e2c",
+  "number": 43,
+  "account": "Kassbi",
+  "published_at": 1796765265,
+  "published_at_iso": "2026-12-08T21:27:45Z",
+  "commit": "4bf2e2cdf4c4db10598a2ed17f4c77cbd6df4c71",
+  "committed_at": 1796764500,
+  "subject": "chore(fusion): fusionne Master v42 dans la part de perte devant",
+  "message": "chore(fusion): fusionne Master v42 dans la part de perte devant\n\nVersion: Réunit la version 42 (recherche moins chère) et la part de la perte comptée devant ses alliés, avec la perte annoncée par le chef.\nStratégie: aucun changement de décision par rapport à la branche hors budget d'ops ; src/ repris de Master sans retouche (BeamWalk, BookBudget, BookBeam). Banc de rejeu v33-v39 (638 poireaux, ops modélisées) contre Master v42 : Kassbi en équipe ops moyennes 5,060 -> 5,088 M (+0,57 %), lignes de coupure 1 778 -> 1 830 (+2,92 % ; +3,29 % contre la v41), niveau 2 sauté 22 -> 25 ; tous poireaux 7 976 -> 8 006 (+0,38 %).\nTests: typecheck vert ; npm test 1670 tests, 1670 réussis, 0 échec. support-subsets-cost refigé (travail 521 927, empreinte db914e141e12270e) : empreinte sans le travail identique à la branche dans les 80 mondes, travail = 537 058 - 15 131 (les 17 mondes de la fiche 194) = 523 395 - 1 468 (la part devant).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bcrxyouKWQowuXiPb",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4bf2e2c",
+  "number": 43,
+  "account": "Kassbinette",
+  "published_at": 1796765298,
+  "published_at_iso": "2026-12-08T21:28:18Z",
+  "commit": "4bf2e2cdf4c4db10598a2ed17f4c77cbd6df4c71",
+  "committed_at": 1796764500,
+  "subject": "chore(fusion): fusionne Master v42 dans la part de perte devant",
+  "message": "chore(fusion): fusionne Master v42 dans la part de perte devant\n\nVersion: Réunit la version 42 (recherche moins chère) et la part de la perte comptée devant ses alliés, avec la perte annoncée par le chef.\nStratégie: aucun changement de décision par rapport à la branche hors budget d'ops ; src/ repris de Master sans retouche (BeamWalk, BookBudget, BookBeam). Banc de rejeu v33-v39 (638 poireaux, ops modélisées) contre Master v42 : Kassbi en équipe ops moyennes 5,060 -> 5,088 M (+0,57 %), lignes de coupure 1 778 -> 1 830 (+2,92 % ; +3,29 % contre la v41), niveau 2 sauté 22 -> 25 ; tous poireaux 7 976 -> 8 006 (+0,38 %).\nTests: typecheck vert ; npm test 1670 tests, 1670 réussis, 0 échec. support-subsets-cost refigé (travail 521 927, empreinte db914e141e12270e) : empreinte sans le travail identique à la branche dans les 80 mondes, travail = 537 058 - 15 131 (les 17 mondes de la fiche 194) = 523 395 - 1 468 (la part devant).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bcrxyouKWQowuXiPb",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

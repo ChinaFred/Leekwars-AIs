@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -319,10 +319,18 @@ export function guardFactsOf(
  * (`allyAidsOf` : puce de soin pur × poireau allié blessé, puce de boost × allié de gain positif, mon bulbe compris), recharges ignorées comme pour la zone
  * de tir, chacun si mon profil note son terme (`allyHeal`, `allyBoost` > 0). Un allié indemne seulement exposé n'y entre pas : ses protections
  * (fiche 146) sont des options du tour 1 depuis les cases que la marche atteint, pas une zone de la marche. Chaque zone pèse ce que son aide
- * rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur.
+ * rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur. `lossOf` : PV qu'un poireau allié s'attend encore à
+ * perdre (`BookOptions.expectedLossOf`, le chef qui l'annonce) : la zone de son soin compte ses PV manquants PRÉVUS (manquants + perte
+ * attendue), elle existe donc avant le premier coup ; le soin du tour joué (`BeamEnv.allies`) garde ses PV réels.
  */
-export function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"]): AllyAid[] {
+export function needyAids(
+	me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"], lossOf?: (allyId: number) => number
+): AllyAid[] {
 	if (allies.length === 0 || (weights.allyHeal <= 0 && weights.allyBoost <= 0)) return []
-	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true,
+	const targets = lossOf === undefined || weights.allyHeal <= 0 ? allies : allies.map((ally) => {
+		const loss = isAllySummon(ally.entity) ? 0 : lossOf(ally.entity.id)
+		return loss > 0 ? { ...ally, missing: ally.missing + loss } : ally
+	})
+	return allyAidsOf(catalog, targets, { bulb: isAllySummon(me) }, () => true,
 		(_ally, kind) => (kind === "heal" ? weights.allyHeal : weights.allyBoost) > 0)
 }
