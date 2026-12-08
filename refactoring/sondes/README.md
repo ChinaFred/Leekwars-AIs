@@ -98,3 +98,7 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   plusieurs côtés (`bench185.mjs`, `run185.mjs`, `build.mjs`, `hook.py`, `instr.mjs`, `benchfinal.sh`), mises à mort, lancers des bulbes,
   coût et COUPURE (`ana185.py`, `opsdiff185.py`), chance de mort (`death185.py`), rejeu d'un tour (`dumpturn.mjs`, `rep3.py`). Chemins du
   scratchpad, à adapter.
+- `cout-186/` (8 décembre, développeur de la fiche 186) : banc d'un côté et profils par fonction (`benchside.sh`, `benchprof.sh`, `mkbuild.sh`,
+  `bench186.mjs`, `run186.mjs`, `one186.mjs`, `prof186.py`, `profana.py`, `profcmp.py`, `turnops.py`, `budgetdiff.py` : tours changés par le
+  budget), calibration de P contre les morts réelles (`calib.py`, `chainhook.py`, `realturns.mjs`), lectures de P par rapport dégâts / PV
+  (`diag186.py`, `diagana.py`), lancers des bulbes (`bulbcast.py`), décomposition (`dec186.py`, `instr186.py`). Chemins du scratchpad, à adapter.

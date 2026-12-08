@@ -201,6 +201,15 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   lancée (coût au niveau de la v39, mises à mort sûres cédées à une tentative avec mesure de la calibration de P, cas dégénéré du dernier
   ennemi). Réponses de l'orchestrateur aux questions de l'agent de la 185 : la lecture prudente reste (décision du 30 novembre) ; le cas
   dégénéré du dernier ennemi est corrigé dans la 186. Version 40 = 119 + 185 + 186 si plus aucun signal rouge, puis la 177 rejouée.
+- **Fiche 186 intégrée** (8 décembre, `59b2823`, fiche laissée « en cours » par l'agent, close ici) : P lue une fois par état (exact), P non
+  lue sous 0,5 × PV de dégâts moyens (`KILL_ODDS_FLOOR`, seuil fixe : à remplacer), monde raté du dernier ennemi à P = 1 (55489249 T15).
+  Contre la version 39 : ops +2,6 %, COUPURE +4,6 % ; mises à mort perdues 7 (3 par la lecture prudente : 55487811 T4 et T24, 55528886 T6 ;
+  2 par le budget : 55452514 T2, 55528903 T3 ; 1 par le modèle : 55487810 T11 ; 1 artefact de la v39 : 55487843 T5), gagnées 35 ; bulbes sur
+  poireaux 126 -> 125 (bruit, crédit d'équipe de la 185). Calibration (`sondes/cout-186/calib.py`) : P juste au tour joué (c 0,99) ; mises à
+  mort sûres réalisées 0,80 un tour plus loin, 0,64 deux tours plus loin ; c × P (c 0,73) meilleur en validation croisée.
+- **Décisions de l'orchestrateur, sans question** : version 40 toujours retenue (coût) ; **fiche 187** (coût au niveau de la v39, borne
+  exacte à la place de `KILL_ODDS_FLOOR`) puis **fiche 188** (certitude des tours simulés, mesurée par validation croisée), lancées à la suite
+  dans le couloir FSC. Version 40 = 119 + 185 + 186 + 187 + 188 si plus aucun signal rouge, puis la 177 rejouée.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

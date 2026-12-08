@@ -1422,3 +1422,17 @@ _apres("185", id="186", slug="version-40-sans-signal-rouge", couloir="FSC", prio
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "310", "319"]
 _fiche("177")["par"] = "Non : rejouée après la 119, la 185 et la 186 (même terme du score)."
+# ---------------------------------------------------------------- Fiche 186 intégrée ; 187 et 188 ouvertes (8 décembre)
+_fiche("186")["etat"] = "fait (intégrée 59b2823, critère de coût non atteint : contre la version 39, ops +2,6 %, COUPURE +4,6 % ; P calibrée au tour joué, pas aux tours suivants ; seuil KILL_ODDS_FLOOR à remplacer par une borne exacte : fiche 187)"
+_apres("186", id="187", slug="cout-de-la-version-40", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût de la version 40 au niveau de la version 39, sans seuil sur la chance de tuer",
+	par="Non : suite de la 186 ; la 188 suit.", dep=["119", "185", "186"],
+	etat="en cours (lancée le 8 décembre : ops +2,6 % et COUPURE +4,6 % contre la version 39 ; 55452514 T2 et 55528903 T3 perdent une mise à mort par le budget)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("187", id="188", slug="certitude-des-tours-simules", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Certitude des tours simulés : une mise à mort prévue un ou deux tours plus loin vaut ce qu'elle se réalise",
+	par="Non : après la 187 (même code de la mise à mort) ; la 177 est rejouée après.", dep=["119", "185", "186", "187"],
+	etat="en cours (lancée le 8 décembre, après la 187 : mises à mort sûres réalisées 0,80 un tour plus loin et 0,64 deux tours plus loin)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("177")["dep"] = ["119", "174", "176", "178", "180", "185", "186", "187", "188", "310", "319"]
+_fiche("177")["par"] = "Non : rejouée après la 119, la 185, la 186, la 187 et la 188 (même terme du score)."
