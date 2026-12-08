@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 115
+// file version: 116
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -19,6 +19,7 @@ import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
 import { keptFor, keptScore } from "./BeamKeep.js"
 import { carriedExits, carryExits, exitReadOps } from "./BeamRetreatExit.js"
+import { boostVariants } from "./BeamVariants.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
@@ -214,6 +215,49 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
 	return Math.max(0, credited(read({ strength: gain, agility: 0, tp: 0 }).damage) - credited(read(NO_DELTA).damage))
 }
 
+/**
+ * Coût d'un parent relatif à un autre du même niveau (fiche 189), mesuré : moindres carrés en log sur les paires de parents d'un niveau ≥ 2
+ * (banc v33 à v39, garde levée), cases de la zone^`cells` × variantes de boost^`variants` × ennemis vivants^`alive`, et le premier parent
+ * développé e^`first` fois plus cher (il paie ce que les suivants relisent). Écart type résiduel 0,48 en log (0,67 sans le modèle) ;
+ * exposants stables d'une version à l'autre (validation croisée par version).
+ */
+const PARENT_COST = { cells: 0.445, variants: 0.532, alive: 1.065, first: 0.345 }
+
+/**
+ * Log de la taille d'un parent du tour simulé `k` (`PARENT_COST`). Zone lue comme `expandBasis` (PM + meilleur gain, sans les sauts), en
+ * cache : le développement du parent la relit sans la recalculer.
+ */
+function parentScale(env: BeamEnv, state: SimState, k: number): number {
+	const variants = boostVariants(env, state, k)
+	let gain = 0
+	for (const variant of variants) if (variant.mpGain > gain) gain = variant.mpGain
+	let alive = 0
+	for (const enemy of state.enemies) if (enemy.life > 0) alive++
+	return PARENT_COST.cells * Math.log(env.zone(state, k, state.mp + gain).cells.length) + PARENT_COST.variants * Math.log(variants.length) +
+		PARENT_COST.alive * Math.log(Math.max(1, alive))
+}
+
+/**
+ * Garde par parent de `runBeam` (fiche 189) : le reste couvre-t-il le parent `node` ? Oui s'il couvre le plus cher déjà développé du niveau
+ * (`dearest`), sans autre lecture. Sinon, estimation majorante sur les parents développés (`grown`, coûts `spent`) : le plus grand des coûts que
+ * chacun prédit pour `node` par le rapport des tailles (`parentScale`, lues seulement ici). Combat 55528903, tour 3 : au niveau 2, après
+ * 2 parents (1,89 M pour 217 cases × 4 variantes × 2 ennemis, puis 0,22 M pour 39 × 2 × 1), reste 1,72 M ; l'ancienne garde (1,89 M) arrêtait
+ * là, le 3e (118 × 4 × 1) est estimé à 0,53 M (mesuré 0,46 M) et se développe.
+ */
+function covers(
+	env: BeamEnv, node: BeamNode, k: number, dearest: number, grown: readonly BeamNode[], spent: readonly number[], scales: number[]
+): boolean {
+	if (env.budget.remainingOps() >= dearest) return true
+	if (grown.length === 0) return false
+	const scale = parentScale(env, node.state, k)
+	let estimate = 0
+	for (let j = 0; j < grown.length; j++) {
+		const known = scales[j] ??= parentScale(env, grown[j]!.state, k)
+		estimate = Math.max(estimate, spent[j]! * Math.exp(scale - known - (j === 0 ? PARENT_COST.first : 0)))
+	}
+	return env.budget.remainingOps() >= estimate
+}
+
 /** Groupe de diversité d'une étape du tour joué : réductions d'effets (fiche 152), puis bulbes de soutien (fiche 160), un groupe chacun. */
 function playedGroupOf(step: TurnStep): string {
 	return step.plan.variant.release === undefined ? supportGroupOf(step) : releaseGroupOf(step)
@@ -223,8 +267,8 @@ function playedGroupOf(step: TurnStep): string {
  * Lance le faisceau : `depth` tours au plus. Le tour 1 est complet avant tout autre niveau ; un niveau de plus n'est ouvert
  * que s'il en vaut la peine (`worthDeepening`), que ses nœuds n'ont pas tous le même tour 1 (il ne changerait pas le tour joué) et
  * que le reste couvre le coût MESURÉ d'un nœud du niveau précédent
- * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé
- * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
+ * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé ou le
+ * coût estimé du suivant (garde par parent, `covers`). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
  * moins 2 ; sinon le niveau précédent reste. Au tour 1, l'éclaireur (`scoutOf`) s'ajoute aux `width` nœuds, en dernier : dernier parent
  * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu. Un tour 1
  * qui lit une réduction d'effets (fiche 152) garde `width` + 1 nœuds avant lui. Fiche 158 : une case de meilleure sortie (`BeamRetreatExit.ts`)
@@ -294,6 +338,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let kept = 0
 		let dearest = 0
 		let stopped = false
+		// Parents développés (hors enchaînements finis), leur coût et leur taille lue au premier besoin (garde par parent, `covers`).
+		const grown: BeamNode[] = []
+		const spent: number[] = []
+		const scales: number[] = []
 		// Tour 1 : pénalité de fuite faite, étapes retenues (une coupure pendant leur état suivant ne les refait pas), dégâts du meilleur
 		// candidat non létal lu (`expandTurn` : plancher de la pénalité, tenu à jour pendant la lecture, coupure comprise).
 		let penalized = false
@@ -306,10 +354,11 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		try {
 			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
-				// Garde par parent (k ≥ 1) : le reste ne couvre plus le parent le plus cher déjà développé, le niveau s'arrête là, sans coupure.
-				if (complete > 0 && env.budget.remainingOps() < dearest) { stopped = true; break }
+				// Garde par parent (k ≥ 1) : le reste ne couvre pas ce parent (`covers`), le niveau s'arrête là, sans coupure.
+				if (complete > 0 && !covers(env, node, k, dearest, grown, spent, scales)) { stopped = true; break }
 				const before = env.budget.ops()
-				if (finished(node)) next.push(node)
+				const done = finished(node)
+				if (done) next.push(node)
 				else {
 					sink = []
 					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
@@ -323,7 +372,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					if (lead !== null) scout = childOf(env, node, lead, 0, later)
 					if (k === 0) for (const step of carriedExits(env, kept)) extra.push(childOf(env, node, step, 0, later))
 				}
-				dearest = Math.max(dearest, env.budget.ops() - before)
+				const cost = env.budget.ops() - before
+				dearest = Math.max(dearest, cost)
+				if (!done) { grown.push(node); spent.push(cost) }
 				complete++
 				kept = next.length
 			}

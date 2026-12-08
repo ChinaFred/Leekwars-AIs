@@ -1923,6 +1923,32 @@ test("levels: a dearer level stops before the parent the rest no longer covers, 
 	assert.ok(fromParents(run.result.beam, two.slice(0, 3)), "built on the 3 parents developed")
 })
 
+// Fiche 189 : la garde par parent ne s'arrête plus au plus cher déjà développé quand le suivant est moins cher (`covers`). Monde à 1 PM : le
+// 1er parent du niveau 2 (5 cases, une variante) paie aussi ce que les suivants relisent (108 unités de travail), le 2e (4 cases) en coûte 45 et
+// en est estimé à 108 × (4/5)^0,445 / e^0,345 = 69. Début de chaque parent relevé sur un faisceau sans plafond (la garde lit le reste à
+// l'ouverture du niveau, puis avant chaque parent après le 1er) ; reste avant le 2e : le coût du 1er moins 1. Avant : niveau 2 arrêté sur un
+// seul parent, donc jeté (profondeur 1).
+test("levels: the per-parent guard develops a cheaper parent the rest covers, though not the dearest one (fiche 189)", async () => {
+	const still = () => world({ mp: 1, me: [8, 5], chips: [rock(), cure(), protein(2), motivation()] })
+	const starts = []
+	const free = new class extends BookBudget {
+		ops() { return this.work * 250 }
+		remainingOps() { starts.push(this.ops()); return Infinity }
+	}()
+	const w0 = still()
+	planBeam(w0.me, w0.context, w0.profile, { deepen: true, depth: 2, budget: free })
+	// Les 5 dernières lectures : ouverture du niveau 2, puis avant ses parents 2 à 5 (le tour 1 lit aussi le reste pour ses cases de sortie).
+	const level = starts.slice(-5)
+	const costs = level.slice(1).map((start, i) => start - level[i])
+	assert.ok(costs[1] < costs[0], `precondition: the 2nd parent costs less than the 1st (${costs})`)
+	const budget = await cappedBudget(level[1] + costs[0] - 1, (work) => work * 250)
+	const { value: run, lines } = await errorLines(() => { const w = still(); return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget }) })
+	assert.deepEqual(lines.filter((line) => line.includes("operations reserve")), [], "no cut")
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [2, false]], "the 2nd parent developed, the 3rd not")
+	assert.equal(lines.filter((line) => /cause=beam nodes bound \(5 > 2\) .* profondeur=2 niveau_atteint=1$/.test(line)).length, 1, lines.join("\n"))
+	assert.equal(run.result.depth, 2, "level 2 kept on its 2 complete parents")
+})
+
 // Fiche 107 : la règle des 30 % (`BOOK_DEEPEN_FRACTION`, `deepenOk`) refusait le 3e tour simulé dès 30 % du total dépensés par le
 // livre, préparation comprise, même quand le reste le payait. Compteur du jeu simulé : 250 opérations par unité de travail du livre.
 test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers its 5 parents (no 30 % rule)", () => {
