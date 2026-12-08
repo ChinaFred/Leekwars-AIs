@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { type PoseStep, selfGainOf } from "./BookItem.js"
@@ -15,7 +15,7 @@ import { NO_DEAD, type StateFacts, agilityOf, blowOf, targetOf, wins } from "./B
  * endroit de la règle), chance de tuer quand elle n'est pas sûre (`killOdds`), sa certitude aux tours simulés (`stepOddsOf`, fiche 188) et
  * cibles tuées sans gagner (`finishedOf`). Version 40 : 119 (jet), 185 (chance pour tout ennemi, crédit d'équipe), 186 et 187 (coût, borne au
  * jet maximal), 188 (certitude des tours simulés), 189 (garde par parent du faisceau). Fiche 190 : chance de vie d'une cible déjà visée au jet
- * incertain (`SimEnemy.alive`, `missedWeight`).
+ * incertain (`SimEnemy.alive`, `missedWeight`). Fiche 193 : base mesurée de la prime d'un poireau ennemi (`killBaseOf`).
  */
 
 /**
@@ -65,6 +65,29 @@ export function stepOddsOf(k: number, rolled: boolean, odds: KillOdds | null, ta
 export function missedWeight(target: SimEnemy, chance: number): number {
 	const alive = target.alive
 	return alive === undefined ? 1 : chance < 1 ? (alive - chance) / (1 - chance) : 0
+}
+
+/**
+ * Base de la prime de mise à mort d'un poireau ennemi qui n'est pas le dernier (fiche 193, décision de l'éleveur du 8 décembre, variante c) : ce
+ * que sa mort épargne à mon équipe au-delà des 3 tours simulés, `LEEK_KILL_BASE` + `LEEK_KILL_SHARE` × sa part du danger de nos cases au tour
+ * réel (`BeamEnv.teamPartOf`). Mesuré sur l'archive v15 à v39 (462 combats ; 140 paires où ce poireau, presque mort au bord de l'horizon, PV < 150,
+ * vit encore ; 45 combats, 7 versions) : PV qu'il ôte encore à mon équipe à ses tours j ≥ 3, 159 + 0,19 × part (fiche 191, meilleure que la
+ * constante hors de 6 versions sur 7) ; PV qu'il donne encore à son camp (soins, boucliers, boosts), une constante, 275 (fiche 192, IC95 117 à
+ * 507 ; 45 % d'un seul combat, 163 sans lui) ; leur somme, 434 + 0,19 × part, est la meilleure forme hors version (5 versions sur 7).
+ */
+export const LEEK_KILL_BASE = 434
+/** Pente de la base sur la part du danger de nos cases (`LEEK_KILL_BASE`, fiches 191 et 192 : IC95 de l'ajustement 0,06 à 0,57). */
+export const LEEK_KILL_SHARE = 0.19
+
+/**
+ * Base de la prime de mise à mort de `enemy` (`TurnOutcome.killed`, avant les poids de sa chance de vie et de la mise à mort) : un poireau ennemi
+ * qui n'est pas le dernier vaut `LEEK_KILL_BASE` + `LEEK_KILL_SHARE` × sa part (fiche 193). Une invocation, un bulbe de soutien (fiche 160) et la
+ * cible dont la mort gagne le combat (`wins` ; tuée après `before`, cible achevée du même tour : `wins` des deux) gardent `current`, les PV que le
+ * tour lui retire hors PV regagnés (base de la version 40).
+ */
+export function killBaseOf(env: BeamEnv, facts: StateFacts, enemy: SimEnemy, current: number, before?: SimEnemy): number {
+	if (enemy.support === true || enemy.enemy.summoned === true || (before === undefined ? wins(facts, enemy) : wins(facts, before, enemy))) return current
+	return LEEK_KILL_BASE + LEEK_KILL_SHARE * (env.teamPartOf?.(enemy.enemy.id) ?? 0)
 }
 
 /** Jet lu par `rollOf` : le plus petit (sans critique). */

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -92,8 +92,9 @@ export interface TurnOutcome {
 	readonly shotProgress?: number
 	readonly kills: boolean
 	/**
-	 * Base de la prime de mise à mort : dégâts utiles sur les seules cibles TUÉES (plan avec suite, `BeamFollow.ts`, « achever puis entamer »),
-	 * sans leurs PV regagnés par le soin simulé (`SimEnemy.regained`). Absent (une seule cible, sans PV regagnés) : `damage` quand `kills`.
+	 * Base de la prime de mise à mort, sur les seules cibles TUÉES (`BeamKill.killBaseOf`, fiche 193) : un poireau ennemi qui n'est pas le dernier,
+	 * ce que sa mort épargne à mon équipe au-delà des 3 tours simulés (434 + 0,19 × sa part du danger de nos cases, mesuré) ; une invocation et
+	 * le dernier ennemi, les PV que le tour leur retire, sans leurs PV regagnés par le soin simulé (`SimEnemy.regained`). Absent : `damage`.
 	 */
 	readonly killed?: number
 	/**
@@ -160,7 +161,10 @@ export const BULB_LOSS_FRACTION = 0.051
 export interface PlanWeights {
 	/** Attaque : dégâts utiles infligés, hors des PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`). */
 	readonly attack: number
-	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
+	/**
+	 * Prime de mise à mort, en part de la base des cibles que le tour tue (`TurnOutcome.killed`, fiche 193) : un mort ne frappe plus et ne
+	 * soigne plus les siens. Poireau ennemi qui n'est pas le dernier : prix d'un PV qu'il n'ôtera plus à mon équipe ou ne donnera plus à son camp.
+	 */
 	readonly kill: number
 	/**
 	 * Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale, au plus mes PV :

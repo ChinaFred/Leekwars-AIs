@@ -20,6 +20,8 @@ const { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIEL
 // case 487 (plus de dégâts, chance 0,96 de le tuer) : son enchaînement continue dans le monde raté, où les tours 2 et 3 comptaient en entier
 // les dégâts sur #5 qui n'y vit plus qu'à 0,04 (écart des enchaînements +59,7). Fiche 190 : ces gains pèsent sa chance de vie (attaque
 // −87,9), la mise à mort sûre reprend la tête (−28,2). Au banc de la v40 (ops modélisées, recherche coupée), les deux jouent la case 487.
+// Fiche 193 : la prime de #5 (poireau qui n'est pas le dernier) prend la base mesurée, 434 + 0,19 × 114 (sa part du danger de nos cases) =
+// 455,7 au lieu de ses 512 PV : même choix, score de l'étape 1 760,6 → 1 704,3.
 const items = tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55487810.json", import.meta.url), "utf8")))
 const PROFILE = "attack offensif, kill fort, defense normal, shield inclus, selfHeal accessoire, allyHeal indifferent, allyBoost indifferent, " +
 	"progress presse, survival important"
@@ -29,14 +31,16 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 const ROUND = 5
-const CHOSEN = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1760.6]"
+/** Ligne du combat (v34, celle du rejeu de la fiche 190), puis celle du rejeu (fiche 193 : même choix, prime de #5 sur la base mesurée). */
+const PLAYED = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1760.6]"
+const CHOSEN = "[Book] chosen: [504>556 iceberg*+rockfall* dmg 1017.0 heal 15.4 danger 438.22 s 1704.3]"
 
 test("fight 55487810, turn 5 of GrosPoivreau: the sure kill from cell 504 beats a 0.96 try whose missed world counted #5 alive", () => {
 	const fight = readFight("55487810")
 	const leek = fight.leeks.find((entry) => entry.name === "GrosPoivreau")
 	const turns = fight.turns.filter((turn) => turn.entity === leek.id)
 	assert.ok(turns[0].lines.includes(`Profil GrosPoivreau_Book : ${PROFILE}`), "the profile of the fight")
-	assert.ok(turns.find((turn) => turn.round === ROUND).lines.includes(CHOSEN), "the fight plays the sure kill from cell 504")
+	assert.ok(turns.find((turn) => turn.round === ROUND).lines.includes(PLAYED), "the fight plays the sure kill from cell 504")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
 	const replay = createReplay(JSON.parse(readFileSync(fight.file, "utf8")), items)
 	let lines = []

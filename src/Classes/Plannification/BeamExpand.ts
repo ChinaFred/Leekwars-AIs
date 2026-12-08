@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -344,7 +344,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
-							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
+							if (facts.regaining) scratch.regained = read.regained
+							scratch.killed = read.killed
 							scratch.ordered = read.ordered
 							scratch.spared = read.spared
 							score = env.objective.score(scratch) -
@@ -356,7 +357,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (win !== undefined) {
 								scratch.damage = win.damage
 								scratch.kills = true
-								if (facts.regaining) { scratch.regained = win.regained; scratch.killed = win.damage - win.regained }
+								if (facts.regaining) scratch.regained = win.regained
+								scratch.killed = win.killed
 								scratch.ordered = win.ordered
 								scratch.spared = win.spared
 								if (win.last) {

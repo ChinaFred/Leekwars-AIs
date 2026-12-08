@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Prime de mise à mort (193) : poireau ennemi non dernier à 434 + 0,19 × sa part du danger de nos cases (avant : ses PV) ; banc v33-v39 : morts +8 −3, ops −0,1 %, COUPURE 5 342 → 5 322.
 - 2026-12-08 — Chance de vie (190) : cible visée au jet incertain en vie à 1 − P, ses gains ensuite pesés d'autant ; banc v33-v39 : 0 mort perdue, 4 P → sûres, ops +0,2 %, COUPURE 5 318 → 5 342.
 - 2026-12-08 — Garde par parent (189) : un parent de plus si le reste couvre son coût estimé (cases, variantes, ennemis) ; banc v33 à v39 : COUPURE 5 470 → 5 304 (v39 5 330), ops 4,384 → 4,402 M.
 - 2026-12-08 — Certitude des tours simulés (188) : mise à mort au tour simulé k à c_k × P, sûre c_k (0,79 puis 0,49, mesurés) ; banc v33-v39 : morts +14 −3, ops 4,384 → 4,413 M, COUPURE 5 470 → 5 478.
@@ -184,8 +185,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : le chef publie sa cible et un plan à chaque allié (subalterne par message) ; bulbes : ordre du chef puis livre, plan du chef joué s'il vaut encore (avant : chacun pour soi).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
-- 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
-- 2026-11-29 — Invocations : cible si elle m'a touché tant qu'un poireau ennemi vit (avant : 7 défaites sur 7), ou armée à portée d'une perte sans attribution (5 frappeurs sur 5, 3 faux sur 51).
+- 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
 - 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
 - 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.

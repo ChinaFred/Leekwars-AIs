@@ -232,7 +232,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// dernière) : 533, 117, 1 770, 68. Commit 2 (crédit d'équipe, protection d'un allié lue sans les ennemis tués) : 533, 117, 1 766, 68.
 	// Fiche 188 (mise à mort des tours simulés à c_k × P, sûre comprise, comptée par sa chance) : 540, 118, 1 765, 76.
 	// Fiche 190 (chance de vie d'une cible déjà visée) : 540, 118, 1 765, 75 (graine 75 : un nœud à mise à mort aidée sort du faisceau).
-	assert.deepEqual(totals, { supported: 540, summoned: 118, aided: 1765, killing: 75 })
+	// Fiche 193 (base mesurée de la prime d'un poireau qui n'est pas le dernier) : 546, 120, 1 751, 93.
+	assert.deepEqual(totals, { supported: 546, summoned: 120, aided: 1751, killing: 93 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -296,6 +297,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// sous Node 24), 8 mondes sur 80 changés. Meilleur enchaînement inchangé partout, même meilleur plus bas dans 1 (graine 40 : 336,14 →
 	// 336,10) ; clés du faisceau dans 3 (6 : un nœud 371,01 → 361,73 ; 46 : 693,80 → 687,57 ; 75 : 205,74 → 205,57, un autre nœud prend sa
 	// place), scores dans 3 autres (40, 63, 67) ; candidats du tour 1 et profondeurs inchangés ; travail 553 346 → 553 660 (graine 78 : +330).
-	assert.equal(work, 553660)
-	assert.equal(hash.digest("hex").slice(0, 16), "aa5cbf8d275f8b9d")
+	// Fiche 193 (la mort d'un poireau ennemi qui n'est pas le dernier vaut 434 + 0,19 × sa part du danger de nos cases, au lieu des PV ôtés) :
+	// relevée (aussi sous Node 24), 34 mondes sur 80 changés. Meilleur enchaînement changé dans 15 (graines 6, 17, 27, 29, 37, 44, 45, 46, 48, 54,
+	// 63, 67, 70, 78, 80 ; 63 : 803,01 → 1 045,85), même meilleur à un autre score dans 15 (34 : 434,53 → 575,03) ; profondeur 3 → 2 dans 2 (45
+	// et 78 : les mises à mort plus tôt finissent l'enchaînement) ; candidats du tour 1 dans 14 ; travail 553 660 → 538 526 (graines 45 : −7 962,
+	// 78 : −3 101, 7 : −2 177, 46 : +1 978).
+	assert.equal(work, 538526)
+	assert.equal(hash.digest("hex").slice(0, 16), "dacd0d4ea070c1ea")
 })
