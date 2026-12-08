@@ -10,6 +10,7 @@ const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT } = await import("../dist/Classes/Plan
 const { LOSS_HIT_SHARE } = await import("../dist/Classes/Context/EnemyProfile.js")
 const { penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
+const { KILL_CERTAINTY } = await import("../dist/Classes/Plannification/BeamKill.js")
 const { nextPoison } = await import("../dist/Classes/Plannification/BeamNext.js")
 const { selectTop, ceilingOf } = await import("../dist/Classes/Plannification/BeamRank.js")
 const { bestReadyBoost } = await import("../dist/Classes/Plannification/BeamVariants.js")
@@ -405,7 +406,8 @@ test("expected loss learned per enemy: the flat danger of a chest keeps the frac
 
 // Tours simulés : la notation élaguée (`expandTurn` avec `keep`, sans construire d'étape) lit la même fraction de case que `stepOf`, sans la
 // part d'un mort de l'état (C), sans celle de la cible tuée (A, 20 PV : un tir), ni, dans une suite (« achever A puis entamer B »), sans
-// celle de la cible de la suite tuée à coup sûr. Fractions par ennemi : A 0,9, B 0,2, C 0,6.
+// celle de la cible de la suite tuée à coup sûr. Fractions par ennemi : A 0,9, B 0,2, C 0,6. Fiche 188 : au tour simulé, la mise à mort sûre
+// de A vaut c_1 (`win`) ; l'étape est le monde raté (lecture prudente), sa fraction garde A et B (avant : B seul) ; le monde tué la lit sans A.
 test("simulated turn, learned fractions: pruned scoring identical to the built steps, with a dead enemy, a kill and a follow-up", () => {
 	const rates = { 2: 0.9, 3: 0.2, 4: 0.6 }
 	const parts = (cell) => ({ 2: cell.y >= 6 ? 0 : 100, 3: cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80 })
@@ -448,9 +450,11 @@ test("simulated turn, learned fractions: pruned scoring identical to the built s
 		const label = `retreat ${allowRetreat}, ${duel === null ? "no duel" : "duel"}, ${learned ? "learned" : "objective"}`
 		assert.ok(full.some((step) => step.plan.follow !== undefined && step.outcome.kills), `${label}: a follow-up after killing A`)
 		if (learned) {
-			// Cible A tuée : B seul (C est mort) ; sinon A et B, pondérés par leur part.
-			const killsA = full.find((step) => step.target?.enemy.id === 2 && step.outcome.kills && step.plan.follow === undefined && parts(step.finalCell)[3] > 0)
-			assert.ok(killsA !== undefined && Math.abs(killsA.outcome.rate - 0.2) < 1e-12, `${label}: ${killsA?.outcome.rate}`)
+			// Cible A tuée à c_1 : monde raté, A et B pondérés par leur part (C est mort), comme une case sans tir.
+			const killsA = full.find((step) => step.target?.enemy.id === 2 && step.win !== undefined && step.plan.follow === undefined && parts(step.finalCell)[3] > 0)
+			const killed = killsA === undefined ? null : parts(killsA.finalCell)
+			assert.ok(killsA !== undefined && killsA.win.chance === KILL_CERTAINTY[1] && !killsA.outcome.kills &&
+				Math.abs(killsA.outcome.rate - (killed[2] * 0.9 + killed[3] * 0.2) / (killed[2] + killed[3])) < 1e-12, `${label}: ${killsA?.outcome.rate}`)
 			const idle = full.find((step) => step.combo.items.length === 0 && parts(step.finalCell)[2] > 0)
 			const share = parts(idle.finalCell)
 			assert.ok(Math.abs(idle.outcome.rate - (share[2] * 0.9 + share[3] * 0.2) / (share[2] + share[3])) < 1e-12, `${label}: ${idle.outcome.rate}`)
@@ -684,7 +688,9 @@ test("area chip (b), hidden target: aimed at a visible cell next to the enemy, r
 // mise à mort du tour 2 est sûre si le jet minimal (250) tue : 237 PV sans soin ; avec le soin simulé (264,7 PV), elle ne l'est plus et vaut
 // sa chance P (deux jets de 125 à 145 : 73,7 % exacts, 74,8 % par `BeamKill.oddsOf`) : P × monde gagné + (1 − P) × monde raté. Le pari reste
 // pris contre ce soigneur (aucun seuil sur P, décision du 30 novembre), pour une note plus basse que sans soin. Soin plus fort (90 : 327 PV au tour 2, jet maximal 290) : P = 0, tir à distance. Avant (jet
-// minimal seul) : pari refusé, la mise à mort du tour 2 ne gagnait pas et payait tout son danger.
+// minimal seul) : pari refusé, la mise à mort du tour 2 ne gagnait pas et payait tout son danger. Fiche 188 : au tour simulé 2, une mise à
+// mort vaut c_1 × P (sûre : c_1 = 0,79, mesuré) ; sans soin le pari reste pris (210,4 contre 182,4) ; contre le soigneur, 0,79 × 74,8 %
+// = 59,1 % : le pari (127,2) passe derrière les étincelles sans danger (165,8), le score seul tranche (au combat, le pari a perdu).
 test("enemy heals in simulated turns (fight 55080673 turn 3): against a healer the later kill of the melee bet is worth its roll's chance", () => {
 	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 125, 145)], { minRange: 1, maxRange: 1, maxUses: 2 })
 	const spark = () => chip(31, "spark", 3, 0, [feature(1, 38, 38)], { minRange: 0, maxRange: 10 })
@@ -698,19 +704,23 @@ test("enemy heals in simulated turns (fight 55080673 turn 3): against a healer t
 		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (enemy) => memory.healOf(enemy) })
 		const heal = memory.healOf(w.foes[0])
 		const [turn1, turn2] = run.result.best.steps
-		return { heal: heal === null ? 0 : packetAt(heal, heal.ready, 0, true).heal, names: names(run, turn1), danger: turn1.danger, turn2, score: run.result.best.score }
+		// Le pari : deux coups d'épée au tour joué, deux au tour simulé 2.
+		const bet = run.result.beam.find((node) => node.steps.length === 2 && node.steps.every((step) => names(run, step).join() === "broadsword,broadsword"))
+		return { heal: heal === null ? 0 : packetAt(heal, heal.ready, 0, true).heal, names: names(run, turn1), danger: turn1.danger, turn2, score: run.result.best.score, bet }
 	}
 	const plain = first([])
 	assert.equal(plain.heal, 0)
 	assert.deepEqual(plain.names, ["broadsword", "broadsword"], "sans puce de soin : corps à corps, mise à mort au tour simulé suivant")
 	assert.equal(plain.danger, 372.8)
-	assert.deepEqual([plain.turn2.outcome.won, plain.turn2.win], [true, undefined], "jet minimal 250 >= 237 : sûre")
+	assert.deepEqual([plain.turn2.outcome.won, plain.turn2.win?.chance, plain.turn2.win?.last], [false, KILL_CERTAINTY[1], true], "jet minimal 250 >= 237 : sûre, c_1 au tour 2")
 	const healer = first([cure(38, 46)])
 	assert.ok(Math.abs(healer.heal - 42 * 1.2) < 1e-9, "cure : 42 x (1 + 20/100), cooldown 1 : prête à chaque phase")
-	assert.deepEqual(healer.names, ["broadsword", "broadsword"], "soigneur : le pari reste pris, à sa chance")
-	assert.ok(healer.turn2.win !== undefined && !healer.turn2.outcome.won, "tour 2 : mise à mort incertaine, pas de victoire")
-	assert.ok(Math.abs(healer.turn2.win.chance - 0.737) < 0.03, `P ${healer.turn2.win.chance} près de 73,7 %`)
-	assert.ok(healer.score < plain.score, `le soin baisse la note du pari : ${healer.score} < ${plain.score}`)
+	const turn2 = healer.bet?.steps[1]
+	assert.ok(turn2?.win !== undefined && !turn2.outcome.won, "tour 2 du pari : mise à mort incertaine, pas de victoire")
+	assert.ok(Math.abs(turn2.win.chance - KILL_CERTAINTY[1] * 0.737) < 0.03, `c_1 × P ${turn2.win.chance} près de 0,79 × 73,7 %`)
+	assert.ok(healer.bet.score < plain.bet.score, `le soin baisse la note du pari : ${healer.bet.score} < ${plain.bet.score}`)
+	assert.deepEqual(healer.names, ["spark", "spark", "spark"], `soigneur : les étincelles sans danger passent devant le pari (${healer.score} > ${healer.bet.score})`)
+	assert.equal(healer.danger, 0)
 	const strong = first([cure(70, 80)])
 	assert.ok(strong.names.every((name) => name === "spark"), `soin 90 : jet maximal sous les PV, tir à distance (${strong.names})`)
 	assert.equal(strong.danger, 0)
@@ -2523,9 +2533,11 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
 			assert.equal(step.danger, (finished ? 0 : share[2]) + share[3], `${label}: ${step.key}`)
 		}
 		assert.ok(full.some((step) => step.target?.enemy.id === 2 && !step.outcome.kills && step.supports.length > 0), `${label}: cure + 1 shot on A`)
-		// Groupe qui achève A : sa case (et son repli) se choisit sans la part de A, à 100 sur la case retenue (rien à fuir d'un mort).
-		const finisher = full.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills).sort(byRank)[0]
-		assert.deepEqual([finisher.danger, parts(finisher.finalCell)[2], finisher.afterMp > 0], [allowRetreat ? 0 : 10, 100, allowRetreat], label)
+		// Groupe qui achève A. Fiche 188 : au tour simulé, sa mise à mort sûre vaut c_1 (`win`) ; rang et repli se lisent dans le monde raté
+		// (lecture prudente), avec la part de A : il tire du sud (y >= 6, danger 30), où A ne menace pas. Avant (mort sûre), sans la part de A :
+		// (6,3) (danger 10), ou (3,5) et (4,4) (danger 0) en repli, à 100 de A.
+		const finisher = full.filter((step) => step.target?.enemy.id === 2 && step.win !== undefined).sort(byRank)[0]
+		assert.deepEqual([finisher.win.chance, finisher.danger, parts(finisher.finalCell)[2]], [KILL_CERTAINTY[1], 30, 0], label)
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
 	}
@@ -3205,6 +3217,50 @@ test("kill chance (fiche 186): at P = 1 to the rounding, the missed world of the
 	assert.deepEqual([plan.target.id, plan.chips.map((c) => c.name), plan.usefulDamage], [2, ["spark", "spark"], 43])
 })
 
+// (8) Fiche 188 : une mise à mort prévue au tour simulé k compte à c_k × P (sûre : c_k), c_k mesuré sur l'archive v15 à v39 (0,79 au 2e
+// tour, 0,49 au 3e). Trois étincelles (force 160, agilité 10) sur #2 (un second ennemi à 1 000 PV, loin), le même état développé aux tours
+// 0, 1 et 2 : 60 PV, jet minimal 63 (sûre) ; 85 PV, P = 80,4 % (incertaine). Monde de l'étape : le raté (ses PV perdus pour une sûre, comme
+// l'état suivant). À mon dernier tour du combat (`env.end`), une sûre le reste (`endScore` lit l'issue).
+test("kill certainty (fiche 188): at simulated turn k a kill is worth c_k x P, a sure kill c_k; sure on the played turn and on my last fight turn", () => {
+	assert.deepEqual(KILL_CERTAINTY, [1, 0.79, 0.49])
+	const spark = () => chip(18, "spark", 3, 0, [feature(1, 8, 16)], { maxRange: 10 })
+	const sparksAt = (life, k, end) => {
+		const w = world({ tp: 9, strength: 160, agility: 10, chips: [spark()], enemies: [[10, 5, life, { maxLife: 300 }], [24, 10, 1000]] })
+		const catalog = catalogFor(w.me)
+		const budget = new BookBudget()
+		budget.link(catalog.book)
+		const env = {
+			me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat: false, summon: null, duel: null,
+			meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+			zone: (state, at, mp) => {
+				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + at).entries()]
+				return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
+			},
+			dangerAt: () => 0, partAt: () => 0, lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true }),
+			...(end === undefined ? {} : { end })
+		}
+		const state = {
+			cell: w.me.cell, life: 300, tp: 9, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })), held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const sink = []
+		expandTurn(env, state, k, sink)
+		const steps = sink.filter((step) => step.target?.enemy.id === 2 && step.follow === null && names({ catalog }, step).join() === "spark,spark,spark")
+		assert.ok(steps.length > 0, `${life} HP, turn ${k}: three sparks on #2`)
+		return steps
+	}
+	for (const step of sparksAt(60, 0)) assert.deepEqual([step.win, step.outcome.kills], [undefined, true], `played turn, sure: ${step.key}`)
+	const [odds] = sparksAt(85, 0).map((step) => step.win.chance)
+	assert.ok(Math.abs(odds - 0.804) < 0.03, `played turn: P ${odds}`)
+	for (const k of [1, 2]) {
+		for (const step of sparksAt(60, k)) {
+			assert.deepEqual([step.win?.chance, step.win?.missed, step.win?.last, step.outcome.kills, step.outcome.damage], [KILL_CERTAINTY[k], 60, false, false, 60], `turn ${k}, sure: ${step.key}`)
+		}
+		for (const step of sparksAt(85, k)) assert.ok(Math.abs(step.win.chance - KILL_CERTAINTY[k] * odds) < 1e-12, `turn ${k}: ${step.win.chance} = c_k x ${odds}`)
+	}
+	for (const step of sparksAt(60, 1, { last: 1, before: new Set() })) assert.deepEqual([step.win, step.outcome.kills], [undefined, true], `my last turn: ${step.key}`)
+})
+
 // Fiche 185, crédit d'équipe (`BeamTeam.ts`) : une mise à mort vaut aussi ce que l'ennemi tué n'ôtera plus à mes poireaux alliés, au prix d'un
 // de leurs PV (`allyHeal`, 0,5 au profil par défaut) × min(leurs PV, 0,123 × la part de l'ennemi sur leur case) à chacun de ses 3 tours
 // suivants, pesés 1 + 0,6 + 0,4 (`laterWeight`) : 0,5 × 0,123 × 60 × 2 = 7,38 pour une part de 60. Deux invocations de 40 PV d'un poireau
@@ -3366,14 +3422,16 @@ test("enemy heal (fiche 113): the unchosen line compares chain totals, or says t
 })
 
 // (c) La prime de mise à mort ne porte que sur les PV du tour réel : ennemi à 30 PV (300 max) hors de portée, soin 50 ; tour 1 : avancer
-// (il regagne 50), tour 2 : le tuer à 80 PV. Crédit 80 − 50, prime sur 30 (avant : 80 et 40).
+// (il regagne 50), tour 2 : le tuer à 80 PV. Crédit 80 − 50, prime sur 30 (avant : 80 et 40). Fiche 188 : la mise à mort sûre du tour
+// simulé 2 vaut c_1 : monde gagné (30 + 15 de prime) × 0,79 + monde raté (crédit 30, sans prime) × 0,21.
 test("enemy heal (fiche 113): a kill at a simulated turn credits and rewards only the HP of the played turn", () => {
 	const blast = chip(42, "blast", 10, 0, [feature(1, 100, 100)], { minRange: 1, maxRange: 6 })
 	const w = world({ me: [2, 5], chips: [blast], enemies: [[14, 5, 30, { maxLife: 300 }]] })
 	const [first, second] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: () => steadyHeal(50), ...holding }).result.best.steps
 	assert.equal(first.combo.items.length, 0, "turn 1: no shot")
 	assert.equal(second.plan.state.enemies[0].regained, 50, "the simulated state says which HP come from the simulated heal")
-	assert.deepEqual([second.outcome.damage, second.outcome.regained, second.outcome.kills, second.outcome.killed, second.score], [80, 50, true, 30, 45])
+	assert.deepEqual([second.outcome.damage, second.outcome.regained, second.outcome.kills, second.win?.chance, second.win?.score], [80, 50, false, KILL_CERTAINTY[1], 45])
+	assert.ok(Math.abs(second.score - (KILL_CERTAINTY[1] * 45 + (1 - KILL_CERTAINTY[1]) * 30)) < 1e-9, `${second.score}`)
 })
 
 test("enemy heal (fiche 113): objective terms, the progress test reads the useful damage, not the credited part", () => {
@@ -3465,8 +3523,11 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
 		const label = `A ${aLife}, regained ${regained}, retreat ${allowRetreat}`
 		if (aLife === 50) assert.ok(full.some((step) => step.follow !== null), `${label}: follow-up after the kill of A`)
 		if (regained[0] === 40) {
-			assert.ok(full.some((step) => step.target?.enemy.id === 2 && step.follow === null && step.outcome.kills && step.outcome.killed === 10),
-				`${label}: the kill bonus of A counts its 10 HP of the played turn`)
+			// Fiche 188 : la mise à mort sûre de A vaut c_1 ; sa prime, dans le monde tué (`win.score`), ne porte que sur ses 10 PV du tour joué.
+			const objective = objectiveOf(w.profile.weights)
+			assert.ok(full.some((step) => step.target?.enemy.id === 2 && step.follow === null && step.win?.chance === KILL_CERTAINTY[1] &&
+				Math.abs(step.win.score - objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined, kills: true, killed: 10 })) < 1e-9),
+			`${label}: the kill bonus of A counts its 10 HP of the played turn`)
 		}
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal, step.outcome.regained ?? 0, step.outcome.killed])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)

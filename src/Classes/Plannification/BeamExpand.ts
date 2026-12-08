@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -301,7 +301,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						}
 						// Même calcul que `stepOf` sans soin ni bouclier lancé : tir (issue de la classe) ou sans tir (une note par case).
 						const tpUsed = read.combo.tp + pv.variant.cost
-						const finishes = read.finishes
+						// Cible tuée à coup sûr dans le monde lu (au tour simulé, une mise à mort sûre se lit dans `win`, fiche 188).
+						const finishes = read.finishes && read.win === undefined
 						// Monde tué d'une mise à mort incertaine d'un ennemi qui n'est pas le dernier (fiche 185) : les mêmes termes.
 						const killing = read.win !== undefined && !read.win.last
 						if ((finishes || killing) && killDanger < 0) {

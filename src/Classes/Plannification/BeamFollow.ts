@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -7,7 +7,7 @@ import { type ClassRead, type Finisher, type FollowQuery, type Group, type Plan,
 	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, blowOf, critHealOf, eatenOf, fallenWith, signatureOf, stealOf, wins } from "./BeamFacts.js"
-import { NOT_SURE, carries, killOdds, sureKill } from "./BeamKill.js"
+import { NOT_SURE, carries, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { sparedOf } from "./BeamTeam.js"
 
 const NO_IDS: readonly number[] = []
@@ -42,6 +42,8 @@ export function followReaders(
 	const classCount = (book.maxDistance + 1) * 6
 	// Mon dernier tour (fiche 156) : pas de mise à mort au jet incertain, `endScore` lit sa propre chance (`stepOf`).
 	const ending = env.end !== undefined && k === env.end.last
+	// Une mise à mort sûre l'est dans le monde lu (fiche 188, `BeamKill.sureInWorld`) : au tour joué et à mon dernier tour.
+	const world = sureInWorld(env, k)
 	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
 	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
 	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible `a`, dont les tirs d'arme à bonus posent de la
@@ -190,12 +192,14 @@ export function followReaders(
 			const blow = blowOf(other, combo, net)
 			// Mort sûre de la suite (`BeamKill.followSureKill`) : jet minimal après les tirs du combo qui achève `a`, sans ses effets s'il la portait.
 			const gone = carries(env, target, other) ? target.enemy.id : undefined
-			const followSure = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true), gone) !== NOT_SURE
+			const rolled = sureKill(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items, true), gone) !== NOT_SURE
+			// Fiche 188 (comme `stepOf`) : au tour simulé, la mise à mort sûre de la suite vaut c_k (`stepOddsOf`) ; la cible achevée reste tuée.
+			const followSure = rolled && world
 			const last = wins(facts, target, other)
 			// Suite au jet incertain (fiche 119, `BeamKill.followKillOdds` ; fiche 185 : dernier ennemi ou non) : lecture du monde raté, notée par son étape.
-			const odds = followSure || ending ? null
-				: killOdds(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items),
-					selfGainOf(book.items, finisher.combo.items, true), gone)
+			const rollOdds = rolled || ending ? null : killOdds(env, state, k, pv.variant, combo, other, blow.before, selfGainOf(book.items, finisher.combo.items),
+				selfGainOf(book.items, finisher.combo.items, true), gone)
+			const odds = world ? rollOdds : stepOddsOf(k, rolled, rollOdds, other)
 			const second = odds === null ? blow.damage : other.support === true ? 0 : missedLoss(odds.chance, odds.missed, other)
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)

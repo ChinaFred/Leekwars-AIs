@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
 import { castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
@@ -147,15 +147,15 @@ const phases = new WeakMap<readonly SimEnemy[], Map<string, readonly SimEnemy[]>
  * Ennemis de l'état de `p` pendant la phase adverse qui suit son tour : la cible de son combo (et celle de sa suite) porte les entraves que ses
  * lancers posent (`phaseMarksOf`, magie de base et agilité du tour) ; celle d'une réduction d'effets (fiche 152, `Variant.release`), ses
  * boosts réduits, en entraves (`ReleaseCast.marks`) ; le porteur des boosts d'un bulbe de soutien que le plan tue (fiche 160, `deathMarksOf`), ces
- * boosts. Null si le plan n'en pose aucune : les ennemis de l'état valent tels quels.
- * Mémoïsé par (ennemis de l'état, entraves posées) : les lectures du danger de la phase (`BookPlanner`, une entrée par tableau d'ennemis et case)
- * sont partagées par les étapes qui posent les mêmes.
+ * boosts (au tour simulé, dans le monde tué de l'étape, `killed`, fiche 188). Null si le plan n'en pose aucune : les ennemis de l'état valent
+ * tels quels. Mémoïsé par (ennemis de l'état, entraves posées) : les lectures du danger de la phase (`BookPlanner`, une entrée par tableau
+ * d'ennemis et case) sont partagées par les étapes qui posent les mêmes.
  */
-export function phaseEnemiesOf(env: BeamEnv, p: Plan): readonly SimEnemy[] | null {
+export function phaseEnemiesOf(env: BeamEnv, p: Plan, killed = false): readonly SimEnemy[] | null {
 	const book = env.catalog.book
 	const release = p.variant.release
 	const reducedFoe = release?.marks === undefined ? undefined : p.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)
-	const deaths = p.target === null ? null : deathMarksOf(env, p)
+	const deaths = p.target === null ? null : deathMarksOf(env, p, killed)
 	if (reducedFoe === undefined && deaths === null && (book.shackling === 0 || p.target === null)) return null
 	const follow = p.follow
 	const shackles = (casts: readonly number[]): boolean => casts.some((index) => (book.shackling & (1 << index)) !== 0)

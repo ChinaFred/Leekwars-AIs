@@ -120,6 +120,7 @@ test("enemy grapple ready: it pulls me along its line next to it, then hits my a
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { stayStill } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+const { KILL_CERTAINTY } = await import("../dist/Classes/Plannification/BeamKill.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
@@ -175,7 +176,8 @@ test("my jump in a simulated turn: its zone is read from the state cell; once ca
 	const w = bookWorld({ mp: 3, foe: [16, 5] })
 	const steps = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill }).result.best.steps
 	assert.equal(steps[0].outcome.damage, 0)
-	assert.equal(steps[1].outcome.won, true, "the 2nd simulated turn reaches it")
+	// Fiche 188 : au tour simulé, sa mise à mort sûre (le dernier ennemi) gagne à c_1 (`win`) ; l'étape est le monde raté.
+	assert.deepEqual([steps[1].outcome.won, steps[1].win?.last, steps[1].win?.chance], [false, true, KILL_CERTAINTY[1]], "the 2nd simulated turn reaches it")
 	const jumped = steps.findIndex((step) => step.plan.leap !== undefined)
 	assert.ok(jumped >= 0, "a jump in the chain")
 	if (jumped === 0) {

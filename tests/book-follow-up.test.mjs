@@ -10,6 +10,7 @@ const { objectiveOf } = await import("../dist/Classes/Plannification/BookObjecti
 const { stayStill } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
 const { selectTop } = await import("../dist/Classes/Plannification/BeamRank.js")
+const { KILL_CERTAINTY } = await import("../dist/Classes/Plannification/BeamKill.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
@@ -197,7 +198,8 @@ const byRank = (a, b) => Number(a.lethal) - Number(b.lethal) || b.score - a.scor
 
 test("simulated turn with follow-up candidates: pruned scoring identical to the built steps (retreat, duel, kill of both, 3 enemies)", () => {
 	// A (#2, 81 PV) achevable en 7 PT ; B (#3) à 60 PV : magnum (jet minimal 75 >= 60) le tue aussi (suites dans les deux sens), achever les deux
-	// gagne si C est mort.
+	// gagne si C est mort. Fiche 188 : au tour simulé, la mise à mort sûre de la cible de la suite vaut c_1 (`win`, dernier si C est mort) ;
+	// l'étape est le monde raté (jamais gagnée, la part de B gardée) ; la cible achevée reste tuée.
 	// C (#4) : mort dans l'état (part retirée) ou vivant (3 ennemis : jamais de victoire). Parts : A 60 au nord, B 100 au sud, C 40.
 	const parts = (cell) => ({ 2: cell.y <= 5 ? 60 : 10, 3: cell.y >= 5 ? 100 : 30, 4: 40 })
 	for (const allowRetreat of [true, false]) for (const duel of [null, { accept: 2, riskScale: 0.5, beyond: 1 }]) for (const cLife of [0, 500]) {
@@ -227,16 +229,17 @@ test("simulated turn with follow-up candidates: pruned scoring identical to the 
 		const label = `retreat ${allowRetreat}, ${duel === null ? "no duel" : "duel"}, C ${cLife}`
 		const follows = full.filter((step) => step.follow !== null)
 		assert.ok(follows.length > 0, `${label}: follow-up candidates`)
-		assert.equal(follows.some((step) => step.outcome.won), cLife === 0, `${label}: killing A and B wins only when they are the last two`)
+		assert.ok(follows.every((step) => !step.outcome.won), `${label}: no won step on a simulated turn`)
+		assert.equal(follows.some((step) => step.win?.last === true && step.win.chance === KILL_CERTAINTY[1]), cLife === 0,
+			`${label}: killing A and B wins, at c_1, only when they are the last two`)
 		for (const step of follows) {
-			// Danger : sans la part de la cible achevée ni, tuée à coup sûr, celle de la cible de la suite ; tour gagné : aucune part retirée.
-			// Fiche 119 : à coup sûr quand le jet minimal tue ; items fixes, force 0, sans critique : jet minimal = dégâts moyens (`net`).
+			// Danger : sans la part de la cible achevée ; celle de la cible de la suite reste (monde raté, fiche 188 ; avant : retirée si le jet
+			// minimal la tuait).
 			const share = parts(step.finalCell)
 			const all = share[2] + share[3] + (cLife > 0 ? share[4] : 0)
 			const first = step.target.enemy.id
 			const second = step.follow.target.enemy.id
-			const secondDead = step.follow.net >= step.follow.target.life
-			assert.equal(step.danger, step.outcome.won ? all : all - share[first] - (secondDead ? share[second] : 0), `${label}: ${step.key}`)
+			assert.equal(step.danger, all - share[first], `${label}: ${step.key}`)
 			assert.ok(step.group.startsWith(`${first}:`) && step.group.includes(`>${second}:`), `group named after both targets: ${step.group}`)
 		}
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal, step.follow?.target.enemy.id ?? null])

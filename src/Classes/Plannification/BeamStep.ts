@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -18,7 +18,7 @@ import {
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { sparedOf } from "./BeamTeam.js"
-import { NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killOdds, sureKill } from "./BeamKill.js"
+import { NOT_SURE, SURE_BY_ROLL, fallenOf, followKillOdds, followSureKill, killOdds, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -223,23 +223,57 @@ export interface CellView {
 }
 
 /**
+ * Fiche 188 : ce que le monde tué reprend de la lecture de son monde raté (même plan), que la mise à mort ne change pas. `phase` et
+ * `cellDanger` : ennemis de la phase adverse et danger de ma case qu'il y a lus, repris si le monde tué a les mêmes ennemis de phase.
+ */
+interface KilledTwin {
+	readonly phase: readonly SimEnemy[] | null
+	readonly cellDanger: number
+	readonly friendly: { readonly hurt: number; readonly loss: number } | null
+	readonly zone: { readonly damage: number; readonly hurts: readonly number[] } | null
+	/** Progrès de la case de tir, s'il l'a lu. */
+	readonly shotProgress: number | undefined
+}
+
+/** Fiche 188 : soins et boucliers de `q` sur moi, vol de vie et effets de mes tirs sur moi, lus par le monde raté pour son monde tué. */
+interface MyCare {
+	readonly heal: number
+	readonly want: number
+	readonly absolute: number
+	readonly relative: number
+	readonly supportCost: number
+	readonly supportMask: number
+	readonly cast: ShieldBuff[] | null
+	readonly active: readonly ShieldBuff[]
+	readonly vitality: number
+	readonly lifted: number
+	readonly ticks: number[] | null
+	readonly hurt: ReturnType<typeof selfHurtOf> | null
+}
+
+/**
  * Lecture de l'étape du plan `p` sans ses soins et boucliers sur moi (`Plan.supports`) ni son invocation (`Plan.summon`) : ennemis de la phase
  * adverse (entraves), danger de ma case finale sans les cibles tuées, coups (dégâts, mise à mort, victoire, vol de vie), aide d'allié, coups sur
  * mes amis et sur les autres ennemis de la zone, progrès, fraction de perte et jet minimal. Elle rend la fonction qui finit l'étape d'un plan
  * `q` : `p`, ou une copie de `p` qui n'en diffère que par ses soins et boucliers et son invocation. Les ensembles d'aides d'un même combo relu
- * la partagent (fiche 165, `BeamRefine.sharedReader`) ; `stepOf` la finit sur `p`. `killed` (interne, fiche 185) : lecture du monde où la mise à
- * mort incertaine d'un ennemi qui n'est pas le dernier réussit (sa cible, ou celle de la suite, tuée à coup sûr).
+ * la partagent (fiche 165, `BeamRefine.sharedReader`) ; `stepOf` la finit sur `p`. `twin` (interne, fiche 185) : lecture du monde où la mise
+ * à mort d'un ennemi qui n'est pas le dernier réussit (sa cible, ou celle de la suite, tuée à coup sûr), avec ce qu'en a lu le monde raté
+ * (fiche 188 : `KilledTwin`, et `MyCare` pour chaque `q`).
  */
-export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string, killed = false): (q: Plan) => TurnStep {
+export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string, twin?: KilledTwin): (q: Plan, mine?: MyCare) => TurnStep {
 	const { state, variant } = p
+	const killed = twin !== undefined
 	// Promesse d'ouverture (fiche 174) : part tenue de mes dégâts et de ma mise à mort au tour simulé 2, la même pour toute étape de cet état.
 	const share = openingShareOf(env, state, p.k)
 	// Entraves que les lancers du plan posent (fiche 143) : la phase adverse qui suit se lit sur les ennemis qui les portent (`phaseEnemiesOf`) :
-	// danger, coups sous mes boucliers, fraction de perte et soin des soigneurs.
-	const phase = phaseEnemiesOf(env, p)
+	// danger, coups sous mes boucliers, fraction de perte et soin des soigneurs. Monde tué (fiche 188) : celle du monde raté, sauf pour un bulbe
+	// de soutien visé (sa mort entrave ses porteurs, `deathMarksOf`).
+	const phase = !killed ? phaseEnemiesOf(env, p, false)
+		: p.target!.support === true || p.follow?.target.support === true ? phaseEnemiesOf(env, p, true) : twin.phase
 	const read = view === undefined ? factsOf(env, state) : view.facts
 	const facts = phase === null ? read : { ...read, enemies: phase }
-	const cellDanger = view === undefined || phase !== null ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
+	const cellDanger = view !== undefined && phase === null ? view.danger
+		: killed && phase === twin.phase ? twin.cellDanger : stateDanger(env, facts, p.finalCell, p.k)
 	const follow = p.follow
 	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer) ; sûre quand
 	// le jet minimal tue (`BeamKill.sureKill`, fiche 119).
@@ -247,23 +281,32 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net)
 	const sureBy = blow === null ? NOT_SURE : sureKill(env, state, p.k, variant, p.combo, p.target!, blow.before)
 	const followBy = followBlow === null ? NOT_SURE : followSureKill(env, p, followBlow.before)
-	const sure = (killed && follow === undefined) || sureBy !== NOT_SURE
-	const followSure = (killed && follow !== undefined) || followBy !== NOT_SURE
+	// Fiche 188 : aux tours simulés, une mise à mort sûre vaut c_k (`BeamKill.stepOddsOf`) ; sa cible n'est tuée à coup sûr que dans le monde
+	// tué (`sureInWorld`). La cible achevée d'une suite le reste (le combo qui l'achève ouvre la suite).
+	const world = sureInWorld(env, p.k)
+	const sure = (killed && follow === undefined) || (sureBy !== NOT_SURE && (world || follow !== undefined))
+	const followSure = (killed && follow !== undefined) || (followBy !== NOT_SURE && world)
 	// Tour gagné : la cible (et celle de la suite) meurt à coup sûr et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
 	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
 	// Mise à mort au jet incertain (fiche 119 ; fiche 185 : dernier ennemi ou non) : la cible (ou celle de la suite, l'autre tuée à coup sûr)
-	// n'est pas tuée à coup sûr ; P et dégâts du monde raté (`killOdds`, null si P = 0 ou sans jet connu). L'étape est celle du monde raté ; son
-	// score mêle les deux mondes (plus bas). Pas à mon dernier tour : `endScore` y lit sa propre chance de tuer (fiche 156).
+	// n'est pas tuée à coup sûr ; P et dégâts du monde raté (`killOdds`, null si P = 0 ou sans jet connu), × c_k aux tours simulés, sûre
+	// comprise (fiche 188, `stepOddsOf`). L'étape est celle du monde raté ; son score mêle les deux mondes (plus bas). Pas à mon dernier tour :
+	// `endScore` y lit sa propre chance de tuer (fiche 156).
 	const ending = env.end !== undefined && p.k === env.end.last
-	const odds = won || ending || blow === null || killed ? null
-		: follow === undefined ? (sure ? null : killOdds(env, state, p.k, variant, p.combo, p.target!, blow.before))
-		: sure && !followSure ? followKillOdds(env, p, followBlow!.before) : null
+	const settled = won || ending || blow === null || killed
+	// Chance au jet de la mise à mort que le jet minimal ne rend pas sûre (cible, ou celle de la suite, l'autre achevée).
+	const rollOdds = settled ? null
+		: follow === undefined ? (sureBy !== NOT_SURE ? null : killOdds(env, state, p.k, variant, p.combo, p.target!, blow.before))
+		: sure && followBy === NOT_SURE ? followKillOdds(env, p, followBlow!.before) : null
+	const odds = settled || world ? rollOdds
+		: follow === undefined ? stepOddsOf(p.k, sureBy !== NOT_SURE, rollOdds, p.target!)
+		: sure ? stepOddsOf(p.k, followBy !== NOT_SURE, rollOdds, follow.target) : null
 	// Monde gagné (fiche 119) : la cible est le dernier ennemi, le combat s'arrête ; sinon (fiche 185) le monde tué, lu par `stepReaderOf` en
 	// mode `killed` au premier besoin.
 	const last = odds !== null && (follow === undefined ? wins(facts, p.target!) : wins(facts, p.target!, follow.target))
 	// PV que la cible incertaine perd dans le monde raté (`missedLoss` : ses PV à P = 1 à l'arrondi près).
 	const lost = odds === null ? 0 : missedLoss(odds.chance, odds.missed, follow === undefined ? p.target! : follow.target)
-	let killedReader: ((q: Plan) => TurnStep) | undefined
+	let killedReader: ((q: Plan, mine?: MyCare) => TurnStep) | undefined
 	// Cible (et cible de la suite) tuée à coup sûr sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `BeamKill.finishedOf`.
 	let danger = cellDanger
@@ -302,7 +345,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	}
 	// Mes coups de zone sur mes entités amies (fiche 128) : une perte sûre, à leur prix (`FriendBody.price`).
 	const friends = env.friends
-	const friendly = friends === undefined || p.target === null || (state.bulbs.length === 0 && friends.bodies.length === 0) ? null : friendlyOf(env, p)
+	const friendly = friends === undefined || p.target === null || (state.bulbs.length === 0 && friends.bodies.length === 0) ? null
+		: killed ? twin.friendly : friendlyOf(env, p)
 	// Vol de vie de mes coups directs ; plafonné plus bas avec mon soin à mes PV manquants.
 	let steal = 0
 	if (blow !== null) {
@@ -321,7 +365,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	const second = followBlow === null ? 0 : odds !== null ? (follow!.target.support === true ? 0 : lost)
 		: killed ? (follow!.target.support === true ? 0 : follow!.target.life) : followBlow.damage
 	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
-	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : zoneOf(env, p)
+	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : killed ? twin.zone : zoneOf(env, p)
 	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
 	const kills = blow !== null && ((killed && follow === undefined) || blow.before >= p.target!.life) && !missedFirst
 	const followKills = followBlow !== null && (killed || followBlow.before >= follow!.target.life) && odds === null
@@ -339,7 +383,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	// Étape qui tire puis se déplace (fiche 138) : le score compte le progrès de la case de tir à la case finale (`TurnOutcome.shotProgress`) ;
 	// un tour gagné n'en compte pas, comme il n'expose rien (le combat s'arrête).
 	const moved = !won && damage > 0 && p.finalCell !== p.shotCell
-	const shotProgress = moved ? progressOf(walkOf(env, state, p.k), p.shotCell) : 0
+	const shotProgress = !moved ? 0 : killed && twin.shotProgress !== undefined ? twin.shotProgress : progressOf(walkOf(env, state, p.k), p.shotCell)
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
 	const retreat = distance !== null && distance > p.startDistance
 	// Fraction de la perte attendue de la case finale (fiche 116) : celle des ennemis qui la menacent encore (sans les morts de l'état ni les
@@ -352,7 +396,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	let bareCredit: number | undefined
 	// Ses soins et boucliers sur moi (`q.supports`, aux statistiques du tour, `ItemCare.careAt`), mes PV du tour, mon exposition sous mes
 	// boucliers, son invocation (`q.summon`), la létalité et le score.
-	return (q: Plan): TurnStep => {
+	// Le monde tué reprend de son monde raté (`mine`) ce que les soutiens de `q` et mes tirs me font (fiche 188).
+	return (q: Plan, mine?: MyCare): TurnStep => {
 		let heal = 0
 		// Mon soin et mon vol de vie avant le plafond de mes PV manquants : plafonnés dans chaque monde (fiche 181, `fateIn`).
 		let want = 0
@@ -367,51 +412,55 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		let vitality = 0
 		let lifted = 0
 		let ticks: number[] | null = null
-		if (q.supports.length === 0) {
-			// Sans soin ni bouclier lancé : seuls les boucliers actifs comptent (somme déjà faite pour l'état).
-			absolute = facts.absolute
-			relative = Math.min(100, facts.relative)
-		} else {
-			absolute = 0
-			relative = 0
-			cast = []
-			// Résistance, sagesse et agilité du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
-			const stats: CareStats = careStatsOf(env, state, variant)
-			// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
-			// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
-			active = state.shields
-			for (const support of q.supports) {
-				const care = supportCareOf(support, stats)
-				heal += care.heal
-				vitality += care.vitality
-				lifted += care.vitality + care.nova
-				if (care.ticks.length > 0) addTicks(ticks ??= [], care.ticks)
-				if (support.shields) {
-					const id = support.chip.id
-					const posed = active.some((shield) => shield.item === id)
-					if (!(support.locked && posed)) {
-						if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
-						absolute += care.absolute
-						relative += care.relative
-						cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id })
+		let hurt: ReturnType<typeof selfHurtOf> | null
+		if (mine !== undefined) ({ heal, want, absolute, relative, supportCost, supportMask, cast, active, vitality, lifted, ticks, hurt } = mine)
+		else {
+			if (q.supports.length === 0) {
+				// Sans soin ni bouclier lancé : seuls les boucliers actifs comptent (somme déjà faite pour l'état).
+				absolute = facts.absolute
+				relative = Math.min(100, facts.relative)
+			} else {
+				absolute = 0
+				relative = 0
+				cast = []
+				// Résistance, sagesse et agilité du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
+				const stats: CareStats = careStatsOf(env, state, variant)
+				// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
+				// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
+				active = state.shields
+				for (const support of q.supports) {
+					const care = supportCareOf(support, stats)
+					heal += care.heal
+					vitality += care.vitality
+					lifted += care.vitality + care.nova
+					if (care.ticks.length > 0) addTicks(ticks ??= [], care.ticks)
+					if (support.shields) {
+						const id = support.chip.id
+						const posed = active.some((shield) => shield.item === id)
+						if (!(support.locked && posed)) {
+							if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
+							absolute += care.absolute
+							relative += care.relative
+							cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id })
+						}
 					}
+					supportCost += support.cost
+					supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
 				}
-				supportCost += support.cost
-				supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
+				want = heal
+				heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
+				for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
+				// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
+				if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
+				relative = Math.min(100, relative)
 			}
-			want = heal
-			heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
-			for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
-			// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
-			if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
-			relative = Math.min(100, relative)
+			// Effets de mes tirs sur moi (`BookItem.onMe`, après mon soin et sous mes boucliers du tour) : dégâts sûrs (`TurnOutcome.self`) et
+			// vulnérabilité posée sur moi, qui me couvre pendant la phase adverse (moteur : bouclier négatif).
+			hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(maxLifeOf(env, state) + lifted, state.life + heal + vitality), absolute, relative) : null
+			// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
+			if (steal > 0) { heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal); want += steal }
 		}
-		// Effets de mes tirs sur moi (`BookItem.onMe`, après mon soin et sous mes boucliers du tour) : dégâts sûrs (`TurnOutcome.self`) et
-		// vulnérabilité posée sur moi, qui me couvre pendant la phase adverse (moteur : bouclier négatif).
-		const hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(maxLifeOf(env, state) + lifted, state.life + heal + vitality), absolute, relative) : null
 		const self = hurt === null ? 0 : hurt.damage
-		// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
-		if (steal > 0) { heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal); want += steal }
 		// PV de mon tour : soin et vol de vie (au plus mes PV manquants), plus les PV de mes gains de vie max, qui ne rendent aucun PV manquant.
 		const restored = heal + vitality
 		// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
@@ -530,8 +579,13 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Fiche 185 : la cible n'est pas le dernier ennemi ; le monde tué est l'étape où elle meurt à coup sûr (`killed` : ses PV en dégâts, prime,
 		// sa part ôtée du danger de ma case, ma mort et mon invocation lues dans ce monde) ; rang, létalité et état suivant restent du monde raté.
 		let win: StepWin | undefined
+		const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 		if (odds !== null && !last) {
-			const other = (killedReader ??= stepReaderOf(env, p, view, groupName, true))(q)
+			// Le monde tué reprend ce qu'en a lu ce monde et que la mise à mort ne change pas (`KilledTwin`) ; sans vue (repli, suite relue), aussi
+			// faits, danger de la case avant la mise à mort, distance et progrès (fiche 188 : chaque mise à mort d'un tour simulé a son monde tué).
+			const other = (killedReader ??= stepReaderOf(env, p, view ?? { facts: read, danger: cellDanger, distance, progress, prefix: cells }, groupName,
+				{ phase, cellDanger, friendly, zone, shotProgress: moved ? shotProgress : undefined }))(
+				q, { heal, want, absolute, relative, supportCost, supportMask, cast, active, vitality, lifted, ticks, hurt })
 			score = odds.chance * other.score + (1 - odds.chance) * score
 			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: lost, last }
 		} else if (odds !== null) {
@@ -563,7 +617,6 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
 			(follow === undefined ? "" : `>${follow.target.enemy.id}:${signatureOf(follow.combo)}`)
 		const group = summon === null ? actions : `${actions}:S${q.summon!.option.chipIdx}`
-		const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 		return {
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
