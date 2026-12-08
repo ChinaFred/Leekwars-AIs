@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { STEP_ABSOLUTE, STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { type BookItem, NOT_POSED, type Posed, STEP_LIFE, type SelfBoost } from "./BookItem.js"
 import { CRITICAL_FACTOR, criticalChanceOf, criticalFactorOf } from "../Context/ItemCare.js"
@@ -281,4 +281,26 @@ function directNet(
 		net += chance > 0 ? (1 - chance) * plain + chance * floorMean(low * keep * CRITICAL_FACTOR, high * keep * CRITICAL_FACTOR, absolute) : plain
 	})
 	return net
+}
+
+/**
+ * Plus grand jet d'un lancer de `item` sur une cible aux boucliers `shield`, à `stats` (fiche 187, `Combo.peak`), calcul de `BeamKill.rollOf`
+ * au jet maximal : chaque coup au maximum de sa feature (`highs`, sinon 2 × moyenne − minimum) × (1 + max(0, force) / 100) × critique (1,3 si
+ * sa chance est positive), boucliers retirés, plancher 0, arrondi ; mise à mort comprise. Infini, sans borne, quand le jet dépend d'autre
+ * chose que la table : vulnérabilité posée ou bonus de force (ordre du combo), coup selon mes PV, statistique autre que la force ; sans
+ * minimum lisible (objets factices des tests).
+ */
+export function peakOf(item: BookItem, stats: Stats, shield: Shield, count = 1): number {
+	if (item.poses !== undefined || item.self !== undefined || item.life !== undefined || item.stat !== "strength" || item.lows === undefined) return Infinity
+	let peak = item.kill === true ? KILL_DAMAGE : 0
+	if (shield.invincible === true) return peak
+	const factor = 1 + Math.max(0, stats.strength) / 100
+	const crit = (stats.critical ?? 0) > 0 ? CRITICAL_FACTOR : 1
+	const kept = 1 - Math.min(100, shield.relative) / 100
+	item.lows.forEach((low, j) => {
+		const scale = factor * (item.multiplied?.[j] === true ? count : 1)
+		const high = item.highs?.[j] ?? 2 * item.hits[j]! - low
+		peak += Math.round(Math.max(0, high * scale * crit * kept - shield.absolute))
+	})
+	return peak
 }

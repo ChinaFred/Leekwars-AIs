@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { bookSearchCap, timeGuardBookCap } from "./ExecutionBudget.js"
 
 /**
@@ -57,11 +57,14 @@ export class BookBudget {
 	/** Compte aussi le travail du livre (tables construites à la lecture) depuis maintenant. */
 	link(source: { work: number }): void { this.source = source; this.sourceSeen = source.work }
 
-	/** Compte `count` unités, puis contrôle le plafond (`guard`) : à chaque appel depuis la fiche 135 (avant : toutes les 64 unités). */
+	/**
+	 * Compte `count` unités, puis contrôle le plafond (`guard`) : à chaque appel depuis la fiche 135 (avant : toutes les 64 unités). Appelé à
+	 * chaque unité de travail (4 % des opérations du tour, fiche 187) : chaque champ n'y est lu qu'une fois.
+	 */
 	tick(count = 1): void {
-		if (this.source !== null) { count += this.source.work - this.sourceSeen; this.sourceSeen = this.source.work }
-		this.work += count
-		if (this.work > this.workLimit) throw new BookCut("work limit")
+		const source = this.source
+		if (source !== null) { const seen = source.work; count += seen - this.sourceSeen; this.sourceSeen = seen }
+		if ((this.work += count) > this.workLimit) throw new BookCut("work limit")
 		this.guard()
 	}
 

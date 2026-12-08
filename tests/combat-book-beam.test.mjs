@@ -3160,24 +3160,30 @@ test("kill chance (fiche 185): at P = 1 to the rounding, the missed world of an 
 	assert.deepEqual([plan.target.id, plan.chips.map((c) => c.name), plan.usefulDamage], [2, ["spark", "spark"], 43])
 })
 
-// (6) Fiche 186, coût : la chance de tuer n'est pas lue quand les dégâts moyens restent sous `KILL_ODDS_FLOOR` (0,5) × les PV de la cible.
-// Une puce de 0 à 100 dégâts sur un ennemi sous 45 de bouclier absolu : moyenne de la table faible, jet maximal 100 − 45 = 55. Sur 40 PV, la
-// moyenne est sous la moitié de ses PV : avant, P lue (jet ≥ 84,5 : 15 %) ; maintenant, aucune (comme P = 0). Sur 8 PV, au-dessus : P lue.
-test("kill chance (fiche 186): no kill chance is read when the mean damage is under half the target's HP", () => {
+// (6) Fiche 187, borne exacte de la chance de tuer (remplace le seuil de la 186, `KILL_ODDS_FLOOR` : P non lue sous 0,5 × PV de dégâts
+// moyens). Une puce de 0 à 100 dégâts sur un ennemi sous 45 de bouclier absolu : moyenne de la table 15,1, jet maximal 100 − 45 = 55 (× 1,3
+// avec une chance de critique : 85). P se lit dès que le jet maximal tue, même sous la moitié des PV (40 PV : jet ≥ 84,5, 15,5 % ; avant :
+// aucune) ; jamais quand il ne peut pas tuer (56 PV ; 86 avec le critique). La borne (`Combo.peak`) est le jet maximal lui-même : 55 et 85 PV
+// se lisent encore.
+test("kill chance (fiche 187): the chance is read whenever the highest roll kills, even under half the HP; never when it cannot kill", () => {
 	const wide = () => chip(19, "wide", 3, 0, [feature(1, 0, 100)], { maxRange: 10 })
-	const wideSteps = (life) => {
-		const w = world({ tp: 3, chips: [wide()], enemies: [[10, 5, life, { maxLife: 300, absoluteShield: 45 }]] })
+	const wideSteps = (life, agility = 0) => {
+		const w = world({ tp: 3, agility, chips: [wide()], enemies: [[10, 5, life, { maxLife: 300, absoluteShield: 45 }]] })
 		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-		return run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && names(run, step).join() === "wide")
+		const steps = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && names(run, step).join() === "wide")
+		assert.ok(steps.length > 0, `${life} HP: the wide chip on #2 is a candidate`)
+		return steps
 	}
-	const under = wideSteps(40)
-	assert.ok(under.length > 0, "the wide chip on #2 is a candidate")
-	for (const step of under) {
+	for (const step of wideSteps(40)) {
 		assert.ok(step.outcome.damage < 0.5 * 40, `${step.key}: mean ${step.outcome.damage} under half of 40 HP`)
-		assert.deepEqual([step.win, step.outcome.kills], [undefined, false], step.key)
+		assert.ok(Math.abs(step.win?.chance - 0.155) < 0.005, `${step.key}: chance ${step.win?.chance}`)
 	}
-	const over = wideSteps(8)
-	assert.ok(over.length > 0 && over.every((step) => step.win !== undefined && step.win.chance > 0), "8 HP: the chance is read")
+	for (const [life, agility] of [[55, 0], [85, 100]]) {
+		for (const step of wideSteps(life, agility)) assert.ok(step.win !== undefined && step.win.chance > 0, `${life} HP, agility ${agility}: ${step.key}`)
+	}
+	for (const [life, agility] of [[56, 0], [86, 100]]) {
+		for (const step of wideSteps(life, agility)) assert.deepEqual([step.win, step.outcome.kills], [undefined, false], `${life} HP, agility ${agility}: ${step.key}`)
+	}
 })
 
 // (7) Fiche 186, même tir sur le DERNIER ennemi (combat 55528886, tour 6 de Kassbi : laser + flash sur #2 à 125 PV, P = 1 à l'arrondi près
