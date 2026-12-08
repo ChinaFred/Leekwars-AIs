@@ -1959,6 +1959,29 @@ test("levels: the per-parent guard develops a cheaper parent the rest covers, th
 	assert.equal(run.result.depth, 2, "level 2 kept on its 2 complete parents")
 })
 
+// Fiche 194 : la garde lit la moyenne en log des coûts que les parents développés prédisent au suivant, et non plus la plus grande. Même
+// monde : parents du niveau 2 à 108, 45, 61 et 57 unités (relevé). Reste avant le 4e : le coût du 1er moins une opération (la garde du plus
+// cher ne passe pas). Prédictions pour le 4e (relevé) : 110,6 depuis le 1er, 71,9 depuis le 2e, 61 depuis le 3e ; la plus grande dépasse le
+// reste (avant : niveau arrêté à 3 parents), leur moyenne en log (78,6) y tient et le 4e se développe, sans coupure.
+test("levels: the per-parent guard reads the mean of the costs the developed parents predict, not the largest (fiche 194)", async () => {
+	const still = () => world({ mp: 1, me: [8, 5], chips: [rock(), cure(), protein(2), motivation()] })
+	const starts = []
+	const free = new class extends BookBudget {
+		ops() { return this.work * 250 }
+		remainingOps() { starts.push(this.ops()); return Infinity }
+	}()
+	const w0 = still()
+	planBeam(w0.me, w0.context, w0.profile, { deepen: true, depth: 2, budget: free })
+	const level = starts.slice(-5)
+	const costs = level.slice(1).map((start, i) => start - level[i])
+	assert.deepEqual(costs.map((cost) => cost / 250), [108, 45, 61, 57], "precondition: parent costs of level 2")
+	const budget = await cappedBudget(level[3] + costs[0] - 1, (work) => work * 250)
+	const { value: run, lines } = await errorLines(() => { const w = still(); return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget }) })
+	assert.deepEqual(lines.filter((line) => line.includes("operations reserve")), [], "no cut")
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [4, false]], "the 4th parent developed")
+	assert.equal(lines.filter((line) => /cause=beam nodes bound \(5 > 4\) .* profondeur=2 niveau_atteint=1$/.test(line)).length, 1, lines.join("\n"))
+})
+
 // Fiche 107 : la règle des 30 % (`BOOK_DEEPEN_FRACTION`, `deepenOk`) refusait le 3e tour simulé dès 30 % du total dépensés par le
 // livre, préparation comprise, même quand le reste le payait. Compteur du jeu simulé : 250 opérations par unité de travail du livre.
 test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers its 5 parents (no 30 % rule)", () => {
