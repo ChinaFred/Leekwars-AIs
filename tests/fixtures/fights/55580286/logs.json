@@ -1,0 +1,1476 @@
+{
+ "98285": {
+  "12": [
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 40 (f3c318f) — Une mise à mort compte à sa vraie chance de réussir, pour tout ennemi, aux tours suivants selon ce qui se réalise, et vaut aussi les PV épargnés aux alliés."
+   ],
+   [
+    1,
+    1,
+    "Profil Kassbi_Book : attack offensif, kill fort, defense normal, shield inclus, selfHeal normal, allyHeal accessoire, allyBoost indifferent, progress presse, survival important"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Xahard (#2) lvl 268, 2391 HP, 4 weapons, 20 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Nihel (#3) lvl 281, 2260 HP, 4 weapons, 16 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Xeki (#4) lvl 300, 2389 HP, 4 weapons, 18 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki observed: rhino, wall, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Neeki (#5) lvl 290, 2217 HP, 4 weapons, 18 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:81 (7 MP), ally#0:8 (5 MP), enemy#2:37 (6 MP), enemy#3:67 (7 MP), enemy#4:35 (5 MP), enemy#5:27 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 81/81 cells, danger max 4221.8 min 0.0, safest (-10,3), 4 armed enemies, 709 pairs, 800 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6129, reachable 39497, threat 3521474"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 4 262 956 opérations utilisées sur 7 000 000 permises ; ops=4262860/7000000 paires=0/16000 cases=64/156",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=4262860/7000000 paires=0/16000 cases=64/156",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 0.50/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): Poireautecteur #0 cure 114.8 from 8 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Xahard #2 556.4+v69.1 > 179.6+v44.0 > 179.6 x0.55 (0 phases), Nihel #3 650.6+v80.8 > 210.0 > 210.0 x0.55 (0 phases), Xeki #4 849.6 > 195.0 > 195.0 x0.55 (0 phases), Neeki #5 626.0+v77.7 > 202.1 > 202.1 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Xeki #4 86/26 > 86/26 > 86/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 4300349 ops, guard ceiling 10000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 6 299 535 opérations utilisées sur 7 000 000 permises ; reste 117201 < lecture 838920 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 117201 < lecture 838920 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 6428166 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 429 496 opérations utilisées sur 7 000 000 permises ; ops=6429426/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6429426/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 1, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 1, 5 plans, 6549 work units, 3 tables, skipped level 2: remaining ops -12741 < 1289827"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 707881, beam 2131447 (units are not ops), levels 1:1n/2127507 (cand 509765, retreat 875468, support 4934, summon 60135, rest 677205, LoS 385), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 142.0: [282>282 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.3] next summon 140.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 134.5: [282>282 - dmg 0.0 heal 0.0 danger 0 s -6.3] next summon 140.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 97.0: [282>282 - summon:puny_bulb@247 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 25.8, pebble 0.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 21.2] next summon 75.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 97.0: [282>282 - boost:motivation summon:puny_bulb@247 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 25.8, pebble 0.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 21.2] next summon 75.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 91.2: [282>282 - boost:protein summon:puny_bulb@247 bulb 14.0 (3.14 x 4.5: heal 0.0, boost 13.0, pebble 0.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 7.8] next summon 75.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Xahard #2 wisdom 350 rate 0.38: 0.0, Nihel #3 wisdom 420 rate 0.38: 0.0, Xeki #4 wisdom 350 rate 0.38: 0.0, Neeki #5 wisdom 360 rate 0.38: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: puny_bulb: best candidate [282>282 - summon:puny_bulb@247 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 25.8, pebble 0.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 21.2], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#2 486.2 at 11, fire>#3 486.2 at 12, fire>#4 136.2 at 6, fire>#5 486.2 at 15"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [302>302 - dmg 0.0 heal 0.0 danger 924 s -350.2] progress 1.2 exposed 924.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [217>234 stalactite boost:protein dmg 141.6 heal 0.0 danger 3212.1 s -2998.2 lethal 0.67] reason: lethal, death chance 0.67 (danger 3212.1 >= limit 1073.0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [282>282 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 282: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2854563, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-1,\"y\":-5}},\"origin\":{\"x\":-7,\"y\":2},\"shotCell\":{\"x\":-7,\"y\":6},\"destination\":{\"x\":-7,\"y\":6},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":7,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":142.02229670088028,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-7,\"y\":6},\"mpCost\":6}}"
+   ]
+  ],
+  "13": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-7,\"y\":6},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "16": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 7 → 6, result true) source fallback (later turns not simulated): damage/TP x share of shot distances [5..12] (distance 17, MP 7+5)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 4/10 MP 6/7 dealt 0 taken 0 passive 0 | move:6:-; protein:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Bienvenue parmi nous.\""
+   ]
+  ],
+  "17": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "18": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 6472287/7000000 (92.5%)"
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "[Team] role: follower (#0), leader #1"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 40 (f3c318f) — Une mise à mort compte à sa vraie chance de réussir, pour tout ennemi, aux tours suivants selon ce qui se réalise, et vaut aussi les PV épargnés aux alliés."
+   ],
+   [
+    0,
+    1,
+    "Profil Poireautecteur_Book : attack offensif, kill normal, defense normal, shield inclus, selfHeal prioritaire, allyHeal prioritaire, allyBoost accessoire, progress presse, survival important"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Xahard (#2) lvl 268, 2391 HP, 4 weapons, 20 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Nihel (#3) lvl 281, 2470 HP, 4 weapons, 16 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Nihel observed: rhino, shield, knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Xeki (#4) lvl 300, 2389 HP, 4 weapons, 18 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Xeki observed: rhino, wall, shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Neeki (#5) lvl 290, 2217 HP, 4 weapons, 18 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:8 (5 MP), ally#1:46 (7 MP), enemy#2:37 (6 MP), enemy#3:85 (7 MP), enemy#4:35 (5 MP), enemy#5:27 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 654 586 opérations utilisées sur 1 000 000 permises ; ops=654490/1000000 paires=0/16000 cases=0/8",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=654490/1000000 paires=0/16000 cases=0/8",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Threat] 0/8 cells, danger max 0.0 min 0.0, safest none, 4 armed enemies, 0 pairs, 0 LoS, TRUNCATED"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 7067, reachable 36916, threat 589583"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1.3, kill 1, defense 1, shield 0, selfHeal 1, allyHeal 0.5, allyBoost 0, progress 2, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1.3,1,1,0,1,0.5,0,2,1,[]]",
+    25600
+   ],
+   [
+    0,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-orders-1\",1,1,4]",
+    25600
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #0: none (no value)"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : données de la carte incomplètes — 708 739 opérations utilisées sur 1 000 000 permises ; ops=708619/1000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=truncated data (carte de danger) ops=708619/1000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 47398, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : données de la carte incomplètes — 710 696 opérations utilisées sur 1 000 000 permises ; ops=710566/1000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=truncated data (carte de danger) ops=710566/1000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: truncated data; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger unknown; geometric fallback; PM 5; targets 4/4; after validation ops delta 2466"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":2,\"position\":{\"x\":-2,\"y\":-11}},\"origin\":{\"x\":-2,\"y\":15},\"tpAvailable\":10,\"mpAvailable\":5,\"ops\":{\"current\":735854,\"relative\":23881,\"searchConsumed\":23499,\"loggingConsumed\":385,\"searchFraction\":0.3,\"researchGlobalFraction\":0.95,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":-3,\"y\":11},\"mpCost\":5,\"danger\":null,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"shield\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"flash\",\"reason\":\"not pure support\"},{\"chip\":\"rock\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"knowledge\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-3,\"y\":11},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":0,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":10,\"mpInitial\":5,\"approachOrProgress\":5,\"retreat\":0,\"mpRemainingIfExecuted\":0},\"emergencyProgress\":{\"to\":{\"x\":-3,\"y\":11},\"mpCost\":5,\"condition\":\"objective beyond modeled attack bound; execution margin available and unchanged state\",\"originDanger\":null,\"danger\":null,\"scope\":\"unknown\",\"status\":\"partial geometric progress/cover, not safety\"},\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":-3,\"y\":11},\"mpCost\":0,\"mpLimit\":0,\"awayFrom\":null,\"complete\":true,\"danger\":null,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"unknown\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] cached partial progress/cover; cached progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"cached progress\",\"from\":{\"x\":-2,\"y\":15},\"to\":{\"x\":-3,\"y\":11},\"mpCost\":5,\"tp\":10,\"mp\":5,\"destinationDanger\":null,\"originDanger\":null,\"dangerScope\":\"unknown\"}"
+   ]
+  ],
+  "32": [
+   [
+    0,
+    1,
+    "[Reserve] cached progress: PM 5; reached"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: machine_gun (1 TP, 10 → 9, result true) source fallback (no book plan): damage/TP x share of shot distances [6..11] (distance 18, MP 5+7)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Bonjour, voyageurs.\""
+   ]
+  ],
+  "34": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né au fond du potager, juste sous la fenêtre de la cuisine.\""
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 773750/1000000 (77.4%)"
+   ]
+  ],
+  "66": [
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard observed: double_gun, shield, armor, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel observed: rhino, shield, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 1), advance 7.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki observed: armor"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Neeki observed: enhanced_lightninger, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Neeki stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (7 MP), ally#0:39 (5 MP), enemy#2:37 (6 MP), enemy#3:83 (7 MP), enemy#4:37 (5 MP), enemy#5:54 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 4 218 251 opérations utilisées sur 7 000 000 permises ; ops=4218155/7000000 paires=634/16000 cases=38/46",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=4218155/7000000 paires=634/16000 cases=38/46",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Threat] 38/46 cells, danger max 4665.5 min 811.2, safest (-10,7), 4 armed enemies, 634 pairs, 642 LoS, TRUNCATED"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 10153, reachable 44506, threat 4164535"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1.3, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 2, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] cut threat map: 38/46 cells read; 8 unread read at the ring max 4665.5 (9 ring cells)"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [saut] : plafond d'opérations de cette recherche atteint — 4 348 793 opérations utilisées sur 7 000 000 permises ; ops=4348707/7000000 repli=livre sans saut, carte élargie non construite",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [saut] cause=operations ceiling ops=4348707/7000000 repli=livre sans saut, carte élargie non construite",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 0.50/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): Poireautecteur #0 cure 114.8 from 39 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Xahard #2 647.5 > 209.0+v51.2 > 209.0 x0.64 (1 phases), Nihel #3 757.1 > 244.4 > 244.4 x0.64 (1 phases), Xeki #4 849.6 > 195.0 > 195.0 x0.55 (0 phases), Neeki #5 728.4 > 235.1 > 235.1 x0.64 (1 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Xahard #2 149/0 > 149/0 > 149/0, Nihel #3 68/0 > 68/0 > 68/0, Xeki #4 194/26 > 194/0 > 108/21.3"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 4361164 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 6 156 079 opérations utilisées sur 7 000 000 permises ; reste 260657 < lecture 802936 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 260657 < lecture 802936 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 6289596 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 290 663 opérations utilisées sur 7 000 000 permises ; ops=6290593/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6290593/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 1, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 1, 5 plans, 5869 work units, 6 tables, skipped level 2: remaining ops 126092 < 1126163"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 135886, beam 1931786 (units are not ops), levels 1:1n/1928123 (cand 211673, retreat 847382, support 4970, summon 109316, rest 754782, LoS 504), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -89.1: [245>245 - summon:puny_bulb@194 bulb 135.1 (3.14 x 43.0: heal 25.1, boost 18.2, pebble 0.0, decoy 17.9) dmg 0.0 heal 0.0 danger 811.1999999999999 s -180.9] next summon 91.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -89.1: [245>245 - boost:motivation summon:puny_bulb@194 bulb 135.1 (3.14 x 43.0: heal 25.1, boost 18.2, pebble 0.0, decoy 17.9) dmg 0.0 heal 0.0 danger 811.1999999999999 s -180.9] next summon 91.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -145.8: [245>245 - dmg 0.0 heal 0.0 danger 811.1999999999999 s -316.1] next summon 170.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -145.8: [245>245 - boost:motivation dmg 0.0 heal 0.0 danger 811.1999999999999 s -316.1] next summon 170.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -3621.6: [267>301 flash* summon:puny_bulb@250 bulb 274.2 (3.14 x 87.3: heal 25.1, boost 18.2, pebble 0.0, decoy 62.2) dmg 0.6 heal 0.0 danger 4002.13 s -3646.9 lethal 0.72] next summon 25.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Xahard #2 wisdom 617 rate 0.38: 190.9, Nihel #3 wisdom 676 rate 0.38: 0.0, Xeki #4 wisdom 350 rate 0.38: 0.0, Neeki #5 wisdom 696 rate 0.38: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: puny_bulb: best candidate [245>245 - summon:puny_bulb@194 bulb 135.1 (3.14 x 43.0: heal 25.1, boost 18.2, pebble 0.0, decoy 17.9) dmg 0.0 heal 0.0 danger 811.1999999999999 s -180.9], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#2 209.8 at 5, fire>#3 419.8 at 8, fire>#4 39.9 at 6, fire>#5 596.6 at 13"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [233>233 laser+flash dmg 94.2 heal 0.0 danger 4665.549999999999 s -4430.0 lethal 0.76] reason: lethal, death chance 0.76 (danger 4665.5 >= limit 1073.0); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [245>245 - summon:puny_bulb@194 bulb 135.1 (3.14 x 43.0: heal 25.1, boost 18.2, pebble 0.0, decoy 17.9) dmg 0.0 heal 0.0 danger 811.1999999999999 s -180.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 245: Xahard #2 leek 811.2 leap; danger 811.2, exposed 811.2, loss 309.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2079704, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":4,\"position\":{\"x\":-1,\"y\":0}},\"origin\":{\"x\":-7,\"y\":6},\"shotCell\":{\"x\":-10,\"y\":7},\"destination\":{\"x\":-10,\"y\":7},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":7,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-10,\"y\":4}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":811.1999999999999,\"score\":-89.14241557556119,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":6},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-10,\"y\":7},\"mpCost\":4}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-10,\"y\":7},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-10,\"y\":4},\"tpCost\":6}}"
+   ]
+  ],
+  "69": [
+   [
+    1,
+    1,
+    "[Tactical] summon: puny_bulb on (-10,4) -> 1 SUCCESS, tp left 4"
+   ],
+   [
+    1,
+    1,
+    "[History] T2 TP 6/10 MP 4/7 dealt 0 taken 0 passive 0 | move:4:-; puny_bulb:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "70": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "71": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 6321768/7000000 (90.3%)"
+   ]
+  ],
+  "73": [
+   [
+    1,
+    1,
+    "[Team] bulb #6: leader #1, focus #4"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #6: protect:helmet #1 value 85.7"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 393 907 opérations utilisées sur 7 000 000 permises ; ops=6393837/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6393837/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [176>176 - ally protect:helmet>#1 45.6 x0.39 phases 1620>3878 dmg 0.0 heal 0.0 danger 1369.1999999999998 s 34.8 lethal 0.35]"
+   ]
+  ],
+  "76": [
+   [
+    1,
+    1,
+    "[Bulb] #6 ops: entry 296178, end 6403652/7000000 (91.5 %), leader ended at 6321737"
+   ]
+  ],
+  "88": [
+   [
+    0,
+    1,
+    "[Team] role: follower (#0), leader #1"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Xahard observed: double_gun, shield, armor, knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Xahard stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Nihel observed: armor"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Nihel stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 7.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Xeki observed: armor"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Xeki stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Neeki observed: enhanced_lightninger, knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Neeki stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified healer_bulb (#7) lvl 174, 393 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:39 (5 MP), ally#1:30 (7 MP), ally#6:19 (3 MP), enemy#2:37 (6 MP), enemy#3:80 (7 MP), enemy#4:38 (5 MP), enemy#5:54 (6 MP), enemy#7:47 (5 MP)"
+   ]
+  ],
+  "89": [
+   [
+    0,
+    8,
+    "",
+    101,
+    [
+     null
+    ]
+   ],
+   [
+    0,
+    6,
+    "",
+    113,
+    [
+     "too_much_ops"
+    ]
+   ]
+  ],
+  "121": [
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard observed: solidification, fortress"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 2), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel observed: armor"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 2), advance 7.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki observed: protein, fortress, steroid, adrenaline"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 2), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Neeki stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified healer_bulb (#7) lvl 174, 393 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Xahard #2 announced 811.2 share 0.0 fraction 0.278"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:30 (7 MP), ally#6:19 (3 MP), enemy#2:66 (6 MP), enemy#3:78 (7 MP), enemy#4:36 (5 MP), enemy#5:63 (6 MP), enemy#7:47 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [saut] : trop de paires case × ennemi à évaluer — 813 940 opérations utilisées sur 7 000 000 permises ; ops=813845/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [saut] cause=leap pairs bound (20000, teleportation) ops=813845/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Threat] 30/30 cells, danger max 6801.4 min 1935.6, safest (-9,8), 4 armed enemies, 1279 pairs, 866 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 12966, reachable 50076, threat 3366886"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [saut] : trop de paires case × ennemi à évaluer — 4 220 677 opérations utilisées sur 7 000 000 permises ; ops=4220581/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [saut] cause=leap pairs bound (20000, teleportation) ops=4220581/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 4 611 621 opérations utilisées sur 7 000 000 permises ; ops=4611525/7000000 paires=0/16000 cases=15/87",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=4611525/7000000 paires=0/16000 cases=15/87",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #6 0.44/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Xahard #2 577.0 > 186.3+v45.6 > 186.3 x0.57 (2 phases), Nihel #3 757.1 > 244.4 > 244.4 x0.64 (1 phases), Xeki #4 849.6 > 195.0 > 195.0+v75.0 x0.55 (0 phases), Neeki #5 728.4 > 235.1 > 235.1 x0.64 (1 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #3 316.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted healer_bulb #7"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Xahard #2 149/41 > 149/41 > 83/41, Nihel #3 153/0 > 153/0 > 85/0, Xeki #4 194/32 > 108/53.3 > 202.8/53.3"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 4633540 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 6 282 136 opérations utilisées sur 7 000 000 permises ; reste 134600 < lecture 678282 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 134600 < lecture 678282 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 6372906 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 373 972 opérations utilisées sur 7 000 000 permises ; ops=6373902/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6373902/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 1, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 1, 5 plans, 5110 work units, 10 tables, skipped level 2: remaining ops 42782 < 1061750"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 1196978, beam 1742726 (units are not ops), levels 1:1n/1739055 (cand 173762, retreat 699382, support 2719, summon 364, rest 862828, LoS 582), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1677.5: [280>280 - dmg 0.0 heal 0.0 danger 1935.6 s -1689.6 lethal 0.53] next summon 12.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1677.5: [280>280 - boost:motivation dmg 0.0 heal 0.0 danger 1935.6 s -1689.6 lethal 0.53] next summon 12.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -4840.2: [196>196 stalactite dmg 2.6 heal 0.0 danger 5001.874 s -4855.1 lethal 0.77] beyond 8.9 next summon 5.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -4840.2: [196>196 stalactite boost:motivation dmg 2.6 heal 0.0 danger 5001.874 s -4855.1 lethal 0.77] beyond 8.9 next summon 5.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -5396.7: [283>300 stalactite dmg 1.4 heal 0.0 danger 5560.209999999999 s -5402.1 lethal 0.79] next summon 5.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Xahard #2 wisdom 617 rate 0.28: 124.9, Nihel #3 wisdom 676 rate 0.50: 163.2, Xeki #4 wisdom 350 rate 0.50: 93.4, Neeki #5 wisdom 696 rate 0.50: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#2 3.4 at 7, fire>#3 123.5 at 6, fire>#4 1.8 at 6, fire>#5 486.2 at 17"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [196>196 stalactite dmg 2.6 heal 0.0 danger 5001.874 s -4855.1 lethal 0.77] reason: lethal, death chance 0.77 (danger 5001.9 >= limit 1073.0); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [280>280 - dmg 0.0 heal 0.0 danger 1935.6 s -1689.6 lethal 0.53]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 280: Xahard #2 leek 811.2 leap, Nihel #3 leek 534.0, Xeki #4 leek 590.4; danger 1935.6, exposed 1737.9, loss 710.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2950613, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":0,\"y\":4}},\"origin\":{\"x\":-10,\"y\":7},\"shotCell\":{\"x\":-9,\"y\":8},\"destination\":{\"x\":-9,\"y\":8},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":7,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":1935.6,\"score\":-1677.4618049742437,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":7},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-9,\"y\":8},\"mpCost\":2}}"
+   ]
+  ],
+  "122": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/10 MP 2/7 dealt 0 taken 0 passive 1 | move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "123": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "124": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 6400549/7000000 (91.4%)"
+   ]
+  ],
+  "126": [
+   [
+    1,
+    1,
+    "COUPURE [saut] : trop de paires case × ennemi à évaluer — 1 039 349 opérations utilisées sur 7 000 000 permises ; ops=1039254/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [saut] cause=leap pairs bound (20000, teleportation) ops=1039254/7000000 repli=départs suivants ignorés",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Team] bulb #6: leader #1, focus #4"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #6: boost:protein #1 value 26.4"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 4 800 828 opérations utilisées sur 7 000 000 permises ; ops=4800758/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=4800758/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [211>211 - ally boost:protein>#1 14.7 x0.59 dmg 0.0 heal 0.0 danger 1949.3000000000002 s -19.8 lethal 0.42]"
+   ]
+  ],
+  "129": [
+   [
+    1,
+    1,
+    "[Bulb] #6 ops: entry 286951, end 4811607/7000000 (68.7 %), leader ended at 6400517"
+   ]
+  ],
+  "189": [
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard observed: tranquilizer, wizardry, venom"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard stance mixed over 3 turns (attack 1, approach 3 / flee 0, heal 1, shield 2), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xahard may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel observed: motivation, protein, steroid"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 2), advance 5.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Nihel may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki observed: solidification"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 3), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Xeki may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Neeki stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] healer_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 933 HP (old poison 0); Xahard #2 announced 811.2 share 436.1 fraction 0.358, Nihel #3 announced 434.0 share 233.3 fraction 0.514, Xeki #4 announced 490.4 share 263.6 fraction 0.515"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.48 (1/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:23 (7 MP), ally#6:18 (3 MP), enemy#2:60 (6 MP), enemy#3:67 (7 MP), enemy#4:35 (5 MP), enemy#5:56 (6 MP), enemy#7:42 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 23/23 cells, danger max 7244.0 min 3741.1, safest (-9,8), 4 armed enemies, 853 pairs, 933 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 19984, reachable 45509, threat 3428423"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 4 522 280 opérations utilisées sur 7 000 000 permises ; ops=4522184/7000000 paires=0/16000 cases=6/88",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=4522184/7000000 paires=0/16000 cases=6/88",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #6 0.66/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Xahard #2 508.7 > 164.2+v40.2 > 164.2+v63.2 x0.50 (3 phases), Nihel #3 757.1 > 244.4 > 244.4+v94.0 x0.64 (1 phases), Xeki #4 849.6 > 195.0+v75.0 > 195.0 x0.55 (0 phases), Neeki #5 728.4 > 235.1 > 235.1+v90.4 x0.64 (1 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #3 316.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted healer_bulb #7"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Xahard #2 149/41 > 83/41 > 106.6/0, Nihel #3 153/0 > 85/0 > 154.8/0, Xeki #4 108/63 > 245.6/63 > 137.6/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 4549227 ops, guard ceiling 20000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 5514365 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 5 515 609 opérations utilisées sur 7 000 000 permises ; ops=5515539/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=5515539/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1, shield 0, selfHeal 1, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 1, 5 plans, 4138 work units, 13 tables, skipped level 2: remaining ops 901146 < 965980"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 1048391, beam 968842 (units are not ops), levels 1:1n/964827 (cand 166119, retreat 1358, support 882, summon 121, rest 796347, LoS 567), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -4508.0: [280>280 - dmg 0.0 heal 0.0 danger 3741.1040000000003 s -4542.5 lethal 0.96] next summon 1.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -4508.0: [280>280 - boost:motivation dmg 0.0 heal 0.0 danger 3741.1040000000003 s -4542.5 lethal 0.96] next summon 1.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -5478.2: [158>158 - dmg 0.0 heal 0.0 danger 4709.907999999999 s -5512.5 lethal 0.97] next summon 0.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -5478.2: [158>158 - boost:motivation dmg 0.0 heal 0.0 danger 4709.907999999999 s -5512.5 lethal 0.97] next summon 0.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -5748.0: [176>176 - dmg 0.0 heal 0.0 danger 4979.268 s -5782.3 lethal 0.97] next summon 0.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Xahard #2 wisdom 350 rate 0.36: 14.7, Nihel #3 wisdom 420 rate 0.51: 15.8, Xeki #4 wisdom 350 rate 0.51: 14.7, Neeki #5 wisdom 360 rate 0.50: 6.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#2 0.0 at 1, fire>#3 5.6 at 8, fire>#4 0.0 at 2, fire>#5 201.9 at 11"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [280>280 - dmg 0.0 heal 0.0 danger 3741.1040000000003 s -4542.5 lethal 0.96]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 280: Xahard #2 leek 1418.7, Nihel #3 leek 887.4, Xeki #4 leek 991.0, Neeki #5 leek 444.0; danger 3741.1, exposed 3405.1, loss 140.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2027507, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":1}},\"origin\":{\"x\":-9,\"y\":8},\"shotCell\":{\"x\":-9,\"y\":8},\"destination\":{\"x\":-9,\"y\":8},\"tp\":{\"available\":5,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":7,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":3741.1040000000003,\"score\":-4507.997247492437,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[History] T4 TP 0/5 MP 0/7 dealt 0 taken 933 passive 1 |"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je n'ai pas grandi pour finir dans une soupe.\""
+   ]
+  ],
+  "190": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma seule marmite, c'est l'arène.\""
+   ]
+  ],
+  "191": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #2 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 5537829/7000000 (79.1%)"
+   ]
+  ],
+  "194": [
+   [
+    1,
+    1,
+    "[Team] bulb #6: leader #1, focus #2"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #6: heal:bandage #1 value 66.9"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plafond d'opérations du tour atteint — 6 550 102 opérations utilisées sur 7 000 000 permises ; ops=6550041/7000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (global cap) ops=6550041/7000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [176>176 - ally heal:bandage>#1 33.4 dmg 0.0 heal 0.0 danger 4979.268 s -0.7 lethal 0.64]"
+   ]
+  ],
+  "197": [
+   [
+    1,
+    1,
+    "[Bulb] #6 ops: entry 259467, end 6565871/7000000 (93.8 %), leader ended at 5537798"
+   ]
+  ]
+ }
+}

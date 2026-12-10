@@ -1894,6 +1894,45 @@ test("search cut: danger map and target zone emit exactly one red line per cut, 
 	}
 })
 
+// Fiche 203 : le plafond d'opérations de la carte est relu avant chaque ennemi d'une case, pas seulement entre deux cases. Une case contre
+// plusieurs ennemis peut coûter plus que la marge sous le maximum (combat 55580286 tour 2, Poireautecteur à 1 M : sa 1re case a mené le
+// compteur à 0,93 M, tour à 1,05 M modélisées, au-delà du maximum). Ici, chaque test de tir coûte 100 « opérations » : le 1er ennemi de la
+// 1re case franchit le plafond (600 sur 1 000) ; le 2e n'est plus lu, la case en cours est abandonnée (avant : lue en entier, `cases=1/5`).
+test("danger map: the operations ceiling is checked before each enemy of a cell; the cell in progress is dropped", async () => {
+	const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+	const lines = [], oldDebug = globalThis.Debug
+	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	const errors = new LogConfig(); errors.setAll(false).setEnabled("error", true); initLeekLogging(errors)
+	try {
+		const grid = makeGrid(21, 21)
+		const { me, myReach } = setupMe(grid, [5, 10], 1) // 5 cases
+		const first = addEnemy(grid, me, 2, [9, 10], { weaponItem: weapon({ id: 1, name: "w1" }) }).input
+		const second = addEnemy(grid, me, 3, [5, 14], { weaponItem: weapon({ id: 2, name: "w2" }) }).input
+		const read = []
+		const geometric = new GeometricShotCells()
+		const provider = {
+			canHit(from, target, item, shooter) {
+				read.push(item.name)
+				globalThis.System.operations += 100
+				return geometric.canHit(from, target, item, shooter)
+			}
+		}
+		globalThis.System = { operations: 500, maxOperations: 1000 }
+		const map = buildThreatMap(me, myReach, [first, second], 1, { provider })
+		assert.equal(map.truncated, true)
+		assert.equal(map.size, 0, "the cell in progress is dropped")
+		assert.ok(read.includes("w1"), "the first enemy of the first cell is read")
+		assert.ok(!read.includes("w2"), `the second enemy is not read once the ceiling is passed: ${read.join(", ")}`)
+		const cut = lines.filter((text) => text.includes("SEARCH CUT"))
+		assert.equal(cut.length, 1)
+		assert.match(cut[0], /^SEARCH CUT \[carte de danger\] cause=operations ceiling ops=\d+\/1000 paires=\d+\/\d+ cases=0\/5$/)
+	} finally {
+		delete globalThis.System
+		globalThis.Debug = oldDebug
+		const off = new LogConfig(); off.setAll(false); initLeekLogging(off)
+	}
+})
+
 // Plafonds des armes et des puces de boost prises en compte par ennemi : une ligne rouge `SEARCH CUT [carte de danger]`
 // seulement quand un candidat lançable est effectivement écarté (valeur observée > borne), aucune sous la borne.
 async function threatCuts(run) {

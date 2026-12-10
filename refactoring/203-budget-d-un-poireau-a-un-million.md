@@ -10,7 +10,7 @@ depend_de: [199]
 parallele_avec_precedente: oui
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 203 · Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis
 
@@ -60,3 +60,29 @@ n'est changée que si une mesure la justifie : aucune valeur choisie à la main.
 
 - Plans none de Poireautecteur en baisse sans hausse nette d'ops ou de COUPURE pour les autres ; `npm run typecheck` et `npm test` passent ;
   documents au budget.
+
+## Mesure (10 décembre)
+
+**Codé : le plafond de la carte est relu avant chaque ennemi d'une case (`5c6003c`). Part de la carte (0,60) gardée.** Rejeu modélisé contre
+`72a54b9` (même build instrumenté) ; décision d'un tour complet = même état rejoué à 40 M d'opérations.
+
+- **Combats v43 (journal réel).** Poireautecteur a 1 cœur (1 M) jusqu'au 9 décembre 12 h 56 UTC, **5 cœurs (5 M) depuis 12 h 59** (`cores` de
+  `fight.json`, lignes `Operations:`) : aucun de nos poireaux n'est plus à 1 M (Kassbi 7 M, les autres 20 M). v43 à 1 M, en équipe (299 tours) :
+  niveau 1 coupé 82, 9 « plan none » (8 à 0 PT, 1 joué par le plan B), 21 tours au-dessus de 95 % ; seul (457 tours) : niveau 1 coupé 8, aucun.
+  Les 9 sont dans 55588012 T7 à T10, 55588018 T2 et T4, 55588064 T6 à T8 : carte coupée à 0,60-0,64 M (3 à 5 ennemis armés, 4 à 33 cases lues),
+  recherche ouverte vers 0,70 M, reste fixe du niveau 1 de 150 à 210 k, niveau 1 coupé à 0,90 M sans candidat, repli et plan B coupés. Tour complet
+  (40 M) : connaissance + guérison (159 à 225 PV) dans 5, bouclier dans 4. v43 à 5 M (2 463 tours) : niveau 1 coupé 0, plan none 0.
+- **Part carte / recherche** (137 combats de Poireautecteur à 1 cœur, v33 à v43 ; en équipe 1 486 tours) : accord avec le tour complet 58,9 %
+  (part 0,30), 64,0 (0,40), 66,1 (0,50), 66,3 (0,55), **66,4 (0,60)**, 66,1 (0,65), 65,3 (0,70) ; plans none 1, 1, 1, 2, 7, 29, 71 ; COUPURE
+  5 376 → 3 936. Moindres carrés (accord ~ a + b x + c x²) en laissant une version de côté : sommet entre 0,55 et 0,60, et sur la version laissée
+  la part ajustée ne bat 0,60 dans aucune des 7 (égale 5, perd 2). Seul (847 tours) : 89,1 % de 0,50 à 0,70. Moins de carte ôte des plans none
+  sans rapprocher les choix du tour complet : 0,60 gardé.
+- **Plafond relu avant chaque ennemi** (codé) : dépassement du plafond dans les journaux réels à 1 M (310 coupures, v33 à v43) : médiane 10,6 k,
+  p90 57 k, max 218 k ; aucun tour interrompu en cours de combat (dernier tour sans ligne `Operations:` : 55489246 T54, 55580286 T2). Rejeu : 55580286 T2 1 049 254 → 821 764 (repli joué au lieu d'un tour au-delà
+  du maximum). Banc v33 à v39 (422 poireaux-combats, 7 120 tours) : ops +0,03 %, COUPURE 4 792 → 4 794, 2 tours changés (Poireautecteur en
+  équipe, carte arrêtée 12 k plus tôt, un déplacement de plus). Rejeu v40 à v42 et des 39 combats v43 où Poireautecteur a 1 cœur (3 960 tours) :
+  ops +0,03 %, COUPURE 4 438 → 4 434, 9 tours changés (Poireautecteur en équipe ; 3 au bord du budget sans changement de carte), au-delà de 1 M
+  1 → 0, plans none 7 → 6, niveau 1 coupé 125 → 125. Autres poireaux : aucun tour changé.
+- **Majorant de `vulnerablePlan`** : 0,2 % des ops de Poireautecteur en équipe (v40 à v42, 303 tours, profil de la fiche 199), 103 k des 1,05 M de
+  55580286 T2. Sous 5 % : non codé.
+- Reste du coût à 1 M : le reste fixe du niveau 1 (`walkOf`, `firingCells` : 200 à 230 k au rejeu des tours perdus). Sans poireau à 1 M, non traité.
