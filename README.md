@@ -39,7 +39,7 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |
 | `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), copie et résumé des combats de HQ (`fights/`), tickets de HQ, bancs, message de commit, agents |
-| `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
+| `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; `compatibilite.json` (effets, armes et puces que l'IA sait jouer, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
 
 Chaque fichier `.ts` commence par `// @version:5.8` (version du langage) puis `// file version: N`, à incrémenter
 à chaque modification. Les `.leek` de `src/_oldLeekScript/` sont des archives ignorées par Git.
@@ -57,8 +57,10 @@ npm run typecheck
 npm run deploy -- --dry-run                   # plan du déploiement (créer, mettre à jour, inchangé, supprimer), sans écriture
 npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats copiés de HQ : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
+node scripts/bench/rejeu-tour.mjs --fight <id> --turns 3,7 --ref <sha|tag>   # décision jouée contre décision rejouée, JSON pour HQ (workflow « Rejeu d'un tour » : toujours le HEAD du run)
 npm run fights:copy -- --since <date>         # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
 npm run fights:summary                        # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
+npm run compat                                # réécrit data/compatibilite.json en sondant dist/ (scripts/compat/) ; -- --check : à jour ?
 python scripts/bench/temps/chrono.py --help   # temps réel d'une IA en combat de test (délai de génération), TS ou LeekScript
 ```
 
@@ -80,7 +82,9 @@ Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement
 `.github/workflows/deploy-leek.yml`.
 
 Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
-« repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`).
+« repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`) ; avec le secret
+`HQ_TICKET_DEPLOY_TOKEN`, le commit poussé reçoit le statut `tickets/tests` (permission `statuses: write`) et HQ décide qui
+déploie (`scripts/tickets/deploiement.mjs`).
 HQ archive les combats toutes les 2 h ; `npm run fights:copy` les copie, non commités, et `npm run fights:summary` en tire
 `data/resume.md` (non suivi) : la matière de l'analyse des défaites.
 

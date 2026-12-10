@@ -51,7 +51,8 @@ Choisis le plus petit circuit qui couvre la demande.
   `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
   version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
   exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
-- Sous `data/`, seul `publications.json` est suivi par Git ; copie des combats et `resume.md` non.
+- Sous `data/`, seuls `publications.json` et `compatibilite.json` (armes et puces que l'IA sait jouer, lue par HQ : `npm run compat`,
+  vérifiée par `npm test`) sont suivis par Git ; copie des combats et `resume.md` non.
 
 ## Sécurité
 

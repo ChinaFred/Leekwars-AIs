@@ -1,6 +1,7 @@
 // Versions publiées, portage de l'ancien `FightArchive.py` de Garden (read_git_state, numérotation, record_publication, prune) :
 // `data/publications.json` garde le même schéma, le même ordre de champs et le même format (JSON indenté d'un espace,
-// UTF-8 sans échappement, sans fin de ligne finale), car Kass'leek HQ le lit.
+// UTF-8 sans échappement, sans fin de ligne finale), car Kass'leek HQ le lit. Chaque nouvelle entrée se termine par son origine
+// (`deploymentOrigin`) ; les entrées déjà écrites ne sont jamais réécrites.
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
@@ -132,10 +133,36 @@ export function versionNumber(dataDir, commit) {
 	return null
 }
 
+/** Numéros de tickets d'une liste « 12, 34 » (entrée `tickets` du workflow) ; les éléments illisibles sont ignorés. */
+export function parseTickets(text) {
+	const numbers = String(text ?? "").split(/[\s,;]+/).map((part) => part.replace(/^#/, "")).filter((part) => /^\d+$/.test(part)).map(Number)
+	return [...new Set(numbers)].filter((number) => number > 0)
+}
+
+/**
+ * Origine d'un déploiement, ajoutée à la fin de chaque publication : `origin` (« ticket », « workflow » ou « local »), puis, sous GitHub
+ * Actions seulement, `actor`, `run_id`, `tag` (si le workflow vient d'un tag `leek-*` poussé), `head_commit` (commit de tête déployé et
+ * contrôlé ; `commit` reste le dernier commit qui touche src/) et `tickets` (origine « ticket »). Un champ inconnu est omis.
+ * Variables : GITHUB_ACTIONS, GITHUB_ACTOR, GITHUB_RUN_ID, GITHUB_REF_TYPE, GITHUB_REF_NAME, GITHUB_SHA, DEPLOY_TICKETS (entrée `tickets`).
+ */
+export function deploymentOrigin(environ = process.env) {
+	if (environ.GITHUB_ACTIONS !== "true") return { origin: "local" }
+	const tickets = parseTickets(environ.DEPLOY_TICKETS)
+	const text = (name) => String(environ[name] ?? "").trim() || null
+	const origin = { origin: tickets.length ? "ticket" : "workflow" }
+	if (text("GITHUB_ACTOR")) origin.actor = text("GITHUB_ACTOR")
+	const runId = asInt(environ.GITHUB_RUN_ID ?? "")
+	if (runId !== null) origin.run_id = runId
+	if (environ.GITHUB_REF_TYPE === "tag" && text("GITHUB_REF_NAME")) origin.tag = text("GITHUB_REF_NAME")
+	if (/^[0-9a-f]{40}$/i.test(text("GITHUB_SHA") ?? "")) origin.head_commit = text("GITHUB_SHA").toLowerCase()
+	if (tickets.length) origin.tickets = tickets
+	return origin
+}
+
 const iso = (epoch) => new Date(epoch * 1000).toISOString().replace(/\.\d{3}Z$/, "Z")
 
 /** Construit l'enregistrement d'une publication ; null si la dernière publication du compte a déjà cette version. */
-export function buildPublication(publications, account, gitState, sourceHash, changes, now) {
+export function buildPublication(publications, account, gitState, sourceHash, changes, now, origin = deploymentOrigin({})) {
 	const publishedAt = Math.trunc(now)
 	const versionId = buildVersionId(gitState, sourceHash)
 	const previous = publications.filter((record) => record.account === account)
@@ -154,18 +181,44 @@ export function buildPublication(publications, account, gitState, sourceHash, ch
 		dirty: Boolean(gitState.dirty),
 		dirty_files: gitState.dirty_files ?? [],
 		changes,
+		...origin,
 	}
 }
 
 /** Enregistre un PUSH. Retourne l'enregistrement, ou null si la version n'a pas changé. */
-export function recordPublication(dataDir, account, gitState, sourceHash, changes, { now = Date.now() / 1000, retention = DEFAULT_RETENTION } = {}) {
+export function recordPublication(dataDir, account, gitState, sourceHash, changes, { now = Date.now() / 1000, retention = DEFAULT_RETENTION, environ = {} } = {}) {
 	const publications = loadPublications(dataDir)
-	const record = buildPublication(publications, account, gitState, sourceHash, changes, now)
+	const record = buildPublication(publications, account, gitState, sourceHash, changes, now, deploymentOrigin(environ))
 	if (!record) return null
 	publications.push(record)
 	writeJson(join(dataDir, PUBLICATIONS_FILE), publications)
 	prune(dataDir, retention)
 	return record
+}
+
+const publicationKey = (record) => JSON.stringify([record.account, record.id, record.published_at])
+
+/**
+ * Fusion pour l'enregistrement sur la branche par défaut (workflow « Déploiement Leek Wars ») : les entrées de `ours` (fichier après le
+ * déploiement) absentes de `before` (fichier repris avant) sont ajoutées à `base` (fichier actuel de la branche), sans doublon ; les entrées
+ * de `base`, y compris celles ajoutées entre-temps par un autre run, sont gardées telles quelles. Tri stable par date.
+ */
+export function mergePublications(base, before, ours) {
+	const known = new Set([...before, ...base].map(publicationKey))
+	const added = ours.filter((record) => !known.has(publicationKey(record)))
+	return { publications: [...base, ...added].sort((a, b) => a.published_at - b.published_at), added: added.length }
+}
+
+/**
+ * `mergePublications` sur des fichiers (absent : liste vide) ; s'il y a des entrées nouvelles, écrit `target` (un `publications.json`) au format
+ * de HQ puis applique la rétention. Rend le nombre d'entrées ajoutées.
+ */
+export function mergePublicationFiles(beforePath, oursPath, target, retention = DEFAULT_RETENTION) {
+	const { publications, added } = mergePublications(readJson(target, []), readJson(beforePath, []), readJson(oursPath, []))
+	if (added === 0) return 0
+	writeJson(target, publications)
+	prune(dirname(target), retention)
+	return added
 }
 
 /** Garde les `retention` dernières publications de chaque compte. */

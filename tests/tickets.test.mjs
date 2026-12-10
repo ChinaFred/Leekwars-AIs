@@ -6,7 +6,8 @@ import test from "node:test"
 
 import { validateCommitMessage } from "../scripts/check-commit-message.mjs"
 import { TicketError, applyTicket, blockOf } from "../scripts/tickets/ticket.mjs"
-import { FAILED, GitHubError, githubClient, processTicket } from "../scripts/tickets/traitement.mjs"
+import { FAILED, GitHubError, githubClient, processTicket, pushTested } from "../scripts/tickets/traitement.mjs"
+import { HQ_BASE_URL, TicketDeployError, deployTickets, requestTicketDeploy } from "../scripts/tickets/deploiement.mjs"
 
 // Tickets automatiques de Kass'leek HQ (`scripts/tickets/ticket.mjs`, workflow « Ticket automatique ») : seuls « profil » et « repliques »
 // s'appliquent sans relecture ; tout ce qui sort du contrat est refusé sans rien écrire.
@@ -145,14 +146,16 @@ test("tickets: a speech ticket may give the final array (HQ's editor): reordered
  * Traitement d'un ticket (`scripts/tickets/traitement.mjs`) sur un faux git et un faux GitHub. `failOn(method, path)` : l'appel rejette comme
  * `fetch` sur une coupure réseau (« fetch failed »), après ses essais.
  */
-function harness({ failOn = () => false, pushFails = false } = {}) {
+function harness({ failOn = () => false, pushFails = false, dirty = "" } = {}) {
 	const calls = { gh: [], run: [], logs: [] }
 	const run = (command, args) => {
 		calls.run.push(`${command} ${args.join(" ")}`)
 		if (command === "git" && args[0] === "rev-parse") return args[1] === "--short" ? "abc1234\n" : "c0ffee\n"
+		if (command === "git" && args[0] === "status") return dirty
 		return ""
 	}
 	const push = () => {
+		calls.run.push("push")
 		if (pushFails) throw new TicketError("`git push origin HEAD:Master` a échoué")
 	}
 	const gh = async (method, path, body) => {
@@ -223,3 +226,179 @@ test("tickets: the GitHub client retries network errors, 5xx and 429 (3 attempts
 	const gone = client([answer(404)])
 	assert.equal(await gone.gh("DELETE", "repos/o/r/issues/1/labels/x"), null)
 })
+
+// Déploiement des tickets appliqués quand HQ est le déployeur (`deploiement.mjs`) : HQ répond qui déploie ; aucun repli sur le workflow.
+const SHA = "c".repeat(40)
+const TOKEN = "secret-hq-token"
+function hq(replies) {
+	const seen = { requests: [], waits: [], logs: [], dispatched: [], attested: [] }
+	const fetch = async (url, init) => {
+		seen.requests.push({ url, init })
+		const reply = replies[Math.min(seen.requests.length, replies.length) - 1]
+		if (reply instanceof Error) throw reply
+		const [status, body] = reply
+		return new Response(typeof body === "string" ? body : JSON.stringify(body), { status })
+	}
+	const options = {
+		token: TOKEN, commit: SHA, tickets: [12, 13], fetch, wait: async (ms) => { seen.waits.push(ms) }, log: (line) => seen.logs.push(line),
+		dispatch: async (tickets) => { seen.dispatched.push(tickets) },
+		head: async () => SHA, attest: async (sha) => { seen.attested.push({ sha, beforeHq: seen.requests.length === 0 }) },
+	}
+	return { seen, options }
+}
+const neverLogsToken = (seen) => assert.ok(!seen.logs.some((line) => line.includes(TOKEN)))
+
+test("tickets: without HQ_TICKET_DEPLOY_TOKEN the deployment workflow is dispatched as before, with the ticket numbers, and HQ is not called", async () => {
+	for (const token of [undefined, "", "  "]) {
+		const { seen, options } = hq([[500, {}]])
+		assert.equal(await deployTickets({ ...options, token }), "workflow")
+		assert.deepEqual([seen.requests.length, seen.dispatched], [0, [[12, 13]]])
+	}
+})
+
+test("tickets: HQ answers who deploys: mode workflow dispatches the workflow, mode hq queues an HQ deployment and dispatches nothing", async () => {
+	const workflow = hq([[200, { mode: "workflow" }]])
+	assert.equal(await deployTickets(workflow.options), "workflow")
+	assert.deepEqual(workflow.seen.dispatched, [[12, 13]])
+	const [{ url, init }] = workflow.seen.requests
+	assert.equal(url, `${HQ_BASE_URL}/api/ticket-deploy`)
+	assert.equal(init.method, "POST")
+	assert.equal(init.headers.Authorization, `Bearer ${TOKEN}`)
+	assert.deepEqual(JSON.parse(init.body), { commit: SHA, tickets: [12, 13] })
+
+	const viaHq = hq([[200, { mode: "hq", deploymentId: "dep-7", numero: 42 }]])
+	assert.equal(await deployTickets({ ...viaHq.options, baseUrl: "http://localhost:5001/" }), "hq")
+	assert.equal(viaHq.seen.requests[0].url, "http://localhost:5001/api/ticket-deploy")
+	assert.deepEqual(viaHq.seen.dispatched, [])
+	assert.ok(viaHq.seen.logs.some((line) => /déploiement HQ dep-7 mis en file, version 42/.test(line)))
+	neverLogsToken(viaHq.seen)
+})
+
+test("tickets: HQ's 422 {enCours: true} and 409 are retried every 30 s, 10 min for checks and 25 min for a busy deployer, then fail without fallback", async () => {
+	const pending = hq([[422, { error: "Contrôles", enCours: true }], [409, { error: "Déploiement déjà en cours" }], [200, { mode: "hq", deploymentId: "d", numero: 3 }]])
+	assert.equal(await deployTickets(pending.options), "hq")
+	assert.deepEqual(pending.seen.waits, [30_000, 30_000])
+
+	const checks = hq([[422, { error: "Contrôles du commit pas finis", enCours: true }]])
+	await assert.rejects(deployTickets(checks.options), (error) => /toujours 422 après 10 min/.test(error.message))
+	assert.equal(checks.seen.waits.reduce((sum, ms) => sum + ms, 0), 600_000)
+
+	// Le verrou du serveur dure jusqu'à 20 min : 409 attendu 25 min.
+	const stuck = hq([[409, { error: "Déploiement déjà en cours" }]])
+	await assert.rejects(deployTickets(stuck.options), (error) => error instanceof TicketDeployError && /toujours 409 après 25 min/.test(error.message)
+		&& /écran Déploiement de HQ/.test(error.message) && !/réponse s'est perdue/.test(error.message) && !error.message.includes(TOKEN))
+	assert.equal(stuck.seen.waits.reduce((sum, ms) => sum + ms, 0), 25 * 60_000)
+	assert.equal(stuck.seen.requests.length, 51)
+	assert.deepEqual(stuck.seen.dispatched, [])
+	neverLogsToken(stuck.seen)
+
+	// Le texte « en cours » ne sert qu'en repli, quand le champ `enCours` manque.
+	const legacy = hq([[422, { error: "Contrôles du commit en cours" }], [200, { mode: "workflow" }]])
+	assert.equal(await deployTickets(legacy.options), "workflow")
+	const refused = hq([[422, { error: "Commit refusé : contrôles en cours ailleurs", enCours: false }]])
+	await assert.rejects(deployTickets(refused.options), /réponse 422/)
+	assert.deepEqual(refused.seen.waits, [])
+})
+
+test("tickets: any other HQ answer (422, 400, 401, 500, daily-cap 429, unknown body) is an error at once, never a workflow dispatch", async () => {
+	for (const reply of [[422, { error: "commit pas en tête" }], [400, { error: "corps invalide" }], [401, { error: "jeton refusé" }], [500, "boom"],
+		[429, { error: "plafond journalier atteint" }], [200, { mode: "?" }]]) {
+		const { seen, options } = hq([reply])
+		await assert.rejects(deployTickets(options), TicketDeployError, JSON.stringify(reply))
+		assert.deepEqual([seen.requests.length, seen.waits, seen.dispatched], [1, [], []], JSON.stringify(reply))
+	}
+	await assert.rejects(requestTicketDeploy({ ...hq([]).options, commit: "abc" }), /commit invalide/)
+})
+
+test("tickets: network failures, 502/503/504 and a 429 without the daily-cap JSON are retried a few times; a lost response is named in the error", async () => {
+	for (const reply of [new TypeError("fetch failed"), [502, "Bad Gateway"], [503, {}], [504, "timeout"], [429, "Too Many Requests"]]) {
+		const flaky = hq([reply, [200, { mode: "hq", deploymentId: "d", numero: 4 }]])
+		assert.equal(await deployTickets(flaky.options), "hq", String(reply))
+		assert.equal(flaky.seen.requests.length, 2, String(reply))
+	}
+	const down = hq([[503, {}]])
+	await assert.rejects(deployTickets(down.options), /HQ injoignable ou saturé .*après 4 essais/)
+	assert.deepEqual(down.seen.waits, [5_000, 15_000, 45_000])
+	// Réponse perdue puis 409 puis refus : sans doute le même déploiement déjà en file ; l'erreur le dit.
+	const lost = hq([new TypeError("fetch failed"), [409, { error: "Déploiement déjà en cours" }], [422, { error: "tickets déjà déployés" }]])
+	await assert.rejects(deployTickets(lost.options), (error) => /réponse 422/.test(error.message) && /réponse s'est perdue/.test(error.message))
+	assert.deepEqual(lost.seen.dispatched, [])
+})
+
+test("tickets: HQ receives at most 50 distinct ticket numbers; the rest is logged, not sent", async () => {
+	const many = hq([[200, { mode: "hq", deploymentId: "d", numero: 5 }]])
+	const tickets = Array.from({ length: 53 }, (_, index) => index + 1)
+	assert.equal(await deployTickets({ ...many.options, tickets: [...tickets, 1] }), "hq")
+	assert.deepEqual(JSON.parse(many.seen.requests[0].init.body), { commit: SHA, tickets: tickets.slice(0, 50) })
+	assert.equal(many.seen.requests[0].init.headers["Content-Type"], "application/json")
+	assert.ok(many.seen.logs.some((line) => /non envoyés : 51, 52, 53/.test(line)))
+})
+
+test("tickets: with HQ, the pushed commit must be the branch head and gets the 'tickets/tests' status before HQ is called; otherwise HQ is not called", async () => {
+	const ok = hq([[200, { mode: "hq", deploymentId: "d", numero: 6 }]])
+	assert.equal(await deployTickets(ok.options), "hq")
+	assert.deepEqual(ok.seen.attested, [{ sha: SHA, beforeHq: true }])
+
+	const moved = hq([[200, { mode: "hq" }]])
+	await assert.rejects(deployTickets({ ...moved.options, head: async () => "d".repeat(40) }), /a avancé.*statut non posé, HQ n'est pas appelé/)
+	assert.deepEqual([moved.seen.attested, moved.seen.requests.length, moved.seen.dispatched], [[], 0, []])
+
+	const noStatus = hq([[200, { mode: "hq" }]])
+	await assert.rejects(deployTickets({ ...noStatus.options, attest: async () => { throw new Error("403 Resource not accessible") } }),
+		/statut de commit « tickets\/tests » non posé .*403.*HQ n'est pas appelé/)
+	assert.deepEqual([noStatus.seen.requests.length, noStatus.seen.dispatched], [0, []])
+})
+
+test("tickets: the ticket is committed before typecheck and tests (they test the pushed tree); a tracked file outside the commit refuses it", async () => {
+	const { calls, deps } = harness()
+	assert.equal(await processTicket({ number: 95 }, deps), "applied")
+	const at = (prefix) => calls.run.findIndex((line) => line.startsWith(prefix))
+	assert.ok(at("git commit") < at("git status --porcelain --untracked-files=no"))
+	assert.ok(at("git status") < at("npm run typecheck") && at("npm run typecheck") < at("npm test") && at("npm test") < at("push"))
+
+	const dirty = harness({ dirty: " M src/Main/Other.ts\n" })
+	assert.equal(await processTicket({ number: 96 }, dirty.deps), "refused")
+	assert.ok(!dirty.calls.run.some((line) => line.startsWith("npm") || line === "push"))
+	assert.ok(dirty.calls.run.includes("git reset -q --hard c0ffee"))
+	assert.match(dirty.calls.gh[0].body.body, /^Non appliqué : fichiers suivis modifiés hors du commit du ticket/)
+})
+
+test("tickets: a push refused because the branch moved is rebased, tested again, then pushed; the returned sha is the tested one", () => {
+	const lines = []
+	let pushes = 0
+	const run = (command, args) => {
+		const line = `${command} ${args.join(" ")}`
+		lines.push(line)
+		if (line.startsWith("git push") && ++pushes === 1) throw new TicketError("rejected")
+		if (line === "git rev-parse HEAD") return "f".repeat(40) + "\n"
+		return ""
+	}
+	assert.equal(pushTested({ run, branch: "Master" }), "f".repeat(40))
+	assert.deepEqual(lines, ["git push origin HEAD:Master", "git pull --rebase origin Master", "git status --porcelain --untracked-files=no",
+		"npm run typecheck", "npm test", "git push origin HEAD:Master", "git rev-parse HEAD"])
+
+	const failing = (command, args) => {
+		if (command === "npm") throw new TicketError("tests KO après rebase")
+		if (args[0] === "push") throw new TicketError("rejected")
+		return ""
+	}
+	assert.throws(() => pushTested({ run: failing, branch: "Master" }), /tests KO après rebase/)
+})
+
+test("tickets: the workflow may post commit statuses, installs dependencies without any token, and gives the tokens only to traiter.mjs", () => {
+	const workflow = readFileSync(new URL("../.github/workflows/ticket-auto.yml", import.meta.url), "utf8")
+	assert.match(workflow, /\npermissions:\n(?: {2}\w+: \w+\n)* {2}statuses: write\n/)
+	const steps = workflow.split(/\n {6}- /)
+	const install = steps.find((step) => /\n {8}run: npm ci/.test(step))
+	assert.ok(install && !/TOKEN/.test(install), "npm ci without any token")
+	assert.ok(!/\n {4}env:[\s\S]*?TOKEN[\s\S]*?\n {4}steps:/.test(workflow), "no token in the job environment")
+	assert.match(steps.find((step) => /node scripts\/tickets\/traiter\.mjs/.test(step)), /GH_TOKEN: \$\{\{ github\.token \}\}[\s\S]*HQ_TICKET_DEPLOY_TOKEN/)
+	// traiter.mjs retire les jetons de l'environnement avant tout sous-processus.
+	const script = readFileSync(new URL("../scripts/tickets/traiter.mjs", import.meta.url), "utf8")
+	const firstSpawn = script.indexOf("execFileSync(")
+	for (const name of ["GH_TOKEN", "HQ_TICKET_DEPLOY_TOKEN"]) {
+		const at = script.indexOf(`delete process.env.${name}`)
+		assert.ok(at > 0 && at < firstSpawn, name)
+	}
+})
+

@@ -7,7 +7,8 @@ import test from "node:test"
 
 import { LeekWarsApi, ReadOnlyViolation } from "../scripts/deploy/api.mjs"
 import { buildContent, isReleaseFile } from "../scripts/deploy/release.mjs"
-import { loadPublications, nextVersionNumber, recordPublication, serializePublications } from "../scripts/deploy/publications.mjs"
+import { deploymentOrigin, loadPublications, mergePublications, nextVersionNumber, parseTickets, recordPublication, serializePublications } from "../scripts/deploy/publications.mjs"
+import { getLocalAis } from "../scripts/deploy/sources.mjs"
 import { extraAccounts, parseArguments, pushUnattended } from "../scripts/deploy/push.mjs"
 
 // Déploiement Node (`scripts/deploy/`, portage de `Garden.py push`) contre une API Leek Wars simulée : mêmes appels, mêmes règles
@@ -247,11 +248,11 @@ test("deploy: publications keep Garden's schema, numbering and retention; DEPLOY
 	assert.deepEqual(records.map((record) => [record.account, record.number]), [["Kassbi", 1], ["B", 1], ["Kassbi", 2], ["B", 2]])
 	const last = records.at(-1)
 	assert.deepEqual(Object.keys(last), ["id", "number", "account", "published_at", "published_at_iso", "commit", "committed_at", "subject", "message",
-		"has_strategy_section", "dirty", "dirty_files", "changes"])
+		"has_strategy_section", "dirty", "dirty_files", "changes", "origin"])
 	assert.deepEqual({ ...last, committed_at: 0 }, {
 		id: second.slice(0, 7), number: 2, account: "B", published_at: 1_800_000_100, published_at_iso: "2027-01-15T08:01:40Z", commit: second,
 		committed_at: 0, subject: "fix(x): y", message: "fix(x): y\n\nVersion: Corrige le tir du livre\nStratégie: aucun changement\nTests: t", has_strategy_section: true,
-		dirty: false, dirty_files: [], changes: { created: 0, updated: 1, deleted_files: 0, deleted_folders: 0 },
+		dirty: false, dirty_files: [], changes: { created: 0, updated: 1, deleted_files: 0, deleted_folders: 0 }, origin: "local",
 	})
 	assert.equal(readFileSync(join(repo.data, "publications.json"), "utf8"), serializePublications(records))
 	assert.match(server.state.B.files.get("DEPLOYED.ts"), new RegExp(`export const DEPLOYED_VERSION = "2 \\(${second.slice(0, 7)}\\) — Corrige le tir du livre"\n$`))
@@ -329,4 +330,130 @@ test("deploy: rate limits are waited for and GETs are retried after a 5xx, write
 	assert.equal((await api.writeAi("a", "x")).status, 500)
 	assert.deepEqual(sent, ["POST", "POST", "GET", "GET", "GET", "POST"])
 	assert.ok(sleeps.includes(2000) && sleeps.includes(500) && sleeps.includes(1000), JSON.stringify(sleeps))
+})
+
+const ACTIONS = { GITHUB_ACTIONS: "true", GITHUB_ACTOR: "ChinaFred", GITHUB_RUN_ID: "987654321", GITHUB_SHA: "f".repeat(40), GITHUB_REF_TYPE: "branch", GITHUB_REF_NAME: "Master" }
+
+test("deploy: each new publication ends with its origin (workflow, ticket or local); entries already in the file are not rewritten", async () => {
+	assert.deepEqual(deploymentOrigin({}), { origin: "local" })
+	assert.deepEqual(deploymentOrigin(ACTIONS), { origin: "workflow", actor: "ChinaFred", run_id: 987654321, head_commit: "f".repeat(40) })
+	assert.deepEqual(deploymentOrigin({ ...ACTIONS, GITHUB_REF_TYPE: "tag", GITHUB_REF_NAME: "leek-20261210-0900" }).tag, "leek-20261210-0900")
+	assert.deepEqual(deploymentOrigin({ ...ACTIONS, DEPLOY_TICKETS: "12, #34,x,12" }),
+		{ origin: "ticket", actor: "ChinaFred", run_id: 987654321, head_commit: "f".repeat(40), tickets: [12, 34] })
+	assert.equal(deploymentOrigin({ ...ACTIONS, DEPLOY_TICKETS: " " }).origin, "workflow")
+	assert.deepEqual(parseTickets(""), [])
+
+	const repo = repository({ "main.ts": "v1" })
+	const old = { id: "abcdef0", account: "Kassbi", published_at: 1, published_at_iso: "1970-01-01T00:00:01Z", commit: "a".repeat(40), committed_at: 1,
+		subject: "s", message: "s", has_strategy_section: false, dirty: false, dirty_files: [], changes: { created: 1, updated: 0, deleted_files: 0, deleted_folders: 0 } }
+	mkdirSync(repo.data, { recursive: true })
+	writeFileSync(join(repo.data, "publications.json"), serializePublications([old]))
+	const server = leekWars({ Kassbi: {} })
+	const { code, output } = await push(repo, server, { ...LOGIN, ...ACTIONS, DEPLOY_TICKETS: "12" })
+	assert.equal(code, 0, output)
+	const [first, record] = loadPublications(repo.data)
+	assert.deepEqual(first, old, "an existing entry keeps its fields")
+	const head = git(repo.dir, "rev-parse", "HEAD").trim()
+	assert.deepEqual(Object.keys(record).slice(-6), ["changes", "origin", "actor", "run_id", "head_commit", "tickets"])
+	assert.deepEqual([record.commit, record.origin, record.actor, record.run_id, record.head_commit, record.tickets],
+		[head, "ticket", "ChinaFred", 987654321, "f".repeat(40), [12]])
+	assert.match(server.state.Kassbi.files.get("DEPLOYED.ts"), /^\/\/ Origine : ticket #12$/m)
+})
+
+test("deploy: DEPLOYED.ts cites the origin on its own comment line, without changing DEPLOYED_VERSION", () => {
+	const state = { commit: "a".repeat(40), subject: "feat: x", message: "feat: x\n\nVersion: Le livre tire plus", dirty: false, dirty_files: [] }
+	const workflow = buildContent(state, "Master", "", { now: 0, number: 3, origin: deploymentOrigin(ACTIONS) })
+	assert.match(workflow, /\n\/\/ Déployée le : 1970-01-01 00:00 UTC depuis Master\n\/\/ Origine : workflow GitHub \(run 987654321, par ChinaFred\)\n/)
+	assert.match(workflow, /\nexport const DEPLOYED_VERSION = "3 \(aaaaaaa\) — Le livre tire plus"\n$/)
+	assert.match(buildContent(state, "Master", "", { now: 0, origin: { origin: "ticket", tickets: [12, 13] } }), /^\/\/ Origine : ticket #12, #13$/m)
+	assert.match(buildContent(state, "Master", "", { now: 0, origin: { origin: "local" } }), /^\/\/ Origine : lancement local$/m)
+})
+
+test("deploy: the local src/DEPLOYED.ts is not a source; a new account gets the real version file first, an existing one exactly once", async () => {
+	const LOCAL = "// @version:5.8\nexport const DEPLOYED_VERSION = \"locale (non déployée)\"\n"
+	const files = { "DEPLOYED.ts": LOCAL, "Brain/turn.ts": 'import { DEPLOYED_VERSION } from "../DEPLOYED.js"\n' }
+	const repo = repository(files)
+	assert.deepEqual(getLocalAis(repo.src, () => {}).files.map((file) => file.name), ["turn"])
+	assert.equal(getLocalAis(repo.src, () => {}).release.content, LOCAL)
+
+	// Compte neuf : DEPLOYED.ts créé et écrit avant l'IA qui l'importe, déjà avec la version numérotée, jamais avec la valeur locale.
+	const server = leekWars({ Kassbi: {} })
+	assert.equal((await push(repo, server, LOGIN)).code, 0)
+	const writes = server.writes().filter((call) => ["ai/create", "ai/write"].includes(call.endpoint))
+	const releaseWrites = writes.filter((call) => (call.body.path ?? call.body.name) === "DEPLOYED.ts")
+	assert.ok(writes.indexOf(releaseWrites[0]) < writes.findIndex((call) => call.endpoint === "ai/create" && call.body.name === "turn.ts"), "created before its importer")
+	for (const call of releaseWrites.filter((call) => call.endpoint === "ai/write")) {
+		assert.doesNotMatch(call.body.code, /locale/)
+		assert.match(call.body.code, /DEPLOYED_VERSION = "1 \([0-9a-f]{7}\) — Le livre tire plus souvent"/)
+	}
+
+	// Compte existant : une seule écriture de DEPLOYED.ts, après la publication.
+	writeFileSync(join(repo.src, "Brain/turn.ts"), 'import { DEPLOYED_VERSION } from "../DEPLOYED.js"\n// v2\n')
+	commit(repo.dir, "fix(x): y\n\nVersion: Deuxième\nStratégie: aucun changement\nTests: t")
+	const before = server.calls.length
+	assert.equal((await push(repo, server, LOGIN, { now: 1_800_000_100 })).code, 0)
+	const again = server.calls.slice(before).filter((call) => call.endpoint === "ai/write" && call.body.path === "DEPLOYED.ts")
+	assert.equal(again.length, 1)
+	assert.match(again[0].body.code, /DEPLOYED_VERSION = "2 \([0-9a-f]{7}\) — Deuxième"/)
+
+	// Clé API : DEPLOYED.ts absent ne peut pas être créé ; rien n'est écrit plutôt qu'un import cassé.
+	const keyed = leekWars({ Kassbi: { apiKey: "k", folders: ["Brain"], files: { "Brain/turn.ts": "" } } })
+	const { code, output } = await push(repo, keyed, { LEEKWARS_API_KEY: "k" })
+	assert.equal(code, 1)
+	assert.match(output, /DEPLOYED\.ts/)
+	assert.deepEqual(keyed.writes(), [])
+})
+
+test("deploy: a failing extra account still leaves the primary's publication on disk, and the next version gets a new number", async () => {
+	const repo = repository({ "main.ts": "v1" })
+	const server = leekWars({ Kassbi: {}, A: { refuse: true } })
+	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "A", password: "pw" }]) }
+	assert.equal((await push(repo, server, environ)).code, 1)
+	assert.deepEqual(loadPublications(repo.data).map((record) => [record.account, record.number]), [["Kassbi", 1]])
+	writeFileSync(join(repo.src, "main.ts"), "v2")
+	commit(repo.dir, "fix(x): y\n\nVersion: v2\nStratégie: aucun changement\nTests: t")
+	assert.equal((await push(repo, server, environ, { now: 1_800_000_100 })).code, 1)
+	assert.deepEqual(loadPublications(repo.data).map((record) => [record.account, record.number]), [["Kassbi", 1], ["Kassbi", 2]])
+
+	// Le workflow enregistre publications.json même après un échec partiel ; le tag reste réservé au succès complet.
+	const workflow = readFileSync(new URL("../.github/workflows/deploy-leek.yml", import.meta.url), "utf8")
+	const step = (name) => workflow.slice(workflow.indexOf(`- name: ${name}`)).split(/\n {6}- /)[0]
+	assert.match(step("Enregistrer la publication sur la branche par défaut"), /if: always\(\) && \(steps\.deploy\.outcome == 'success' \|\| steps\.deploy\.outcome == 'failure'\)/)
+	assert.match(step("Enregistrer la publication sur la branche par défaut"), /git diff --cached --quiet/)
+	assert.match(step("Publier le tag de déploiement"), /if: success\(\) && /)
+	assert.match(step("Déployer vers Leek Wars"), /id: deploy[\s\S]*DEPLOY_TICKETS: \$\{\{ inputs\.tickets \}\}/)
+	assert.match(workflow, /\n {6}tickets:\n {8}description: [^\n]+\n {8}type: string\n {8}required: false\n/)
+})
+
+test("deploy: recording a publication after the branch moved adds only this run's entries to the branch's current file, without losing another run's", () => {
+	const entry = (account, id, at, number) => ({ id, number, account, published_at: at })
+	const before = [entry("Kassbi", "aaa", 1, 1)]
+	const ours = [...before, entry("Kassbi", "bbb", 3, 2), entry("A", "bbb", 4, 2)]
+	const base = [...before, entry("Kassbi", "ccc", 2, 2)]
+	const merged = mergePublications(base, before, ours)
+	assert.equal(merged.added, 2)
+	assert.deepEqual(merged.publications.map((record) => `${record.account}:${record.id}`), ["Kassbi:aaa", "Kassbi:ccc", "Kassbi:bbb", "A:bbb"])
+	// Déjà enregistrées (essai précédent poussé) : rien d'ajouté.
+	assert.equal(mergePublications(merged.publications, before, ours).added, 0)
+
+	const dir = mkdtempSync(join(tmpdir(), "kassbi-merge-"))
+	mkdirSync(join(dir, "data"))
+	const path = (name) => join(dir, name)
+	writeFileSync(path("before.json"), serializePublications(before))
+	writeFileSync(path("ours.json"), serializePublications(ours))
+	writeFileSync(path("data/publications.json"), serializePublications(base))
+	const script = new URL("../scripts/deploy/merge-publications.mjs", import.meta.url).pathname
+	const out = execFileSync(process.execPath, [script, path("before.json"), path("ours.json"), path("data/publications.json")], { encoding: "utf8" })
+	assert.match(out, /^2 publication\(s\) ajoutée\(s\)/)
+	assert.equal(readFileSync(path("data/publications.json"), "utf8"), serializePublications(merged.publications))
+	// Sans fichier « avant » (branche sans publications) : toutes nos entrées.
+	writeFileSync(path("data/publications.json"), "[]")
+	execFileSync(process.execPath, [script, path("absent.json"), path("ours.json"), path("data/publications.json")])
+	assert.equal(loadPublications(path("data")).length, 3)
+
+	const workflow = readFileSync(new URL("../.github/workflows/deploy-leek.yml", import.meta.url), "utf8")
+	const record = workflow.slice(workflow.indexOf("- name: Enregistrer la publication sur la branche par défaut"))
+	assert.match(record, /for attempt in [^\n]+; do\n\s+if git fetch origin "\$DEFAULT_BRANCH"; then\n\s+git checkout --force -B[^\n]+\n\s+node scripts\/deploy\/merge-publications\.mjs/)
+	assert.match(record, /if git push origin "\$DEFAULT_BRANCH"; then exit 0; fi/)
+	assert.match(workflow, /cp "\$PUBLICATIONS" "\$RUNNER_TEMP\/publications\.before\.json"/)
 })

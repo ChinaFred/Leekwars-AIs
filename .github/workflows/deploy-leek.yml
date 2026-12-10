@@ -3,7 +3,9 @@
 # `leek-AAAAMMJJ-HHMM` sur le commit déployé, publié seulement si le déploiement réussit. Un tag `leek-*` poussé
 # directement le déclenche aussi (impossible depuis une session Claude cloud : elle ne peut pousser que sa branche).
 # Moteur : `npm run deploy` (scripts/deploy/, Node). Il écrit DEPLOYED.ts à la racine des IA du site (version, date, origine,
-# Stratégie) et data/publications.json, enregistré ensuite sur la branche par défaut (lu par HQ).
+# Stratégie) et data/publications.json (avec l'origine : workflow ou ticket, run, acteur, tag, commit de tête), enregistré ensuite sur la
+# branche par défaut (lu par HQ), même si un compte a échoué : les publications déjà faites gardent leur numéro.
+# Entrée `tickets` : numéros des tickets automatiques déployés (« 12,34 »), posée par le workflow « Ticket automatique ».
 # Secrets (Settings > Secrets and variables > Actions) : LEEKWARS_LOGIN et LEEKWARS_PASSWORD (connexion par login :
 # crée les IA et dossiers absents du site, et peut mettre à la corbeille ceux absents du dépôt), sinon
 # LEEKWARS_API_KEY seule (écrit dans les IA existantes, ne crée et ne supprime rien).
@@ -20,6 +22,11 @@ on:
         description: "Mettre à la corbeille les IA du site absentes du dépôt (connexion par login seulement)"
         type: boolean
         default: false
+      tickets:
+        description: "Tickets automatiques déployés, séparés par des virgules (posé par « Ticket automatique »)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -65,6 +72,8 @@ jobs:
           git fetch origin "$DEFAULT_BRANCH"
           mkdir -p "$(dirname "$PUBLICATIONS")"
           git show "origin/$DEFAULT_BRANCH:$PUBLICATIONS" > "$PUBLICATIONS" || rm -f "$PUBLICATIONS"
+          # Référence pour ne réenregistrer que les entrées écrites par ce déploiement (scripts/deploy/merge-publications.mjs).
+          if [ -f "$PUBLICATIONS" ]; then cp "$PUBLICATIONS" "$RUNNER_TEMP/publications.before.json"; fi
 
       # Posé avant le déploiement pour que DEPLOYED.ts cite le tag (`git tag --points-at HEAD`) ; publié après, si tout réussit.
       - name: Préparer le tag de déploiement (lancement manuel)
@@ -77,28 +86,45 @@ jobs:
           echo "DEPLOY_TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Déployer vers Leek Wars
+        id: deploy
         env:
           LEEKWARS_LOGIN: ${{ secrets.LEEKWARS_LOGIN }}
           LEEKWARS_PASSWORD: ${{ secrets.LEEKWARS_PASSWORD }}
           LEEKWARS_API_KEY: ${{ secrets.LEEKWARS_API_KEY }}
           LEEKWARS_ACCOUNTS: ${{ secrets.LEEKWARS_ACCOUNTS }}
           LEEKWARS_DELETE_REMOTE_ONLY: ${{ inputs.supprimer == true }}
+          DEPLOY_TICKETS: ${{ inputs.tickets }}
         run: npm run deploy
 
       # Un tag poussé avec GITHUB_TOKEN ne relance pas ce workflow.
       - name: Publier le tag de déploiement
-        if: env.DEPLOY_TAG != ''
+        if: success() && env.DEPLOY_TAG != ''
         run: git push origin "refs/tags/$DEPLOY_TAG"
 
+      # Même après un échec partiel (un compte en échec après l'écriture d'un autre) : sinon le numéro déjà en ligne serait redonné.
+      # Seulement si le déploiement a été tenté, et seulement si le fichier a changé ; le tag reste réservé au succès complet.
       - name: Enregistrer la publication sur la branche par défaut
+        if: always() && (steps.deploy.outcome == 'success' || steps.deploy.outcome == 'failure')
+        env:
+          OUTCOME: ${{ steps.deploy.outcome }}
         run: |
           if [ ! -f "$PUBLICATIONS" ]; then echo "Aucune publication à enregistrer."; exit 0; fi
           cp "$PUBLICATIONS" "$RUNNER_TEMP/publications.json"
-          git checkout --force -B "$DEFAULT_BRANCH" "origin/$DEFAULT_BRANCH"
-          cp "$RUNNER_TEMP/publications.json" "$PUBLICATIONS"
-          git add "$PUBLICATIONS"
-          if git diff --cached --quiet; then echo "Version déjà enregistrée."; exit 0; fi
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "chore(data): publication ${DEPLOY_TAG:-$GITHUB_REF_NAME} (${GITHUB_SHA::12})"
-          git push origin "$DEFAULT_BRANCH"
+          # La branche a pu avancer pendant le déploiement : repartir de sa tête à chaque essai et n'y ajouter que nos entrées (sans écraser
+          # celles d'un autre run), puis pousser ; nouvel essai si le push est refusé.
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin "$DEFAULT_BRANCH"; then
+              git checkout --force -B "$DEFAULT_BRANCH" "origin/$DEFAULT_BRANCH"
+              node scripts/deploy/merge-publications.mjs "$RUNNER_TEMP/publications.before.json" "$RUNNER_TEMP/publications.json" "$PUBLICATIONS"
+              git add "$PUBLICATIONS"
+              if git diff --cached --quiet; then echo "Version déjà enregistrée."; exit 0; fi
+              git -c user.name="github-actions[bot]" \
+                  -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                  commit -m "chore(data): publication ${DEPLOY_TAG:-$GITHUB_REF_NAME} (${GITHUB_SHA::12})$([ "$OUTCOME" = failure ] && echo ', échec partiel')"
+              if git push origin "$DEFAULT_BRANCH"; then exit 0; fi
+            fi
+            echo "::warning::Enregistrement de la publication refusé (essai $attempt) : nouvel essai."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Publication non enregistrée sur $DEFAULT_BRANCH après 5 essais : ajoute à la main les entrées nouvelles de data/publications.json."
+          exit 1

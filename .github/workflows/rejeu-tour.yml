@@ -1,0 +1,105 @@
+# Rejoue des tours d'un combat avec une version de l'IA et dit où elle diverge de ce qui a été joué (scripts/bench/rejeu-tour.mjs).
+# Déclenché par Kass'leek HQ (POST .../actions/workflows/rejeu-tour.yml/dispatches, jeton à grain fin : Actions en écriture),
+# qui retrouve le run par son titre (« Rejeu <demande> … », champ display_title) puis lit l'artefact « rejeu-<demande> »
+# (resultat.json, format rejeu-tour/1, < 60 Ko ; une erreur y est rendue en JSON aussi). Aucun secret, aucun cache npm, pas d'entrée `ref` (toujours le HEAD du run) : le combat vient du
+# rapport public https://leekwars.com/api/fight/get/<id>. Rien n'est écrit dans le dépôt.
+name: Rejeu d'un tour
+run-name: "Rejeu ${{ inputs.demande }} · combat ${{ inputs.fight }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      fight:
+        description: "Identifiant du combat sur Leek Wars"
+        type: string
+        required: true
+      turns:
+        description: "Tours à rendre, séparés par des virgules (« 3,7 ») ; vide ou « all » : tous"
+        type: string
+        required: false
+        default: ""
+      leek:
+        description: "Identifiant du poireau sur le site (vide : nos poireaux du combat)"
+        type: string
+        required: false
+        default: ""
+      demande:
+        description: "Identifiant de la demande (HQ) : titre du run et nom de l'artefact"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# Propre à chaque demande : n'attend jamais un déploiement (groupe leek-default-branch-writes) ni un autre rejeu.
+concurrency:
+  group: rejeu-tour-${{ inputs.demande }}
+  cancel-in-progress: false
+
+jobs:
+  rejeu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIGHT: ${{ inputs.fight }}
+      TURNS: ${{ inputs.turns }}
+      LEEK: ${{ inputs.leek }}
+      DEMANDE: ${{ inputs.demande }}
+      RESULT: /tmp/rejeu/resultat.json
+    steps:
+      - name: Valider les entrées
+        id: entrees
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$DEMANDE" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || fail "demande : 1 à 64 caractères parmi A-Z a-z 0-9 _ -"
+          [[ "$FIGHT" =~ ^[1-9][0-9]{0,11}$ ]] || fail "fight : identifiant entier attendu"
+          [[ -z "$TURNS" || "$TURNS" == "all" || "$TURNS" =~ ^[0-9]{1,3}(,[0-9]{1,3}){0,99}$ ]] || fail "turns : liste d'entiers attendue"
+          [[ -z "$LEEK" || "$LEEK" =~ ^[0-9]{1,12}$ ]] || fail "leek : identifiant entier attendu"
+
+      # Le workflow rejoue toujours le code du commit sur lequel il tourne (HEAD) : pas d'entrée `ref`, le script le compile
+      # dans son cache sans toucher au répertoire de travail. Profondeur par défaut : HEAD suffit.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Installer
+        run: npm ci --ignore-scripts
+
+      - name: Rejouer
+        run: |
+          mkdir -p "$(dirname "$RESULT")"
+          args=(--fight "$FIGHT" --out "$RESULT")
+          [[ -n "$TURNS" ]] && args+=(--turns "$TURNS")
+          [[ -n "$LEEK" ]] && args+=(--leek "$LEEK")
+          node scripts/bench/rejeu-tour.mjs "${args[@]}"
+
+      - name: Résumé
+        if: always() && steps.entrees.outcome == 'success'
+        run: |
+          node -e '
+            const fs = require("fs")
+            const path = process.env.RESULT
+            if (!fs.existsSync(path)) process.exit(0)
+            const r = JSON.parse(fs.readFileSync(path, "utf8"))
+            const lines = [`### Rejeu du combat ${process.env.FIGHT} (${r.version?.commit ?? "?"})`]
+            if (r.erreur) lines.push(`Erreur : ${r.erreur}`)
+            for (const p of r.poireaux ?? []) {
+              const diff = p.tours.filter((t) => t.divergence && !t.divergence.identique).map((t) => t.tour)
+              lines.push(`- ${p.poireau.nom} : ${p.tours.length} tours, divergents : ${diff.join(", ") || "aucun"}`)
+            }
+            if (r.tronque) lines.push(`Sortie tronquée : ${r.tronque.reductions.join(", ")}`)
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n")
+          '
+
+      - name: Publier le résultat
+        if: always() && steps.entrees.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rejeu-${{ inputs.demande }}
+          path: ${{ env.RESULT }}
+          retention-days: 3
+          if-no-files-found: warn

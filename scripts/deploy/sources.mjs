@@ -1,12 +1,21 @@
 // Sources locales à déployer, portage de `get_local_ais` et `normalize_ai_path` (ancien `Garden.py`, retiré) :
 // fichiers `.leek` et `.ts` (extension sans casse) de tout `src/`, sauf `src/_oldLeekScript/` (archive) ; tous les dossiers,
 // même vides ; UTF-8 (BOM gardé), sinon Windows-1252 ; fins de ligne ramenées à LF (le fichier local n'est pas réécrit).
+// Le fichier de version `src/DEPLOYED.ts` (valeur locale « non déployée ») n'est pas une source ordinaire : il est rendu à part
+// (`release`), et le site ne reçoit que le contenu écrit par `release.mjs`, avec la vraie version.
 import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { extname, join, resolve } from "node:path"
 
 export const SUPPORTED_EXTENSIONS = new Set([".leek", ".ts"])
 export const ARCHIVED_SOURCE_FOLDER = "_oldLeekScript"
+export const RELEASE_FILE = "DEPLOYED.ts"
+
+/** Vrai pour le fichier de version à la racine, quelle que soit la casse ou l'extension donnée à la main (`deployed.ts`, `DEPLOYED`…). */
+export function isReleaseFile(path) {
+	const name = String(path).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "").toLowerCase()
+	return name === RELEASE_FILE.toLowerCase() || name === RELEASE_FILE.replace(/\.[^.]*$/, "").toLowerCase()
+}
 
 const sha512 = (text) => createHash("sha512").update(text, "utf8").digest("hex")
 // Octets que Python refuse en cp1252 (non définis) : le déploiement échoue plutôt que d'envoyer un caractère de contrôle.
@@ -34,8 +43,9 @@ export function decodeSource(bytes, displayPath, log = console.log) {
 }
 
 /**
- * Dossiers et fichiers d'IA sous `rootFolder`, triés (dossiers par profondeur puis chemin, fichiers par chemin).
- * @returns {{ folders: string[], files: { relativePath: string, name: string, extension: string, content: string, hash: string }[] }}
+ * Dossiers et fichiers d'IA sous `rootFolder`, triés (dossiers par profondeur puis chemin, fichiers par chemin) ; le fichier de version
+ * local (racine) est rendu à part dans `release` (null s'il n'existe pas), jamais dans `files`.
+ * @returns {{ folders: string[], files: { relativePath: string, name: string, extension: string, content: string, hash: string }[], release: object | null }}
  */
 export function getLocalAis(rootFolder, log = console.log) {
 	const root = resolve(rootFolder)
@@ -78,9 +88,11 @@ export function getLocalAis(rootFolder, log = console.log) {
 		}
 	}
 	walk(root, "")
+	const release = files.find((file) => isReleaseFile(remotePathOf(file))) ?? null
+	if (release) files.splice(files.indexOf(release), 1)
 	folders.sort((a, b) => depth(a) - depth(b) || compareCodePoints(a, b))
 	files.sort((a, b) => compareCodePoints(remotePathOf(a), remotePathOf(b)))
-	return { folders, files }
+	return { folders, files, release }
 }
 
 /** Chemin distant d'un fichier : `.leek` retiré, `.ts` gardé (en minuscules) car il désigne le langage. */

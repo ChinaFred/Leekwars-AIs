@@ -14,6 +14,7 @@
     "deploy": "node scripts/deploy/push.mjs",
     "fights:copy": "node scripts/fights/copy.mjs",
     "fights:summary": "node scripts/fights/summary.mjs",
+    "compat": "npm run build && node scripts/compat/compat.mjs",
     "agents:sync": "node scripts/sync-agents.mjs",
     "docs:check": "node scripts/check-doc-budget.mjs",
     "hooks:install": "git config core.hooksPath .githooks && git config commit.template .gitmessage"

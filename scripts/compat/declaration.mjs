@@ -1,0 +1,86 @@
+// Déclaration à la main de la table de compatibilité : seulement ce que la sonde ne peut pas trancher seule. Chaque entrée est vérifiée
+// contre la sonde et le code source par `table.mjs` (`npm run compat`, `tests/compat.test.mjs`) : une entrée qui ne correspond plus au
+// code fait échouer la génération.
+//
+// Par identifiant d'effet (`EFFECT_*`) :
+//   niveau  « joue », « partiel » ou « ignore » ;
+//   sauf    noms des objets du jeu qui portent l'effet sans que l'IA l'y exploite : OBLIGATOIRE et exact quand la sonde voit l'effet
+//           exploité sur une partie des objets seulement ;
+//   detail  pourquoi (une phrase) : obligatoire pour « partiel », pour un effet exploité sur une partie des objets, et pour un effet
+//           « ignore » que le code nomme quand même.
+//
+// Règle de choix : « joue » si les exceptions ne sont pas de vraies formes de l'effet (cibles alliées seulement, coût nul) ;
+// « partiel » si l'effet n'est compté que sous une condition que des objets courants du jeu ne remplissent pas.
+
+export const DECLARATION = {
+	1: {
+		niveau: "joue", sauf: ["repotting"],
+		detail: "Dégâts sur l'ennemi comptés par le livre ; Rempotage n'atteint que les alliés et les invocations : jamais lancé."
+	},
+	2: {
+		niveau: "partiel", sauf: ["antidote", "explorer_rifle", "inversion"],
+		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion, Antidote) ou sur une arme sans dégâts : jamais lancé pour soigner."
+	},
+	12: {
+		niveau: "partiel", sauf: ["maturation", "teleportation"],
+		detail: "Compté sur une puce de soutien (soins, boucliers, vie max seulement) ; ignoré sur le lanceur d'un saut (Téléportation) et à côté d'un boost de puissance (Maturation)."
+	},
+	17: {
+		niveau: "partiel", sauf: ["ball_and_chain", "slow_down"],
+		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (hache) ; une puce d'entrave seule n'est jamais lancée."
+	},
+	18: {
+		niveau: "partiel", sauf: ["plutonium_bazooka", "soporific", "tranquilizer"],
+		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (katana) ; une puce ou une arme d'entrave seule n'est jamais lancée."
+	},
+	19: {
+		niveau: "partiel", sauf: ["boxing_glove", "fracture"],
+		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (destructeur) ; sur une puce sans dégâts (Fracture, Gant de boxe), non comptée."
+	},
+	21: { niveau: "ignore", detail: "Seule la résistance brute est lancée comme boost ; Écorce (non brute) jamais. Lue sur mes effets actifs et chez l'ennemi." },
+	22: { niveau: "ignore", detail: "Seule la sagesse brute est lancée comme boost ; Collier (non brut) jamais. Lue sur mes effets actifs et chez l'ennemi." },
+	23: { niveau: "ignore", detail: "Lu seulement chez l'ennemi (chance qu'il retire mes poisons) ; je ne lance jamais d'antidote." },
+	26: {
+		niveau: "joue", sauf: ["exasperation"],
+		detail: "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) : jamais lancée."
+	},
+	29: { niveau: "ignore", detail: "Lu seulement pour les boucliers d'un ennemi ; sur mon J-Laser, le bouclier volé n'est pas compté (sa vulnérabilité l'est)." },
+	30: {
+		niveau: "partiel", sauf: ["alteration", "desintegration"],
+		detail: "Vie max ôtée comptée seulement sur un objet qui fait aussi des dégâts ; une puce qui n'ôte que de la vie max n'est jamais lancée."
+	},
+	31: {
+		niveau: "partiel", sauf: ["precipitation"],
+		detail: "PM bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Précipitation), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée."
+	},
+	32: {
+		niveau: "partiel", sauf: ["covetousness"],
+		detail: "PT bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Convoitise), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée."
+	},
+	39: { niveau: "ignore", detail: "Aucun boost de magie n'est lancé ; ma magie est lue au tour réel seulement." },
+	40: { niveau: "ignore", detail: "Aucun boost de science n'est lancé ; ma science est lue au tour réel seulement." },
+	45: {
+		niveau: "partiel", sauf: ["transmutation"],
+		detail: "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée."
+	},
+	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; la mienne n'est pas jouée." },
+	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
+	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
+	52: { niveau: "ignore", detail: "Puissance lue au tour réel, jamais lancée comme boost." },
+	57: { niveau: "ignore", detail: "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté." },
+	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },
+	59: { niveau: "ignore", detail: "État lu seulement chez l'ennemi (fin d'invincibilité) ; je ne pose jamais d'état." },
+	60: { niveau: "ignore", detail: "Géré par la libération, mais le seul objet qui le porte (Exaspération) a un coût nul : jamais lancé." }
+}
+
+export const NOTES = [
+	"Table lue en appelant le code de l'IA sur chaque arme et puce du jeu, présentée seule à un poireau fictif (niveau 301, science 300).",
+	"effets[].id est le champ id d'un effet dans chip/get-all et weapon/get-all (constante EFFECT_*), pas son champ type.",
+	"objetsExclus[].id : identifiant que le jeu donne à l'IA, id d'une puce ou item d'une arme (WEAPON_*).",
+	"joue : exploité par le choix et le score sur tous les objets qui le portent, sauf ceux de nonExploiteSur.",
+	"partiel : exploité seulement sous une condition (detail) ; les objets qui ne la remplissent pas sont dans nonExploiteSur.",
+	"ignore : jamais exploité ; un objet qui le porte reste lancé pour ses autres effets, et l'effet s'applique quand même en combat.",
+	"passif : effet d'arme appliqué par le moteur tant qu'elle est portée, jamais compté par l'IA.",
+	"Un objet exploité n'est lancé que si la situation le permet : PT, portée, ligne de vue, zone, recharge, cibles.",
+	"Invocation : le bulbe n'est candidat que si le jeu fournit son modèle (bulbStats, bulbChips), non vérifié en combat."
+]

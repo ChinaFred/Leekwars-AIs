@@ -1,18 +1,13 @@
 // `DEPLOYED.ts`, écrit à la racine des IA du site à chaque déploiement, portage de l'ancien `ReleaseFile.py` de Garden (même contenu) :
-// commentaires (version, date et origine du déploiement, ligne `Stratégie:`) et la constante `DEPLOYED_VERSION` lue par l'IA.
-// Au mieux : un échec est signalé et ne fait jamais échouer le déploiement.
-import { git, readGitState, versionNumber } from "./publications.mjs"
+// commentaires (version, date et origine du déploiement, ligne `Stratégie:`) et la constante `DEPLOYED_VERSION` lue par l'IA (et par HQ :
+// son format ne change pas). Au mieux : un échec est signalé et ne fait jamais échouer le déploiement.
+import { deploymentOrigin, git, loadPublications, nextVersionNumber, readGitState, versionNumber } from "./publications.mjs"
+import { isReleaseFile, RELEASE_FILE } from "./sources.mjs"
 
-export const RELEASE_FILE = "DEPLOYED.ts"
+export { isReleaseFile, RELEASE_FILE }
 const DEFAULT_BRANCHES = ["master", "main"]
 const STRATEGY_LINE = /^Strat[eé]gie[ \t]*:[ \t]*(.+)$/im
 const VERSION_LINE = /^Version[ \t]*:[ \t]*(.+)$/im
-
-/** Vrai pour le fichier de version à la racine, quelle que soit la casse ou l'extension donnée à la main (`deployed.ts`, `DEPLOYED`…). */
-export function isReleaseFile(path) {
-	const name = String(path).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "").toLowerCase()
-	return name === RELEASE_FILE.toLowerCase() || name === RELEASE_FILE.replace(/\.[^.]*$/, "").toLowerCase()
-}
 
 function gitLines(folder, ...args) {
 	try {
@@ -75,15 +70,26 @@ function utcStamp(epochSeconds) {
 /** JSON d'une chaîne sans échappement des non-ASCII, comme `json.dumps(..., ensure_ascii=False)`. */
 const jsonString = (text) => JSON.stringify(text)
 
-/** Contenu du fichier : uniquement des commentaires et la constante, rien d'exécutable d'autre. */
-export function buildContent(sourceState, branch, tag, { now = Date.now() / 1000, number = null } = {}) {
+/** `workflow GitHub (run 123, par X)`, `ticket #12` (`#12, #13` pour plusieurs) ou `lancement local` (`deploymentOrigin`). */
+export function describeOrigin(origin) {
+	if (origin.origin === "ticket") return `ticket ${(origin.tickets ?? []).map((number) => `#${number}`).join(", ")}`.trim()
+	if (origin.origin === "workflow") {
+		const details = [origin.run_id === undefined ? null : `run ${origin.run_id}`, origin.actor ? `par ${origin.actor}` : null].filter(Boolean)
+		return `workflow GitHub${details.length ? ` (${details.join(", ")})` : ""}`
+	}
+	return "lancement local"
+}
+
+/** Contenu du fichier : uniquement des commentaires et la constante, rien d'exécutable d'autre. Sans `origin`, pas de ligne « Origine ». */
+export function buildContent(sourceState, branch, tag, { now = Date.now() / 1000, number = null, origin = null } = {}) {
 	const strategy = STRATEGY_LINE.exec(sourceState.message || "")
-	const origin = (branch || "branche inconnue") + (tag ? `, tag ${tag}` : "")
+	const place = (branch || "branche inconnue") + (tag ? `, tag ${tag}` : "")
 	const lines = [
 		"Généré par LWGarden à chaque PUSH : ne pas modifier. Seule la constante DEPLOYED_VERSION est lue par l'IA.",
 		"",
 		`Version : ${describeVersion(sourceState, number) || "inconnue (git indisponible)"}`,
-		`Déployée le : ${utcStamp(now)} depuis ${origin}`,
+		`Déployée le : ${utcStamp(now)} depuis ${place}`,
+		...(origin ? [`Origine : ${describeOrigin(origin)}`] : []),
 		`Stratégie : ${strategy ? strategy[1].trim() : "non renseignée"}`,
 	]
 	if (sourceState.dirty) {
@@ -94,12 +100,17 @@ export function buildContent(sourceState, branch, tag, { now = Date.now() / 1000
 	return `// @version:5.8\n${body}\nexport const DEPLOYED_VERSION = ${jsonString(squash(version))}\n`
 }
 
-/** Ce que `publish` écrirait : contenu et numéro de version. */
-export function releaseOf(sourceFolder, dataFolder, environ, now) {
+/**
+ * Ce que `publish` écrirait : contenu et numéro de version. `planned` : le numéro que la publication en cours recevra (avant son
+ * enregistrement), pour créer le fichier avec la bonne version avant les IA qui l'importent.
+ */
+export function releaseOf(sourceFolder, dataFolder, environ, now, { planned = false } = {}) {
 	const sourceState = readGitState(sourceFolder)
-	const number = dataFolder ? versionNumber(dataFolder, sourceState.commit) : null
+	let number = dataFolder ? versionNumber(dataFolder, sourceState.commit) : null
+	if (number === null && planned && dataFolder) number = nextVersionNumber(loadPublications(dataFolder), sourceState.commit)
 	const branch = readBranch(sourceFolder, environ)
-	return { content: buildContent(sourceState, branch, readTag(sourceFolder, environ), { now, number }), number, branch }
+	const content = buildContent(sourceState, branch, readTag(sourceFolder, environ), { now, number, origin: deploymentOrigin(environ) })
+	return { content, number, branch }
 }
 
 /** Écrit le fichier de version sur le compte connecté. Retourne false (avec un avertissement) en cas d'échec. */

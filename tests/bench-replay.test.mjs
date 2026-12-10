@@ -115,7 +115,12 @@ test("the mocked game API follows the real fight, then plays a diverging turn on
 	assert.equal(seen.reach, true)
 	assert.deepEqual(seen.results, [[1, 237, 7], [1, 215, 4]])
 	assert.deepEqual(seen.moved, [1, 461, 4, 1, 215, 1])
-	assert.deepEqual(played, { calls: ["spark@570", "spark@570", "move>461", "spark@570"], diverged: "move>461" })
+	// Actions faites (réelles puis à blanc), cible lue sur la case, et PT, PM dépensés : la décision rejouée que rend `rejeu-tour.mjs`.
+	const shot = { type: "chip", item: "spark", cell: 570, target: "Miroboss#1", tp: 3 }
+	assert.deepEqual(played, {
+		calls: ["spark@570", "spark@570", "move>461", "spark@570"], diverged: "move>461",
+		actions: [shot, shot, { type: "move", from: 444, to: 461, mp: 1 }, shot], spent: { tp: 9, mp: 1 }
+	})
 	// L'état réel n'a pas suivi la copie : au tour suivant de Kassbi, il est celui du combat (trois étincelles, Kassbi resté en 444).
 	turn = nextTurn(replay)
 	while (turn.entity !== KASSBI) turn = nextTurn(replay)
