@@ -3191,5 +3191,53 @@
   "actor": "ChinaFred",
   "run_id": 48636570296,
   "head_commit": "6fc2a65d63d5b580e86b746b9b609c9f4d80d8e5"
+ },
+ {
+  "id": "73ec896",
+  "number": 45,
+  "account": "Kassbi",
+  "published_at": 1796938410,
+  "published_at_iso": "2026-12-10T21:33:30Z",
+  "commit": "73ec896ead9a766ebfb971a394eb873452b79f5f",
+  "committed_at": 1796938295,
+  "subject": "docs(score): version 45, antidote et poison posé symétrique",
+  "message": "docs(score): version 45, antidote et poison posé symétrique\n\nVersion: GrosPoivreau lance son antidote quand un poison posé le menace ; une victoire ou la mort de l'empoisonneur évitent ce poison autant que l'antidote ; la carte de danger relit son plafond avant chaque ennemi.\nStratégie: version 44 + fiches 201, 203, 204. Poison qui tombe avant mon prochain tour = perte sûre de toute étape non gagnée (rien si l'étape gagne, tue le lanceur ou lance l'antidote). Contre la v44 (somme des bancs 201 et 204) : mises à mort au tour joué +2,1 (v33-v39), 0,0 (v40-v42), +0,2 (v43 riche en poison) ; somme des chances de mort -8,9 / -5,7 / -7,9 ; ops à plat ; COUPURE +0 à +6. Pertes acceptées par l'éleveur : bulbe sûr 55586357 T6 (quasi ex aequo), 2 tours où l'antidote sauve GrosPoivreau. Commentaire seul dans ce commit.\nTests: npm run typecheck ; npm test passé sur db8ede3 (code identique à b07a512) ; tests du poison symétrique et de l'antidote relancés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 14,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48652348451,
+  "head_commit": "73ec896ead9a766ebfb971a394eb873452b79f5f"
+ },
+ {
+  "id": "73ec896",
+  "number": 45,
+  "account": "Kassbinette",
+  "published_at": 1796938442,
+  "published_at_iso": "2026-12-10T21:34:02Z",
+  "commit": "73ec896ead9a766ebfb971a394eb873452b79f5f",
+  "committed_at": 1796938295,
+  "subject": "docs(score): version 45, antidote et poison posé symétrique",
+  "message": "docs(score): version 45, antidote et poison posé symétrique\n\nVersion: GrosPoivreau lance son antidote quand un poison posé le menace ; une victoire ou la mort de l'empoisonneur évitent ce poison autant que l'antidote ; la carte de danger relit son plafond avant chaque ennemi.\nStratégie: version 44 + fiches 201, 203, 204. Poison qui tombe avant mon prochain tour = perte sûre de toute étape non gagnée (rien si l'étape gagne, tue le lanceur ou lance l'antidote). Contre la v44 (somme des bancs 201 et 204) : mises à mort au tour joué +2,1 (v33-v39), 0,0 (v40-v42), +0,2 (v43 riche en poison) ; somme des chances de mort -8,9 / -5,7 / -7,9 ; ops à plat ; COUPURE +0 à +6. Pertes acceptées par l'éleveur : bulbe sûr 55586357 T6 (quasi ex aequo), 2 tours où l'antidote sauve GrosPoivreau. Commentaire seul dans ce commit.\nTests: npm run typecheck ; npm test passé sur db8ede3 (code identique à b07a512) ; tests du poison symétrique et de l'antidote relancés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 14,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48652348451,
+  "head_commit": "73ec896ead9a766ebfb971a394eb873452b79f5f"
  }
 ]
