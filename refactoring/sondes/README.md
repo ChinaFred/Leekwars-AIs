@@ -98,6 +98,8 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `victoire-195/` (8 décembre, développeur de la fiche 195) : prototype W du monde gagné (`w195.patch`, tests et fixture non commités dans
   `keep/`), victoires tentées par tranche de P (`wins195.py`), corrigés et dégradés (`fixbad195.py`), tentatives écartées des journaux réels
   (`winscan.py`), empreinte 165 graine par graine (`subsets165.mjs`, `subsets165d.mjs`), banc (`mkbuild.sh`, `benchside.sh`, `pair.sh`).
+- `convoitise-198/` (10 décembre, développeur de la fiche 198) : build instrumenté (`mkbuild198.sh`), banc d'équipe sur des combats
+  copiés (`benchside198.sh`, variables `SCRATCH`, `WORKTREE`, `FIGHTS`), comparaison tour par tour et plans portant une puce (`cmp198.py`).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

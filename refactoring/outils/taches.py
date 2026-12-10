@@ -1494,3 +1494,7 @@ _apres("197", id="198", slug="convoitise-et-gain-de-pt", couloir="EQP", prio="P1
 _apres("198", id="199", slug="cout-de-poireautecteur-en-equipe", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
        titre="Coût de Poireautecteur en équipe et carte de danger à 5 ennemis",
        par="Non : suit la 198.", dep=["194", "198"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("198")["etat"] = "fait"
+_apres("199", id="200", slug="boosts-vises-sur-une-zone-ennemie", couloir="EQP", prio="P2", moteur="opus", effort="high", taille="M",
+       titre="Boosts visés : un boost brut multiplié par les cibles lancé sur une zone ennemie (Convoitise, Précipitation)",
+       par="Non : suit la 199.", dep=["198"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

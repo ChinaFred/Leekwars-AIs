@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-160 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+161 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -213,8 +213,9 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [198](198-convoitise-et-gain-de-pt.md) | Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas | P1 | Opus | `high` | oui | — | S | a-faire |
+| [198](198-convoitise-et-gain-de-pt.md) | Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas | P1 | Opus | `high` | oui | — | S | fait |
 | [199](199-cout-de-poireautecteur-en-equipe.md) | Coût de Poireautecteur en équipe et carte de danger à 5 ennemis | P1 | Opus | `xhigh` | non | 194, 198 | M | a-faire |
+| [200](200-boosts-vises-sur-une-zone-ennemie.md) | Boosts visés : un boost brut multiplié par les cibles lancé sur une zone ennemie (Convoitise, Précipitation) | P2 | Opus | `high` | non | 198 | M | a-faire |
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | fait (commit 2 et retrait des options focus et allyAid, J6) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
