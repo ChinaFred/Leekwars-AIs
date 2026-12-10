@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isCellInLaunchPattern } from "./LaunchPattern.js"
 import {
@@ -89,6 +89,30 @@ function leapOffsets(leap: MoveCast): ReadonlyArray<readonly [number, number]> {
 }
 
 /**
+ * Décalages d'un saut en écarts de clé (`cellKey` est linéaire : clé(x + dx, y + dy) = clé(x, y) + clé(dx, dy)), même ordre, et `rings` : indice
+ * du 1er décalage de chaque distance de la portée min à max + 1 (`leapOffsets` est rangé par distance), null si un de ces anneaux n'est pas plein
+ * (motif de lancer autre que CIRCLE). Par puce.
+ */
+interface LeapDeltas { readonly deltas: readonly number[]; readonly rings: readonly number[] | null }
+const deltasCache = new WeakMap<object, LeapDeltas>()
+function leapDeltas(leap: MoveCast): LeapDeltas {
+	let found = deltasCache.get(leap.chip)
+	if (found === undefined) {
+		const offsets = leapOffsets(leap)
+		const rings: number[] = []
+		let full = true
+		for (let distance = leap.minRange, at = 0; distance <= leap.maxRange + 1; distance++) {
+			const first = at
+			while (at < offsets.length && Math.abs(offsets[at]![0]) + Math.abs(offsets[at]![1]) === distance) at++
+			rings.push(first)
+			if (distance <= leap.maxRange && at - first !== 4 * distance) full = false
+		}
+		deltasCache.set(leap.chip, found = { deltas: offsets.map(([dx, dy]) => cellKey(dx, dy)), rings: full ? rings : null })
+	}
+	return found
+}
+
+/**
  * Garde de coût : paires (case de départ du saut, décalage) examinées par zone de saut. Saut (portée 1 à 3, 24 décalages) : 113 cases × 24 =
  * 2 712 ; Téléportation (1 à 12, 312 décalages) : ses 64 premières cases de départ ; Kemuridama (1 à 50) : 3. Au-delà, les cases de départ
  * suivantes (les plus coûteuses en PM) ne sont pas lues (ligne `SEARCH CUT`, zone non tronquée : un sous-ensemble).
@@ -145,7 +169,20 @@ export function computeLeapCells(
 	}
 	// Atterrissages : cases de départ par coût croissant (ordre du parcours), le premier départ valide d'une case est le moins cher.
 	const offsets = leapOffsets(leap)
+	const { deltas, rings } = leapDeltas(leap)
+	const count = deltas.length
 	const landing = new Map<number, number>()
+	// Cases tranchées (fiche 199) : atterrissage trouvé, ou jamais libre (`freeAt` null) ; une paire sur l'une d'elles se lit en une recherche.
+	// Une case libre que la vue refuse depuis ce départ ne l'est pas : un départ suivant peut la voir.
+	const settled = new Set<number>()
+	// Sans vue exigée et à anneaux pleins (`rings`), un départ lu tranche toute case à min..max de lui. D'un départ W voisin d'un départ déjà lu P
+	// (tout départ de la marche sauf le 1er : il y entre depuis un voisin), un décalage de distance d dans [min + 1, max − 1] vise une case à
+	// min..max de P (inégalité triangulaire), déjà tranchée : seuls les anneaux min et max sont lus.
+	const band = rings !== null && !leap.needsLos && leap.maxRange - leap.minRange >= 2
+	const inner = band ? rings![1]! : count
+	const outer = band ? rings![leap.maxRange - leap.minRange]! : count
+	const read = new Set<number>()
+	const column = cellKey(1, 0)
 	const buckets: Array<Array<{ readonly cell: Cell; readonly x: number; readonly y: number; readonly route: LeapRoute }>> = []
 	for (let cost = 0; cost <= steps; cost++) buckets.push([])
 	let pairs = 0
@@ -153,15 +190,31 @@ export function computeLeapCells(
 	for (const origin of walk.entries()) {
 		if (pairs + offsets.length > MAX_LEAP_PAIRS) { cut = true; break }
 		pairs += offsets.length
-		for (const [dx, dy] of offsets) {
-			const x = origin.x + dx
-			const y = origin.y + dy
-			const key = cellKey(x, y)
-			if (landing.has(key)) continue
-			const cell = freeAt(x, y)
-			if (cell === null || (leap.needsLos && !Field.lineOfSight(origin.cell, cell))) continue
-			landing.set(key, origin.cost)
-			buckets[origin.cost]!.push({ cell, x, y, route: { from: origin.cell, to: cell } })
+		const base = cellKey(origin.x, origin.y)
+		let skip = count
+		let resume = count
+		if (band) {
+			if (read.has(base - 1) || read.has(base + 1) || read.has(base - column) || read.has(base + column)) {
+				skip = inner
+				resume = outer
+			}
+			read.add(base)
+		}
+		// Deux tranches de décalages : [0, skip) puis [resume, count).
+		for (let i = 0, end = skip, part = 0; part < 2; part++, i = resume, end = count) {
+			for (; i < end; i++) {
+				const key = base + deltas[i]!
+				if (settled.has(key)) continue
+				const offset = offsets[i]!
+				const x = origin.x + offset[0]
+				const y = origin.y + offset[1]
+				const cell = freeAt(x, y)
+				if (cell === null) { settled.add(key); continue }
+				if (leap.needsLos && !Field.lineOfSight(origin.cell, cell)) continue
+				settled.add(key)
+				landing.set(key, origin.cost)
+				buckets[origin.cost]!.push({ cell, x, y, route: { from: origin.cell, to: cell } })
+			}
 		}
 	}
 	if (cut) logSearchCut("saut", `leap pairs bound (${MAX_LEAP_PAIRS}, ${leap.chip.name ?? leap.chip.id})`, `${cutOperations()} repli=départs suivants ignorés`)
