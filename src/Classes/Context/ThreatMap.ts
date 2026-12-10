@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 57
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -8,7 +8,7 @@ import { GeometricShotCells } from "./GeometricShotCells.js"
 import { collateralReader } from "./ThreatCollateral.js"
 import { ThreatMap } from "./ThreatMapView.js"
 import { enemyOptions, fewerMpOption, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
-import { bestThreat, fewerTpPlan, reachOfOptions } from "./ThreatOutcome.js"
+import { bestThreat, fewerTpPlan, reachOfOptions, topOf } from "./ThreatOutcome.js"
 import { pullThreat } from "./ThreatPull.js"
 import { EnemyOptions, FreedOption, PrepareCuts, PreparedEnemy } from "./ThreatPrepared.js"
 import {
@@ -179,7 +179,7 @@ export function buildThreatMap(
 			const options = enemy.at(cell)
 			const optionsKey = `${id}:${options[0]?.countKey ?? ""}`
 			let best = entry.breakdown.find((threat) => threat.enemyId === id) ?? null
-			if (options.some((option) => option.top > (best?.damage ?? 0))) {
+			if (options.some((option) => topOf(option) > (best?.damage ?? 0))) {
 				let freed = rebuilt.get(optionsKey)
 				if (freed === undefined) {
 					freed = []
@@ -192,7 +192,7 @@ export function buildThreatMap(
 				for (const { option, near, moved } of freed) {
 					const floor = best?.damage ?? 0
 					// Même zone : seule la vue change, et seulement si un corps retiré peut être entre une case de tir et la case (`sightMatters`).
-					if (option.top <= floor || (!moved && option.pull === null && !sightMatters(option, near, tx, ty))) continue
+					if (topOf(option) <= floor || (!moved && option.pull === null && !sightMatters(option, near, tx, ty))) continue
 					const threat = threatOf(option, cell, tx, ty, provider, extra, cells, ownerId, floor)
 					if (threat === "aborted") break
 					if (threat !== null) { best = threat; changed = true }
@@ -227,7 +227,7 @@ export function buildThreatMap(
 		for (const option of reduced) {
 			if (option === null) continue
 			const floor = found?.damage ?? 0
-			if (found !== null && option.top <= floor) continue
+			if (found !== null && topOf(option) <= floor) continue
 			const threat = threatOf(option, cell, tx, ty, provider, extra, cells, ownerId, floor)
 			if (threat === "aborted") break
 			if (threat !== null) found = threat
@@ -239,7 +239,7 @@ export function buildThreatMap(
 
 /**
  * Part d'un ennemi sur la case : le meilleur plan de ses options (`prepareOptions`), la première à égalité. Une option suivante n'est lue
- * que si son plus grand plan possible (`PreparedEnemy.top`) dépasse ce que les précédentes font déjà, et seulement pour faire mieux
+ * que si son plus grand plan possible (`topOf`, lu à la demande) dépasse ce que les précédentes font déjà, et seulement pour faire mieux
  * (`bestThreat`, plancher).
  */
 function optionsThreat(
@@ -249,7 +249,7 @@ function optionsThreat(
 	let best: EnemyThreat | null = null
 	for (const option of options) {
 		const floor: number = best?.damage ?? 0
-		if (best !== null && option.top <= floor) continue
+		if (best !== null && topOf(option) <= floor) continue
 		// Corps tué d'abord, même zone : moins de PT pour la même géométrie, sauf si le corps peut être entre une case de tir et la case.
 		if (option.killed !== null && !option.moved && !sightMatters(option, [option.killed], tx, ty)) continue
 		const threat: EnemyThreat | null | "aborted" = option.pull === null ? bestThreat(option, target, tx, ty, provider, budget, cells, floor)

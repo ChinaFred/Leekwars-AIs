@@ -1,33 +1,46 @@
 // @version:5.8
-// file version: 8
+// file version: 10
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
-import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashHead, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
+import {
+	MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, PreparedVariant, SplashHead, SplashLevel, WEAPON_SLOTS
+} from "./ThreatPrepared.js"
 import { EnemyPart, EnemyReach, EnemyThreat, ShotCellsProvider } from "./ThreatTypes.js"
 
 /** Carte de danger : plan d'une paire (case de tir, cible), capacité par distance (`reachOf`) et meilleur tir sur une case (fiche 216). */
 
-/** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
+/**
+ * Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct), calculés à
+ * la première lecture (`PreparedEnemy.top`). Écrase `prepared.hits` : à ne lire qu'entre deux paires.
+ */
 export function topOf(prepared: PreparedEnemy): number {
-	const { hits, items } = prepared
-	for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
-	return pairOutcome(prepared)?.plan.damage ?? 0
+	let top = prepared.top.value
+	if (top === undefined) {
+		const { hits, items } = prepared
+		for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
+		prepared.top.value = top = pairOutcome(prepared)?.plan.damage ?? 0
+	}
+	return top
 }
 
 /**
  * Plan de l'ennemi pour une configuration, une arme (`slot` 0 = aucune) et un masque de puces qui touchent ; `less` PT de moins que ceux de
- * la configuration (entrave de PT, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire).
+ * la configuration (entrave de PT, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire). `floor` > 0 : meilleur plan
+ * déjà trouvé pour la paire ; un plan que son majorant ne laisse pas le dépasser (`exceeds`) n'est pas calculé, null (rien n'est gardé).
  */
 function planFor(
-	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number, less = 0
-): ShotPlan {
+	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number, less: number, floor: number
+): ShotPlan | null {
 	const variant = prepared.variants[variantIndex]!
 	const key = (variantIndex * WEAPON_SLOTS + weaponIndex + 1) * MASK_RADIX + mask
 	const cached = less === 0 ? prepared.plans.get(key) : undefined
 	if (cached !== undefined) {
 		return cached
+	}
+	if (floor > 0 && !exceeds(variant, weaponIndex, mask, less, floor)) {
+		return null
 	}
 	const usable: ShotCandidate[] = []
 	for (let i = 0; i < variant.chips.length; i++) {
@@ -43,10 +56,65 @@ function planFor(
 	return plan
 }
 
+/** Item d'une configuration pour `exceeds` : arme (`weapon` ≥ 0) ou puce (`chip` ≥ 0), coût, lancers permis, valeur d'un lancer par PT. */
+interface BoundItem { readonly weapon: number; readonly chip: number; readonly cost: number; readonly uses: number; readonly density: number }
+const boundOrders = new WeakMap<PreparedVariant, readonly BoundItem[] | null>()
+
+/**
+ * Armes et puces de la configuration par valeur d'un lancer par PT décroissante (dégâts plus ce qu'il compte une fois, `poisonOnce` et `heal` :
+ * un majorant par lancer), lues une fois par configuration. Null (aucun majorant) si un item pose une vulnérabilité (`vulnerablePlan` : l'ordre
+ * compte), a des dégâts ou une part unique négatifs, ou un coût non positif. Un coût non entier est ignoré, comme par `plainPlan`.
+ */
+function boundOrderOf(variant: PreparedVariant): readonly BoundItem[] | null {
+	let order = boundOrders.get(variant)
+	if (order === undefined) {
+		const list: BoundItem[] = []
+		let usable = true
+		const add = (candidate: ShotCandidate, weapon: number, chip: number): void => {
+			const once = (candidate.poisonOnce ?? 0) + (candidate.heal ?? 0)
+			if (candidate.steps !== undefined || !(candidate.damage >= 0) || !(once >= 0) || !(candidate.cost > 0)) usable = false
+			else if (Number.isInteger(candidate.cost)) {
+				list.push({ weapon, chip, cost: candidate.cost, uses: candidate.uses, density: (candidate.damage + once) / candidate.cost })
+			}
+		}
+		for (let w = 0; w < variant.weapons.length; w++) add(variant.weapons[w]!.candidate, w, -1)
+		for (let c = 0; c < variant.chips.length; c++) add(variant.chips[c]!.candidate, -1, c)
+		order = usable ? list.sort((a, b) => b.density - a.density) : null
+		boundOrders.set(variant, order)
+	}
+	return order
+}
+
+/**
+ * Le plan de (configuration, arme, masque de puces, `less` PT retirés) peut-il faire strictement plus que `floor` ? Majorant de `planShots`
+ * sans le sac à dos : relaxation continue (PT du plan partagés au mieux par valeur par PT, lancers de chaque item bornés comme `plainPlan`),
+ * comparée à `floor` diminué d'un millionième de millionième (arrondis). Vrai dès que le majorant le dépasse, ou sans majorant (`boundOrderOf`).
+ */
+function exceeds(variant: PreparedVariant, weaponIndex: number, mask: number, less: number, floor: number): boolean {
+	const order = boundOrderOf(variant)
+	if (order === null) return true
+	const tp = variant.tpLeft - less - (weaponIndex < 0 ? 0 : variant.weapons[weaponIndex]!.swapTp)
+	const budget = Number.isFinite(tp) && tp > 0 ? Math.floor(tp) : 0
+	const limit = (floor - 1e-12) / (1 + 1e-12)
+	let left = budget
+	let bound = 0
+	for (const item of order) {
+		if (item.chip < 0 ? item.weapon !== weaponIndex : (mask & (1 << item.chip)) === 0) continue
+		if (item.cost > budget) continue
+		const spent = Math.min(Math.min(Math.floor(budget / item.cost), item.uses) * item.cost, left)
+		bound += spent * item.density
+		if (bound > limit) return true
+		left -= spent
+		if (left <= 0) break
+	}
+	return false
+}
+
 /**
  * Meilleur plan d'une paire (S, X) d'après `prepared.hits` (items qui touchent depuis S) : le premier maximum
  * strictement positif dans l'ordre configurations, armes, puces seules (toujours essayées) ; null si aucun plan
- * ne fait de dégâts. `less` : PT retirés à chaque configuration (`withFewerTp`).
+ * ne fait de dégâts. `less` : PT retirés à chaque configuration (`withFewerTp`). Un plan que son majorant (`exceeds`) empêche de dépasser le
+ * meilleur déjà trouvé n'est pas calculé (fiche 199) : même résultat.
  */
 export function pairOutcome(prepared: PreparedEnemy, less = 0): PairOutcome | null {
 	const { variants, hits } = prepared
@@ -66,8 +134,8 @@ export function pairOutcome(prepared: PreparedEnemy, less = 0): PairOutcome | nu
 			if (!hits[variant.weapons[w]!.index]) {
 				continue
 			}
-			const plan = planFor(prepared, v, w, mask, less)
-			if (plan.damage > best.damage) {
+			const plan = planFor(prepared, v, w, mask, less, best.damage)
+			if (plan !== null && plan.damage > best.damage) {
 				best = plan
 				bestSwap = variant.weapons[w]!.swapTp
 				bestVariant = v
@@ -77,8 +145,8 @@ export function pairOutcome(prepared: PreparedEnemy, less = 0): PairOutcome | nu
 		// Puces seules, même si une arme touche : un plan qui ne tire pas à l'arme ne paie pas son changement
 		// (`WEAPON_SWAP_TP`, déduit du budget de `planShots` dès que l'arme est proposée).
 		if (mask !== 0) {
-			const plan = planFor(prepared, v, -1, mask, less)
-			if (plan.damage > best.damage) {
+			const plan = planFor(prepared, v, -1, mask, less, best.damage)
+			if (plan !== null && plan.damage > best.damage) {
 				best = plan
 				bestSwap = 0
 				bestVariant = v

@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { areaFactor, AreaOffset, areaOffsets, ItemInfo, planShots, ShotCandidate, ShotItem, ShotPlan, threatCandidate } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
 import { areaKeysOf, NO_BODIES, offsetKey, scaled, sightMatters } from "./ThreatOptions.js"
-import { cellAt, distanceInfo } from "./ThreatOutcome.js"
+import { cellAt, distanceInfo, topOf } from "./ThreatOutcome.js"
 import { EnemyOptions, PreparedEnemy, PreparedWeapon } from "./ThreatPrepared.js"
 import { EnemyThreat, FriendHit, keyAt, operationsCeiling, overCeiling, ThreatBody, ThreatCell } from "./ThreatTypes.js"
 
@@ -325,7 +325,7 @@ function jointCollateral(
 	let best: JointBest = { value: main.damage, collateral: NO_COLLATERAL }
 	for (const option of options) {
 		const prep = jointStatic(ctx, option)
-		const mine = Math.min(option.top, main.damage)
+		const mine = Math.min(topOf(option), main.damage)
 		// Attraction (fiche 144) : ses coups me visent sur ma case d'arrivée, pas sur la case lue ; aucun collatéral lu.
 		if (option.pull !== null || prep === null || !(prep.bound > 0) || mine + prep.bound <= best.value || !friendsNear(prep, tx, ty) ||
 			(option.killed !== null && !option.moved && !sightMatters(option, [option.killed], tx, ty))) continue

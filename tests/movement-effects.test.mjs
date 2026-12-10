@@ -1,5 +1,10 @@
 import assert from "node:assert/strict"
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { instrumentSource } from "../scripts/bench/instrument.mjs"
 
 // Fiche 144 : sauts (TELEPORT, effet 10) et attractions (ATTRACT, effet 46), ceux de l'ennemi et les miens. Archive (882 combats, mesuré,
 // scratchpad f144b/measure.mjs) : 52 sauts ennemis (12 combats, surtout KrazyKlick), 14 tours où il me touche après un saut (3 143 PV), dont
@@ -183,5 +188,115 @@ test("my jump in a simulated turn: its zone is read from the state cell; once ca
 	if (jumped === 0) {
 		assert.ok(steps[1].plan.state.cooldowns[0] > 0, "jump on cooldown at the 2nd turn")
 		assert.ok(steps[1].plan.state.buffs.some((buff) => buff.stat === "agility" && buff.value === 100), "the agility of the jump")
+	}
+})
+
+/** FNV-1a 32 bits. */
+function fnv(text) {
+	let hash = 0x811c9dc5
+	for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0
+	return hash.toString(16).padStart(8, "0")
+}
+
+function seeded(seed) {
+	let state = seed >>> 0
+	return () => {
+		state = (state + 0x6d2b79f5) >>> 0
+		let t = state
+		t = Math.imul(t ^ (t >>> 15), t | 1)
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+	}
+}
+
+/**
+ * Monde de saut de la graine : grille de 14 à 30 de côté (obstacles, entités qui bouchent, lignes de vue arrêtées par les obstacles), un tireur
+ * et ses PM, un saut (Saut 1-3, Téléportation 1-12, Kemuridama 1-50 avec vue, ou portées, vue et motif tirés). Lectures de la grille et lignes
+ * de vue comptées.
+ */
+function leapWorld(seed) {
+	const r = seeded(seed)
+	const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1))
+	const width = int(14, 30)
+	const height = int(14, 30)
+	const density = r() * 0.25
+	const cells = new Map()
+	const stats = { cellFromXY: 0, lineOfSight: 0 }
+	for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, obstacle: r() < density, entity: null })
+	const free = [...cells.values()].filter((cell) => !cell.obstacle)
+	const pick = () => free.splice(int(0, free.length - 1), 1)[0]
+	for (let i = int(0, 6); i > 0; i--) pick().entity = { id: 100 + i }
+	globalThis.Field = {
+		cellFromXY: (x, y) => { stats.cellFromXY++; return cells.get(`${x},${y}`) ?? null },
+		lineOfSight(from, to) {
+			stats.lineOfSight++
+			const steps = Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y))
+			for (let i = 1; i < steps; i++) {
+				if (cells.get(`${Math.round(from.x + ((to.x - from.x) * i) / steps)},${Math.round(from.y + ((to.y - from.y) * i) / steps)}`)?.obstacle) return false
+			}
+			return true
+		}
+	}
+	const shooter = { id: 2, cell: pick() }
+	shooter.cell.entity = shooter
+	const kind = int(0, 3)
+	const [minRange, maxRange, needsLos, launchType] = kind === 0 ? [1, 3, false, 7] : kind === 1 ? [1, 12, false, 7] : kind === 2 ? [1, 50, true, 7]
+		: [int(1, 3), int(3, 9), r() < 0.5, int(1, 7)]
+	const chip = { id: 5000 + seed, name: `leap${seed}`, cost: 4, cooldown: 3, minRange, maxRange, launchType, needsLos, area: 1, maxUses: -1,
+		features: [{ type: 10, minValue: 0, maxValue: 0, turns: 0, targets: 31, modifiers: 0 }] }
+	return { shooter, mp: int(0, 6), leap: leapOf(chip), stats }
+}
+
+// Fiche 199 : zones de saut sur des mondes aléatoires, case par case (coût, route), troncature, lectures de la grille et lignes de vue.
+// Empreinte relevée sur le code d'avant la fiche (3ef0501) ; une empreinte changée veut dire une zone changée.
+test("fiche 199: on random worlds the leap zones, their routes and their grid and sight reads are those before the cost reduction", () => {
+	let text = ""
+	let cells = 0
+	for (let seed = 1; seed <= 120; seed++) {
+		const { shooter, mp, leap, stats } = leapWorld(seed)
+		const walk = computeReachableCells(shooter, mp, 1)
+		const zone = computeLeapCells(shooter, mp, 1, leap, {}, walk)
+		const rows = [...zone.entries()].map((entry) => {
+			const route = zone.routeAt(entry.x, entry.y)
+			return `${entry.x},${entry.y}:${entry.cost}:${route.from.x},${route.from.y}>${route.to.x},${route.to.y}`
+		})
+		cells += rows.length
+		text += `${zone.truncated} ${zone.size} ${stats.cellFromXY} ${stats.lineOfSight} ${rows.join(" ")}\n`
+	}
+	assert.ok(cells > 10000, `${cells} cells`)
+	assert.equal(fnv(text), "02267fc7", `${cells} cells`)
+})
+
+// Fiche 199 : 55580286 T2 (tournoi), un ennemi à Téléportation (id 59 : 9 PT, portée 1-12, CIRCLE, sans vue, 312 décalages) : sa zone de saut
+// coûtait 385 k opérations modélisées (64 départs × 312 décalages, garde `MAX_LEAP_PAIRS`), la carte passait son plafond avant sa 1re case. Même
+// garde ici (grille 31 × 31 à obstacles, 6 PM : 73 départs). Coût modélisé du seul module du saut (copie instrumentée, `instrumentSource` :
+// événements JavaScript, 0,6 opération chacun ; les fonctions du jeu à part) : 663 721 événements avant la fiche, 250 941 après (un départ voisin
+// d'un départ lu ne lit que ses anneaux min et max, 52 décalages ; une paire déjà tranchée se lit en une recherche).
+test("fiche 199: a teleportation zone costs at most half its JavaScript events before the fiche (64 starts x 312 offsets)", async () => {
+	const out = mkdtempSync(join(tmpdir(), "kassbi-leap-"))
+	try {
+		cpSync(fileURLToPath(new URL("../dist/", import.meta.url)), out, { recursive: true })
+		const file = join(out, "Classes", "Context", "Movement.js")
+		writeFileSync(file, instrumentSource(readFileSync(file, "utf8"), "Movement.js"))
+		globalThis.__J = { n: 0 }
+		const counted = await import(pathToFileURL(file).href)
+		const cells = new Map()
+		for (let x = 0; x <= 30; x++) for (let y = 0; y <= 30; y++) cells.set(`${x},${y}`, { id: y * 31 + x, x, y, obstacle: (x * 7 + y * 3) % 11 === 0, entity: null })
+		globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
+		const shooter = { id: 2, cell: cells.get("15,16") }
+		shooter.cell.entity = shooter
+		const walk = computeReachableCells(shooter, 6, 1)
+		const teleportation = { id: 59, name: "teleportation", cost: 9, cooldown: 10, minRange: 1, maxRange: 12, launchType: 7, needsLos: false, area: 1,
+			maxUses: -1, features: [{ type: 10, minValue: 0, maxValue: 0, turns: 0, targets: 31, modifiers: 0 }] }
+		const leap = counted.leapOf(teleportation)
+		const reference = computeLeapCells(shooter, 6, 1, leapOf(teleportation), {}, walk)
+		const start = globalThis.__J.n
+		const zone = counted.computeLeapCells(shooter, 6, 1, leap, {}, walk)
+		const events = globalThis.__J.n - start
+		assert.ok(walk.size > 64, `${walk.size} starts`)
+		assert.deepEqual([...zone.entries()].map((entry) => [entry.x, entry.y, entry.cost]), [...reference.entries()].map((entry) => [entry.x, entry.y, entry.cost]))
+		assert.ok(events < 663721 * 0.5, `${events} events`)
+	} finally {
+		rmSync(out, { recursive: true, force: true })
 	}
 })
