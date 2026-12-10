@@ -10,7 +10,7 @@ depend_de: [150, 181]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 196 · Le poison déjà posé compte dans la limite létale du tour joué
 

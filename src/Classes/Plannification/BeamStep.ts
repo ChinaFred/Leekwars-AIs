@@ -1,8 +1,7 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
-import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import type { BookItem } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
 import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
@@ -14,7 +13,7 @@ import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, m
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
-	nearestAlive, openingShareOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+	nearestAlive, openingShareOf, poisonDueOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { sparedOf } from "./BeamTeam.js"
@@ -531,6 +530,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
 		const duel = facts.duel
 		const worlds = state.worlds
+		// Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `poisonDueOf`) : sans celui des morts et des cibles tuées ; rien au tour
+		// gagné ni à mon dernier tour du combat (pas de tour suivant).
+		const poison = won || ending ? 0 : poisonDueOf(state, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen])
 		let limit: number
 		let lethal: boolean
 		let chance: number
@@ -538,20 +540,16 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		let hitRestored = restored
 		let missRestored = restored
 		if (worlds === undefined) {
-			limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
-			lethal = won ? self > 0 && self >= state.life + restored
-				: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
-			// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
-			chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
-			death = lethal ? deathOf(env, bound - limit, chance) : 0
+			// Chance d'y mourir (fiche 150, mesurée) : borne et poison / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
+			;({ limit, lethal, chance, death } = fateIn(env, duel, won, state.life, restored, self, bound, poison))
 		} else {
 			// Deux mondes de la phase adverse d'avant (fiche 181, `SimState.worlds`) : la même règle dans chacun (`fateIn`), sur ses PV, mon soin
 			// plafonné à ses PV manquants ; mortel s'il l'est dans un monde (celui où il touche), chance et coût pesés par la chance de chaque monde.
 			const top = maxLifeOf(env, state)
 			hitRestored = Math.min(Math.max(0, top - worlds.hit), want) + vitality
 			missRestored = Math.min(Math.max(0, top - worlds.miss), want) + vitality
-			const hit = fateIn(env, duel, won, worlds.hit, hitRestored, self, bound)
-			const miss = fateIn(env, duel, won, worlds.miss, missRestored, self, bound)
+			const hit = fateIn(env, duel, won, worlds.hit, hitRestored, self, bound, poison)
+			const miss = fateIn(env, duel, won, worlds.miss, missRestored, self, bound, poison)
 			limit = hit.limit
 			lethal = hit.lethal || miss.lethal
 			chance = worlds.chance * hit.chance + (1 - worlds.chance) * miss.chance
@@ -653,7 +651,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
 			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }), castShield,
-			retreat, certain, ...(win === undefined ? {} : { win }), lethal, ...(lethal ? { death: chance } : {}), limit,
+			retreat, certain, ...(win === undefined ? {} : { win }), lethal, ...(lethal ? { death: chance } : {}), limit, ...(poison > 0 ? { poison } : {}),
 			deathCost: death, collateral, score, fleePenalty: 0,
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,

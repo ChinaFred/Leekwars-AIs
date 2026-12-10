@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 120
+// file version: 121
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -43,7 +43,9 @@ import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
-import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, bulbReadingOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
+import {
+	alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, bulbReadingOf, collateralOf, friendsOf, myPoisonOf, needyAids, poisonedOf, siblingsOf, summonersOf
+} from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, logBeamInputs, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
@@ -194,11 +196,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		return cleansers.get(enemy.id) === 0 ? { ...read, cleanse: ANTIDOTE_CAST_CHANCE } : read
 	})
 	const rootDebuff = debuffAt(debuffers, rootEnemies, 0)
+	// Poison posé sur moi (fiche 196, `myPoisonOf`) : il tombe au début de mes prochains tours (limite létale, `BeamFacts.poisonDueOf` ; PV, `nextState`).
+	const rootPoison = myPoisonOf(me.effects ?? [], meInvincible)
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map(currentCooldownOf),
 		buffs: catalog.buffs, shields: catalog.shields, enemies: rootEnemies,
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs,
-		...(rootDebuff === undefined ? {} : { debuff: rootDebuff }), ...(options.opening === true ? { opening: true } : {})
+		...(rootDebuff === undefined ? {} : { debuff: rootDebuff }), ...(options.opening === true ? { opening: true } : {}),
+		...(rootPoison === undefined ? {} : { poison: rootPoison })
 	}
 	const release = releaseFactsOf(releaseItems, releasables)
 	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue. Sous ma
