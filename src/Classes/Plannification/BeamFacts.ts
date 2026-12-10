@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -427,14 +427,42 @@ export interface Fate { readonly limit: number; readonly lethal: boolean; readon
  * `ticks[0]`, `BookEntities.myPoisonOf`) : une perte sûre, sans celui des lanceurs de `removed` (morts de l'état, cibles tuées à coup sûr par
  * l'étape : le moteur retire les effets d'un mort, `Entity.die`). Il passe mes boucliers ; la carte de danger n'en compte jamais rien. Le poison
  * des plans ennemis aux phases simulées (`nextPoison`) n'en est pas : il n'est posé que si l'ennemi joue son plan.
+ * Fiche 201, ordre des ticks (moteur `Entity.startTurn` : chaque effet périodique dans l'ordre de ma liste d'effets, mort au tick qui me met à 0) :
+ * le soin sur la durée posé avant un poison (`PendingPoison.cover`) est rendu avant lui ; la perte qui compte est la plus forte, sur chaque
+ * poison, du poison tombé jusqu'à lui moins le soin rendu avant lui (sans soin avant : la somme, comme la fiche 196). `covered` faux : la somme
+ * (mes PV simulés, `BeamNext.nextState`, qui ajoutent ce soin à part).
  * Version 44 : fiche 196 (ce poison), avec 198 (PT et PM bruts × cibles, lanceur non compté) et 199 (coût de la carte et du saut).
  */
-export function poisonDueOf(state: SimState, removed: readonly number[]): number {
+export function poisonDueOf(state: SimState, removed: readonly number[], covered = true): number {
 	const pending = state.poison
 	if (pending === undefined) return 0
+	let fallen = 0
 	let due = 0
-	for (const entry of pending) if (entry.posed === true && !removed.includes(entry.enemyId)) due += entry.ticks[0] ?? 0
+	for (const entry of pending) {
+		if (entry.posed !== true || removed.includes(entry.enemyId)) continue
+		fallen += entry.ticks[0] ?? 0
+		const net = covered ? fallen - (entry.cover?.[0] ?? 0) : fallen
+		if (net > due) due = net
+	}
 	return due
+}
+
+/**
+ * Poison déjà posé sur moi au tour réel qu'un antidote lancé depuis `state` au tour simulé `k` évite (fiche 201) : chaque tick des entrées `posed`
+ * de `SimState.poison` des lanceurs vivants (hors `removed`, comme `poisonDueOf`) qui tombe avant la fin du combat (`BeamEnv.end` : mon tour
+ * `k + 1 + i` pour `ticks[i]`), compté au lancer comme le soin sur la durée et mon poison sur l'ennemi (crédités en entier au lancer).
+ */
+export function poisonLeftOf(env: BeamEnv, state: SimState, k: number, removed: readonly number[]): number {
+	const pending = state.poison
+	if (pending === undefined) return 0
+	const turns = env.end === undefined ? Number.POSITIVE_INFINITY : env.end.last - k
+	let left = 0
+	for (const entry of pending) {
+		if (entry.posed !== true || removed.includes(entry.enemyId)) continue
+		const ticks = entry.ticks
+		for (let i = 0; i < ticks.length && i < turns; i++) left += ticks[i]!
+	}
+	return left
 }
 
 /**

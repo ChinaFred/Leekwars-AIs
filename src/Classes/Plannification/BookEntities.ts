@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -66,23 +66,49 @@ export function poisonedOf(enemy: SimEnemy, effects: readonly Effect[]): SimEnem
 	return ticks === null ? enemy : { ...enemy, poisoned: ticks }
 }
 
+/** Soin sur la durée posé sur moi (`effects` : `me.effects`) : type `HEAL`, valeur et durée positives (un soin sans durée n'est pas un effet). */
+const isLastingHeal = (effect: Effect): boolean => effect.type === Effect.HEAL && effect.value > 0 && effect.turns > 0
+
 /**
  * Poison posé sur moi au tour réel (`effects` : `me.effects`, type `POISON`), par lanceur (fiche 196) : un tick de `value` au début de chacun
  * de mes `turns` prochains tours (moteur `EffectPoison.applyStartTurn`, puis `Entity.loseEffectTurn`), `ticks[0]` au début de mon prochain
  * tour ; il tombe avec son lanceur (`Entity.die`). Un tick qui tombe pendant mon invincibilité (`invincible` : mes tours simulés k < cette
- * fin, `RareEffects.invincibleEnd`) ne retire rien (`EffectPoison` : 0 dégât), le décompte continue. Undefined : aucun.
+ * fin, `RareEffects.invincibleEnd`) ne retire rien (`EffectPoison` : 0 dégât), le décompte continue. Fiche 201 : soin sur la durée posé avant
+ * le premier poison du lanceur dans la liste (`isLastingHeal`, ordre des ticks du moteur, `Entity.startTurn`), par tour : `PendingPoison.cover`.
+ * Undefined : aucun.
  */
 export function myPoisonOf(effects: readonly Effect[], invincible: number): PendingPoison[] | undefined {
-	let pending: Array<{ enemyId: number; ticks: number[]; posed: true }> | undefined
+	let pending: Array<{ enemyId: number; ticks: number[]; posed: true; cover?: number[] }> | undefined
+	let healed: number[] | null = null
 	for (const effect of effects) {
+		if (isLastingHeal(effect)) {
+			healed ??= []
+			for (let i = 0; i < effect.turns; i++) healed[i] = (healed[i] ?? 0) + effect.value
+			continue
+		}
 		if (effect.type !== Effect.POISON || !(effect.value > 0) || !(effect.turns > 0)) continue
 		// Lanceur objet ou identifiant selon l'API (`idOf`) ; inconnu : -1, jamais retiré.
 		const enemyId = idOf(effect.caster) ?? -1
 		let entry = (pending ??= []).find((other) => other.enemyId === enemyId)
-		if (entry === undefined) pending.push(entry = { enemyId, ticks: [], posed: true })
+		if (entry === undefined) pending.push(entry = { enemyId, ticks: [], posed: true, ...(healed === null ? {} : { cover: healed.slice() }) })
 		for (let i = 0; i < effect.turns; i++) entry.ticks[i] = (entry.ticks[i] ?? 0) + (i < invincible ? 0 : effect.value)
 	}
 	return pending
+}
+
+/**
+ * Soin sur la durée posé sur moi au tour réel (fiche 201, `effects` : `me.effects`, `isLastingHeal`), par tour à venir : un tick de `value` au début
+ * de chacun de mes `turns` prochains tours (moteur `EffectHeal.applyStartTurn`, plafonné à mes PV manquants), `[0]` au début de mon prochain
+ * tour : l'état de départ du faisceau le porte (`SimState.healing`). Undefined : aucun.
+ */
+export function myHealingOf(effects: readonly Effect[]): number[] | undefined {
+	let ticks: number[] | undefined
+	for (const effect of effects) {
+		if (!isLastingHeal(effect)) continue
+		ticks ??= []
+		for (let i = 0; i < effect.turns; i++) ticks[i] = (ticks[i] ?? 0) + effect.value
+	}
+	return ticks
 }
 
 /**

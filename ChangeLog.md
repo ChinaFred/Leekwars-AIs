@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-10 — Antidote (201) : lancé sur moi quand un poison y est, crédité du poison posé évité ; soin sur la durée posé lu, avant le poison qu'il précède. 55583849 T2 : antidote.
 - 2026-12-10 — Poison déjà posé sur moi (196) : perte sûre ôtée de la limite létale et de mes PV simulés, sauf lanceur tué ; 55583849 T2 marqué létal.
 - 2026-12-10 — Coût de la carte (199) : plus grand plan lu à la demande, plan majoré non calculé, saut par anneaux ; Poireautecteur en équipe : niveau 1 coupé 189 → 172 sur 1 186 tours.
 - 2026-12-08 — Convoitise (198) : PT et PM bruts × cibles, lanceur jamais compté ; sur ma case 0 PT (avant 1). 5 combats v42 : 15 tours changés sur 258.
@@ -184,9 +185,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
-- 2026-11-29 — Équipe : messages par `Network`, `Message.Type.CUSTOM` (avant, canal introuvable : ni ordre ni plan) ; Livre : booster un allié est une option (`allyBoost` : Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
-- 2026-11-29 — Équipe : le chef publie sa cible et un plan à chaque allié (subalterne par message) ; bulbes : ordre du chef puis livre, plan du chef joué s'il vaut encore (avant : chacun pour soi).
+- 2026-11-29 — Équipe : messages par `Network` (CUSTOM) ; le chef publie sa cible et un plan à chaque allié ; bulbes : ordre du chef puis livre ; booster un allié est une option (`allyBoost`).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
