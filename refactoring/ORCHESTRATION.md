@@ -332,6 +332,12 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   201 n'est pas corrigé : fiche 204 (crédit symétrique du poison posé, antidote sur un allié et comme soin si exacts et sans coût) ;
   travail propre à 1 M clos (rouvert si un poireau à 1 cœur revient) ; lancer visé de Convoitise non livré (coût), Convoitise reste équipée
   mais jamais lancée : la retirer ou accepter le coût est le choix de l'éleveur.
+- **Étude de Convoitise** (10 décembre, demande de l'éleveur ; mesure seule, outils dans le scratchpad `f-conv/`) : moteur relu, PT utilisables
+  dès le lancer et au tour suivant, gain net 2k − 2 sur deux tours, recharge 2. 154 combats v43 de GrosPoivreau (2 107 tours) : k ≥ 2
+  dans 9,3 % des tours, k ≥ 3 dans 0,6 % ; une invocation ennemie dans 76 % des zones à k ≥ 2. Prototype de la 202 rejoué : 1,1 lancer par
+  combat (surtout +1 PT, des PT sinon perdus), dégâts prévus +1,6 % (environ +60 par combat), ops +2,5 %, coupures 776 -> 824. En v43,
+  367 lancers à vide (734 PT pour 20), corrigé par la v44. GrosPoivreau porte 13 puces pour 20 places : la retirer ne libère rien d'utile.
+  Recommandation : ne pas livrer le lancer visé ; garder ou retirer la puce est le choix de l'éleveur (coût du port seul +0,12 % d'ops).
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
