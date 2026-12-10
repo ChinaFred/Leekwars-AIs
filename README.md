@@ -39,7 +39,7 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |
 | `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), copie et résumé des combats de HQ (`fights/`), tickets de HQ, bancs, message de commit, agents |
-| `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
+| `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; `compatibilite.json` (effets, armes et puces que l'IA sait jouer, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
 
 Chaque fichier `.ts` commence par `// @version:5.8` (version du langage) puis `// file version: N`, à incrémenter
 à chaque modification. Les `.leek` de `src/_oldLeekScript/` sont des archives ignorées par Git.
@@ -59,6 +59,7 @@ npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats copié
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
 npm run fights:copy -- --since <date>         # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
 npm run fights:summary                        # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
+npm run compat                                # réécrit data/compatibilite.json en sondant dist/ (scripts/compat/) ; -- --check : à jour ?
 python scripts/bench/temps/chrono.py --help   # temps réel d'une IA en combat de test (délai de génération), TS ou LeekScript
 ```
 
