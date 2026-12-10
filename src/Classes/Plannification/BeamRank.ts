@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { blowOf } from "./BeamFacts.js"
@@ -108,16 +108,17 @@ function bestOf<T extends { key: string; group: string }>(
 
 /**
  * Score d'une étape si son danger final était nul : le plafond de ce que ses actions peuvent valoir (hors repli, soin, bouclier), moins ce que
- * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`). Sans
- * exposition, pas de perte attendue : le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas. Mise à mort au jet
- * incertain (fiche 119, `TurnStep.win`) : P × note du monde gagné + (1 − P) × ce plafond du monde raté.
+ * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse), ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`) et le poison
+ * posé sur moi qui tombe (fiche 204, `TurnStep.poisonLoss`, sûr où que je finisse, mondes déjà pesés). Sans exposition, pas de perte attendue :
+ * le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas. Mise à mort au jet incertain (fiche 119, `TurnStep.win`) :
+ * P × note du monde gagné + (1 − P) × ce plafond du monde raté.
  */
 export function ceilingOf(env: BeamEnv, step: TurnStep): number {
 	const self = step.outcome.self
 	const missed = env.objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined })
 	const win = step.win
 	return (win === undefined ? missed : win.chance * win.score + (1 - win.chance) * missed) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
-		(step.outcome.allyLoss ?? 0)
+		(step.outcome.allyLoss ?? 0) - (step.poisonLoss === undefined ? 0 : env.objective.sureLoss(step.poisonLoss))
 }
 
 /** Ordre des candidats dans `sink` trié par `selectTop` : `betterStep`, puis l'ordre d'arrivée (tri stable). */

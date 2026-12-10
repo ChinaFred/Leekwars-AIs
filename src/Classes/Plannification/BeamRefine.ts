@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -311,13 +311,14 @@ export function refineGroups(
 			boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
 			...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered }), ...(share !== 1 ? { share } : {}), ...(spared === undefined ? {} : { spared })
 		})
-		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi).
+		// Mise à mort au jet incertain (fiches 119 et 185, `ceilingOf`) : P × plafond du monde tué (gagné si la cible est le dernier ennemi). Perte
+		// sûre du poison posé (fiche 204, `Pending.poisonLoss`, mondes pesés) retirée comme `ceilingOf` ; sans tir, déjà dans `best.score`.
 		rated.push({
-			group, tpUsed: best.tpUsed, ceiling: win === undefined ? missed : win.chance * env.objective.score({
+			group, tpUsed: best.tpUsed, ceiling: (win === undefined ? missed : win.chance * env.objective.score({
 				damage: win.damage, heal, shield: 0, exposed: 0, kills: true, won: win.last, progress: best.progress, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, killed: win.killed, ...(win.regained > 0 ? { regained: win.regained } : {}),
 				...(win.ordered === undefined ? {} : { ordered: win.ordered }), ...(share !== 1 ? { share } : {}), ...(win.spared === undefined ? {} : { spared: win.spared })
-			}) + (1 - win.chance) * missed
+			}) + (1 - win.chance) * missed) - (best.read.group === null ? 0 : best.poisonLoss ?? 0)
 		})
 	}
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)

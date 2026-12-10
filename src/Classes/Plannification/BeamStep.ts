@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -13,7 +13,7 @@ import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, m
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
-	nearestAlive, openingShareOf, poisonDueOf, poisonLeftOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+	nearestAlive, openingShareOf, poisonDueOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { sparedOf } from "./BeamTeam.js"
@@ -75,6 +75,8 @@ function supportCareOf(support: SupportItem, stats: CareStats): Care {
 const NO_BODIES: readonly FriendBody[] = []
 /** Entités amies de l'état (`BeamEnv.friends`), mémoïsées par état. */
 const bodiesMemo = new WeakMap<SimState, readonly FriendBody[]>()
+/** Ticks bruts du poison posé qui tombe, écrits par `poisonDueOf` (fiche 204) et relus aussitôt par `stepReaderOf`. */
+const FALL = { raw: 0 }
 
 /**
  * Entités amies que mes coups de zone peuvent toucher à l'état `state` : celles du tour réel (`BeamEnv.friends`), un de mes bulbes à sa case
@@ -531,12 +533,16 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		const duel = facts.duel
 		const worlds = state.worlds
 		// Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `poisonDueOf`) : sans celui des morts et des cibles tuées ; rien au tour
-		// gagné ni à mon dernier tour du combat (pas de tour suivant). Antidote lancé (fiche 201, `SupportItem.cleanses`) : rien ne tombe ; la
-		// perte sûre qu'il évite (`poisonLeftOf`, au plus mes PV de fin de tour : le moteur n'en retire pas plus) est créditée au score.
-		const removed = fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen]
-		const cleanse = !won && !ending && q.supports.some((support) => support.cleanses)
-		const poison = won || ending || cleanse ? 0 : poisonDueOf(state, removed)
-		const cleansed = cleanse ? Math.min(standing, poisonLeftOf(env, state, p.k, removed)) : 0
+		// gagné, à mon dernier tour du combat (pas de tour suivant) ni quand l'étape lance un antidote (fiche 201, `SupportItem.cleanses`).
+		// Fiche 204 : là où il tombe, il est aussi une perte sûre retranchée du score (`poisonLoss` : ses ticks bruts, le soin posé qui le couvre
+		// étant rendu dans tous les mondes, au plus mes PV de fin de tour : le moteur n'en retire pas plus), comme mes tirs sur moi. Gagner, tuer
+		// son lanceur et l'antidote l'évitent donc pareil, sans crédit à part ; chaque tour simulé paie le tick qui tombe avant son prochain tour.
+		let poison = 0
+		let poisonLoss = 0
+		if (!won && !ending && state.poison !== undefined) {
+			const due = poisonDueOf(state, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen], true, FALL)
+			if (FALL.raw > 0 && !q.supports.some((support) => support.cleanses)) { poison = due; poisonLoss = Math.min(standing, FALL.raw) }
+		}
 		let limit: number
 		let lethal: boolean
 		let chance: number
@@ -583,7 +589,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
 		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)
 		if (self > 0) score -= env.objective.sureLoss(self)
-		if (cleansed > 0) score += env.objective.sureLoss(cleansed)
+		if (poisonLoss > 0) score -= env.objective.sureLoss(poisonLoss)
 		if (friendly !== null) score -= friendly.loss
 		// Réduction d'effets lancée (fiche 152) : le poison qu'elle retire à sa cible, au prix de mes dégâts.
 		if (variant.release !== undefined) score -= releaseCost(env, variant.release.lost)
@@ -615,6 +621,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 				{ phase, cellDanger, friendly, zone, shotProgress: moved ? shotProgress : undefined }))(
 				q, { heal, want, absolute, relative, supportCost, supportMask, cast, active, vitality, lifted, ticks, hurt })
 			score = odds.chance * other.score + (1 - odds.chance) * score
+			// Fiche 204 : perte sûre du poison posé de chaque monde, à sa chance (le monde tué ne paie pas celui de la cible).
+			poisonLoss = odds.chance * (other.poisonLoss ?? 0) + (1 - odds.chance) * poisonLoss
 			win = { chance: odds.chance, score: env.objective.score({ ...other.outcome, exposed: 0, shield: 0, lossCap: undefined }), missed: lost, last }
 		} else if (odds !== null) {
 			// Monde gagné : la cible incertaine y meurt (poids 1, fiche 190) ; la cible achevée d'une suite garde sa chance de vie.
@@ -645,6 +653,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			if (friendly !== null) wonScore -= friendly.loss
 			if (variant.release !== undefined) wonScore -= releaseCost(env, variant.release.lost)
 			score = odds.chance * wonScore + (1 - odds.chance) * score
+			// Fiche 204 : le monde gagné ne paie pas le poison posé (le combat s'arrête), le monde raté si.
+			poisonLoss *= 1 - odds.chance
 			win = { chance: odds.chance, score: value, missed: lost, last }
 		}
 		// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
@@ -656,7 +666,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 			boosts: variant.boosts, supports: q.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
 			...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }), castShield,
-			retreat, certain, ...(win === undefined ? {} : { win }), lethal, ...(lethal ? { death: chance } : {}), limit, ...(poison > 0 ? { poison } : {}), ...(cleansed > 0 ? { cleansed } : {}),
+			retreat, certain, ...(win === undefined ? {} : { win }), lethal, ...(lethal ? { death: chance } : {}), limit, ...(poison > 0 ? { poison } : {}), ...(poisonLoss > 0 ? { poisonLoss } : {}),
 			deathCost: death, collateral, score, fleePenalty: 0,
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -415,15 +415,16 @@ export interface TurnStep {
 	readonly limit: number
 	/**
 	 * Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `BeamFacts.poisonDueOf` : net du soin sur la durée posé avant lui, fiche
-	 * 201) : perte sûre, déjà retirée de `limit` (létalité, chance et coût de mort, comme mes tirs sur moi), jamais du score. Absent : aucun.
+	 * 201) : perte sûre, déjà retirée de `limit` (létalité, chance et coût de mort, comme mes tirs sur moi). Absent : aucun (tour gagné, lanceurs
+	 * morts ou tués, antidote lancé, dernier tour du combat).
 	 */
 	readonly poison?: number
 	/**
-	 * Fiche 201 : l'étape lance un antidote sur moi (`SupportItem.cleanses`) ; perte sûre qu'il évite (`BeamFacts.poisonLeftOf` : poison posé sur moi
-	 * au tour réel, ticks des lanceurs vivants avant la fin du combat, au plus mes PV de fin de tour), créditée au score au prix d'une perte sûre
-	 * (`BookObjective.sureLoss`). Absent : pas d'antidote, ou rien à retirer.
+	 * Fiche 204 : PV que ce poison me retire, retranchés du score au prix d'une perte sûre (`BookObjective.sureLoss`) : ses ticks bruts (le soin
+	 * posé qui le couvre est rendu dans tous les mondes), au plus mes PV de fin de tour ; mise à mort au jet, chaque monde à sa chance (le monde
+	 * gagné ne paie rien, le monde tué pas le poison de sa cible). Lu par le plafond du raffinement (`BeamRank.ceilingOf`). Absent : 0.
 	 */
-	readonly cleansed?: number
+	readonly poisonLoss?: number
 	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
 	readonly deathCost: number
 	/**
@@ -663,6 +664,11 @@ export interface Pending extends Rank {
 	step: TurnStep | null
 	/** Étape déjà construite pour la notation (combo qui agit sur moi, `hurtsMe`) : reprise telle quelle si le candidat est retenu. */
 	readonly built?: TurnStep
+	/**
+	 * Candidat noté sans étape (fiche 204) : perte sûre du poison posé retranchée de `score`, en points (`TurnStep.poisonLoss` au prix `sureLoss`,
+	 * mondes pesés) ; le plafond du raffinement la retire aussi. Absent : 0.
+	 */
+	readonly poisonLoss?: number
 	/**
 	 * Tour joué : candidat versé au puits quel qu'il soit (sans dégâts : pénalité de fuite et éclaireur ; tour gagnant : rang de victoire), hors
 	 * des rangs (`top`, meilleurs de groupe) qui choisissent les autres.

@@ -6,11 +6,11 @@ import { chosenOf, journalTurn } from "./helpers/journal-turn.mjs"
 // poisons de PoirUwU sur lui (334 au début de son tour 3, 216 au tour 4) et porte l'antidote (puce 110, prête : jamais lancée), que le livre ne
 // proposait pas (`supportOf` refusait l'effet ANTIDOTE). Le combat : flash + iceberg sans marque létale, mort au tour 3 (477 de PoirUwU, 314 de
 // poison). Fiche 196 : stalactite + soin depuis 497, encore sous le poison. L'antidote retire les 550 de poison posé (perte sûre évitée, créditée)
-// et soigne : le tour le lance, sans marque létale, et plus aucun poison ne tombe avant son tour 3.
+// et soigne : le tour le lance, sans marque létale, et plus aucun poison ne tombe avant son tour 3. Fiche 204 : l'antidote n'a plus de crédit à
+// part (` cleanse 550.0` au journal) ; les étapes qui gardent le poison paient le tick qui tombe avant son tour 3 (334) et sont mortelles.
 test("fight 55583849, turn 2 of GrosPoivreau: the antidote is cast and takes off the 550 poison posed on him", () => {
 	const lines = journalTurn("55583849", "GrosPoivreau", 2)
 	const chosen = chosenOf(lines)
 	assert.match(chosen, /^\[Book\] chosen: \[[^\]]* support:([a-z_]+\+)*antidote[ +\]]/, chosen)
-	assert.match(chosen, / cleanse 550\.0\]$/, chosen)
 	assert.doesNotMatch(chosen, / lethal | poison /, chosen)
 })

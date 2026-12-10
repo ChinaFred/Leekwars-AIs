@@ -3,7 +3,7 @@ import test from "node:test"
 
 // Fiche 196 : le poison déjà posé sur moi, qui tombe au début de mon prochain tour (moteur `EffectPoison.applyStartTurn`, à la cible), est une
 // perte sûre : comme mes tirs sur moi, il baisse la limite létale et la chance de mort du tour se lit sur ce qui reste (`fateIn`, deux mondes
-// compris), sans celui d'un lanceur tué (`Entity.die` retire ses effets), jamais au score. Avant : l'état de départ du faisceau ne le lisait
+// compris), sans celui d'un lanceur tué (`Entity.die` retire ses effets) ; au score depuis la fiche 204 (`poison-symmetry.test.mjs`). Avant : l'état de départ du faisceau ne le lisait
 // pas (`SimState.poison` absent au tour réel). Combat 55583849 T2 (GrosPoivreau) : `poison-on-me-fight-55583849.test.mjs`.
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13 }
 const { fateIn, poisonDueOf, chanceOf } = await import("../dist/Classes/Plannification/BeamFacts.js")

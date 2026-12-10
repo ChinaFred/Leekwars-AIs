@@ -96,8 +96,10 @@ test("played turn: the antidote takes off the poison that makes every other step
 	assert.equal(best.steps[1].poison, undefined, "the poison removed by the antidote no longer falls before my turn 3")
 })
 
-test("gain: the sure loss the cleanse avoids, every tick of the posed poison before the end, priced like my own shots on me", () => {
-	// 300 PV, danger 60 (jamais mortel), 40 de poison sur 2 tours : la puce sans soin vaut 40 + 40 au prix d'une perte sûre ; même combo (2 tirs).
+test("gain: the sure loss the cleanse spares, each tick paid by the turn it falls in, priced like my own shots on me", () => {
+	// 300 PV, danger 60 (jamais mortel), 40 de poison sur 2 tours : la puce sans soin épargne au tour joué le tick qui tombe avant mon tour 2 (40),
+	// au prix d'une perte sûre ; même combo (2 tirs). Fiche 204 (avant : 40 + 40 crédités au lancer, fiche 201) : chaque tick est une perte sûre
+	// du tour où il tombe ; le 2e est payé par le tour simulé 2 de l'enchaînement qui ne l'a pas retiré.
 	const w = world({ life: 300, enemies: [[10, 5, 1000, 60]], effects: [{ type: 13, value: 40, turns: 2, caster: 2 }], chips: [cleanser()] })
 	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, everyCandidate: true })
 	const steps = run.trace.candidates
@@ -109,9 +111,16 @@ test("gain: the sure loss the cleanse avoids, every tick of the posed poison bef
 			other.combo.items.join() === step.combo.items.join())
 		if (twin === undefined) continue
 		pairs++
-		near(step.score - twin.score, DEFAULT_PLAN_WEIGHTS.defense * 80, `${step.key} against ${twin.key}`)
+		near(step.score - twin.score, DEFAULT_PLAN_WEIGHTS.defense * 40, `${step.key} against ${twin.key}`)
 	}
 	assert.ok(pairs > 0, "a cleansed step and its twin without support")
+	// Tour simulé 2 : le 2e tick tombe avant mon tour 3 ; il ne coûte rien si l'antidote a été lancé à l'un des deux tours.
+	const chains = run.result.beam.filter((node) => node.steps.length > 1)
+	assert.ok(chains.length > 0)
+	for (const node of chains) {
+		const [first, second] = node.steps
+		assert.equal(second.poisonLoss, cleanses(first) || cleanses(second) ? undefined : 40, node.key)
+	}
 	// Mon poison posé tombe avec son lanceur : un poison d'un lanceur inconnu (-1) reste.
 	assert.equal(poisonDueOf({ poison: [{ enemyId: 2, ticks: [40, 40], posed: true }] }, [2]), 0)
 })
