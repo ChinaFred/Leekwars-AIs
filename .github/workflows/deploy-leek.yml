@@ -72,6 +72,8 @@ jobs:
           git fetch origin "$DEFAULT_BRANCH"
           mkdir -p "$(dirname "$PUBLICATIONS")"
           git show "origin/$DEFAULT_BRANCH:$PUBLICATIONS" > "$PUBLICATIONS" || rm -f "$PUBLICATIONS"
+          # Référence pour ne réenregistrer que les entrées écrites par ce déploiement (scripts/deploy/merge-publications.mjs).
+          if [ -f "$PUBLICATIONS" ]; then cp "$PUBLICATIONS" "$RUNNER_TEMP/publications.before.json"; fi
 
       # Posé avant le déploiement pour que DEPLOYED.ts cite le tag (`git tag --points-at HEAD`) ; publié après, si tout réussit.
       - name: Préparer le tag de déploiement (lancement manuel)
@@ -108,11 +110,21 @@ jobs:
         run: |
           if [ ! -f "$PUBLICATIONS" ]; then echo "Aucune publication à enregistrer."; exit 0; fi
           cp "$PUBLICATIONS" "$RUNNER_TEMP/publications.json"
-          git checkout --force -B "$DEFAULT_BRANCH" "origin/$DEFAULT_BRANCH"
-          cp "$RUNNER_TEMP/publications.json" "$PUBLICATIONS"
-          git add "$PUBLICATIONS"
-          if git diff --cached --quiet; then echo "Version déjà enregistrée."; exit 0; fi
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "chore(data): publication ${DEPLOY_TAG:-$GITHUB_REF_NAME} (${GITHUB_SHA::12})$([ "$OUTCOME" = failure ] && echo ', échec partiel')"
-          git push origin "$DEFAULT_BRANCH"
+          # La branche a pu avancer pendant le déploiement : repartir de sa tête à chaque essai et n'y ajouter que nos entrées (sans écraser
+          # celles d'un autre run), puis pousser ; nouvel essai si le push est refusé.
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin "$DEFAULT_BRANCH"; then
+              git checkout --force -B "$DEFAULT_BRANCH" "origin/$DEFAULT_BRANCH"
+              node scripts/deploy/merge-publications.mjs "$RUNNER_TEMP/publications.before.json" "$RUNNER_TEMP/publications.json" "$PUBLICATIONS"
+              git add "$PUBLICATIONS"
+              if git diff --cached --quiet; then echo "Version déjà enregistrée."; exit 0; fi
+              git -c user.name="github-actions[bot]" \
+                  -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                  commit -m "chore(data): publication ${DEPLOY_TAG:-$GITHUB_REF_NAME} (${GITHUB_SHA::12})$([ "$OUTCOME" = failure ] && echo ', échec partiel')"
+              if git push origin "$DEFAULT_BRANCH"; then exit 0; fi
+            fi
+            echo "::warning::Enregistrement de la publication refusé (essai $attempt) : nouvel essai."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Publication non enregistrée sur $DEFAULT_BRANCH après 5 essais : ajoute à la main les entrées nouvelles de data/publications.json."
+          exit 1

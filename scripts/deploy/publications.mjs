@@ -196,6 +196,31 @@ export function recordPublication(dataDir, account, gitState, sourceHash, change
 	return record
 }
 
+const publicationKey = (record) => JSON.stringify([record.account, record.id, record.published_at])
+
+/**
+ * Fusion pour l'enregistrement sur la branche par défaut (workflow « Déploiement Leek Wars ») : les entrées de `ours` (fichier après le
+ * déploiement) absentes de `before` (fichier repris avant) sont ajoutées à `base` (fichier actuel de la branche), sans doublon ; les entrées
+ * de `base`, y compris celles ajoutées entre-temps par un autre run, sont gardées telles quelles. Tri stable par date.
+ */
+export function mergePublications(base, before, ours) {
+	const known = new Set([...before, ...base].map(publicationKey))
+	const added = ours.filter((record) => !known.has(publicationKey(record)))
+	return { publications: [...base, ...added].sort((a, b) => a.published_at - b.published_at), added: added.length }
+}
+
+/**
+ * `mergePublications` sur des fichiers (absent : liste vide) ; s'il y a des entrées nouvelles, écrit `target` (un `publications.json`) au format
+ * de HQ puis applique la rétention. Rend le nombre d'entrées ajoutées.
+ */
+export function mergePublicationFiles(beforePath, oursPath, target, retention = DEFAULT_RETENTION) {
+	const { publications, added } = mergePublications(readJson(target, []), readJson(beforePath, []), readJson(oursPath, []))
+	if (added === 0) return 0
+	writeJson(target, publications)
+	prune(dirname(target), retention)
+	return added
+}
+
 /** Garde les `retention` dernières publications de chaque compte. */
 export function prune(dataDir, retention = DEFAULT_RETENTION) {
 	const keep = Math.max(1, Math.trunc(retention))

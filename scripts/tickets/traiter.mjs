@@ -3,23 +3,30 @@
 // `automatique-en-echec` (retirée quand le ticket est modifié ou rouvert). Tous les tickets ouverts sont repris à chaque exécution :
 // une exécution annulée en attente (groupe de concurrence) ne perd rien. Traitement d'un ticket et client GitHub : `traitement.mjs`.
 // Variables : GH_TOKEN, GITHUB_REPOSITORY, DEFAULT_BRANCH, GITHUB_EVENT_PATH (facultatif), GITHUB_SERVER_URL, GITHUB_RUN_ID ;
-// HQ_TICKET_DEPLOY_TOKEN (facultatif, secret : demander à HQ qui déploie) et HQ_TICKET_DEPLOY_URL (facultatif, essais).
+// HQ_TICKET_DEPLOY_TOKEN (facultatif, secret : demander à HQ qui déploie) et HQ_TICKET_DEPLOY_URL (facultatif, essais). Les deux jetons sont lus
+// puis retirés de l'environnement avant tout sous-processus (`npm test` exécute le code et les dépendances du dépôt).
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { validateCommitMessage } from "../check-commit-message.mjs"
-import { HQ_BASE_URL, deployTickets } from "./deploiement.mjs"
+import { HQ_BASE_URL, STATUS_CONTEXT, deployTickets } from "./deploiement.mjs"
 import { TicketError, applyTicket } from "./ticket.mjs"
-import { FAILED, githubClient, processTicket } from "./traitement.mjs"
+import { FAILED, githubClient, processTicket, pushTested } from "./traitement.mjs"
+
+const secrets = { github: process.env.GH_TOKEN, hq: process.env.HQ_TICKET_DEPLOY_TOKEN }
+delete process.env.GH_TOKEN
+delete process.env.HQ_TICKET_DEPLOY_TOKEN
+delete process.env.GITHUB_TOKEN
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 const repo = process.env.GITHUB_REPOSITORY
 const branch = process.env.DEFAULT_BRANCH
-const FOOTER = `\n\n---\n_Workflow « Ticket automatique » : ${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}_`
+const RUN_URL = `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`
+const FOOTER = `\n\n---\n_Workflow « Ticket automatique » : ${RUN_URL}_`
 // Erreurs réseau, 5xx et 429 réessayées (3 essais) : `traitement.mjs`.
-const gh = githubClient({ token: process.env.GH_TOKEN })
+const gh = githubClient({ token: secrets.github })
 
 function run(command, args) {
 	try {
@@ -30,16 +37,10 @@ function run(command, args) {
 	}
 }
 
+// Dernier commit poussé, testé tel quel (`pushTested` reteste après un rebase) : le seul que le statut `tickets/tests` peut attester.
+let pushed = null
 function push() {
-	for (let attempt = 1; ; attempt++) {
-		try {
-			run("git", ["push", "origin", `HEAD:${branch}`])
-			return
-		} catch (error) {
-			if (attempt >= 4) throw error
-			run("git", ["pull", "--rebase", "origin", branch])
-		}
-	}
+	pushed = pushTested({ run, branch })
 }
 
 const isTicket = (issue) => issue.pull_request === undefined && issue.author_association === "OWNER" && /```kassleek/.test(issue.body ?? "")
@@ -61,10 +62,16 @@ for (const issue of open) {
 if (applied.length > 0) {
 	try {
 		await deployTickets({
-			token: process.env.HQ_TICKET_DEPLOY_TOKEN,
+			token: secrets.hq,
 			baseUrl: process.env.HQ_TICKET_DEPLOY_URL || HQ_BASE_URL,
-			commit: run("git", ["rev-parse", "HEAD"]).trim(),
+			commit: pushed,
 			tickets: applied,
+			// HQ exige la tête de la branche par défaut : relue sur le dépôt distant après le dernier push.
+			head: () => run("git", ["ls-remote", "--exit-code", "origin", `refs/heads/${branch}`]).split(/\s/)[0],
+			attest: (sha) => gh("POST", `repos/${repo}/statuses/${sha}`, {
+				state: "success", context: STATUS_CONTEXT, target_url: RUN_URL,
+				description: "Typecheck et tests réussis sur ce commit (Ticket automatique)",
+			}),
 			dispatch: (tickets) => gh("POST", `repos/${repo}/actions/workflows/deploy-leek.yml/dispatches`, {
 				ref: branch, inputs: { supprimer: false, tickets: tickets.join(",") }
 			}),

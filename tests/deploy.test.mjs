@@ -7,7 +7,7 @@ import test from "node:test"
 
 import { LeekWarsApi, ReadOnlyViolation } from "../scripts/deploy/api.mjs"
 import { buildContent, isReleaseFile } from "../scripts/deploy/release.mjs"
-import { deploymentOrigin, loadPublications, nextVersionNumber, parseTickets, recordPublication, serializePublications } from "../scripts/deploy/publications.mjs"
+import { deploymentOrigin, loadPublications, mergePublications, nextVersionNumber, parseTickets, recordPublication, serializePublications } from "../scripts/deploy/publications.mjs"
 import { getLocalAis } from "../scripts/deploy/sources.mjs"
 import { extraAccounts, parseArguments, pushUnattended } from "../scripts/deploy/push.mjs"
 
@@ -423,4 +423,37 @@ test("deploy: a failing extra account still leaves the primary's publication on 
 	assert.match(step("Publier le tag de déploiement"), /if: success\(\) && /)
 	assert.match(step("Déployer vers Leek Wars"), /id: deploy[\s\S]*DEPLOY_TICKETS: \$\{\{ inputs\.tickets \}\}/)
 	assert.match(workflow, /\n {6}tickets:\n {8}description: [^\n]+\n {8}type: string\n {8}required: false\n/)
+})
+
+test("deploy: recording a publication after the branch moved adds only this run's entries to the branch's current file, without losing another run's", () => {
+	const entry = (account, id, at, number) => ({ id, number, account, published_at: at })
+	const before = [entry("Kassbi", "aaa", 1, 1)]
+	const ours = [...before, entry("Kassbi", "bbb", 3, 2), entry("A", "bbb", 4, 2)]
+	const base = [...before, entry("Kassbi", "ccc", 2, 2)]
+	const merged = mergePublications(base, before, ours)
+	assert.equal(merged.added, 2)
+	assert.deepEqual(merged.publications.map((record) => `${record.account}:${record.id}`), ["Kassbi:aaa", "Kassbi:ccc", "Kassbi:bbb", "A:bbb"])
+	// Déjà enregistrées (essai précédent poussé) : rien d'ajouté.
+	assert.equal(mergePublications(merged.publications, before, ours).added, 0)
+
+	const dir = mkdtempSync(join(tmpdir(), "kassbi-merge-"))
+	mkdirSync(join(dir, "data"))
+	const path = (name) => join(dir, name)
+	writeFileSync(path("before.json"), serializePublications(before))
+	writeFileSync(path("ours.json"), serializePublications(ours))
+	writeFileSync(path("data/publications.json"), serializePublications(base))
+	const script = new URL("../scripts/deploy/merge-publications.mjs", import.meta.url).pathname
+	const out = execFileSync(process.execPath, [script, path("before.json"), path("ours.json"), path("data/publications.json")], { encoding: "utf8" })
+	assert.match(out, /^2 publication\(s\) ajoutée\(s\)/)
+	assert.equal(readFileSync(path("data/publications.json"), "utf8"), serializePublications(merged.publications))
+	// Sans fichier « avant » (branche sans publications) : toutes nos entrées.
+	writeFileSync(path("data/publications.json"), "[]")
+	execFileSync(process.execPath, [script, path("absent.json"), path("ours.json"), path("data/publications.json")])
+	assert.equal(loadPublications(path("data")).length, 3)
+
+	const workflow = readFileSync(new URL("../.github/workflows/deploy-leek.yml", import.meta.url), "utf8")
+	const record = workflow.slice(workflow.indexOf("- name: Enregistrer la publication sur la branche par défaut"))
+	assert.match(record, /for attempt in [^\n]+; do\n\s+if git fetch origin "\$DEFAULT_BRANCH"; then\n\s+git checkout --force -B[^\n]+\n\s+node scripts\/deploy\/merge-publications\.mjs/)
+	assert.match(record, /if git push origin "\$DEFAULT_BRANCH"; then exit 0; fi/)
+	assert.match(workflow, /cp "\$PUBLICATIONS" "\$RUNNER_TEMP\/publications\.before\.json"/)
 })

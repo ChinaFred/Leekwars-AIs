@@ -81,7 +81,8 @@ Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement
 
 Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
 « repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`) ; avec le secret
-`HQ_TICKET_DEPLOY_TOKEN`, HQ décide qui déploie (`scripts/tickets/deploiement.mjs`).
+`HQ_TICKET_DEPLOY_TOKEN`, le commit poussé reçoit le statut `tickets/tests` (permission `statuses: write`) et HQ décide qui
+déploie (`scripts/tickets/deploiement.mjs`).
 HQ archive les combats toutes les 2 h ; `npm run fights:copy` les copie, non commités, et `npm run fights:summary` en tire
 `data/resume.md` (non suivi) : la matière de l'analyse des défaites.
 

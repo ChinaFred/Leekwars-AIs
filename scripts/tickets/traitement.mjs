@@ -1,5 +1,5 @@
 // Traitement d'un ticket automatique et compte rendu sur GitHub (workflow « Ticket automatique », `traiter.mjs`). Deux temps : préparer
-// (appliquer, valider, tester, committer, pousser) puis rendre compte (commentaire, fermeture). Une erreur avant le push est un refus : retour au
+// (appliquer, valider, committer, tester ce commit, pousser) puis rendre compte (commentaire, fermeture). Une erreur avant le push est un refus : retour au
 // commit d'avant le ticket, commentaire « Non appliqué » et étiquette `automatique-en-echec`. Une erreur après le push n'en est jamais un : le
 // changement est en ligne ; le compte rendu manquant est un avertissement et le ticket reste ouvert, sans étiquette, pour que l'exécution suivante
 // le ferme (« Déjà en place »). Ticket #92 : une coupure réseau sur le commentaire « Appliqué » avait été prise pour un refus.
@@ -57,6 +57,36 @@ export function githubClient({ token, fetch = globalThis.fetch, wait } = {}) {
 	}, wait === undefined ? {} : { wait })
 }
 
+/** Refuse un arbre suivi qui diffère du commit : les tests ne porteraient pas sur ce qui est poussé. */
+export function assertCommittedTree(run) {
+	const changed = run("git", ["status", "--porcelain", "--untracked-files=no"]).trim()
+	if (changed) throw new TicketError(`fichiers suivis modifiés hors du commit du ticket :\n\n\`\`\`\n${changed.split("\n").slice(0, 20).join("\n")}\n\`\`\``)
+}
+
+/** Typecheck puis tests sur HEAD (arbre suivi propre). */
+export function testHead(run) {
+	run("npm", ["run", "typecheck"])
+	run("npm", ["test"])
+}
+
+/**
+ * Pousse HEAD sur `branch` et rend le sha poussé, toujours testé : si la branche a avancé, `git pull --rebase` puis de nouveau typecheck et
+ * tests sur le commit rebasé avant le nouvel essai (4 essais). `run` lève `TicketError` (refus du ticket par `processTicket`).
+ */
+export function pushTested({ run, branch, attempts = 4 }) {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			run("git", ["push", "origin", `HEAD:${branch}`])
+			return run("git", ["rev-parse", "HEAD"]).trim()
+		} catch (error) {
+			if (attempt >= attempts) throw error
+			run("git", ["pull", "--rebase", "origin", branch])
+			assertCommittedTree(run)
+			testHead(run)
+		}
+	}
+}
+
 /** Étapes de compte rendu, arrêtées à la première erreur, qui ne fait qu'un avertissement. */
 async function report(log, number, steps) {
 	try {
@@ -80,12 +110,13 @@ export async function processTicket(issue, { apply, validate, run, push, gh, rep
 		if (result.files.length > 0) {
 			const problems = validate(result.message, result.files)
 			if (problems.length > 0) throw new TicketError(`message de commit refusé : ${problems.join(" ")}`)
-			run("npm", ["run", "typecheck"])
-			run("npm", ["test"])
+			// Commit d'abord, tests ensuite : les tests portent sur l'arbre exact du commit poussé (le statut `tickets/tests` l'atteste).
 			run("git", ["add", "--", ...result.files])
 			const messageFile = join(tmpdir(), `ticket-${number}.txt`)
 			writeFileSync(messageFile, `${result.message}\n`)
 			run("git", ["commit", "-q", "-F", messageFile])
+			assertCommittedTree(run)
+			testHead(run)
 			push()
 		}
 	} catch (error) {

@@ -1,7 +1,9 @@
 # Applique sans relecture les tickets « profil » et « repliques » que l'éleveur ouvre depuis Kass'leek HQ (bloc ```kassleek, contrat dans
 # scripts/tickets/ticket.mjs), un commit testé par ticket sur la branche par défaut, puis lance « Déploiement Leek Wars » (entrée `tickets`).
-# Secret facultatif HQ_TICKET_DEPLOY_TOKEN : HQ est alors consulté et déploie lui-même s'il est le déployeur (scripts/tickets/deploiement.mjs ;
-# s'il refuse ou ne répond pas, le workflow échoue sans repli : déployer depuis HQ). Seuls les tickets
+# Secret facultatif HQ_TICKET_DEPLOY_TOKEN : le commit poussé (tête de la branche, testé tel quel) reçoit le statut `tickets/tests`, puis HQ
+# est consulté et déploie lui-même s'il est le déployeur (scripts/tickets/deploiement.mjs ; s'il refuse ou ne répond pas, le workflow échoue
+# sans repli : déployer depuis HQ). Les jetons ne sont donnés qu'à l'étape qui les lit, après `npm ci`, et `traiter.mjs` les retire de
+# l'environnement avant de lancer typecheck et tests. Seuls les tickets
 # du propriétaire du dépôt sont lus. Les autres tickets attendent une proposition de traitement validée par l'éleveur (CLAUDE.md, « Tickets »).
 name: Ticket automatique
 
@@ -14,6 +16,7 @@ permissions:
   contents: write
   issues: write
   actions: write
+  statuses: write
 
 # Même groupe que le déploiement et l'archive : une seule écriture à la fois sur la branche par défaut.
 concurrency:
@@ -26,9 +29,9 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.author_association == 'OWNER' && contains(github.event.issue.body, '```kassleek'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Tests par ticket, puis jusqu'à 25 min d'attente si HQ déploie déjà (409).
+    timeout-minutes: 60
     env:
-      GH_TOKEN: ${{ github.token }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v5
@@ -41,11 +44,15 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Sans GH_TOKEN ni HQ_TICKET_DEPLOY_TOKEN dans l'environnement (seul reste le GITHUB_TOKEN du checkout, valable le temps du job).
+      - name: Installer les dépendances
+        run: npm ci --ignore-scripts
+
       - name: Appliquer les tickets
         env:
+          GH_TOKEN: ${{ github.token }}
           HQ_TICKET_DEPLOY_TOKEN: ${{ secrets.HQ_TICKET_DEPLOY_TOKEN }}
         run: |
-          npm ci
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node scripts/tickets/traiter.mjs
