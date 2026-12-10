@@ -111,6 +111,13 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   journaux réels (`turns199.py`), banc filtré (`bench186.mjs` : LEEKS, TEAM, MAXOPS), builds (`mkbuild199.sh`, `benchside199.sh`).
 - `vise-200/` (10 décembre, fiche 200) : banc et phases du faisceau (`benchside200.sh`, `phases200.py`, `turn200.py`, `casts200.py`,
   `peek200.py`, `dbg1.mjs`) ; `prototype/` : le lancer visé non livré (`wip-200.patch`, `BeamAimedBoost.ts.proto`, son test), repris par la 202.
+- `antidote-201/` (10 décembre, fiche 201) : rejeu d'un tour avec l'antidote (`replay201.mjs`), bancs (`runall201.sh`, `runv43.sh` : échantillon
+  v43 riche en poison), antidotes et morts (`ana201.py`, `deaths201.py`), ops du poison (`opspois201.py`), mises à mort changées (`killdiff201.py`).
+- `vise-202/` (10 décembre, fiche 202) : forme moins chère du lancer visé, non livrée (`wip-202.patch`, `prototype/`), profondeur et phases
+  (`depth202.py`, `split202.py`, `cutturns202.py`, `work202.mjs`), tours du banc v33-v39 changés (`diff3339.py`, `cutlines3339.py`), `proof202.sh`.
+- `budget-203/` (10 décembre, fiche 203) : tours perdus à 1 M dans les journaux (`turns203.py`, `sum203.py`, `units203.py`, `overshoot203.py`,
+  `interrupted203.py`), part de la carte par moindres carrés et validation croisée (`split203.py`, `variant203.py`, `runsplit203.sh`),
+  bancs (`mkbuild203.sh`, `benchside203.sh`, `runall203.sh`, `diff203.py`, `show203.py`), fixture (`make_fixture203.py`).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

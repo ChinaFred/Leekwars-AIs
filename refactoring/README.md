@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-164 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+165 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -115,7 +115,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [195](195-une-victoire-presque-sure-vaut-la-victoire.md) | Une victoire presque sûre vaut la victoire : le monde gagné d'une tentative sur le dernier ennemi | P1 | Opus | `xhigh` | oui | 119, 181, 186, 190, 193 | M | fait (9903945, mesure seule : prototype W perd 2 mises à mort et tente des victoires à P faible depuis des cases à risque ; en attente, piste « meilleure étape qui ne gagne pas + mise à mort ») |
 | [196](196-poison-pose-dans-la-limite-letale.md) | Le poison déjà posé compte dans la limite létale du tour joué | P1 | Opus | `high` | oui | 150, 181 | S | fait |
 | [197](197-base-de-la-prime-d-un-poireau-faible.md) | Base de la prime d'un poireau ennemi faible : la constante 434 surpaie-t-elle un ennemi qui frappe peu ? | P1 | Opus | `xhigh` | non | 191, 192, 193, 196 | M | fait |
-| [203](203-budget-d-un-poireau-a-un-million.md) | Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis | P2 | Opus | `xhigh` | oui | 199 | M | a-faire |
+| [203](203-budget-d-un-poireau-a-un-million.md) | Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis | P2 | Opus | `xhigh` | oui | 199 | M | fait |
+| [204](204-poison-pose-credit-symetrique.md) | Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur | P1 | Opus | `xhigh` | non | 196, 201 | M | a-faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
@@ -217,8 +218,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [198](198-convoitise-et-gain-de-pt.md) | Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas | P1 | Opus | `high` | oui | — | S | fait |
 | [199](199-cout-de-poireautecteur-en-equipe.md) | Coût de Poireautecteur en équipe et carte de danger à 5 ennemis | P1 | Opus | `xhigh` | non | 194, 198 | M | fait |
 | [200](200-boosts-vises-sur-une-zone-ennemie.md) | Boosts visés : un boost brut multiplié par les cibles lancé sur une zone ennemie (Convoitise, Précipitation) | P2 | Opus | `high` | non | 198 | M | fait |
-| [201](201-antidote-et-soins-poses-sur-moi.md) | Antidote et soins posés sur moi : retirer un poison sûr devient un candidat | P1 | Opus | `high` | oui | 196 | M | a-faire |
-| [202](202-lancer-vise-forme-moins-chere.md) | Lancer visé d'un boost × cibles : la forme moins chère (option du raffinement) | P2 | Opus | `xhigh` | non | 200, 201 | M | a-faire |
+| [201](201-antidote-et-soins-poses-sur-moi.md) | Antidote et soins posés sur moi : retirer un poison sûr devient un candidat | P1 | Opus | `high` | oui | 196 | M | fait |
+| [202](202-lancer-vise-forme-moins-chere.md) | Lancer visé d'un boost × cibles : la forme moins chère (option du raffinement) | P2 | Opus | `xhigh` | non | 200, 201 | M | fait |
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | fait (commit 2 et retrait des options focus et allyAid, J6) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |

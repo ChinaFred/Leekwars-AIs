@@ -1509,3 +1509,8 @@ _apres("201", id="202", slug="lancer-vise-forme-moins-chere", couloir="EQP", pri
 _apres("202", id="203", slug="budget-d-un-poireau-a-un-million", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
        titre="Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis",
        par="Oui : couloir à part de la 201.", dep=["199"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+for _id in ("201", "202", "203"):
+    _fiche(_id)["etat"] = "fait"
+_apres("203", id="204", slug="poison-pose-credit-symetrique", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur",
+       par="Non.", dep=["196", "201"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
