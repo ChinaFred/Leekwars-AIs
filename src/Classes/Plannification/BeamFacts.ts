@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -427,6 +427,7 @@ export interface Fate { readonly limit: number; readonly lethal: boolean; readon
  * `ticks[0]`, `BookEntities.myPoisonOf`) : une perte sûre, sans celui des lanceurs de `removed` (morts de l'état, cibles tuées à coup sûr par
  * l'étape : le moteur retire les effets d'un mort, `Entity.die`). Il passe mes boucliers ; la carte de danger n'en compte jamais rien. Le poison
  * des plans ennemis aux phases simulées (`nextPoison`) n'en est pas : il n'est posé que si l'ennemi joue son plan.
+ * Version 44 : fiche 196 (ce poison), avec 198 (PT et PM bruts × cibles, lanceur non compté) et 199 (coût de la carte et du saut).
  */
 export function poisonDueOf(state: SimState, removed: readonly number[]): number {
 	const pending = state.poison
