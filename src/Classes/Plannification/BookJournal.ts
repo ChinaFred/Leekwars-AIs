@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -34,7 +34,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	// ` keep #<id> <p>:<b>` : monde où l'ennemi pressé au tour joué garde sa distance (fiche 217, `TurnStep.keep`), chance p et score b de
 	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s). ` lethal <p>` : étape mortelle,
 	// chance mesurée d'y mourir (`TurnStep.death`, fiche 150), déjà payée dans s ; ` poison <n>` : poison posé sur moi qui tombe avant mon prochain
-	// tour, perte sûre retirée de la limite létale (fiche 196, `TurnStep.poison`), pas du score. ` release:<puce>>#<id> a/r>a'/r'` : réduction d'effets lancée
+	// tour, perte sûre retirée de la limite létale (fiche 196, `TurnStep.poison`), pas du score ; ` cleanse <n>` : antidote lancé, perte sûre qu'il
+	// évite, créditée dans s (fiche 201, `TurnStep.cleansed`). ` release:<puce>>#<id> a/r>a'/r'` : réduction d'effets lancée
 	// avant les tirs (fiche 152), boucliers absolu/relatif de la cible avant et après ; ` poison -p` : mon poison qu'elle lui retire, payé dans s.
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
@@ -53,7 +54,7 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
 			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""}` +
-			`${(step.outcome.spared ?? 0) > 0 ? ` team ${step.outcome.spared!.toFixed(1)}` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.win === undefined ? "" : ` ${step.win.last ? "win" : "kill"} ${step.win.chance.toFixed(2)}`}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.poison === undefined ? "" : ` poison ${step.poison.toFixed(1)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
+			`${(step.outcome.spared ?? 0) > 0 ? ` team ${step.outcome.spared!.toFixed(1)}` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.win === undefined ? "" : ` ${step.win.last ? "win" : "kill"} ${step.win.chance.toFixed(2)}`}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.poison === undefined ? "" : ` poison ${step.poison.toFixed(1)}`}${step.cleansed === undefined ? "" : ` cleanse ${step.cleansed.toFixed(1)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
 			`${step.keep === undefined ? "" : ` keep ${step.keep.map((world) => `#${world.enemyId} ${world.p.toFixed(2)}:${world.score.toFixed(1)}`).join(" ")}`}]`
 	}).join(" ")
 }

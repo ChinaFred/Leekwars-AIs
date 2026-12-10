@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, ownCellTargets,
 	resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { ANTIDOTE_ID, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
@@ -59,6 +59,12 @@ export interface SupportItem extends CareBase {
 	 */
 	readonly stacks: boolean
 	readonly locked: boolean
+	/**
+	 * Un effet `ANTIDOTE` m'atteint (fiche 201, moteur `EffectAntidote` : `Entity.clearPoisons`, au lancer) : tous les poisons sur moi sont retirés,
+	 * de tout lanceur (`BeamStep.stepReaderOf` : perte sûre évitée ; `BeamNext.nextState`). Proposée seulement quand un poison posé est sur moi
+	 * (`BeamVariants.supportSubsets`).
+	 */
+	readonly cleanses: boolean
 }
 
 /**
@@ -207,18 +213,20 @@ export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean
 }
 
 /**
- * Puce de soutien (seulement des soins, des gains de vie max et des boucliers : `ItemCare.isCareType`) lancée sur moi, sur ma case
- * (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) ; null sans effet sur moi. Rempart (portée 2-7) : null ;
- * une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur `filterTarget`), pas celui de cibles 22.
+ * Puce de soutien (seulement des soins, des gains de vie max, des boucliers, `ItemCare.isCareType`, et des antidotes, fiche 201) lancée sur moi,
+ * sur ma case (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) et son antidote (`SupportItem.cleanses`) ; null
+ * sans effet sur moi. Rempart (portée 2-7) : null ; une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur
+ * `filterTarget`), pas celui de cibles 22. Antidote (puce 110 : `ANTIDOTE` puis soin, cibles 30) : un soutien qui retire mes poisons et soigne.
  */
 function supportOf(chip: Chip, bits: number): SupportItem | null {
 	const features = featuresOf(chip)
-	if (features.length === 0 || !features.every((feature) => isCareType(feature.type)) || !castsOnSelf(infoOf(chip))) return null
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type) || feature.type === ANTIDOTE_ID) || !castsOnSelf(infoOf(chip))) return null
+	const cleanses = features.some((feature) => feature.type === ANTIDOTE_ID && featureReaches(feature, bits))
 	const care = careBaseOf(chip, bits)
-	if (care === NO_CARE) return null
+	if (care === NO_CARE && !cleanses) return null
 	return {
 		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
-		shields: care.turns > 0, ...relaunchOf(chip, bits)
+		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses
 	}
 }
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -132,7 +132,8 @@ export interface SimState {
 	readonly maxLife?: number
 	/**
 	 * Soin sur la durée de mes soutiens encore à venir sur moi (`ItemCare.CareBase.ticks`, moteur `EffectHeal.applyStartTurn`) : `healing[0]`
-	 * tombe au début de mon prochain tour simulé, plafonné à mes PV manquants, puis un par tour (`nextState`). Absent : aucun.
+	 * tombe au début de mon prochain tour simulé, plafonné à mes PV manquants, puis un par tour (`nextState`). État de départ : celui déjà posé
+	 * sur moi au tour réel (fiche 201, `BookEntities.myHealingOf`). Absent : aucun.
 	 */
 	readonly healing?: readonly number[]
 	/** PT disponibles au début du tour simulé (boosts de PT actifs compris). */
@@ -185,9 +186,13 @@ export interface SimState {
 /**
  * Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. `posed` : poison déjà
  * sur moi au tour réel (fiche 196, `BookEntities.myPoisonOf`), sûr dans tous les mondes ; absent : poison du plan d'un ennemi à une phase
- * simulée (`nextPoison`), qu'il ne pose que s'il joue ce plan.
+ * simulée (`nextPoison`), qu'il ne pose que s'il joue ce plan. `cover` (fiche 201, poison posé seulement) : ticks du soin sur la durée posé sur moi
+ * AVANT ce poison dans la liste de mes effets (moteur `Entity.startTurn` : ticks dans l'ordre de la liste), même indice que `ticks` : rendus
+ * avant qu'il tombe (`BeamFacts.poisonDueOf`). Absent : aucun.
  */
-export interface PendingPoison { readonly enemyId: number; readonly ticks: readonly number[]; readonly posed?: true }
+export interface PendingPoison {
+	readonly enemyId: number; readonly ticks: readonly number[]; readonly posed?: true; readonly cover?: readonly number[]
+}
 
 /**
  * Parts des survivants relues sans des corps (`BeamEnv.freedAt`) : `gain`, danger en plus sur la case (leurs parts relues moins celles de
@@ -409,10 +414,16 @@ export interface TurnStep {
 	/** Limite létale appliquée (PV + soin − pertes sûres : mes tirs sur moi, poison qui tombe ; × acceptation du duel ; 181 : PV touchés) : pour le journal. */
 	readonly limit: number
 	/**
-	 * Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `BeamFacts.poisonDueOf`) : perte sûre, déjà retirée de `limit` (létalité,
-	 * chance et coût de mort, comme mes tirs sur moi), jamais du score. Absent : aucun.
+	 * Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `BeamFacts.poisonDueOf` : net du soin sur la durée posé avant lui, fiche
+	 * 201) : perte sûre, déjà retirée de `limit` (létalité, chance et coût de mort, comme mes tirs sur moi), jamais du score. Absent : aucun.
 	 */
 	readonly poison?: number
+	/**
+	 * Fiche 201 : l'étape lance un antidote sur moi (`SupportItem.cleanses`) ; perte sûre qu'il évite (`BeamFacts.poisonLeftOf` : poison posé sur moi
+	 * au tour réel, ticks des lanceurs vivants avant la fin du combat, au plus mes PV de fin de tour), créditée au score au prix d'une perte sûre
+	 * (`BookObjective.sureLoss`). Absent : pas d'antidote, ou rien à retirer.
+	 */
+	readonly cleansed?: number
 	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
 	readonly deathCost: number
 	/**

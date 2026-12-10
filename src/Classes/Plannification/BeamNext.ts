@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -46,7 +46,7 @@ export function nextPoison(
 	for (const entry of pending) {
 		if (gone.includes(entry.enemyId)) continue
 		due += entry.ticks[0] ?? 0
-		if (entry.ticks.length > 1) left.push({ ...entry, ticks: entry.ticks.slice(1) })
+		if (entry.ticks.length > 1) left.push({ ...entry, ticks: entry.ticks.slice(1), ...(entry.cover === undefined ? {} : { cover: entry.cover.slice(1) }) })
 	}
 	for (const part of fresh) if (!gone.includes(part.enemyId) && part.later.length > 0) left.push({ enemyId: part.enemyId, ticks: part.later })
 	return { due, pending: left }
@@ -359,10 +359,13 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
 	// (à la perte attendue, fiche 176), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir. Le poison déjà posé sur moi au tour réel (fiche 196,
-	// `posed`) est une perte sûre : retiré en entier (`surePoison`), dans les deux mondes.
+	// `posed`) est une perte sûre : retiré en entier (`surePoison`, sans la part que couvre mon soin sur la durée : il est ajouté plus bas), dans
+	// les deux mondes. Antidote lancé par l'étape (fiche 201, `SupportItem.cleanses`, moteur `Entity.clearPoisons`) : tout le poison sur moi est
+	// retiré ; seul tombe celui que les ennemis posent pendant la phase qui suit (`fresh`).
 	let due = 0
 	let surePoison = 0
-	let poison = step.outcome.won ? undefined : state.poison
+	const cleansed = step.supports.some((support) => support.cleanses)
+	let poison = step.outcome.won || cleansed ? undefined : state.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
 	// Morts de l'état et tués à coup sûr par l'étape (`finishedOf`), lus une fois.
 	let gone: readonly number[] | null = null
@@ -384,7 +387,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		const next = nextPoison(poison ?? [], fresh, goneOf())
 		due = next.due
-		surePoison = poisonDueOf(state, goneOf())
+		surePoison = cleansed ? 0 : poisonDueOf(state, goneOf(), false)
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
 	// Entraves des plans ennemis sur ma case finale pendant leur phase (fiche 143, `enemyShacklesOn`) : mes tours suivants les portent pour leur
@@ -407,7 +410,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const standing = state.life + step.restored - (step.outcome.self ?? 0) + received
 	let life = Math.min(maxLife, Math.max(1, standing - surePoison - env.objective.expectedLoss(step.outcome.exposed + due - surePoison, step.outcome.rate)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
-	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
+	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`) ; celui
+	// posé sur moi au tour réel (fiche 201, `BookEntities.myHealingOf`) n'est crédité nulle part.
 	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)
 	if (ticks !== null) life = Math.min(maxLife, life + ticks[0]!)
 	const worlds = worldsAfter(env, step, standing - surePoison - env.objective.expectedLoss(due - surePoison, step.outcome.rate), ticks === null ? 0 : ticks[0]!, maxLife)

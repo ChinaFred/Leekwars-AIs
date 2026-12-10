@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -169,13 +169,16 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 
 /**
  * Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin rendu au lancer seulement si des PV manquent ; soin sur la
- * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT.
+ * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT. Antidote (`SupportItem.cleanses`, fiche 201) :
+ * seulement quand un poison posé au tour réel est encore sur moi (`PendingPoison.posed`, perte sûre de la fiche 196 : ce qu'il évite), à tout
+ * niveau de PV ; sans lui, il n'est pas proposé (comme avant la fiche), même contre le poison qu'un plan ennemi poserait à une phase simulée.
  */
 export function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[][] {
 	const allowed = env.supportAllowed(state)
 	const ready = env.catalog.supports.filter((support) =>
 		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
-		(support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield))
+		(support.cleanses ? state.poison?.some((entry) => entry.posed === true) === true && (allowed.life ?? allowed.heal)
+			: support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield))
 	const subsets: SupportItem[][] = []
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const subset = ready.filter((_, i) => (bits & (1 << i)) !== 0)
