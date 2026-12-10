@@ -3143,5 +3143,53 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "6fc2a65",
+  "number": 44,
+  "account": "Kassbi",
+  "published_at": 1796933474,
+  "published_at_iso": "2026-12-10T20:11:14Z",
+  "commit": "6fc2a65d63d5b580e86b746b9b609c9f4d80d8e5",
+  "committed_at": 1796933347,
+  "subject": "docs(score): version 44, poison posé, Convoitise et coût de la carte",
+  "message": "docs(score): version 44, poison posé, Convoitise et coût de la carte\n\nVersion: Le poison déjà posé sur le poireau compte dans sa limite de mort ; Convoitise et Précipitation ne comptent plus de PT ou PM imaginaires ; la carte de danger et la zone de saut coûtent moins cher.\nStratégie: version 43 + fiches 196, 198, 199. 196 : poison posé = perte sûre (limite létale, chance de mort, PV simulés) ; banc v33-v39 tours létaux 288 -> 313, mises à mort prévues +3,60 ; rejeu v40-v42 -1,13 (2 bulbes chétifs sur des tours où tout est mortel, acceptés par l'éleveur). 198 : PT et PM bruts × cibles, 0 sur ma case ; GrosPoivreau COUPURE 22 -> 10 sur ses 5 combats v42 avec Convoitise. 199 : ops -0,65 à -0,75 %, COUPURE en baisse, plans none de Poireautecteur 3 -> 0 au banc. Commentaire seul dans ce commit.\nTests: npm run typecheck ; npm test sur la fusion (5b0e907 puis fcaeefd, compat corrigée) ; tests du poison posé relancés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48636570296,
+  "head_commit": "6fc2a65d63d5b580e86b746b9b609c9f4d80d8e5"
+ },
+ {
+  "id": "6fc2a65",
+  "number": 44,
+  "account": "Kassbinette",
+  "published_at": 1796933506,
+  "published_at_iso": "2026-12-10T20:11:46Z",
+  "commit": "6fc2a65d63d5b580e86b746b9b609c9f4d80d8e5",
+  "committed_at": 1796933347,
+  "subject": "docs(score): version 44, poison posé, Convoitise et coût de la carte",
+  "message": "docs(score): version 44, poison posé, Convoitise et coût de la carte\n\nVersion: Le poison déjà posé sur le poireau compte dans sa limite de mort ; Convoitise et Précipitation ne comptent plus de PT ou PM imaginaires ; la carte de danger et la zone de saut coûtent moins cher.\nStratégie: version 43 + fiches 196, 198, 199. 196 : poison posé = perte sûre (limite létale, chance de mort, PV simulés) ; banc v33-v39 tours létaux 288 -> 313, mises à mort prévues +3,60 ; rejeu v40-v42 -1,13 (2 bulbes chétifs sur des tours où tout est mortel, acceptés par l'éleveur). 198 : PT et PM bruts × cibles, 0 sur ma case ; GrosPoivreau COUPURE 22 -> 10 sur ses 5 combats v42 avec Convoitise. 199 : ops -0,65 à -0,75 %, COUPURE en baisse, plans none de Poireautecteur 3 -> 0 au banc. Commentaire seul dans ce commit.\nTests: npm run typecheck ; npm test sur la fusion (5b0e907 puis fcaeefd, compat corrigée) ; tests du poison posé relancés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48636570296,
+  "head_commit": "6fc2a65d63d5b580e86b746b9b609c9f4d80d8e5"
  }
 ]
