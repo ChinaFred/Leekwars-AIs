@@ -37,10 +37,15 @@ const LAUNCH_LINE = 1
  */
 export function installWorld(replay, onLog, meter = null) {
 	const { grid, tables } = replay
-	const world = { replay, scratch: null, current: null, calls: [], diverged: null, bulbAIs: new Map() }
+	const world = { replay, scratch: null, current: null, calls: [], done: [], diverged: null, bulbAIs: new Map() }
 	const state = () => world.scratch ?? replay.state
 	const record = (id) => state().entities.get(id)
 	const self = () => record(world.current)
+	/** Entité sur la case `cellId` à cet instant (`Nom#id`), ou null. */
+	const occupantOf = (cellId) => {
+		const entity = state().entities.get(state().occupants.get(cellId))
+		return entity === undefined ? null : `${entity.name}#${entity.id}`
+	}
 	/**
 	 * `fn` facturé : `names` est un nom de fonction du jeu, ou rend ceux d'un appel d'après ses arguments. `readsId` : l'accesseur lit
 	 * `this.id`, qui coûte un `getEntity` sur `me`. Sans compteur : `fn`.
@@ -291,7 +296,11 @@ export function installWorld(replay, onLog, meter = null) {
 		const steps = path === null ? 0 : Math.min(limit, path.length)
 		if (steps === 0) return 0
 		const applied = follow(label, (next) => next[0] === 10 && next[1] === me.id && matches(next, steps, path))
-		if (applied !== null) return applied[0][3].length
+		if (applied !== null) {
+			world.done.push({ type: "move", from: from.id, to: applied[0][2], mp: applied[0][3].length })
+			return applied[0][3].length
+		}
+		world.done.push({ type: "move", from: from.id, to: path[steps - 1].id, mp: steps })
 		const scratch = self()
 		state().occupants.delete(scratch.cell)
 		scratch.cell = path[steps - 1].id
@@ -308,6 +317,7 @@ export function installWorld(replay, onLog, meter = null) {
 		if (def.maxUses !== -1 && usesOf(me, def) >= def.maxUses) return USE.MAX_USES
 		if (target.obstacle || !canUse(def, cells[me.cell], target) || (summonAI !== undefined && !free(target))) return USE.INVALID_POSITION
 		const label = `${def.name}@${target.id}`
+		world.done.push({ type: "chip", item: def.name, cell: target.id, target: occupantOf(target.id), tp: def.cost })
 		const applied = follow(label, (next) => next[0] === 12 && next[1] === def.template && next[2] === target.id)
 		if (applied === null) { spend(def); return USE.SUCCESS }
 		const summoned = applied.find((action) => action[0] === 9)
@@ -327,13 +337,17 @@ export function installWorld(replay, onLog, meter = null) {
 		moveAwayFrom(target, mp) {
 			const limit = Math.min(mp ?? Infinity, mpOf(state(), self()))
 			if (!self().alive || !(limit > 0)) return 0
+			const from = self().cell
 			const applied = follow(`away#${target?.id}`, (next) => next[0] === 10 && next[1] === world.current && next[3].length <= limit)
-			return applied === null ? 0 : applied[0][3].length
+			if (applied === null) return 0
+			world.done.push({ type: "move", from, to: applied[0][2], mp: applied[0][3].length })
+			return applied[0][3].length
 		}
 		setWeapon(weapon) {
 			const me = self()
 			const def = defs.get(weapon)
 			if (def === undefined || !me.weapons.includes(def.id) || tpOf(state(), me) < 1) return false
+			world.done.push({ type: "equip", item: def.name, tp: 1 })
 			if (follow(`equip:${def.name}`, (next) => next[0] === 13 && next[1] === def.template) === null) { self().weapon = def.id; self().usedTp += 1 }
 			return true
 		}
@@ -345,6 +359,7 @@ export function installWorld(replay, onLog, meter = null) {
 			if (def.cost > tpOf(state(), me)) return USE.NOT_ENOUGH_TP
 			if (def.maxUses !== -1 && usesOf(me, def) >= def.maxUses) return USE.MAX_USES
 			if (!canUse(def, cells[me.cell], cell)) return USE.INVALID_POSITION
+			world.done.push({ type: "weapon", item: def.name, cell: cell.id, target: occupantOf(cell.id), tp: def.cost })
 			const applied = follow(`${def.name}>#${target.id}`, (next) => next[0] === 16 && next[1] === cell.id)
 			if (applied === null) { spend(def); return USE.SUCCESS }
 			return applied[0][2]
@@ -354,6 +369,7 @@ export function installWorld(replay, onLog, meter = null) {
 		summon(chip, cell, ai) { return typeof ai === "function" ? cast(chip, cell, ai) : USE.INVALID_TARGET }
 		say() {
 			if (tpOf(state(), self()) < 1) return false
+			world.done.push({ type: "say", tp: 1 })
 			if (follow("say", (next) => next[0] === 203) === null) self().usedTp += 1
 			return true
 		}
@@ -426,18 +442,27 @@ export function installWorld(replay, onLog, meter = null) {
 	 * du tour est appliqué (jusqu'à sa fin de tour, action 8, non appliquée), puis `realEnd()` est appelée, l'entité encore courante, sur cet état : l'appelant
 	 * y refait la clôture de son tour (`recordMyTurnEnd` du build : PV, case et exposition annoncée de la case réellement occupée, au lieu de
 	 * la case finale du plan rejoué quand le tour a divergé). Ses appels d'action ne sont pas comptés.
+	 * Rend aussi `actions` (actions faites, réelles ou à blanc : `{ type: move|equip|weapon|chip|say, … }`, cible lue sur la case au moment
+	 * de l'action) et `spent` (PT et PM dépensés par l'IA pendant le tour, lus avant la fin de tour).
 	 */
 	world.play = (entityId, ai, { realEnd } = {}) => {
 		world.current = entityId
 		world.calls = []
+		world.done = []
 		world.diverged = null
+		let spent = null
 		try { ai() }
-		finally { world.scratch = null }
+		finally {
+			const me = self()
+			spent = me === undefined ? null : { tp: me.usedTp, mp: me.usedMp }
+			world.scratch = null
+		}
 		if (world.diverged === null && [10, 12, 13, 16, 203].includes(replay.actions[replay.index]?.[0])) world.diverged = "fin de tour"
-		const played = { calls: world.calls, diverged: world.diverged }
+		const played = { calls: world.calls, diverged: world.diverged, actions: world.done, spent }
 		if (realEnd !== undefined) {
 			while (replay.index < replay.actions.length && replay.actions[replay.index][0] !== 7 && replay.actions[replay.index][0] !== 8) step(replay)
 			world.calls = []
+			world.done = []
 			realEnd()
 		}
 		return played

@@ -17,12 +17,16 @@ import { installWorld } from "./world.mjs"
 /** Lignes du journal gardées pour l'auto-validation et la comparaison ; avec le compteur, aussi les lignes d'opérations. */
 const KEPT = ["[Reachable]", "[Threat]", "[Book] profile", "[Book] beam", "[Book] chosen", "[Book] planning ops", "[History]", "SEARCH CUT"]
 const KEPT_OPS = [...KEPT, "[Observe] ops", "[Book] ops", "Operations:"]
+/** Rejeu d'un tour pour HQ (`rejeu-tour.mjs`) : aussi le meilleur coup plus offensif écarté. */
+const KEPT_DECISIONS = [...KEPT, "[Book] unchosen"]
 
 /**
  * `job` : `dist` (dossier du build), `fight` (chemin de fight.json), `items` (chemin du cache de la table), `entries` (IA de `Main/`
  * à essayer dans l'ordre), `leek` (id de l'entité dans le combat), `depths` (indice de l'action 7 d'un tour → pour chaque recherche
  * du tour, faux si le combat n'a pas atteint le 3e tour simulé), `full` (indice d'un tour dont tout le journal est rendu), `costs`
- * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`).
+ * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`), `decisions` (vrai : chaque
+ * tour porte aussi `actions` et `spent` de `world.play`, et la mémoire de fin de tour est refaite sur le combat réel, option `realEnd`,
+ * quand le build a `recordMyTurnEnd`).
  * Rend `{ turns }` : pour chaque tour du poireau, `start`, `round`, `causes` (état incertain), `error`, `calls` (actions appelées),
  * `diverged` (premier appel qui quitte le combat réel, ou null) et `lines` (lignes de journal gardées) ; ou `{ unplayable }`.
  * Avec `costs`, chaque tour porte aussi `ops` (`snapshot` du compteur en fin de tour et à la ligne `[Threat]`, fonctions sans coût).
@@ -64,15 +68,27 @@ export async function replayLeek(job) {
 	if (typeof budget?.BookBudget?.prototype?.deepenOk === "function") budget.BookBudget.prototype.deepenOk = () => depths[searches] !== false
 	// Première IA de `job.entries` présente dans ce build.
 	let turn
+	const loaded = new Set()
 	for (const entry of job.entries) {
 		try { ({ turn } = await load(`Main/${entry}.js`)) }
 		catch (error) {
 			if (error.code === "ERR_MODULE_NOT_FOUND") continue
 			return { unplayable: `Main/${entry}.js : ${error.message.split("\n")[0]}` }
 		}
+		loaded.add(entry)
 		break
 	}
 	if (typeof turn !== "function") return { unplayable: `IA absente de ce build (${job.entries.map((entry) => `Main/${entry}.js`).join(", ")})` }
+	const entry = [...loaded][0]
+	// Mémoire alignée sur le combat réel (tests du dépôt, `world.play`) : clôture du tour refaite sur la case réellement occupée.
+	let realEnd
+	if (job.decisions === true) {
+		const observation = await load("Brain/TurnObservation.js").catch(() => null)
+		const roles = await load("Team/TeamRoles.js").catch(() => null)
+		if (typeof observation?.recordMyTurnEnd === "function" && typeof roles?.isAllySummon === "function") {
+			realEnd = () => observation.recordMyTurnEnd(Fight.me, Fight.getAllies().filter((ally) => ally.id !== Fight.me.id && !roles.isAllySummon(ally)))
+		}
+	}
 	if (meter !== null) meter.active = false
 	const turns = []
 	let first = true
@@ -94,17 +110,18 @@ export async function replayLeek(job) {
 		const played = world.play(now.entity, () => {
 			try { ai() }
 			catch (thrown) { error = String(thrown?.stack ?? thrown).split("\n").slice(0, 3).join(" | ") }
-		})
+		}, now.entity === job.leek && realEnd !== undefined ? { realEnd } : {})
 		if (meter !== null) meter.active = false
 		if (now.entity !== job.leek) continue
-		const kept = meter === null ? KEPT : KEPT_OPS
+		const kept = meter !== null ? KEPT_OPS : job.decisions === true ? KEPT_DECISIONS : KEPT
 		turns.push({
 			start: now.start, round: now.round, causes, error, calls: played.calls, diverged: played.diverged,
 			lines: job.full === now.start ? lines : lines.filter((line) => kept.some((prefix) => line.startsWith(prefix))),
-			...(meter === null ? {} : { ops: { end: meter.snapshot(), observation: observed, unknown: [...meter.unknown] } })
+			...(meter === null ? {} : { ops: { end: meter.snapshot(), observation: observed, unknown: [...meter.unknown] } }),
+			...(job.decisions === true ? { actions: played.actions, spent: played.spent } : {})
 		})
 	}
-	return { turns }
+	return { turns, entry, realEnd: realEnd !== undefined }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
