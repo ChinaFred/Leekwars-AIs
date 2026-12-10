@@ -1514,3 +1514,4 @@ for _id in ("201", "202", "203"):
 _apres("203", id="204", slug="poison-pose-credit-symetrique", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
        titre="Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur",
        par="Non.", dep=["196", "201"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("204")["etat"] = "fait"

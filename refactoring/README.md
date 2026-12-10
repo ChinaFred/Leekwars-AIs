@@ -116,7 +116,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [196](196-poison-pose-dans-la-limite-letale.md) | Le poison déjà posé compte dans la limite létale du tour joué | P1 | Opus | `high` | oui | 150, 181 | S | fait |
 | [197](197-base-de-la-prime-d-un-poireau-faible.md) | Base de la prime d'un poireau ennemi faible : la constante 434 surpaie-t-elle un ennemi qui frappe peu ? | P1 | Opus | `xhigh` | non | 191, 192, 193, 196 | M | fait |
 | [203](203-budget-d-un-poireau-a-un-million.md) | Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis | P2 | Opus | `xhigh` | oui | 199 | M | fait |
-| [204](204-poison-pose-credit-symetrique.md) | Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur | P1 | Opus | `xhigh` | non | 196, 201 | M | a-faire |
+| [204](204-poison-pose-credit-symetrique.md) | Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur | P1 | Opus | `xhigh` | non | 196, 201 | M | fait |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |

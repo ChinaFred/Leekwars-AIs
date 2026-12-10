@@ -118,6 +118,9 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `budget-203/` (10 décembre, fiche 203) : tours perdus à 1 M dans les journaux (`turns203.py`, `sum203.py`, `units203.py`, `overshoot203.py`,
   `interrupted203.py`), part de la carte par moindres carrés et validation croisée (`split203.py`, `variant203.py`, `runsplit203.sh`),
   bancs (`mkbuild203.sh`, `benchside203.sh`, `runall203.sh`, `diff203.py`, `show203.py`), fixture (`make_fixture203.py`).
+- `poison-204/` (10 décembre, fiche 204) : bancs et fusion des côtés (`mkbuild204.sh`, `runside.sh`, `merge204.py`, `merge204b.py`), écarts de
+  poison, létaux, coupures et ops (`poisdiff204.py`, `lethdiff204.py`, `cutdiff204.py`, `opsdiff204.py`, `opsdist204.py`, `opspois204.py`,
+  `phases204.py`), note sans étape contre étape construite (`chkfast.py`, `chkrun.mjs`), sondes d'un tour (`probe339.mjs`, `pf204.py`, `pfrun.mjs`).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.
