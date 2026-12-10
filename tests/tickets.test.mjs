@@ -7,6 +7,7 @@ import test from "node:test"
 import { validateCommitMessage } from "../scripts/check-commit-message.mjs"
 import { TicketError, applyTicket, blockOf } from "../scripts/tickets/ticket.mjs"
 import { FAILED, GitHubError, githubClient, processTicket } from "../scripts/tickets/traitement.mjs"
+import { HQ_BASE_URL, TicketDeployError, deployTickets, requestTicketDeploy } from "../scripts/tickets/deploiement.mjs"
 
 // Tickets automatiques de Kass'leek HQ (`scripts/tickets/ticket.mjs`, workflow « Ticket automatique ») : seuls « profil » et « repliques »
 // s'appliquent sans relecture ; tout ce qui sort du contrat est refusé sans rien écrire.
@@ -222,4 +223,73 @@ test("tickets: the GitHub client retries network errors, 5xx and 429 (3 attempts
 
 	const gone = client([answer(404)])
 	assert.equal(await gone.gh("DELETE", "repos/o/r/issues/1/labels/x"), null)
+})
+
+// Déploiement des tickets appliqués quand HQ est le déployeur (`deploiement.mjs`) : HQ répond qui déploie ; aucun repli sur le workflow.
+const SHA = "c".repeat(40)
+const TOKEN = "secret-hq-token"
+function hq(replies) {
+	const seen = { requests: [], waits: [], logs: [], dispatched: [] }
+	const fetch = async (url, init) => {
+		seen.requests.push({ url, init })
+		const reply = replies[Math.min(seen.requests.length, replies.length) - 1]
+		if (reply instanceof Error) throw reply
+		const [status, body] = reply
+		return new Response(typeof body === "string" ? body : JSON.stringify(body), { status })
+	}
+	const options = {
+		token: TOKEN, commit: SHA, tickets: [12, 13], fetch, wait: async (ms) => { seen.waits.push(ms) }, log: (line) => seen.logs.push(line),
+		dispatch: async (tickets) => { seen.dispatched.push(tickets) },
+	}
+	return { seen, options }
+}
+const neverLogsToken = (seen) => assert.ok(!seen.logs.some((line) => line.includes(TOKEN)))
+
+test("tickets: without HQ_TICKET_DEPLOY_TOKEN the deployment workflow is dispatched as before, with the ticket numbers, and HQ is not called", async () => {
+	for (const token of [undefined, "", "  "]) {
+		const { seen, options } = hq([[500, {}]])
+		assert.equal(await deployTickets({ ...options, token }), "workflow")
+		assert.deepEqual([seen.requests.length, seen.dispatched], [0, [[12, 13]]])
+	}
+})
+
+test("tickets: HQ answers who deploys: mode workflow dispatches the workflow, mode hq queues an HQ deployment and dispatches nothing", async () => {
+	const workflow = hq([[200, { mode: "workflow" }]])
+	assert.equal(await deployTickets(workflow.options), "workflow")
+	assert.deepEqual(workflow.seen.dispatched, [[12, 13]])
+	const [{ url, init }] = workflow.seen.requests
+	assert.equal(url, `${HQ_BASE_URL}/api/ticket-deploy`)
+	assert.equal(init.method, "POST")
+	assert.equal(init.headers.Authorization, `Bearer ${TOKEN}`)
+	assert.deepEqual(JSON.parse(init.body), { commit: SHA, tickets: [12, 13] })
+
+	const viaHq = hq([[200, { mode: "hq", deploymentId: "dep-7", numero: 42 }]])
+	assert.equal(await deployTickets({ ...viaHq.options, baseUrl: "http://localhost:5001/" }), "hq")
+	assert.equal(viaHq.seen.requests[0].url, "http://localhost:5001/api/ticket-deploy")
+	assert.deepEqual(viaHq.seen.dispatched, [])
+	assert.ok(viaHq.seen.logs.some((line) => /déploiement HQ dep-7 mis en file, version 42/.test(line)))
+	neverLogsToken(viaHq.seen)
+})
+
+test("tickets: HQ's 422 'en cours' and 409 are retried every 30 s for 10 min at most, then fail without falling back to the workflow", async () => {
+	const pending = hq([[422, { error: "Contrôles du commit en cours" }], [409, { error: "Déploiement déjà en cours" }], [200, { mode: "hq", deploymentId: "d", numero: 3 }]])
+	assert.equal(await deployTickets(pending.options), "hq")
+	assert.deepEqual(pending.seen.waits, [30_000, 30_000])
+
+	const stuck = hq([[409, { error: "Déploiement déjà en cours" }]])
+	await assert.rejects(deployTickets(stuck.options), (error) => error instanceof TicketDeployError && /toujours 409 après 10 min/.test(error.message)
+		&& /écran Déploiement de HQ/.test(error.message) && !error.message.includes(TOKEN))
+	assert.equal(stuck.seen.waits.reduce((sum, ms) => sum + ms, 0), 600_000)
+	assert.equal(stuck.seen.requests.length, 21)
+	assert.deepEqual(stuck.seen.dispatched, [])
+	neverLogsToken(stuck.seen)
+})
+
+test("tickets: any other HQ answer (422, 401, 5xx, unknown body, network failure) is an error, never a workflow dispatch", async () => {
+	for (const reply of [[422, { error: "commit inconnu" }], [401, { error: "jeton refusé" }], [500, "boom"], [503, {}], [200, { mode: "?" }], new TypeError("fetch failed")]) {
+		const { seen, options } = hq([reply])
+		await assert.rejects(deployTickets(options), TicketDeployError, JSON.stringify(reply))
+		assert.deepEqual([seen.requests.length, seen.waits, seen.dispatched], [1, [], []], JSON.stringify(reply))
+	}
+	await assert.rejects(requestTicketDeploy({ ...hq([]).options, commit: "abc" }), /commit invalide/)
 })

@@ -1,5 +1,7 @@
 # Applique sans relecture les tickets « profil » et « repliques » que l'éleveur ouvre depuis Kass'leek HQ (bloc ```kassleek, contrat dans
-# scripts/tickets/ticket.mjs), un commit testé par ticket sur la branche par défaut, puis lance « Déploiement Leek Wars ». Seuls les tickets
+# scripts/tickets/ticket.mjs), un commit testé par ticket sur la branche par défaut, puis lance « Déploiement Leek Wars » (entrée `tickets`).
+# Secret facultatif HQ_TICKET_DEPLOY_TOKEN : HQ est alors consulté et déploie lui-même s'il est le déployeur (scripts/tickets/deploiement.mjs ;
+# s'il refuse ou ne répond pas, le workflow échoue sans repli : déployer depuis HQ). Seuls les tickets
 # du propriétaire du dépôt sont lus. Les autres tickets attendent une proposition de traitement validée par l'éleveur (CLAUDE.md, « Tickets »).
 name: Ticket automatique
 
@@ -40,6 +42,8 @@ jobs:
           cache: npm
 
       - name: Appliquer les tickets
+        env:
+          HQ_TICKET_DEPLOY_TOKEN: ${{ secrets.HQ_TICKET_DEPLOY_TOKEN }}
         run: |
           npm ci
           git config user.name "github-actions[bot]"

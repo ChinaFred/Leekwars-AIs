@@ -49,5 +49,7 @@ git push origin "leek-..."
   dans le journal signifie que ce fichier n'est pas à jour : signale-le.
 - Un déploiement réussi ajoute un tag `leek-*` et un commit `chore(data): publication ...` sur la branche par
   défaut : fais un `git pull` avant de continuer à travailler.
-- Pour revenir en arrière : déploie le commit précédent (tag `leek-*` poussé sur ce commit depuis un poste local,
-  ou revert fusionné puis nouveau lancement du workflow).
+- Pour revenir à une version antérieure : écran Déploiement de HQ, « Redéployer la version N » ; le workflow par tag reste
+  le chemin de déploiement d'une version nouvelle en mode workflow.
+- `data/publications.json` note l'origine de chaque publication (`origin` workflow, ticket ou local, `run_id`, `actor`, `tag`,
+  `head_commit`, `tickets`) ; il est enregistré même si un compte supplémentaire échoue, le tag restant réservé au succès complet.

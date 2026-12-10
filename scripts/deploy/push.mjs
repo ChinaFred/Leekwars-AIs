@@ -5,7 +5,9 @@
 // met à la corbeille ceux absents du dépôt), sinon LEEKWARS_API_KEY (écrit seulement dans les IA existantes, ne supprime rien).
 // Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, jamais de suppression ; un compte
 // en échec n'arrête pas les autres mais le code de sortie est 1. Après chaque déploiement : publication enregistrée dans
-// data/publications.json (lu par HQ), puis DEPLOYED.ts écrit à la racine des IA du site.
+// data/publications.json (lu par HQ, avec l'origine : workflow, ticket ou local), puis DEPLOYED.ts écrit à la racine des IA du site.
+// DEPLOYED.ts n'est jamais envoyé avec les sources : écrit une fois avec la vraie version (créé d'abord, avec la version prévue, sur un compte
+// neuf). DEPLOY_TICKETS (entrée `tickets` du workflow, « 12,34 ») : déploiement lancé pour ces tickets automatiques.
 // Codes : 0 déployé ou déjà à jour, 1 échec, 2 identifiants absents ou refusés ou LEEKWARS_ACCOUNTS invalide, 3 sources modifiées.
 //
 // `--dry-run` : se connecte, lit l'arborescence et le contenu des IA, affiche le plan, n'écrit RIEN (ni sur le site, garde-fou du
@@ -16,8 +18,8 @@ import { fileURLToPath } from "node:url"
 
 import { LeekWarsApi } from "./api.mjs"
 import { deployLocalAis, planDeployment } from "./deploy.mjs"
-import { buildPublication, DEFAULT_RETENTION, loadPublications, messageHasStrategySection, readGitState, recordPublication } from "./publications.mjs"
-import { isReleaseFile, publishRelease, releaseOf } from "./release.mjs"
+import { buildPublication, DEFAULT_RETENTION, deploymentOrigin, loadPublications, messageHasStrategySection, readGitState, recordPublication } from "./publications.mjs"
+import { publishRelease, releaseOf } from "./release.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
 export const DEFAULTS = { sourceFolder: join(root, "src"), dataFolder: join(root, "data"), retention: DEFAULT_RETENTION }
@@ -59,7 +61,7 @@ export function extraAccounts(environ, log = console.log) {
 
 /** Enregistre la publication si le compte a changé (portage de `Garden.record_publication`). */
 export function recordAccountPublication(options, account, summary, gitState) {
-	const { log, sourceFolder, dataFolder, retention, now } = options
+	const { log, sourceFolder, dataFolder, retention, now, environ } = options
 	if (!summary || !(summary.created || summary.updated || summary.deleted_files || summary.deleted_folders)) {
 		log(`Publication not recorded: nothing changed on ${account}.`)
 		return null
@@ -73,7 +75,7 @@ export function recordAccountPublication(options, account, summary, gitState) {
 	let record
 	try {
 		const changes = { created: summary.created, updated: summary.updated, deleted_files: summary.deleted_files, deleted_folders: summary.deleted_folders }
-		record = recordPublication(dataFolder, account, state, summary.source_hash, changes, { retention, ...(now === undefined ? {} : { now }) })
+		record = recordPublication(dataFolder, account, state, summary.source_hash, changes, { retention, environ, ...(now === undefined ? {} : { now }) })
 	} catch (error) {
 		log(`Warning: publication could not be recorded: ${error.message}`)
 		return null
@@ -94,7 +96,8 @@ async function pushAccount(api, login, options, { allowCreate, deleteRemoteOnly 
 				return true
 			}
 			: null
-		summary = await deployLocalAis(api, options.sourceFolder, { allowCreate, confirmDelete, log })
+		const releaseContent = () => releaseOf(options.sourceFolder, options.dataFolder, options.environ, options.now, { planned: true }).content
+		summary = await deployLocalAis(api, options.sourceFolder, { allowCreate, confirmDelete, releaseContent, log })
 	} catch (error) {
 		log(`PUSH failed: ${error.message}`)
 		return false
@@ -126,9 +129,7 @@ async function planAccount(api, login, options, { allowCreate, deleteRemoteOnly 
 	const kept = (plural) => `absent${plural} du dépôt, gardé${plural} (suppression non demandée ou impossible)`
 	list(`IA ${deleteRemoteOnly ? "à mettre à la corbeille" : kept("es")}`, plan.remoteOnlyFiles)
 	list(`dossiers ${deleteRemoteOnly ? "à mettre à la corbeille" : kept("s")}`, plan.remoteOnlyFolders)
-	if (plan.update.some(({ path }) => isReleaseFile(path))) {
-		log("  (DEPLOYED.ts : la valeur locale de src/DEPLOYED.ts est écrite, puis remplacée par le fichier de version, comme avec Garden.)")
-	}
+	if (plan.releaseMissing) log("  DEPLOYED.ts absent du site : créé en premier, avec la version prévue, avant les IA qui l'importent.")
 	if (!allowCreate && plan.missingForApiKey.length) {
 		log(`  ÉCHEC attendu : une clé API ne peut pas créer ${plan.missingForApiKey.length} IA ou dossier(s) ; rien ne serait déployé.`)
 		return false
@@ -139,7 +140,8 @@ async function planAccount(api, login, options, { allowCreate, deleteRemoteOnly 
 		log(`  Publication : aucune (rien ne changerait sur ${login}).`)
 	} else {
 		const changes = { created: plan.create.length, updated: plan.update.length, deleted_files: 0, deleted_folders: 0 }
-		const record = buildPublication(loadPublications(options.dataFolder), login, state, plan.sourceHash, changes, options.now ?? Date.now() / 1000)
+		const record = buildPublication(loadPublications(options.dataFolder), login, state, plan.sourceHash, changes, options.now ?? Date.now() / 1000,
+			deploymentOrigin(options.environ))
 		log(record ? `  Publication : version ${record.number} (${record.id}, ${record.subject})` : "  Publication : déjà enregistrée pour cette version.")
 	}
 	const release = releaseOf(options.sourceFolder, options.dataFolder, options.environ, options.now)

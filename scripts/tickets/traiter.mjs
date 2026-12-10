@@ -1,14 +1,16 @@
 // Workflow « Ticket automatique » : applique chaque ticket ouvert de l'éleveur qui porte un bloc ```kassleek (`ticket.mjs`), un commit
-// testé par ticket poussé sur la branche par défaut, puis lance le déploiement. Un ticket refusé reçoit un commentaire et l'étiquette
+// testé par ticket poussé sur la branche par défaut, puis le déploiement : par HQ si HQ est le déployeur, sinon par le workflow (`deploiement.mjs`). Un ticket refusé reçoit un commentaire et l'étiquette
 // `automatique-en-echec` (retirée quand le ticket est modifié ou rouvert). Tous les tickets ouverts sont repris à chaque exécution :
 // une exécution annulée en attente (groupe de concurrence) ne perd rien. Traitement d'un ticket et client GitHub : `traitement.mjs`.
-// Variables : GH_TOKEN, GITHUB_REPOSITORY, DEFAULT_BRANCH, GITHUB_EVENT_PATH (facultatif), GITHUB_SERVER_URL, GITHUB_RUN_ID.
+// Variables : GH_TOKEN, GITHUB_REPOSITORY, DEFAULT_BRANCH, GITHUB_EVENT_PATH (facultatif), GITHUB_SERVER_URL, GITHUB_RUN_ID ;
+// HQ_TICKET_DEPLOY_TOKEN (facultatif, secret : demander à HQ qui déploie) et HQ_TICKET_DEPLOY_URL (facultatif, essais).
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { validateCommitMessage } from "../check-commit-message.mjs"
+import { HQ_BASE_URL, deployTickets } from "./deploiement.mjs"
 import { TicketError, applyTicket } from "./ticket.mjs"
 import { FAILED, githubClient, processTicket } from "./traitement.mjs"
 
@@ -49,16 +51,28 @@ if (event.issue !== undefined && ["edited", "reopened"].includes(event.action) &
 }
 
 const open = (await gh("GET", `repos/${repo}/issues?state=open&per_page=100&sort=created&direction=asc`)).filter(isTicket)
-let applied = 0
+const applied = []
 const deps = { apply: (issue) => applyTicket(root, issue), validate: validateCommitMessage, run, push, gh, repo, branch, footer: FOOTER }
 for (const issue of open) {
 	if (labelled(issue) && issue.number !== event.issue?.number) continue
-	if (await processTicket(issue, deps) === "applied") applied++
+	if (await processTicket(issue, deps) === "applied") applied.push(issue.number)
 }
 
-if (applied > 0) {
-	await gh("POST", `repos/${repo}/actions/workflows/deploy-leek.yml/dispatches`, { ref: branch, inputs: { supprimer: false } })
-	console.log(`${applied} ticket(s) appliqué(s) : déploiement lancé.`)
+if (applied.length > 0) {
+	try {
+		await deployTickets({
+			token: process.env.HQ_TICKET_DEPLOY_TOKEN,
+			baseUrl: process.env.HQ_TICKET_DEPLOY_URL || HQ_BASE_URL,
+			commit: run("git", ["rev-parse", "HEAD"]).trim(),
+			tickets: applied,
+			dispatch: (tickets) => gh("POST", `repos/${repo}/actions/workflows/deploy-leek.yml/dispatches`, {
+				ref: branch, inputs: { supprimer: false, tickets: tickets.join(",") }
+			}),
+		})
+	} catch (error) {
+		console.log(`::error title=Déploiement des tickets::${error.message}`)
+		process.exitCode = 1
+	}
 } else {
 	console.log("Aucun ticket appliqué.")
 }

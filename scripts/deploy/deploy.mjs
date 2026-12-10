@@ -2,8 +2,9 @@
 // `planDeployment` lit seulement (arborescence et contenu des IA existantes) ; `deployLocalAis` applique le plan :
 // dossiers créés (les moins profonds d'abord), IA créées puis écrites, IA existantes réécrites seulement si leur contenu change,
 // IA et dossiers absents du dépôt mis à la corbeille seulement si `confirmDelete` l'accepte (fichier de version jamais proposé).
-import { isReleaseFile } from "./release.mjs"
-import { compareCodePoints, depth, getLocalAis, normalizeAiPath, remotePathOf } from "./sources.mjs"
+// Le fichier de version (`DEPLOYED.ts`) n'est pas une source ordinaire : écrit une fois par `release.mjs` après la publication ; s'il manque
+// sur le site (compte neuf), il est créé AVANT les IA qui l'importent, avec la version prévue, pour que leur import ne soit jamais cassé.
+import { compareCodePoints, depth, getLocalAis, isReleaseFile, normalizeAiPath, RELEASE_FILE, remotePathOf } from "./sources.mjs"
 import { hashSources } from "./publications.mjs"
 
 /** Arborescence distante, ou erreur explicite (session expirée…) au lieu d'un plantage. */
@@ -18,8 +19,9 @@ export async function readRemoteTree(api) {
 
 /**
  * Plan du déploiement, sans aucune écriture.
+ * `releaseMissing` : les sources ont un fichier de version (importé par l'IA) et le site n'en a pas.
  * @returns {Promise<{ foldersToCreate: string[], create: object[], update: object[], unchanged: object[], remoteOnlyFiles: string[],
- *   remoteOnlyFolders: string[], missingForApiKey: string[], files: [string, object][], sourceHash: string }>}
+ *   remoteOnlyFolders: string[], missingForApiKey: string[], releaseMissing: boolean, localRelease: string | null, files: [string, object][], sourceHash: string }>}
  */
 export async function planDeployment(api, rootFolder, { log = console.log, failIfMissing = false } = {}) {
 	const local = getLocalAis(rootFolder, log)
@@ -37,8 +39,9 @@ export async function planDeployment(api, rootFolder, { log = console.log, failI
 	const remoteOnlyFolders = [...existingFolders].filter((path) => !folderPaths.has(path))
 		.sort((a, b) => depth(b) - depth(a) || compareCodePoints(b, a))
 	const foldersToCreate = local.folders.map(normalizeAiPath).filter((path) => !existingFolders.has(path))
-	const missingForApiKey = [...new Set([...files.map(([path]) => path).filter((path) => !existingFiles.has(path)), ...foldersToCreate])]
-		.sort(compareCodePoints)
+	const releaseMissing = local.release !== null && ![...existingFiles].some(isReleaseFile)
+	const missingForApiKey = [...new Set([...files.map(([path]) => path).filter((path) => !existingFiles.has(path)), ...foldersToCreate,
+		...(releaseMissing ? [RELEASE_FILE] : [])])].sort(compareCodePoints)
 	if (failIfMissing && missingForApiKey.length) {
 		throw new Error(`nothing was deployed: these AIs or folders do not exist on the account and an API key cannot create them. Create them by hand on Leek Wars (empty), or keep the code in an existing file: ${missingForApiKey.join(", ")}`)
 	}
@@ -58,7 +61,7 @@ export async function planDeployment(api, rootFolder, { log = console.log, failI
 		;(remote.code === file.content ? unchanged : update).push({ path, file })
 	}
 	return {
-		foldersToCreate, create, update, unchanged, remoteOnlyFiles, remoteOnlyFolders, missingForApiKey, files,
+		foldersToCreate, create, update, unchanged, remoteOnlyFiles, remoteOnlyFolders, missingForApiKey, releaseMissing, localRelease: local.release?.content ?? null, files,
 		sourceHash: hashSources(files.map(([path, file]) => [path, file.hash])),
 	}
 }
@@ -68,9 +71,10 @@ const failure = (what, response) => new Error(`${what}: ${String(response.text ?
 /**
  * Crée ou met à jour les IA locales sur le compte connecté.
  * Sans `allowCreate` (clé API), rien n'est écrit si une IA ou un dossier manque : un déploiement partiel casserait les imports.
+ * `releaseContent()` : contenu du fichier de version s'il faut le créer avant les autres IA (sinon la valeur locale de src/).
  * @returns {Promise<{ created: number, updated: number, unchanged: number, deleted_files: number, deleted_folders: number, source_hash: string }>}
  */
-export async function deployLocalAis(api, rootFolder, { confirmDelete = null, allowCreate = true, log = console.log } = {}) {
+export async function deployLocalAis(api, rootFolder, { confirmDelete = null, allowCreate = true, releaseContent = null, log = console.log } = {}) {
 	// Le plan lit le contenu de chaque IA existante avant toute écriture ; Garden le lisait juste avant de l'écrire.
 	const plan = await planDeployment(api, rootFolder, { log, failIfMissing: !allowCreate })
 	let deleteRemoteOnly = false
@@ -83,6 +87,15 @@ export async function deployLocalAis(api, rootFolder, { confirmDelete = null, al
 		const result = await api.newFolder(path)
 		if (!result.ok) throw failure(`Could not create folder ${path}`, result)
 		log(`\tCreate folder: ${path} -> Done!`)
+	}
+
+	if (plan.releaseMissing) {
+		const result = await api.createAi("", RELEASE_FILE, 4)
+		if (!result.ok) throw failure(`Could not create AI ${RELEASE_FILE}`, result)
+		const path = normalizeAiPath(result.body?.path || RELEASE_FILE)
+		const written = await api.writeAi(path, releaseContent ? releaseContent() : plan.localRelease)
+		if (!written.ok) throw failure(`Could not write AI ${path}`, written)
+		log(`\tCreate AI: ${path} (version file, before the AIs that import it) -> Done!`)
 	}
 
 	let created = 0
