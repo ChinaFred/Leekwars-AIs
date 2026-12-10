@@ -15,9 +15,9 @@ import { readFight } from "./helpers/fixture-fights.mjs"
 // reconstruit de `fight.json`) ; table des items `data/items-55580286.json`, extraite de la table publique du jeu (`chip/get-all`,
 // `weapon/get-all`, `summon/get-templates`, 8 décembre 2026) ; coûts `data/functions-operations.json`.
 // Avant : le plafond de la carte de danger (`OPS_BUDGET.THREAT_MAP`, 600 000) n'était contrôlé qu'entre deux cases ; la 1re case de la
-// carte, contre quatre ennemis à 16 à 20 puces dont un qui pose une vulnérabilité, menait le compteur de 0,50 M à 0,93 M : tour à 1 049 254
-// opérations modélisées, au-delà du maximum, livre sans plan. Après : contrôlé aussi avant chaque ennemi d'une case, la carte s'arrête
-// à la 1re case (abandonnée) et le tour finit sous le maximum en jouant le repli.
+// carte, contre quatre ennemis à 16 à 20 puces (l'un pose une vulnérabilité : `vulnerablePlan`), menait le compteur à 930 412 : tour à
+// 1 049 254 opérations modélisées, au-delà du maximum, livre sans plan. Après : contrôlé aussi avant chaque ennemi d'une case, la carte
+// s'arrête dans la 1re case (abandonnée) et le tour finit sous le maximum (821 764) en jouant le repli (un déplacement).
 test("fight 55580286, Poireautecteur (1 M): turn 2 stays under its maximum, the danger map stops before the next enemy of a cell", async () => {
 	const fight = readFight("55580286")
 	const leek = fight.leeks.find((entry) => entry.name === "Poireautecteur")
