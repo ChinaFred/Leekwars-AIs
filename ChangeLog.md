@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-10 — Poison posé (204) : perte sûre de toute étape où il tombe ; victoire, lanceur tué et antidote l'évitent pareil (fin du crédit de l'antidote). 55627339 T4 : victoire.
 - 2026-12-10 — Antidote (201) : lancé sur moi quand un poison y est, crédité du poison posé évité ; soin sur la durée posé lu, avant le poison qu'il précède. 55583849 T2 : antidote.
 - 2026-12-10 — Plafond de la carte (203) : relu avant chaque ennemi d'une case ; Poireautecteur à 1 M, 55580286 T2 1,05 → 0,82 M ops ; part 0,60 gardée (validation croisée).
 - 2026-12-10 — Poison déjà posé sur moi (196) : perte sûre ôtée de la limite létale et de mes PV simulés, sauf lanceur tué ; 55583849 T2 marqué létal.
@@ -125,7 +126,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre, bulbe invoqué (fiche 124) : leurre mesuré (5,8 % de ma perte attendue par tour) ; sa protéine vaut mes dégâts prévus quand il la lance (4,5 au lieu de 17,8 à 25 cases).
 - 2026-11-30 — Livre : boost actif après le dernier tour simulé crédité sur ses tours restants (123) ; 3e tour simulé plus refusé au-delà de 30 % des opérations (budget seul).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
-- 2026-11-30 — Livre : soin ennemi tenu dans ses PT, un soigneur garde de quoi tirer (211) ; un ennemi que mon plan tue ne bouche plus chemin ni vue (210).
 - 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Livre : PV du tour simulé suivant moins 0,8 du danger exposé (J2 : 0,82) au lieu de 0,5 ; journal : part du danger de chaque ennemi sur la case retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
@@ -136,7 +136,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : un bouclier relancé pendant son effet remplace celui de la même puce, sauf cumulable ; enchaînements et table exacts au-delà de 13 items (31 : repli).
 - 2026-11-30 — Livre : mon bouclier arrête chaque coup des plans ennemis (mitrailleuse, pistolet : un casque protège bien plus) ; la létalité garde la borne sûre.
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
-- 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.
+- 2026-11-30 — Livre : cible empoisonnée jouée tant que ses ticks ne l'ont pas tuée, poison posé lu ; soin ennemi tenu dans ses PT (211) ; un mort ne bouche plus chemin ni vue (210).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
 - 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un gros PM ennemi ne force plus le repli ; carte : ennemis = vivants, armés ou non, puce prête au prochain tour (recharge ≤ 1) comptée.
