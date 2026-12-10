@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-08 — Convoitise (198) : PT et PM bruts × cibles, lanceur jamais compté ; sur ma case 0 PT (avant 1). 5 combats v42 : 15 tours changés sur 258.
 - 2026-12-08 — Perte devant ses alliés : part ×1,06 à 1,31 selon l'écart (ailleurs inchangée) ; le chef annonce sa perte, le soigneur la compte ; réel/prévu du chef en duo 1,43 → 1,17 ; COUPURE +3 %.
 - 2026-12-08 — Coût du livre (194) : zone de tir sans visée inutile, travail non relu, garde par parent sur la moyenne prédite ; banc v33-v39, Kassbi en équipe : ops −0,8 %, COUPURE 1 216 → 1 086.
 - 2026-12-08 — Prime de mise à mort (193) : poireau ennemi non dernier à 434 + 0,19 × sa part du danger de nos cases (avant : ses PV) ; banc v33-v39 : morts +8 −3, ops −0,1 %, COUPURE 5 342 → 5 322.
@@ -193,8 +194,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
-- 2026-11-28 — Carte de danger : table par distance, arrêt par majorant (÷6 à ÷16 paires et LoS, mêmes résultats) ; plafonds d'ops : plan B 3 → 30 %, stagnation 4 → 10 %/tour bloqué (max 45 %).
-- 2026-11-28 — Équipe : IA du subalterne (`Kassbi_Subordinate.ts`), sonde `Probe_Team.ts` ; livre : bouclier avec durée, résistance et sagesse appliquées, Solidification et Connaissance d'abord.
+- 2026-11-28 — Carte de danger par distance et majorant (÷6 à ÷16 paires) ; ops : plan B 30 %, stagnation 10 %/tour ; IA du subalterne ; livre : bouclier durable, résistance, sagesse.
 - 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
 - 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
 - 2026-11-24/27 — V1 : TypeScript 5.8, Garden, carte de danger, mémoire adverse, plan conjoint, replis, tag `leek-*` ; ennemi sous 30 % poursuivi à risque 0 ; stagnation : route +4 %/tour.

@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 26
-import { type AreaOffset, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
+// file version: 27
+import { type AreaOffset, MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
 
 export {
 	type AreaOffset, MODIFIER_ON_CASTER, TARGET_ALLIES, TARGET_CASTER, TARGET_ENEMIES, TARGET_NON_SUMMONS, TARGET_SUMMONS, areaFactor, areaOffsets,
@@ -92,7 +92,8 @@ function statFactor(value: number): number {
  * Gain moyen d'une caractéristique qu'apporte une puce à une entité de bits `bits` (`ItemReach.targetBits` ; défaut : son lanceur poireau,
  * `SELF_LEEK`) : ses features qui l'atteignent (`featureReaches` : cibles, « sur le lanceur »), de type `amplified` (× (1 + science du
  * lanceur / 100), moteur `EffectBuffStrength`, `EffectBuffTP`…) ou `raw` (non amplifiable) ; 0 si aucune. Sans le facteur de zone ni la
- * légalité du lancer (`ItemReach.castsOnSelf`, `launchAllowed`) : à l'appelant. Durées : `statTurnsOf`.
+ * légalité du lancer (`ItemReach.castsOnSelf`, `launchAllowed`) : à l'appelant. Lancer sur la case de l'entité : PT et PM bruts multipliés par
+ * les cibles × `ownCellTargets` (fiche 198). Durées : `statTurnsOf`.
  */
 function statGainOf(chip: Chip, science: number, bits: number, amplified: number | undefined, raw: number): number {
 	const amplifier = statFactor(science)
@@ -101,9 +102,23 @@ function statGainOf(chip: Chip, science: number, bits: number, amplified: number
 		if (!featureReaches(feature, bits)) continue
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === amplified) gain += mean * amplifier
-		else if (feature.type === raw) gain += mean
+		else if (feature.type === raw) gain += mean * ownCellTargets(feature)
 	}
 	return gain > 0 ? gain : 0
+}
+
+/**
+ * Nombre de cibles qu'un lancer sur la case de l'entité qu'il atteint garantit à une feature de PT ou PM bruts multipliée par les cibles
+ * (`MULTIPLIED_BY_TARGETS`) : seuls `EffectRawBuffTP` et `EffectRawBuffMP` lisent `targetCount` parmi les boosts (ni `EffectBuffTP`, ni
+ * `EffectBuffMP`, ni force, agilité, résistance, sagesse brutes : relu au moteur, fiche 198). « Sur le lanceur » : 0, le moteur ne compte
+ * jamais le lanceur (`Attack.applyOnCell`) ; sinon 1, l'entité visée. Les autres entités de la zone ne sont pas lues : borne basse, exacte
+ * quand la zone n'en retient aucune autre (Convoitise, Précipitation lancées sur ma case). 1 pour toute autre feature.
+ */
+export function ownCellTargets(feature: Feature): number {
+	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+	if ((modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) === 0) return 1
+	if (feature.type !== (Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID) && feature.type !== (Effect.RAW_BUFF_MP ?? RAW_BUFF_MP_ID)) return 1
+	return (modifiers & MODIFIER_ON_CASTER) !== 0 ? 0 : 1
 }
 
 /** Durée en tours (la plus longue) des features `is` d'une puce qui atteignent une entité de bits `bits` ; 0 sans. */
@@ -194,7 +209,10 @@ const ABSOLUTE_VULNERABILITY_ID = 27
  * là). Les deux premiers servent aussi au bonus qu'une arme pose sur son lanceur (`BookItem.bookItemOf`).
  */
 export const MODIFIER_STACKABLE = 1
-/** Effet multiplié par le nombre de cibles de la zone (`Attack.applyOnCell` : `targetCount`, lu par `EffectDamage` seul). */
+/**
+ * Effet multiplié par le nombre de cibles de la zone (`Attack.applyOnCell` : `targetCount`), lu par `EffectDamage` et, parmi les boosts, par
+ * `EffectRawBuffTP` et `EffectRawBuffMP` seuls (`ownCellTargets`).
+ */
 export const MODIFIER_MULTIPLIED_BY_TARGETS = 2
 export const MODIFIER_NOT_REPLACEABLE = 8
 /** Identifiant officiel des dégâts selon les PV du lanceur (TYPE_LIFE_DAMAGE = 28, `Effect.java`) si l'API ne le nomme pas. */
@@ -234,7 +252,7 @@ export function multipliesTargets(item: ShotItem): boolean {
 /**
  * Cibles (`targets`) des features `DAMAGE` multipliées par le nombre de cibles (`MULTIPLIED_BY_TARGETS`) qui atteignent une cible de la
  * sorte `summoned` (`reachesTarget`) ; vide : l'item n'en a aucune. `targets` illisible : -1 (toute entité compte). Moteur
- * (`Attack.applyOnCell`, `EffectDamage`) : seul `EffectDamage` lit `targetCount` (ni poison, ni vulnérabilité, ni `LIFE_DAMAGE`).
+ * (`Attack.applyOnCell`, `EffectDamage`) : parmi les dégâts, seul `EffectDamage` lit `targetCount` (ni poison, ni vulnérabilité, ni `LIFE_DAMAGE`).
  */
 export function multipliedTargets(item: ShotItem, summoned: boolean): number[] {
 	if (!multipliesTargets(item)) return []

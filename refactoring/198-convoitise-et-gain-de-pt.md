@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 198 · Convoitise (item 120) : le livre crédite un gain de PT que le jeu ne donne pas
 
@@ -32,7 +32,10 @@ sans cas particulier par item quand une règle générique suffit.
 
 - **55586407 T6** (GrosPoivreau) : plan `stalactite boost:covetousness+steroid`, la stalactite n'est jamais tirée, `TP 9/14` à la ligne
   `[History]`. Le livre a compté un gain de PT que le jeu n'a pas donné. Combat dans `LWGarden/Data/hq-fights`.
-- Effet officiel de la puce non vérifié.
+- Effet officiel (vérifié le 8 décembre 2026, GET `https://leekwars.com/api/chip/get-all`, puce 120) : coût 2, portée 0 à 8, ligne de vue, zone
+  9 (X 2), recharge 2 ; un effet `RAW_BUFF_TP` (32) de 1, 2 tours, cibles 29 (ennemis, lanceur, poireaux, invocations : pas d'allié),
+  modificateurs 6 (multiplié par le nombre de cibles + sur le lanceur). Moteur (`Attack.applyOnCell`, `EffectRawBuffTP`) : le lanceur n'est
+  jamais compté ; gain = 1 × ennemis de la zone. Lancée sur ma case sans ennemi en diagonale : 0 PT. Même lecture pour Précipitation (122, PM).
 
 ## Travail demandé
 

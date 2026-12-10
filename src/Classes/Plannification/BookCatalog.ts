@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, resistanceBoostOf,
-	resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, ownCellTargets,
+	resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
 import { castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { type MoveCast, leapOf } from "../Context/Movement.js"
@@ -92,7 +92,10 @@ export function reservedForSummons(aid: AidItem): boolean {
  */
 export interface LeapItem { readonly chip: Chip; readonly cast: MoveCast; readonly cost: number; readonly buffs: readonly Buff[] }
 
-/** Effets « sur le lanceur » d'une puce de saut, en bonus (valeur espérée arrondie comme le moteur, science pour les boosts non bruts). */
+/**
+ * Effets « sur le lanceur » d'une puce de saut, en bonus (valeur espérée arrondie comme le moteur, science pour les boosts non bruts ; PT et
+ * PM bruts multipliés par les cibles : `ownCellTargets`, le lanceur n'est pas compté).
+ */
 function leapItemOf(chip: Chip, science: number): LeapItem | null {
 	const cast = leapOf(chip)
 	if (cast === null) return null
@@ -103,7 +106,7 @@ function leapItemOf(chip: Chip, science: number): LeapItem | null {
 		if (line === null || line.sign < 0) continue
 		const stat = line.stat
 		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
-		const value = castValueOf(feature, scaleFactorOf(line, { science }))
+		const value = castValueOf(feature, scaleFactorOf(line, { science })) * ownCellTargets(feature)
 		if (value > 0) buffs.push({ stat, value, turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1) })
 	}
 	return { chip, cast, cost: cast.cost, buffs }
