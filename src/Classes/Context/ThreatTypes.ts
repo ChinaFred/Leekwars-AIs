@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -24,7 +24,8 @@ export const MAX_THREAT_PAIRS = 16000
  * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
  * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.
- * Contrôlé une fois par case X (au plus les cases de tir de chaque ennemi entre deux contrôles). Sans `System` : aucun plafond d'ops.
+ * Contrôlé avant chaque case X et avant chaque ennemi d'une case (fiche 203 : au plus les cases de tir d'un ennemi entre deux contrôles).
+ * Sans `System` : aucun plafond d'ops.
  */
 export function operationsCeiling(fraction: number): number {
 	return typeof System === "undefined" || !Number.isFinite(System.maxOperations) || System.maxOperations <= 0

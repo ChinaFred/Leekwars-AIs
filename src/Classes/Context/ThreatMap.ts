@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 57
+// file version: 58
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -60,8 +60,8 @@ export function cutAtFirstNewCell(zone: ReachableCells, known: ThreatMap | null)
  *
  * Coût borné : au plus `maxPairs` (défaut `MAX_THREAT_PAIRS`) paires (S, X) ; un ennemi sans item offensif
  * utilisable (aucune arme équipée avec dégâts, aucune puce prête avec dégâts, coût > PT) n'est pas parcouru.
- * S'arrête (`truncated`) au plafond d'opérations, contrôlé une fois par case, ou au plafond de paires : la case en
- * cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM, les corps
+ * S'arrête (`truncated`) au plafond d'opérations, contrôlé avant chaque case et avant chaque ennemi d'une case (fiche 203), ou au plafond de
+ * paires : la case en cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM, les corps
  * `options.bodies` qu'il peut tuer avant de tirer) : sa part est la meilleure (`optionsThreat`). Avec des corps (`options.bodies`), ce que
  * leurs coups sur ma case ôtent à ces entités amies se lit à la demande (`ThreatMap.collateralAt`, fiche 215), hors du danger.
  */
@@ -124,7 +124,15 @@ export function buildThreatMap(
 		}
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
-		for (const item of prepared) {
+		for (let index = 0; index < prepared.length; index++) {
+			// Plafond relu avant chaque ennemi de la case (fiche 203) : une case contre plusieurs ennemis peut coûter plus que la marge sous le
+			// maximum (combat 55580286 tour 2, 1 M : la 1re case a mené le compteur à 0,93 M, le tour au-delà du maximum).
+			if (index > 0 && overCeiling(ceiling)) {
+				truncated = true
+				cause = "operations ceiling"
+				break evaluation
+			}
+			const item = prepared[index]!
 			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, tx, ty, provider, budget, cells, ownerId)
 			if (threat === "aborted") {
 				truncated = true

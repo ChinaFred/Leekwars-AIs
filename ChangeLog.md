@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-10 — Plafond de la carte (203) : relu avant chaque ennemi d'une case ; Poireautecteur à 1 M, 55580286 T2 1,05 → 0,82 M ops ; part 0,60 gardée (validation croisée).
 - 2026-12-10 — Poison déjà posé sur moi (196) : perte sûre ôtée de la limite létale et de mes PV simulés, sauf lanceur tué ; 55583849 T2 marqué létal.
 - 2026-12-10 — Coût de la carte (199) : plus grand plan lu à la demande, plan majoré non calculé, saut par anneaux ; Poireautecteur en équipe : niveau 1 coupé 189 → 172 sur 1 186 tours.
 - 2026-12-08 — Convoitise (198) : PT et PM bruts × cibles, lanceur jamais compté ; sur ma case 0 PT (avant 1). 5 combats v42 : 15 tours changés sur 258.
@@ -139,13 +140,12 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un gros PM ennemi ne force plus le repli ; carte : ennemis = vivants, armés ou non, puce prête au prochain tour (recharge ≤ 1) comptée.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
-- 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
 - 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.
 - 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.
 - 2026-11-30 — Carte de danger : la vulnérabilité que pose l'ennemi (fusil à pompe, neutrino, shuriken) relève ses coups suivants, au meilleur ordre ; le livre lit un bouclier négatif de la cible.
 - 2026-11-30 — Livre : les PV qu'un ennemi regagne par soin simulé sont retirés d'abord, sans crédit ni prime de mise à mort ; journal `unchosen` sur les totaux.
-- 2026-11-30 — Livre : tuer le dernier poireau ennemi gagne même si un de ses bulbes est ciblé ; ses bulbes meurent avec lui (danger, tours simulés).
+- 2026-11-30 — Livre : tuer le dernier poireau ennemi gagne même si un de ses bulbes est ciblé (ils meurent avec lui) ; bonus de force d'une arme sur son lanceur compté ensuite (+40/tir).
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
 - 2026-11-30 — Livre : cycle de la protéine d'un bulbe ≥ sa durée (recharge négative ou inconnue : une par horizon) ; Équipe : tour du chef clos (PV, historique, paroles) avant ses ordres.
 - 2026-11-30 — Livre : boost d'un allié = ses dégâts prévus (sinon contact × 0,33) sur sa durée, × survie d'un bulbe lanceur ; bulbe invoqué plafonné aux PV ennemis restants (hors soin).
