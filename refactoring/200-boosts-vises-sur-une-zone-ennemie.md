@@ -10,7 +10,7 @@ depend_de: [198]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 200 · Boosts visés : un boost brut multiplié par les cibles lancé sur une zone ennemie
 
@@ -62,3 +62,47 @@ l'éleveur : la fiche rend la puce jouable, elle ne juge pas s'il faut la porter
 
 - Le lancer visé est un candidat exact ; aucun tour du banc v33 à v39 changé ; ops et COUPURE sans hausse nette ; `npm run typecheck` et
   `npm test` passent ; documents au budget.
+
+## Mesure (10 décembre)
+
+**Mesure seule, aucun code livré.** Le lancer visé a été construit en entier (prototype), mais le faisceau ne l'accueille pas sans coût net :
+sur les combats de GrosPoivreau qui portent Convoitise, +9,0 % d'opérations par tour et 24 lignes de coupure au lieu de 14 [mesuré]. Le
+prototype reste hors du dépôt (patch et fichiers nouveaux dans le scratchpad, `f200/wip-200.patch`, `f200/wip-untracked/`).
+
+### Prototype (ce qu'il faisait)
+
+- Puce dont chaque effet est un PT ou PM brut multiplié par les cibles et posé sur le lanceur (`ShotPlan.aimedBoostOf`, `Catalog.aimed`) :
+  gain = round(valeur × entités vivantes de la zone de la case visée que les cibles de l'effet retiennent), moi jamais compté (moteur
+  `Attack.applyOnCell`, `EffectRawBuffTP`, `EffectRawBuffMP`, relus le 10 décembre). Zone à masque ou case seule ; laser, premier en ligne,
+  zones « alliés » et « ennemis » non lus ; un coffre non compté (minorant).
+- PT visé : une variante par gain possible de l'état (avec chaque variante sans boost de PT, saut compris), lue aux seules cases de tir d'où
+  ce gain est le meilleur lancer légal (portée, motif, vue, case visable). PM visé : lancé de ma case de départ (1re action), gain fixe ; tour
+  0 : zone à PM + gain demandée à l'observation. Plafond de PT du livre relevé du plus grand gain sur les ennemis du tour réel.
+- Plan : case visée de chaque boost visé (`useChipOnCell`, `canUseChipOnCell`), journal `boost:covetousness(+2)`. Aucun seuil.
+- Tests (3, nouveau `tests/book-aimed-boost.test.mjs`, gardé avec le patch) : deux ennemis en X, lancée à +2 PT sur une case qui couvre les
+  deux ; un ennemi, lancée seulement quand le score le dit (arme à 5 PT et 9 PT : oui ; arme à 4 PT et 10 PT : non) ; gain exact (portée
+  depuis la case de tir, vue, moi jamais compté). Les trois échouent sur le build de la base [mesuré] ; `npm test` passait avec le prototype.
+
+### Banc (mesuré, ops modélisées : le modèle sous-estime d'environ 10 %)
+
+Rejeu (`bench186.mjs`) des 5 combats v42 où GrosPoivreau porte Convoitise (55586405, 55586407, 55586421, 55586426, 55586427), 15 poireaux ;
+référence : banc F de la fiche 199 (build de la base de cette fiche, même outillage).
+
+| Poireau (tours) | Ops par tour | Pic médian | Lignes de coupure | Profondeur 1 / 2 / 3 | Tours aux appels changés |
+|---|---|---|---|---|---|
+| GrosPoivreau (51) | 10,295 → 11,224 M (+9,0 %) | 17,98 → 17,87 M | 14 → 24 | 2/15/34 → 3/12/36 | 10 (Convoitise lancée 6 fois, 0 avant) |
+| AIcoleek (111) | 7,269 → 7,273 M | 11,11 → 11,11 M | 0 → 0 | inchangée | 0 |
+| PsyKeDiLeek (96) | 3,481 → 3,484 M | 6,20 → 6,20 M | 0 → 0 | inchangée | 0 |
+
+Phases de GrosPoivreau (moyenne par tour, `[Book] ops`) : candidats niveau 1 +17,7 %, niveau 2 +22,8 %, niveau 3 +11,4 % ; soutiens +16 à
++20 % ; reste et préparation stables (±2 %). Le coût vient des candidats : à chaque case d'où la puce a une case visée utile, chaque variante
+sans boost de PT est lue une fois de plus, à tous les tours simulés où la puce est prête. Banc v33 à v39 non rejoué : aucun item visé n'y est
+porté (déduit), le surcoût hors Convoitise est celui d'AIcoleek et PsyKeDiLeek (+0,06 %, +0,09 %).
+
+### Ce qu'il faudrait (hypothèse, à mesurer avec le même banc)
+
+- Un gain au plus égal au coût (Convoitise : 1 ou 2 PT pour 2 PT, sauf trois cibles dans un même X) n'agrandit jamais le combo du tour : il
+  n'a pas besoin d'être une variante. Il peut être une option du raffinement, comme soin et bouclier sur les groupes gardés : combo relu à
+  PT − (coût − gain) (`reread`), case de tir du groupe relue pour la légalité et le gain. Coût en groupes gardés × cases au lieu de cases ×
+  ennemis × variantes. Variante entière seulement pour un gain plus grand que le coût.
+- Sinon, décision de l'éleveur : accepter +9 % d'opérations et +10 lignes de coupure sur les tours de GrosPoivreau.
