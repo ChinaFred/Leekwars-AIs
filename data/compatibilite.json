@@ -21,18 +21,13 @@
 			"id": 2,
 			"nom": "EFFECT_HEAL",
 			"niveau": "partiel",
-			"detail": "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion, Antidote) ou sur une arme sans dégâts : jamais lancé pour soigner.",
+			"detail": "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner.",
 			"voies": [
 				"attaque",
 				"soutien",
 				"aide"
 			],
 			"nonExploiteSur": [
-				{
-					"type": "chip",
-					"id": 110,
-					"nom": "antidote"
-				},
 				{
 					"type": "weapon",
 					"id": 175,
@@ -259,7 +254,7 @@
 			"id": 23,
 			"nom": "EFFECT_ANTIDOTE",
 			"niveau": "ignore",
-			"detail": "Lu seulement chez l'ennemi (chance qu'il retire mes poisons) ; je ne lance jamais d'antidote."
+			"detail": "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)."
 		},
 		{
 			"id": 25,
@@ -621,12 +616,6 @@
 			"id": 106,
 			"nom": "fracture",
 			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_STRENGTH (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 110,
-			"nom": "antidote",
-			"raison": "Aucune voie de lancer : EFFECT_ANTIDOTE (ignoré), EFFECT_HEAL (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",

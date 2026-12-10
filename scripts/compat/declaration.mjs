@@ -18,8 +18,8 @@ export const DECLARATION = {
 		detail: "Dégâts sur l'ennemi comptés par le livre ; Rempotage n'atteint que les alliés et les invocations : jamais lancé."
 	},
 	2: {
-		niveau: "partiel", sauf: ["antidote", "explorer_rifle", "inversion"],
-		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion, Antidote) ou sur une arme sans dégâts : jamais lancé pour soigner."
+		niveau: "partiel", sauf: ["explorer_rifle", "inversion"],
+		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
 	},
 	12: {
 		niveau: "partiel", sauf: ["maturation", "teleportation"],
@@ -39,7 +39,7 @@ export const DECLARATION = {
 	},
 	21: { niveau: "ignore", detail: "Seule la résistance brute est lancée comme boost ; Écorce (non brute) jamais. Lue sur mes effets actifs et chez l'ennemi." },
 	22: { niveau: "ignore", detail: "Seule la sagesse brute est lancée comme boost ; Collier (non brut) jamais. Lue sur mes effets actifs et chez l'ennemi." },
-	23: { niveau: "ignore", detail: "Lu seulement chez l'ennemi (chance qu'il retire mes poisons) ; je ne lance jamais d'antidote." },
+	23: { niveau: "ignore", detail: "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
 	26: {
 		niveau: "joue", sauf: ["exasperation"],
 		detail: "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) : jamais lancée."
