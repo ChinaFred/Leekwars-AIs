@@ -1498,3 +1498,14 @@ _fiche("198")["etat"] = "fait"
 _apres("199", id="200", slug="boosts-vises-sur-une-zone-ennemie", couloir="EQP", prio="P2", moteur="opus", effort="high", taille="M",
        titre="Boosts visés : un boost brut multiplié par les cibles lancé sur une zone ennemie (Convoitise, Précipitation)",
        par="Non : suit la 199.", dep=["198"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+for _id in ("196", "197", "199", "200"):
+    _fiche(_id)["etat"] = "fait"
+_apres("200", id="201", slug="antidote-et-soins-poses-sur-moi", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="M",
+       titre="Antidote et soins posés sur moi : retirer un poison sûr devient un candidat",
+       par="Oui : couloir à part de la 203.", dep=["196"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("201", id="202", slug="lancer-vise-forme-moins-chere", couloir="EQP", prio="P2", moteur="opus", effort="xhigh", taille="M",
+       titre="Lancer visé d'un boost × cibles : la forme moins chère (option du raffinement)",
+       par="Non : suit la 201.", dep=["200", "201"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("202", id="203", slug="budget-d-un-poireau-a-un-million", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+       titre="Budget d'un poireau à 1 M d'opérations : tours perdus de Poireautecteur, plafond de la carte entre deux ennemis",
+       par="Oui : couloir à part de la 201.", dep=["199"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

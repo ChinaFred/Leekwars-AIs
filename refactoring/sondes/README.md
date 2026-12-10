@@ -100,6 +100,17 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
   (`winscan.py`), empreinte 165 graine par graine (`subsets165.mjs`, `subsets165d.mjs`), banc (`mkbuild.sh`, `benchside.sh`, `pair.sh`).
 - `convoitise-198/` (10 décembre, développeur de la fiche 198) : build instrumenté (`mkbuild198.sh`), banc d'équipe sur des combats
   copiés (`benchside198.sh`, variables `SCRATCH`, `WORKTREE`, `FIGHTS`), comparaison tour par tour et plans portant une puce (`cmp198.py`).
+- `poison-196/` (10 décembre, fiche 196) : build instrumenté et les deux bancs (`mkbuild196.sh`, `runall196.sh`), tours létaux, chances et
+  dernier tour avant une mort (`lethal196.py`), étapes choisies de deux côtés (`turns196.py`), rejeu d'un tour avec les effets sur moi
+  (`replay196.mjs`), fixture d'un combat (`make_fixture.py`).
+- `base-197/` (10 décembre, fiche 197) : force d'un ennemi lue sur son équipement (`cap197.py`), ajustements hors version et rééchantillonnage
+  par combats (`fit197.py`, `robust197.py`, `jump197.py`, `bins197.py`, `groups197.py`, `weak197.py`, `levels197.py`), balayage de la base
+  sur un tour (`sweep197.sh`), décomposition d'une chaîne (`decomp.py`), morts (`deaths.py`), build (`mkbuild197.sh`).
+- `carte-199/` (10 décembre, fiche 199) : profil par fonction et par niveau (`run194.mjs`, `profsum.py`, `proftop.py`, `heavy.py`), coût de la
+  zone de saut (`leapcost.mjs`), comparaison de deux bancs (`cmp199.py`, `tot199.py`, `budget199.py`, `show199.py`, `linediff199.py`),
+  journaux réels (`turns199.py`), banc filtré (`bench186.mjs` : LEEKS, TEAM, MAXOPS), builds (`mkbuild199.sh`, `benchside199.sh`).
+- `vise-200/` (10 décembre, fiche 200) : banc et phases du faisceau (`benchside200.sh`, `phases200.py`, `turn200.py`, `casts200.py`,
+  `peek200.py`, `dbg1.mjs`) ; `prototype/` : le lancer visé non livré (`wip-200.patch`, `BeamAimedBoost.ts.proto`, son test), repris par la 202.
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

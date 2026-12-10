@@ -1,0 +1,182 @@
+// @version:5.8
+// file version: 1
+import { countsEntity, launchAllowed } from "../Context/ItemReach.js"
+import type { AimedBoost, Catalog } from "./BookCatalog.js"
+import type { PreparedVariant, SimState } from "./BeamTypes.js"
+
+/**
+ * Boost visé (fiche 200) : PT ou PM bruts multipliés par les cibles et posés sur moi (Convoitise, Précipitation), lancés sur une case de leur
+ * portée. Moteur (`Attack.applyOnCell`, `EffectRawBuffTP`, `EffectRawBuffMP`) : gain = round(valeur × entités vivantes de la zone de la case
+ * visée que les cibles de la feature retiennent), moi jamais compté, la zone ne demande que portée, motif et vue de la case visée (`Map.canUseAttack`).
+ * Entités lues : les ennemis vivants de l'état à leur case simulée, les poireaux alliés à leur case du tour réel et mes bulbes ; un coffre ne
+ * compte pas (minorant). Le PT visé est lancé de la case de tir (après l'approche, comme les autres boosts) : variante lue aux seules cases d'où
+ * son gain est celui de la variante (`variantsAt`). Le PM visé est lancé de ma case de départ (1re action) : gain fixe de l'état.
+ */
+
+/** Ce que la visée lit du jeu : la case de coordonnées (x, y) (null hors carte), la vue, les poireaux alliés (fiche 141). */
+export interface AimedWorld {
+	cellAt?(x: number, y: number): Cell | null
+	lineOfSight(from: Cell, to: Cell): boolean
+	readonly allies?: ReadonlyArray<{ readonly entity: Entity; readonly cell: Cell }>
+}
+
+/** Case visée utile d'un boost visé : coordonnées et gain (arrondi comme le moteur, ≥ 1). */
+export interface AimTarget { readonly x: number; readonly y: number; readonly gain: number }
+
+/** Cases visées d'un boost dans un état, gain décroissant, et coordonnées des entités comptées (x0, y0, x1…) : `reach`. */
+interface AimTargets { readonly targets: readonly AimTarget[]; readonly xy: readonly number[]; readonly radius: number }
+
+const memo = new WeakMap<SimState, Map<AimedBoost, AimTargets>>()
+
+/**
+ * Cases visées utiles du boost `aimed` dans l'état `state` (mémoïsées par état) : toute case dont la zone contient une entité comptée par une
+ * feature, son gain Σ valeur × entités comptées, arrondi ; gain décroissant, à gain égal dans l'ordre de découverte (cases des entités d'abord).
+ */
+function targetsOf(world: AimedWorld, state: SimState, aimed: AimedBoost): AimTargets {
+	let byBoost = memo.get(state)
+	if (byBoost === undefined) memo.set(state, byBoost = new Map())
+	let found = byBoost.get(aimed)
+	if (found !== undefined) return found
+	// Entités comptées par au moins une feature : coordonnées lues une fois, camp et sorte pour chaque feature.
+	const xy: number[] = []
+	const kinds: Array<{ allied: boolean; summoned: boolean }> = []
+	const add = (cell: Cell, allied: boolean, summoned: boolean): void => {
+		if (!aimed.lines.some((line) => countsEntity(line.mask, allied, summoned))) return
+		xy.push(cell.x, cell.y)
+		kinds.push({ allied, summoned })
+	}
+	for (const enemy of state.enemies) if (enemy.life > 0) add(enemy.cell, false, enemy.enemy.summoned === true)
+	for (const ally of world.allies ?? []) add(ally.cell, true, ally.entity.summoned === true)
+	for (const bulb of state.bulbs) add(bulb.cell, true, true)
+	let radius = 0
+	for (const [dx, dy] of aimed.offsets) radius = Math.max(radius, Math.abs(dx) + Math.abs(dy))
+	byBoost.set(aimed, found = { targets: targetsFrom(aimed, xy, kinds), xy, radius })
+	return found
+}
+
+/**
+ * Cases visées utiles du boost `aimed` pour des entités de coordonnées `xy` (x0, y0, x1…) et de sortes `kinds` : toute case dont la zone en
+ * contient une, son gain Σ valeur × entités comptées par chaque feature, arrondi (≥ 1) ; gain décroissant, à gain égal dans l'ordre de découverte.
+ */
+function targetsFrom(aimed: AimedBoost, xy: readonly number[], kinds: ReadonlyArray<{ readonly allied: boolean; readonly summoned: boolean }>): AimTarget[] {
+	const offsets = aimed.offsets
+	const inZone = new Set<number>([0, ...offsets.map(([dx, dy]) => dx * 256 + dy)])
+	const seen = new Set<number>()
+	const targets: AimTarget[] = []
+	for (let i = 0; i < xy.length; i += 2) {
+		for (let o = -1; o < offsets.length; o++) {
+			const x = xy[i]! - (o < 0 ? 0 : offsets[o]![0])
+			const y = xy[i + 1]! - (o < 0 ? 0 : offsets[o]![1])
+			const key = x * 4096 + y
+			if (seen.has(key)) continue
+			seen.add(key)
+			let value = 0
+			for (const line of aimed.lines) {
+				let count = 0
+				for (let j = 0; j < xy.length; j += 2) {
+					if (inZone.has((xy[j]! - x) * 256 + xy[j + 1]! - y) && countsEntity(line.mask, kinds[j / 2]!.allied, kinds[j / 2]!.summoned)) count++
+				}
+				value += line.per * count
+			}
+			const gain = Math.round(value)
+			if (gain >= 1) targets.push({ x, y, gain })
+		}
+	}
+	targets.sort((a, b) => b.gain - a.gain)
+	return targets
+}
+
+/** Plus grand gain du boost visé `aimed` sur les ennemis `enemies` à leur case, sans allié : plafond de PT de mon livre (`catalogFor`). */
+export function aimedPeak(aimed: AimedBoost, enemies: readonly Entity[]): number {
+	const xy: number[] = []
+	const kinds: Array<{ allied: boolean; summoned: boolean }> = []
+	for (const enemy of enemies) {
+		const summoned = enemy.summoned === true
+		if (!(enemy.life > 0) || !aimed.lines.some((line) => countsEntity(line.mask, false, summoned))) continue
+		xy.push(enemy.cell.x, enemy.cell.y)
+		kinds.push({ allied: false, summoned })
+	}
+	return targetsFrom(aimed, xy, kinds)[0]?.gain ?? 0
+}
+
+/** Gains distincts que le boost visé peut donner dans l'état (décroissants) ; vide : aucune entité comptée. */
+export function aimedGains(world: AimedWorld, state: SimState, aimed: AimedBoost): number[] {
+	const gains: number[] = []
+	for (const target of targetsOf(world, state, aimed).targets) if (gains[gains.length - 1] !== target.gain) gains.push(target.gain)
+	return gains
+}
+
+/** Cases lues (coordonnées → case visable, null : hors carte ou obstacle), par monde. */
+const cells = new WeakMap<AimedWorld, Map<number, Cell | null>>()
+
+/**
+ * Meilleur lancer du boost visé `aimed` depuis `from` (coordonnées `fx`, `fy`) dans l'état `state` : la case visée de plus grand gain que portée,
+ * motif (`launchAllowed`) et vue (`lineOfSight`, si la puce l'exige) permettent, case visable (sur la carte, non obstacle) ; null sans, ou sans
+ * `cellAt`. À gain égal, la première trouvée. Aucune case n'est lue au-delà de la portée plus le rayon de la zone de toute entité comptée.
+ */
+export function aimedCastFrom(
+	world: AimedWorld, state: SimState, aimed: AimedBoost, from: Cell, fx: number, fy: number
+): { readonly gain: number; readonly cell: Cell } | null {
+	if (world.cellAt === undefined) return null
+	const { targets, xy, radius } = targetsOf(world, state, aimed)
+	const reach = aimed.info.maxRange + radius
+	let near = false
+	for (let i = 0; i < xy.length && !near; i += 2) near = Math.abs(xy[i]! - fx) + Math.abs(xy[i + 1]! - fy) <= reach
+	if (!near) return null
+	let byKey = cells.get(world)
+	if (byKey === undefined) cells.set(world, byKey = new Map())
+	for (const target of targets) {
+		const dx = target.x - fx
+		const dy = target.y - fy
+		if (!launchAllowed(aimed.info, dx, dy)) continue
+		const key = target.x * 4096 + target.y
+		let cell = byKey.get(key)
+		if (cell === undefined) {
+			const read = world.cellAt(target.x, target.y)
+			byKey.set(key, cell = read === null || read.obstacle ? null : read)
+		}
+		if (cell === null) continue
+		if (aimed.info.needsLos && (dx !== 0 || dy !== 0) && !world.lineOfSight(from, cell)) continue
+		return { gain: target.gain, cell }
+	}
+	return null
+}
+
+/**
+ * Plus grand gain d'un boost visé de PM prêt (recharge 0, payable, aucun effet de PM actif, comme `BeamVariants.aimedVariants`) lancé de ma case
+ * de l'état : zone du tour 0 à PM + gain (`BookPlanner`). 0 sans.
+ */
+export function aimedMpGainOf(catalog: Catalog, state: SimState, world: AimedWorld): number {
+	let best = 0
+	for (const aimed of catalog.aimed) {
+		if (aimed.stat !== "mp" || state.cooldowns[catalog.chipIndex.get(aimed.chip)!] !== 0 || aimed.cost > state.tp ||
+			state.buffs.some((buff) => buff.stat === "mp" && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) continue
+		best = Math.max(best, aimedCastFrom(world, state, aimed, state.cell, state.cell.x, state.cell.y)?.gain ?? 0)
+	}
+	return best
+}
+
+/**
+ * Variantes d'une liste (`list`) à lire depuis une case (fiche 200) : sans boost visé de PT (`Variant.aim`) toujours ; avec, seulement celles dont
+ * le gain est celui que la case donne (`gainOf`, par boost). Listes découpées une fois par liste ; null si aucune variante n'est visée.
+ */
+export function aimedLists(list: readonly PreparedVariant[]): ((gainOf: (aimed: AimedBoost) => number) => readonly PreparedVariant[]) | null {
+	if (!list.some((pv) => pv.variant.aim !== undefined)) return null
+	const base = list.filter((pv) => pv.variant.aim === undefined)
+	const boosts = [...new Set(list.flatMap((pv) => pv.variant.aim === undefined ? [] : [pv.variant.aim.boost]))]
+	// Un seul boost visé (le cas courant) : liste complète par gain, sans allocation par case.
+	if (boosts.length === 1) {
+		const byGain = new Map<number, PreparedVariant[]>()
+		for (const pv of list) {
+			const aim = pv.variant.aim
+			if (aim === undefined || byGain.has(aim.gain)) continue
+			byGain.set(aim.gain, list.filter((other) => other.variant.aim === undefined || other.variant.aim.gain === aim.gain))
+		}
+		const only = boosts[0]!
+		return (gainOf) => byGain.get(gainOf(only)) ?? base
+	}
+	return (gainOf) => {
+		const gains = new Map(boosts.map((boost) => [boost, gainOf(boost)]))
+		return list.filter((pv) => pv.variant.aim === undefined || gains.get(pv.variant.aim.boost) === pv.variant.aim.gain)
+	}
+}

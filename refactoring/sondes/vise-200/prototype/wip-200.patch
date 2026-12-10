@@ -1,0 +1,680 @@
+diff --git a/src/Classes/Context/ShotPlan.ts b/src/Classes/Context/ShotPlan.ts
+index 9430761..2566886 100644
+--- a/src/Classes/Context/ShotPlan.ts
++++ b/src/Classes/Context/ShotPlan.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 27
++// file version: 28
+ import { type AreaOffset, MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
+ 
+ export {
+@@ -121,6 +121,33 @@ export function ownCellTargets(feature: Feature): number {
+ 	return (modifiers & MODIFIER_ON_CASTER) !== 0 ? 0 : 1
+ }
+ 
++/**
++ * Boost visé (fiche 200) : puce dont chaque feature est un gain de PT ou de PM bruts multiplié par les cibles et posé sur le lanceur
++ * (`ownCellTargets` = 0), d'une seule caractéristique. Le moteur (`Attack.applyOnCell`, `EffectRawBuffTP`, `EffectRawBuffMP`) donne au lanceur
++ * round(valeur × entités vivantes de la zone de la case visée que les cibles de la feature retiennent), lui jamais compté. `lines` : valeur moyenne
++ * par cible et cibles (`targets`) de chaque feature ; `turns` : la plus longue durée. Zone à masque ou case seule (`areaOffsets`) ; laser,
++ * premier en ligne, zones « alliés » et « ennemis » : null (non lues). Null pour toute autre puce.
++ */
++export function aimedBoostOf(chip: Chip): {
++	readonly stat: "tp" | "mp"; readonly lines: ReadonlyArray<{ readonly per: number; readonly mask: number }>; readonly turns: number
++} | null {
++	const features = featuresOf(chip)
++	const area = infoOf(chip).area ?? 1
++	if (features.length === 0 || (area !== 1 && areaOffsets(area).length === 0)) return null
++	let stat: "tp" | "mp" | null = null
++	let turns = 0
++	const lines: Array<{ per: number; mask: number }> = []
++	for (const feature of features) {
++		if (ownCellTargets(feature) !== 0) return null
++		const kind = feature.type === (Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID) ? "tp" : "mp"
++		if (stat !== null && stat !== kind) return null
++		stat = kind
++		turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
++		lines.push({ per: (feature.minValue + feature.maxValue) / 2, mask: Number.isInteger(feature.targets) ? feature.targets : -1 })
++	}
++	return stat === null ? null : { stat, lines, turns: Math.max(1, turns) }
++}
++
+ /** Durée en tours (la plus longue) des features `is` d'une puce qui atteignent une entité de bits `bits` ; 0 sans. */
+ function statTurnsOf(chip: Chip, bits: number, is: (type: number) => boolean): number {
+ 	let turns = 0
+diff --git a/src/Classes/Plannification/BeamEnv.ts b/src/Classes/Plannification/BeamEnv.ts
+index 2d0b23d..72b5ba5 100644
+--- a/src/Classes/Plannification/BeamEnv.ts
++++ b/src/Classes/Plannification/BeamEnv.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 3
++// file version: 4
+ import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
+ import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
+ import type { AllyHealer } from "./BeamAllyHeal.js"
+@@ -93,6 +93,8 @@ export interface BeamEnv {
+ 	 */
+ 	freedAt?(cell: Cell, k: number, gone: readonly number[], enemies: readonly SimEnemy[]): FreedParts | null
+ 	lineOfSight(from: Cell, to: Cell): boolean
++	/** Case de coordonnées (x, y), null hors carte : cases visées d'un boost visé (fiche 200, `BeamAimedBoost.ts`). Absente : aucun boost visé. */
++	cellAt?(x: number, y: number): Cell | null
+ 	/**
+ 	 * Items d'éclaboussure (`BookItem.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
+ 	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si chaque puce de zone peut tirer directement sur lui (`BookAim.ts`,
+diff --git a/src/Classes/Plannification/BeamExpand.ts b/src/Classes/Plannification/BeamExpand.ts
+index cd1d904..86eea78 100644
+--- a/src/Classes/Plannification/BeamExpand.ts
++++ b/src/Classes/Plannification/BeamExpand.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 34
++// file version: 35
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { BookCut } from "./BookBudget.js"
+ import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+@@ -18,6 +18,8 @@ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
+ import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
+ import { followReaders } from "./BeamFollow.js"
+ import { expandBasis, expandReaders } from "./BeamExpandReads.js"
++import { aimedCastFrom } from "./BeamAimedBoost.js"
++import type { AimedBoost } from "./BookCatalog.js"
+ 
+ /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
+ 
+@@ -63,7 +65,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 	} = expandBasis(env, state, k, catalog, book)
+ 	if (freeing) { prepared.push(...releases); if (keep !== undefined) keep++ }
+ 	const {
+-		plainPrepared, leapPrepared, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
++		plainPrepared, leapPrepared, aimPlain, aimLeap, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
+ 		orderTarget, readOf, sparing, harms, binding, binds, boosting, lag, ex, ey, zoneSum, others, otherBodies, splashTouch, spreading,
+ 		spreads, familyOf, spreadReads, alternativesOf, planOf
+ 	} = expandReaders(env, state, k, book, budget, alive, prepared, leaping, freeing, mask, facts, missing, startNearest)
+@@ -102,6 +104,16 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 			spreading[e] = 0
+ 		}
+ 	}
++	// Fiche 200 : gain de chaque boost visé de PT depuis la case courante (`aimedCastFrom`), lu une fois par case au premier besoin.
++	let aimCell: Cell | null = null
++	let aimCellIdx = -1
++	const aimAt: number[] = new Array(catalog.aimed.length).fill(-1)
++	const aimGains: number[] = new Array(catalog.aimed.length).fill(0)
++	const aimGainOf = (aimed: AimedBoost): number => {
++		const i = catalog.aimed.indexOf(aimed)
++		if (aimAt[i] !== aimCellIdx) { aimAt[i] = aimCellIdx; aimGains[i] = aimedCastFrom(env, state, aimed, aimCell!, cx, cy)?.gain ?? 0 }
++		return aimGains[i]!
++	}
+ 	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
+ 	const distances: number[] = new Array(alive.length)
+ 	// Suites (« achever puis entamer ») et relecture à PT réduits (`BeamFollow.ts`).
+@@ -217,7 +229,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 			}
+ 			const nearest = distances[closest]!
+ 			// Variantes de la case : sans saut, ou de son saut (fiche 144, `ZoneCell.leap`).
+-			const variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
++			// Boost visé de PT (fiche 200) : variantes dont le gain est celui de la case.
++			const aiming = entry.leap === undefined ? aimPlain : aimLeap.get(entry.leap.item) ?? null
++			let variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
++			if (aiming !== null) { aimCell = cell; aimCellIdx = cellIdx; variantsAt = aiming(aimGainOf) }
+ 			const progress = progressOf(walk, cell)
+ 			const danger = stateDanger(env, facts, cell, k)
+ 			dangers[cellIdx] = danger
+diff --git a/src/Classes/Plannification/BeamExpandReads.ts b/src/Classes/Plannification/BeamExpandReads.ts
+index 132c21b..b6c1494 100644
+--- a/src/Classes/Plannification/BeamExpandReads.ts
++++ b/src/Classes/Plannification/BeamExpandReads.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 12
++// file version: 13
+ import type { BookBudget } from "./BookBudget.js"
+ import type { Catalog, LeapItem } from "./BookCatalog.js"
+ import type { Shield } from "./BookDamage.js"
+@@ -18,6 +18,7 @@ import { bodiesOf, hurtsMe } from "./BeamStep.js"
+ import { otherCells } from "./BookZoneSum.js"
+ import { releaseVariants } from "./BeamRelease.js"
+ import { boostsOn } from "./BookSupportBulbs.js"
++import { aimedLists } from "./BeamAimedBoost.js"
+ 
+ /**
+  * Base d'un tour simulé (`expandTurn`, lignes sorties de lui par la fiche 182) : variantes de boost, zone (sauts compris), masque des items prêts,
+@@ -76,6 +77,10 @@ export function expandReaders(
+ 			else list.push(pv)
+ 		}
+ 	}
++	// Fiche 200 : variantes à boost visé de PT, lues aux seules cases d'où il donne leur gain (`aimedLists`) ; null : aucune.
++	const aimPlain = aimedLists(plainPrepared)
++	const aimLeap = new Map<LeapItem, ReturnType<typeof aimedLists>>()
++	for (const [leap, list] of leapPrepared) aimLeap.set(leap, aimedLists(list))
+ 	const query = { distance: 0, los: false, shape: 0, tp: 0, mask, held: state.held }
+ 	// Nom du groupe : une chaîne par (variante, cible, combo), pas par candidat (les combos d'une table sont des objets stables).
+ 	const groupNames: Array<Map<Combo, string>> = []
+@@ -238,7 +243,7 @@ export function expandReaders(
+ 		...(entry.leap === undefined ? {} : { leap: entry.leap })
+ 	})
+ 	return {
+-		plainPrepared, leapPrepared, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
++		plainPrepared, leapPrepared, aimPlain, aimLeap, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
+ 		orderTarget, readOf, sparing, harms, binding, binds, boosting, lag, ex, ey, zoneSum, others, otherBodies, splashTouch, spreading,
+ 		spreads, familyOf, spreadReads, alternativesOf, planOf
+ 	}
+diff --git a/src/Classes/Plannification/BeamTypes.ts b/src/Classes/Plannification/BeamTypes.ts
+index 75c5d6f..1657d11 100644
+--- a/src/Classes/Plannification/BeamTypes.ts
++++ b/src/Classes/Plannification/BeamTypes.ts
+@@ -1,9 +1,9 @@
+ // @version:5.8
+-// file version: 45
++// file version: 46
+ import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
+ import type { EffectStat } from "../Context/StatEffects.js"
+ import type { TwoWorlds } from "./BeamFacts.js"
+-import type { BoostItem, Buff, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
++import type { AimedBoost, BoostItem, Buff, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
+ import type { LeapRoute } from "../Context/Movement.js"
+ import type { TurnOutcome } from "./BookObjective.js"
+ import type { SimBulb, SummonOption } from "./BookSummon.js"
+@@ -512,6 +512,11 @@ export interface Variant {
+ 	readonly leap?: LeapItem
+ 	/** Réduction d'effets lancée avant les tirs sur la cible (fiche 152, `BeamRelease.ts`) : son coût est dans `cost`. Absente : aucune. */
+ 	readonly release?: ReleaseCast
++	/**
++	 * Boost visé de PT de la variante (fiche 200, `BeamAimedBoost.ts`) et son gain : elle ne tire que des cases d'où ce boost donne ce gain
++	 * (`aimedLists`). Absent : aucun (un PM visé, lancé de ma case de départ, a son gain fixe dans `boosts`).
++	 */
++	readonly aim?: { readonly boost: AimedBoost; readonly gain: number }
+ }
+ 
+ /**
+diff --git a/src/Classes/Plannification/BeamVariants.ts b/src/Classes/Plannification/BeamVariants.ts
+index aaa4e0d..69c8225 100644
+--- a/src/Classes/Plannification/BeamVariants.ts
++++ b/src/Classes/Plannification/BeamVariants.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 17
++// file version: 18
+ import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
+ import { NO_CARE } from "../Context/ItemCare.js"
+ import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
+@@ -12,6 +12,7 @@ import {
+ } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+ import { wisdomOf } from "./BeamFacts.js"
++import { aimedCastFrom, aimedGains } from "./BeamAimedBoost.js"
+ 
+ /**
+  * Premier tir après un tour sans tir (fiche 167), lu par le crédit d'un boost de force posé sans tir (`idleShotShare`) : chance que mon
+@@ -152,6 +153,7 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
+ 			buffs: boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
+ 		})
+ 	}
++	aimedVariants(env, state, k, variants)
+ 	// Saut prêt (fiche 144) : chaque variante sans boost de PM, le saut en plus (son coût, ses effets sur moi) ; il est lancé pendant le
+ 	// déplacement, avant les boosts : ses PT se paient sur ceux du début du tour. Tour 0 : seulement si sa zone et son danger sont lus.
+ 	const plain = variants.slice()
+@@ -167,6 +169,53 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
+ 	return variants
+ }
+ 
++/**
++ * Boosts visés prêts (fiche 200, `BeamAimedBoost.ts`), ajoutés après les variantes `variants` (sans saut) et combinés à chacune, comme un boost de
++ * leur caractéristique : prêt, payable, aucun effet de la même caractéristique actif (`bestReadyBoost`), un seul boost de PT et un seul de PM par
++ * variante. PT visé : une variante par gain possible dans l'état (`aimedGains`), lue aux seules cases de tir d'où il le donne (`Variant.aim`) ;
++ * lancé après l'approche, avant les autres boosts. PM visé : lancé de ma case de départ, son gain y est lu (`aimedCastFrom`) ; tour 0 : au plus
++ * le gain de la zone lue (`env.rootMpGain`). Aucun seuil : le score juge ce que valent ses PT ou PM contre son coût.
++ */
++function aimedVariants(env: BeamEnv, state: SimState, k: number, variants: Variant[]): void {
++	if (env.catalog.aimed.length === 0 || env.cellAt === undefined) return
++	const plain = variants.slice()
++	let bases: Variant[] | null = null
++	// PT visés d'abord : un PM visé se combine aussi avec eux.
++	for (const aimed of [...env.catalog.aimed].sort((a, b) => Number(a.stat === "mp") - Number(b.stat === "mp"))) {
++		if (state.cooldowns[env.catalog.chipIndex.get(aimed.chip)!] !== 0 || aimed.cost > state.tp ||
++			state.buffs.some((buff) => buff.stat === aimed.stat && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) continue
++		const turns = aimed.turns
++		if (aimed.stat === "tp") {
++			for (const gain of aimedGains(env, state, aimed)) {
++				const boost: BoostItem = { chip: aimed.chip, stat: "tp", gain, turns, cost: aimed.cost, aimed }
++				for (const base of plain) {
++					if (base.tpGain !== 0 || base.boosts.some((other) => other.stat === "tp" || other.chip === aimed.chip)) continue
++					const cost = base.cost + aimed.cost
++					if (cost > state.tp + gain) continue
++					variants.push({
++						boosts: [boost, ...base.boosts], cost, tpGain: gain, tp: state.tp - cost + gain, mpGain: base.mpGain,
++						buffs: [{ stat: "tp", value: gain, turns }, ...base.buffs], aim: { boost: aimed, gain }
++					})
++				}
++			}
++			continue
++		}
++		const cast = aimedCastFrom(env, state, aimed, state.cell, state.cell.x, state.cell.y)
++		if (cast === null || (k === 0 && cast.gain > env.rootMpGain)) continue
++		const boost: BoostItem = { chip: aimed.chip, stat: "mp", gain: cast.gain, turns, cost: aimed.cost, aimed }
++		for (const base of bases ??= variants.slice()) {
++			if (base.mpGain !== 0 || base.boosts.some((other) => other.chip === aimed.chip)) continue
++			const cost = base.cost + aimed.cost
++			const tpBoost = base.boosts.find((other) => other.stat === "tp")
++			if ((tpBoost?.cost ?? 0) > state.tp || cost > state.tp + base.tpGain) continue
++			variants.push({
++				...base, boosts: [...base.boosts, boost], cost, tp: state.tp - cost + base.tpGain, mpGain: cast.gain,
++				buffs: [...base.buffs, { stat: "mp", value: cast.gain, turns }]
++			})
++		}
++	}
++}
++
+ /**
+  * Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin rendu au lancer seulement si des PV manquent ; soin sur la
+  * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT.
+diff --git a/src/Classes/Plannification/BookBeam.ts b/src/Classes/Plannification/BookBeam.ts
+index 144cf71..94941b3 100644
+--- a/src/Classes/Plannification/BookBeam.ts
++++ b/src/Classes/Plannification/BookBeam.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 118
++// file version: 119
+ import { logSearchCut } from "../../Toolbox/Logger.js"
+ import { BookCut } from "./BookBudget.js"
+ import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
+@@ -226,15 +226,22 @@ const PARENT_COST = { cells: 0.445, variants: 0.532, alive: 1.065, first: 0.345
+ 
+ /**
+  * Log de la taille d'un parent du tour simulé `k` (`PARENT_COST`). Zone lue comme `expandBasis` (PM + meilleur gain, sans les sauts), en
+- * cache : le développement du parent la relit sans la recalculer.
++ * cache : le développement du parent la relit sans la recalculer. Variantes à boost visé de PT (fiche 200) : une case n'en lit qu'un gain,
++ * seules celles du plus grand comptent.
+  */
+ function parentScale(env: BeamEnv, state: SimState, k: number): number {
+ 	const variants = boostVariants(env, state, k)
+ 	let gain = 0
+-	for (const variant of variants) if (variant.mpGain > gain) gain = variant.mpGain
++	let top = 0
++	for (const variant of variants) {
++		if (variant.mpGain > gain) gain = variant.mpGain
++		if (variant.aim !== undefined && variant.aim.gain > top) top = variant.aim.gain
++	}
++	let read = 0
++	for (const variant of variants) if (variant.aim === undefined || variant.aim.gain === top) read++
+ 	let alive = 0
+ 	for (const enemy of state.enemies) if (enemy.life > 0) alive++
+-	return PARENT_COST.cells * Math.log(env.zone(state, k, state.mp + gain).cells.length) + PARENT_COST.variants * Math.log(variants.length) +
++	return PARENT_COST.cells * Math.log(env.zone(state, k, state.mp + gain).cells.length) + PARENT_COST.variants * Math.log(read) +
+ 		PARENT_COST.alive * Math.log(Math.max(1, alive))
+ }
+ 
+diff --git a/src/Classes/Plannification/BookCatalog.ts b/src/Classes/Plannification/BookCatalog.ts
+index 967b269..a837c9c 100644
+--- a/src/Classes/Plannification/BookCatalog.ts
++++ b/src/Classes/Plannification/BookCatalog.ts
+@@ -1,15 +1,16 @@
+ // @version:5.8
+-// file version: 21
++// file version: 22
+ import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
+ import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
+ import {
+-	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, ownCellTargets,
+-	resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
++	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, type AreaOffset, agilityBoostOf, agilityBoostTurns, aimedBoostOf, areaOffsets, featuresOf, infoOf,
++	mpBoostOf, mpBoostTurns, ownCellTargets, resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
+ } from "../Context/ShotPlan.js"
+ import { castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+ import { type MoveCast, leapOf } from "../Context/Movement.js"
+ import { isAllySummon } from "../../Team/TeamRoles.js"
+ import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
++import { aimedPeak } from "./BeamAimedBoost.js"
+ import { CombatBook } from "./CombatBook.js"
+ import { validCost } from "./TacticalTypes.js"
+ 
+@@ -38,6 +39,22 @@ export interface BoostItem {
+ 	/** Durée de l'effet en tours, le tour du lancer compris : PARAMÈTRE non vérifié en combat (`docs/strategies.md`, « Limites connues »). */
+ 	readonly turns: number
+ 	readonly cost: number
++	/** Boost visé (fiche 200) : lancé sur une case de sa portée, gain selon les cibles de sa zone (`BeamAimedBoost.ts`). Absent : sur ma case. */
++	readonly aimed?: AimedBoost
++}
++
++/**
++ * Puce de boost visé (fiche 200, `ShotPlan.aimedBoostOf`) : PT ou PM bruts × entités de la zone de la case visée que les cibles de chaque feature
++ * retiennent (`lines`), sur moi, jamais compté. Portées, motif, ligne de vue (`info`) et zone (`offsets`, centre exclu ; vide : case seule) lus une fois.
++ */
++export interface AimedBoost {
++	readonly chip: Chip
++	readonly stat: "tp" | "mp"
++	readonly lines: ReadonlyArray<{ readonly per: number; readonly mask: number }>
++	readonly turns: number
++	readonly cost: number
++	readonly offsets: readonly AreaOffset[]
++	readonly info: { readonly minRange: number; readonly maxRange: number; readonly launchType: number | undefined; readonly needsLos: boolean }
+ }
+ 
+ /**
+@@ -124,6 +141,8 @@ export interface Catalog {
+ 	readonly aids: readonly AidItem[]
+ 	/** Mes puces de saut (fiche 144, `LeapItem`) ; vide sans elles. */
+ 	readonly leaps: readonly LeapItem[]
++	/** Mes boosts visés (fiche 200, `AimedBoost`) ; vide sans eux. */
++	readonly aimed: readonly AimedBoost[]
+ 	/** Statistiques SANS les boosts actifs, et les boosts actifs à part (ils expirent). */
+ 	readonly base: {
+ 		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
+@@ -136,6 +155,18 @@ export interface Catalog {
+ 	readonly shields: readonly ShieldBuff[]
+ }
+ 
++/** Boost visé de la puce (`AimedBoost`), ou null. */
++function aimedOf(chip: Chip): AimedBoost | null {
++	const read = aimedBoostOf(chip)
++	if (read === null) return null
++	const info = infoOf(chip)
++	return {
++		chip, stat: read.stat, lines: read.lines, turns: read.turns, cost: chip.cost, offsets: areaOffsets(info.area),
++		info: { minRange: Number.isFinite(info.minRange) ? info.minRange : 0, maxRange: Number.isFinite(info.maxRange) ? info.maxRange : 0, launchType: info.launchType,
++			needsLos: info.needsLos !== false }
++	}
++}
++
+ /**
+  * Boosts d'une puce lancée par un lanceur de science `science` sur une entité de bits `bits` (`ItemReach.targetBits` ; défaut : le lanceur
+  * poireau) : force, PT, PM, résistance, sagesse, agilité (gains par tour d'effet, PT et PM entiers ; durée `turns` ≥ 1), ses effets qui
+@@ -331,9 +362,11 @@ export function resetBookCache(): void { books.clear() }
+ 
+ /**
+  * Inventaire du tour : le livre d'attaque, les boosts et les puces de soin et de bouclier sur moi, mes aides d'allié, et les boosts déjà
+- * actifs. Moi : un poireau, ou un bulbe (il exécute le module de son invocateur) : cibles des effets selon ma sorte (`selfBits`).
++ * actifs. Moi : un poireau, ou un bulbe (il exécute le module de son invocateur) : cibles des effets selon ma sorte (`selfBits`). Plafond de PT du
++ * livre : PT du tour + meilleur boost de PT, boost visé compris à son plus grand gain sur `enemies` à leur case du tour (fiche 200, `aimedPeak` ;
++ * un gain plus grand aux tours simulés est lu au plafond).
+  */
+-export function catalogFor(me: Me): Catalog {
++export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
+ 	const chips = [...new Set(me.chips)]
+ 	const science = Number.isFinite(me.science) ? me.science : 0
+ 	const self = selfBits(isAllySummon(me))
+@@ -341,6 +374,7 @@ export function catalogFor(me: Me): Catalog {
+ 	const supports: SupportItem[] = []
+ 	const aids: AidItem[] = []
+ 	const leaps: LeapItem[] = []
++	const aimed: AimedBoost[] = []
+ 	let bestTp = 0
+ 	for (const chip of chips) {
+ 		if (!validCost(chip.cost)) continue
+@@ -354,6 +388,11 @@ export function catalogFor(me: Me): Catalog {
+ 		if (aid !== null) aids.push(aid)
+ 		const leap = leapItemOf(chip, science)
+ 		if (leap !== null) leaps.push(leap)
++		const aim = aimedOf(chip)
++		if (aim !== null) {
++			aimed.push(aim)
++			if (aim.stat === "tp") bestTp = Math.max(bestTp, aimedPeak(aim, enemies))
++		}
+ 	}
+ 	const buffs: Buff[] = []
+ 	const effects = me.effects ?? []
+@@ -373,7 +412,7 @@ export function catalogFor(me: Me): Catalog {
+ 		removed[stat] += value
+ 	}
+ 	return {
+-		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
++		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps, aimed,
+ 		base: {
+ 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
+ 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),
+diff --git a/src/Classes/Plannification/BookJournal.ts b/src/Classes/Plannification/BookJournal.ts
+index 56e5cc5..1da70f2 100644
+--- a/src/Classes/Plannification/BookJournal.ts
++++ b/src/Classes/Plannification/BookJournal.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 16
++// file version: 17
+ import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
+ import { isSummon } from "../Context/Targets.js"
+ import { aidShareText } from "../Context/AidShare.js"
+@@ -46,7 +46,7 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
+ 		const released = release === undefined ? "" : ` release:${release.item.chip.name}>#${release.enemyId} ${shieldText(release.before)}>${shieldText(release.after)}` +
+ 			(release.lost > 0 ? ` poison -${release.lost.toFixed(1)}` : "")
+ 		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${released}` +
+-			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
++			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.aimed === undefined ? b.chip.name : `${b.chip.name}(+${b.gain})`).join("+")}` : ""}` +
+ 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
+ 			`${step.allyAid !== null ? ` ally ${allyAidText(step, step.allyAid)}` : ""}` +
+ 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
+diff --git a/src/Classes/Plannification/BookOptions.ts b/src/Classes/Plannification/BookOptions.ts
+index 4fcbe45..af2191e 100644
+--- a/src/Classes/Plannification/BookOptions.ts
++++ b/src/Classes/Plannification/BookOptions.ts
+@@ -1,11 +1,11 @@
+ // @version:5.8
+-// file version: 2
++// file version: 3
+ import type { ReachableCells } from "../Context/ReachableCells.js"
+ import type { EnemyPart } from "../Context/ThreatMap.js"
+ import type { LeekProfile } from "../LeekProfile.js"
+-import type { BeamResult, BeamTrace } from "./BeamTypes.js"
++import type { BeamResult, BeamTrace, SimState } from "./BeamTypes.js"
+ import type { BookBudget } from "./BookBudget.js"
+-import type { Catalog } from "./BookCatalog.js"
++import type { AimedBoost, Catalog } from "./BookCatalog.js"
+ import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
+ import type { EffectChips } from "../Context/StatEffects.js"
+ import type { EnemyMover } from "./BookEnemyModel.js"
+@@ -117,4 +117,6 @@ export interface BeamRun {
+ 	readonly objective: BookObjective
+ 	/** Ennemis de l'état : les cibles, sous le plafond (fiche 157, `capTargets`). */
+ 	readonly targets: Entity[]
++	/** Case visée du boost visé `aimed` lancé de `from` dans l'état `state` (fiche 200, `BeamAimedBoost.aimedCastFrom`) ; null sans. */
++	readonly boostCell: (aimed: AimedBoost, from: Cell, state: SimState) => Cell | null
+ }
+diff --git a/src/Classes/Plannification/BookPlanner.ts b/src/Classes/Plannification/BookPlanner.ts
+index 573d244..22e13a8 100644
+--- a/src/Classes/Plannification/BookPlanner.ts
++++ b/src/Classes/Plannification/BookPlanner.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 120
++// file version: 121
+ import { teamOf } from "./BeamTeam.js"
+ import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
+ import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+@@ -15,6 +15,7 @@ import {
+ } from "./BeamTypes.js"
+ import type { BeamEnv } from "./BeamEnv.js"
+ import { bestReadyBoost } from "./BeamVariants.js"
++import { aimedCastFrom, aimedMpGainOf } from "./BeamAimedBoost.js"
+ import { allyHealersOf } from "./BeamAllyHeal.js"
+ import { runBeam } from "./BookBeam.js"
+ import { logRetreatExit } from "./BeamRetreatExit.js"
+@@ -106,7 +107,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
+ 	const budget = options.budget ?? new BookBudget(options.workLimit, duel === null ? undefined : BOOK_DUEL_SEARCH_FRACTION)
+ 	const opsStart = budget.ops()
+-	const catalog = catalogFor(me)
++	const catalog = catalogFor(me, enemies)
+ 	if (catalog.book.items.length > MAX_BOOK_ITEMS) {
+ 		logSearchCut("livre", `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=plan conjoint puis plan B`)
+ 		return null
+@@ -227,7 +228,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 	// Boost de PM prêt : zone et carte de danger à PM + gain, demandées à l'observation (une fois). Indisponibles (tronquées, danger
+ 	// inconnu, plafond d'opérations) : pas de boost de PM au tour 0, le reste du livre est inchangé. Les cases en plus entrent dans
+ 	// `known` (le danger des tours simulés les voit) ; la carte de PM + gain n'a pas le danger des coffres, `dangerAt` l'ajoute.
+-	const mpGain = context.mpZone === undefined ? 0 : bestReadyBoost({ me, catalog }, root, "mp")?.gain ?? 0
++	// PM visés (fiche 200, `BeamAimedBoost.ts`) : gain lu de ma case, ennemis du tour réel (alliés non comptés : aucun boost visé connu ne les vise).
++	const mpGain = context.mpZone === undefined ? 0 : Math.max(bestReadyBoost({ me, catalog }, root, "mp")?.gain ?? 0, aimedMpGainOf(catalog, root,
++		{ cellAt: (x, y) => Field.cellFromXY(x, y), lineOfSight: (from, to) => Field.lineOfSight(from, to) }))
+ 	const boosted = mpGain > 0 ? context.mpZone!(mpGain) : null
+ 	let boostedZone: Zone | null = null
+ 	if (boosted !== null && !boosted.reachable.truncated && !boosted.threat.truncated && !boosted.threat.inputsTruncated) {
+@@ -484,7 +487,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		}),
+ 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
+ 		...(threat.rereadsBodies ? { freedAt } : {}),
+-		lineOfSight,
++		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y),
+ 		aim: aimer.bits,
+ 		...(criticalHeal > 0 ? { criticalHeal } : {}),
+ 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
+@@ -536,7 +539,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 	if (scout !== undefined) log(() => scoutLine(scout, result.beam, catalog.book.items), LOG_CONTEXT.PLANNING)
+ 	return {
+ 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
+-		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies
++		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies,
++		boostCell: (aimed, from, state) => aimedCastFrom(env, state, aimed, from, from.x, from.y)?.cell ?? null
+ 	}
+ }
+ 
+@@ -563,7 +567,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
+ 		const first = node.steps[0]!
+ 		if (refused.has(first.key)) continue
+ 		const later = laterOf(catalog, node.steps)
+-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell))
++		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell, run.boostCell))
+ 		if (plan === null) { refused.add(first.key); continue }
+ 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
+ 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
+diff --git a/src/Classes/Plannification/BookToPlan.ts b/src/Classes/Plannification/BookToPlan.ts
+index 791d82b..8bf9fbc 100644
+--- a/src/Classes/Plannification/BookToPlan.ts
++++ b/src/Classes/Plannification/BookToPlan.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 6
++// file version: 7
+ import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
+ import { isLaser, laserBalance } from "../Context/LaserLine.js"
+ import { laserHitsFrom } from "../Context/LaserShot.js"
+@@ -89,7 +89,7 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]):
+  * l'ennemi le plus proche, un bulbe de soutien (fiche 160) après les autres.
+  */
+ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
+-	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
++	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"], boostCell: BeamRun["boostCell"]): TacticalPlan {
+ 	const items = catalog.book.items
+ 	const segments = segmentsOf(items, step.combo)
+ 	const supports = new Set(step.plan.state.enemies.filter((enemy) => enemy.support === true).map((enemy) => enemy.enemy.id))
+@@ -109,8 +109,14 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
+ 	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
+ 	const release = step.plan.variant.release
+ 	const releaseTarget = release === undefined ? undefined : step.plan.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)?.enemy
+-	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
++	// Boost visé (fiche 200) : sa case visée, de la case de tir (PT) ou de ma case de départ (PM, 1re action) ; introuvable, il n'est pas lancé.
++	const cellOf = (boost: TurnStep["boosts"][number]): Cell | null => boost.aimed === undefined ? null
++		: boostCell(boost.aimed, boost.stat === "mp" ? step.plan.state.cell : step.shotCell, step.plan.state)
++	const boosts = step.boosts.filter((boost) => boost.stat !== "mp" && (boost.aimed === undefined || cellOf(boost) !== null))
++	const boostChips = boosts.map((boost) => boost.chip)
++	const boostCells = boosts.map(cellOf)
+ 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
++	const mpCell = mpBoost === undefined ? null : cellOf(mpBoost)
+ 	return {
+ 		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
+ 		beforeMp: step.beforeMp, afterMp: step.afterMp,
+@@ -122,8 +128,9 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
+ 		},
+ 		protection: step.supports.map((support) => support.chip),
+ 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
+-		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
+-		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
++		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain, ...(boostCells.some((cell) => cell !== null) ? { cells: boostCells } : {}) } : undefined,
++		mpBoost: mpBoost === undefined || (mpBoost.aimed !== undefined && mpCell === null) ? undefined
++			: { chip: mpBoost.chip, gain: mpBoost.gain, ...(mpCell === null ? {} : { cell: mpCell }) },
+ 		...(step.plan.leap === undefined ? {} : { leap: { chip: step.plan.leap.item.chip, from: step.plan.leap.route.from, to: step.plan.leap.route.to } }),
+ 		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },
+ 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
+diff --git a/src/Classes/Plannification/TacticalExecution.ts b/src/Classes/Plannification/TacticalExecution.ts
+index 49e0761..3edca97 100644
+--- a/src/Classes/Plannification/TacticalExecution.ts
++++ b/src/Classes/Plannification/TacticalExecution.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 11
++// file version: 12
+ import { computeReachableCells } from "../Context/ReachableCells.js"
+ import { isLaser } from "../Context/LaserLine.js"
+ import { laserRefusal } from "../Context/LaserShot.js"
+@@ -101,14 +101,17 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void
+ 	if (plan.mpBoost !== undefined) {
+ 		const { chip } = plan.mpBoost
+ 		if (!available()) return
+-		if (!(me.life > 0 && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost && me.canUseChip(chip, me))) {
++		// Boost visé (fiche 200) : sur sa case visée, lancé de ma case de départ.
++		const cell = plan.mpBoost.cell
++		if (!(me.life > 0 && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost &&
++			(cell === undefined ? me.canUseChip(chip, me) : me.canUseChipOnCell(chip, cell)))) {
+ 			interrupted(`MP boost unavailable: ${chip.name}; plan stopped`)
+ 			return
+ 		}
+-		phase(me, "mp boost", () => ({ chip: chip.name, tpCost: chip.cost, gain: plan.mpBoost!.gain }))
++		phase(me, "mp boost", () => ({ chip: chip.name, tpCost: chip.cost, gain: plan.mpBoost!.gain, ...(cell === undefined ? {} : { cell: { x: cell.x, y: cell.y } }) }))
+ 		if (!available()) return
+ 		const mpBefore = me.mp
+-		const result = track(me, chip, me, () => me.useChip(chip, me))
++		const result = cell === undefined ? track(me, chip, me, () => me.useChip(chip, me)) : track(me, chip, null, () => me.useChipOnCell(chip, cell))
+ 		log(() => `[Boost] MP: ${chip.name} result ${result}; now ${me.mp} MP, ${me.tp} TP`, LOG_CONTEXT.CHIP)
+ 		if (!(result > 0) || !(me.mp > mpBefore)) {
+ 			interrupted(`MP boost failed: ${chip.name}, result ${result}, MP ${mpBefore} -> ${me.mp}; plan stopped`)
+@@ -185,8 +188,27 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void
+ 			}
+ 		} else interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y})`)
+ 	}
++	// Boost visé (fiche 200) : sur sa case visée (`TacticalPlan.boost.cells`), contrôle natif `canUseChipOnCell` ; la case est journalisée.
++	const castOnFreeCell = (chip: Chip, cell: Cell, name: string): void => {
++		if (!available()) return
++		if (me.life > 0 && (casts.get(chip) ?? 0) < chipUsesOf(chip) && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost &&
++			me.canUseChipOnCell(chip, cell)) {
++			casts.set(chip, (casts.get(chip) ?? 0) + 1)
++			phase(me, name, () => ({ chip: chip.name, cell: { x: cell.x, y: cell.y }, tpCost: chip.cost }))
++			if (!available()) return
++			const result = track(me, chip, null, () => me.useChipOnCell(chip, cell))
++			if (!(result > 0)) {
++				casts.set(chip, Infinity)
++				interrupted(`chip refused: ${chip.name} on (${cell.x},${cell.y}), result ${result}`)
++			}
++		} else interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y})`)
++	}
+ 	// Boost avant tout le reste : les PT, la force et l'agilité (critiques) qu'il donne servent aux actions suivantes du même plan.
+-	for (const chip of plan.boost?.chips ?? []) cast(chip, me, "boost")
++	for (const [i, chip] of (plan.boost?.chips ?? []).entries()) {
++		const cell = plan.boost?.cells?.[i] ?? null
++		if (cell === null) cast(chip, me, "boost")
++		else castOnFreeCell(chip, cell, "boost")
++	}
+ 	for (const chip of plan.protection) cast(chip, me, "protection")
+ 	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
+ 	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")
+diff --git a/src/Classes/Plannification/TacticalTypes.ts b/src/Classes/Plannification/TacticalTypes.ts
+index 10c1343..66bc856 100644
+--- a/src/Classes/Plannification/TacticalTypes.ts
++++ b/src/Classes/Plannification/TacticalTypes.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 23
++// file version: 24
+ import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
+ import type { PlannedTurn } from "./AllySupport.js"
+ import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
+@@ -120,10 +120,16 @@ export interface TacticalPlan {
+ 	readonly protection: readonly Chip[]
+ 	/** Livre : soins, boosts ou protections (fiche 146) sur des alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
+ 	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" | "protect" }>
+-	/** Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT. */
+-	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }
+-	/** Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. */
+-	readonly mpBoost?: { readonly chip: Chip; readonly gain: number }
++	/**
++	 * Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT.
++	 * `cells` (livre, fiche 200) : case visée de chaque lancer de `chips` (même indice) d'un boost visé, null : sur moi ; absent : tous sur moi.
++	 */
++	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number; readonly cells?: readonly (Cell | null)[] }
++	/**
++	 * Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. `cell` (livre, fiche
++	 * 200) : case visée d'un boost visé, lancé de ma case ; absent : sur moi.
++	 */
++	readonly mpBoost?: { readonly chip: Chip; readonly gain: number; readonly cell?: Cell }
+ 	/** Livre, saut (fiche 144) : marcher jusqu'à `from`, lancer `chip` sur `to`, puis l'approche jusqu'à la case de tir ; un échec arrête le plan. */
+ 	readonly leap?: { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
+ 	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
