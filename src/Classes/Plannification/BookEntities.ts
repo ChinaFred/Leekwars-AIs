@@ -1,13 +1,14 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
+import { idOf } from "../Context/HitAttribution.js"
 import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
-import type { AllyAid, AllyTarget, SimEnemy } from "./BeamTypes.js"
+import type { AllyAid, AllyTarget, PendingPoison, SimEnemy } from "./BeamTypes.js"
 import { allyAidsOf } from "./BeamVariants.js"
 import { type SimBulb, bulbModelOfEntity } from "./BookSummon.js"
 import { type BulbBody, livingContactOf } from "./BulbContact.js"
@@ -63,6 +64,25 @@ export function poisonedOf(enemy: SimEnemy, effects: readonly Effect[]): SimEnem
 		for (let i = 0; i < effect.turns; i++) ticks[i] = (ticks[i] ?? 0) + effect.value
 	}
 	return ticks === null ? enemy : { ...enemy, poisoned: ticks }
+}
+
+/**
+ * Poison posé sur moi au tour réel (`effects` : `me.effects`, type `POISON`), par lanceur (fiche 196) : un tick de `value` au début de chacun
+ * de mes `turns` prochains tours (moteur `EffectPoison.applyStartTurn`, puis `Entity.loseEffectTurn`), `ticks[0]` au début de mon prochain
+ * tour ; il tombe avec son lanceur (`Entity.die`). Un tick qui tombe pendant mon invincibilité (`invincible` : mes tours simulés k < cette
+ * fin, `RareEffects.invincibleEnd`) ne retire rien (`EffectPoison` : 0 dégât), le décompte continue. Undefined : aucun.
+ */
+export function myPoisonOf(effects: readonly Effect[], invincible: number): PendingPoison[] | undefined {
+	let pending: Array<{ enemyId: number; ticks: number[]; posed: true }> | undefined
+	for (const effect of effects) {
+		if (effect.type !== Effect.POISON || !(effect.value > 0) || !(effect.turns > 0)) continue
+		// Lanceur objet ou identifiant selon l'API (`idOf`) ; inconnu : -1, jamais retiré.
+		const enemyId = idOf(effect.caster) ?? -1
+		let entry = (pending ??= []).find((other) => other.enemyId === enemyId)
+		if (entry === undefined) pending.push(entry = { enemyId, ticks: [], posed: true })
+		for (let i = 0; i < effect.turns; i++) entry.ticks[i] = (entry.ticks[i] ?? 0) + (i < invincible ? 0 : effect.value)
+	}
+	return pending
 }
 
 /**

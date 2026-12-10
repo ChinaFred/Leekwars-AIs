@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -7,7 +7,8 @@ import type { CareStats } from "../Context/ItemCare.js"
 import type { ClassRead, Group, Pending, PreparedVariant, SimState, TurnStep, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	careStatsOf, castsAny, deathAt, fallenWith, freedGain, shieldedExposure, openingShareOf, signatureOf, stateDanger, withFreed, withoutFallen
+	careStatsOf, castsAny, deathAt, fallenWith, freedGain, poisonDueOf, shieldedExposure, openingShareOf, signatureOf, stateDanger, withFreed,
+	withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf } from "./BeamWalk.js"
 import { NO_BOOST } from "./BeamVariants.js"
@@ -184,13 +185,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const accept = facts.duel === null ? 1 : facts.duel.accept
 	// Deux mondes (fiche 181, `SimState.worlds`) : mortel s'il l'est dans celui où il touche (`low`) ; coût `deathAt`.
 	const low = state.worlds?.hit ?? state.life
-	const limit = low * accept
+	// Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `poisonDueOf`), perte sûre retirée de la limite létale comme `stepOf` :
+	// sans les morts de l'état (`due`), ni les cibles tuées (`dueWithout`) ; rien à mon dernier tour du combat.
+	const ending = env.end !== undefined && k === env.end.last
+	const due = ending ? 0 : poisonDueOf(state, facts.dead)
+	const dueWithout = (fallen: readonly number[]): number => ending || state.poison === undefined ? 0 : poisonDueOf(state, [...facts.dead, ...fallen])
 	// Plafond de la perte attendue d'un candidat (fiche 131, `TurnOutcome.lossCap`) : mes PV de l'état plus son soin (`ClassRead.heal`), au
 	// facteur de risque du duel de l'exposé jugé. Le soin est positif : une perte sous `life` n'atteint jamais le plafond.
 	const life = state.life
 	const riskScale = facts.duel !== null && facts.duel.riskScale !== 1 ? facts.duel.riskScale : 1
-	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`), comme `stepOf` : (PV + soin) × acceptation du duel.
-	const lethalOf = (bare: number, healed: number): boolean => bare >= (low + healed) * accept ||
+	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`) et baissée du poison qui tombe (`poison`), comme `stepOf` : (PV + soin
+	// − poison) × acceptation du duel.
+	const lethalOf = (bare: number, healed: number, poison: number): boolean => bare >= (low + healed - poison) * accept ||
 		(facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * low)
 	// Case (indice) du dernier candidat sans tir de chaque variante : un seul par case et variante, combos de rechange compris.
 	const idleAt: number[] = new Array(prepared.length).fill(-1)
@@ -243,6 +249,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				let killDanger = -1
 				let killCredit = 0
 				let killExposed = 0
+				let killDue = 0
 				let killJudged = 0
 				let killLethal = false
 				let killRate: number | undefined
@@ -295,7 +302,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							const felt = hits ?? exposed
 							credit = hits === null ? bounded : danger - hits
 							judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
-							lethal = exposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * low)
+							lethal = lethalOf(exposed, 0, due)
 							rate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, facts.dead)
 							loss = env.objective.expectedLoss(felt, rate)
 						}
@@ -309,12 +316,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							killDanger = withFreed(env, facts, withoutFallen(env, facts, danger, cell, k, enemy), cell, k, fallenWith(facts, enemy))
 							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
 							killExposed = killDanger - bounded
+							killDue = dueWithout(fallenWith(facts, enemy))
 							const hits = shielded
 								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative) : null
 							const felt = hits ?? killExposed
 							killCredit = hits === null ? bounded : killDanger - hits
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
-							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * low)
+							killLethal = lethalOf(killExposed, 0, killDue)
 							killRate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, [...facts.dead, ...fallenWith(facts, enemy)])
 							killLoss = env.objective.expectedLoss(felt, killRate)
 						}
@@ -323,16 +331,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						let rankDanger = danger
 						let cellCredit = credit
 						let cellExposed = exposed
+						let cellDue = due
 						let cellJudged = judged
 						let cellLethal = lethal
 						let cellRate = rate
 						let cellLoss = loss
 						if (finishes) {
 							rankDanger = killDanger; cellCredit = killCredit; cellExposed = killExposed; cellJudged = killJudged; cellLethal = killLethal; cellRate = killRate
+							cellDue = killDue
 							cellLoss = killLoss
 						}
 						const heal = read.heal
-						const atLethal = !read.won && (heal > 0 ? lethalOf(cellExposed, heal) : cellLethal)
+						const atLethal = !read.won && (heal > 0 ? lethalOf(cellExposed, heal, cellDue) : cellLethal)
 						let score: number
 						if (shot || idleScore === null) {
 							scratch.damage = read.damage
@@ -349,7 +359,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.ordered = read.ordered
 							scratch.spared = read.spared
 							score = env.objective.score(scratch) -
-								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal) : 0)
+								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal, cellDue) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							// Mise à mort au jet incertain (fiche 119, comme `stepOf`) : P × monde gagné (rien d'exposé, ni mort ni collatéral) + (1 − P) × monde raté.
 							// Fiche 185, cible qui n'est pas le dernier ennemi : P × monde tué (termes `kill*`, sa mort, le collatéral) + (1 − P) × monde raté.
@@ -374,7 +384,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 									scratch.rate = killRate
 									scratch.lossCap = killLoss > life && killLoss > life + heal ? (life + heal) * riskScale : undefined
 									let killedScore = env.objective.score(scratch) -
-										((heal > 0 ? lethalOf(killExposed, heal) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal) : 0)
+										((heal > 0 ? lethalOf(killExposed, heal, killDue) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal, killDue) : 0)
 									if (charged) killedScore -= collateral!
 									score = win.chance * killedScore + (1 - win.chance) * score
 								}
@@ -532,7 +542,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const felt = hits ?? bare
 						const shield = hits === null ? bounded : rankDanger - hits
 						const heal = followRead.heal
-						const atLethal = !won && lethalOf(bare, heal)
+						// Poison posé qui tombe, sans celui des cibles tuées (fiche 196).
+						const followDue = won ? 0 : dueWithout(followRead.followSure ? [...fallenWith(facts, enemy), ...fallenWith(facts, follow.target)] : fallenWith(facts, enemy))
+						const atLethal = !won && lethalOf(bare, heal, followDue)
 						followScratch.damage = followRead.damage
 						followScratch.heal = Math.min(heal, creditable)
 						followScratch.shield = won ? 0 : shield
@@ -548,7 +560,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.ordered = followRead.ordered
 						followScratch.spared = followRead.spared
 						let score = env.objective.score(followScratch) -
-							(atLethal ? deathAt(env, state, facts.duel, bare, heal) : 0)
+							(atLethal ? deathAt(env, state, facts.duel, bare, heal, followDue) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)
 						if (played && !atLethal && followRead.damage > fleeing.lost) fleeing.lost = followRead.damage
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = arrival

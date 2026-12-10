@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-10 — Poison déjà posé sur moi (196) : perte sûre ôtée de la limite létale et de mes PV simulés, sauf lanceur tué ; 55583849 T2 marqué létal.
 - 2026-12-08 — Convoitise (198) : PT et PM bruts × cibles, lanceur jamais compté ; sur ma case 0 PT (avant 1). 5 combats v42 : 15 tours changés sur 258.
 - 2026-12-08 — Perte devant ses alliés : part ×1,06 à 1,31 selon l'écart (ailleurs inchangée) ; le chef annonce sa perte, le soigneur la compte ; réel/prévu du chef en duo 1,43 → 1,17 ; COUPURE +3 %.
 - 2026-12-08 — Coût du livre (194) : zone de tir sans visée inutile, travail non relu, garde par parent sur la moyenne prédite ; banc v33-v39, Kassbi en équipe : ops −0,8 %, COUPURE 1 216 → 1 086.
@@ -189,8 +190,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
-- 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
-- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
+- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase (puces connues, cooldown) ; un `defensive` ne recule que s'il a fui au dernier tour (bien prédits 53 → 69 %).
 - 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.

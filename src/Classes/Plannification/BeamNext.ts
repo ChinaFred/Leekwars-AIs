@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import { type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TUR
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type TwoWorlds, blowOf, factsOf, fallenWith, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type TwoWorlds, blowOf, factsOf, fallenWith, killSummonsOfDead, maxLifeOf, poisonDueOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -46,7 +46,7 @@ export function nextPoison(
 	for (const entry of pending) {
 		if (gone.includes(entry.enemyId)) continue
 		due += entry.ticks[0] ?? 0
-		if (entry.ticks.length > 1) left.push({ enemyId: entry.enemyId, ticks: entry.ticks.slice(1) })
+		if (entry.ticks.length > 1) left.push({ ...entry, ticks: entry.ticks.slice(1) })
 	}
 	for (const part of fresh) if (!gone.includes(part.enemyId) && part.later.length > 0) left.push({ enemyId: part.enemyId, ticks: part.later })
 	return { due, pending: left }
@@ -358,8 +358,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
 	// (à la perte attendue, fiche 176), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
-	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
+	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir. Le poison déjà posé sur moi au tour réel (fiche 196,
+	// `posed`) est une perte sûre : retiré en entier (`surePoison`), dans les deux mondes.
 	let due = 0
+	let surePoison = 0
 	let poison = step.outcome.won ? undefined : state.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
 	// Morts de l'état et tués à coup sûr par l'étape (`finishedOf`), lus une fois.
@@ -382,6 +384,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		const next = nextPoison(poison ?? [], fresh, goneOf())
 		due = next.due
+		surePoison = poisonDueOf(state, goneOf())
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
 	// Entraves des plans ennemis sur ma case finale pendant leur phase (fiche 143, `enemyShacklesOn`) : mes tours suivants les portent pour leur
@@ -402,12 +405,12 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// `expectedLoss`), pas la perte « s'il tire » : la courbe de mort qui juge ce tour (`LEEK_DEATH`) a été mesurée sur mes PV réels. C'est une
 	// moyenne : sa mort se lit en deux mondes (`worldsAfter`, fiche 181).
 	const standing = state.life + step.restored - (step.outcome.self ?? 0) + received
-	let life = Math.min(maxLife, Math.max(1, standing - env.objective.expectedLoss(step.outcome.exposed + due, step.outcome.rate)))
+	let life = Math.min(maxLife, Math.max(1, standing - surePoison - env.objective.expectedLoss(step.outcome.exposed + due - surePoison, step.outcome.rate)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
 	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
 	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)
 	if (ticks !== null) life = Math.min(maxLife, life + ticks[0]!)
-	const worlds = worldsAfter(env, step, standing - env.objective.expectedLoss(due, step.outcome.rate), ticks === null ? 0 : ticks[0]!, maxLife)
+	const worlds = worldsAfter(env, step, standing - surePoison - env.objective.expectedLoss(due - surePoison, step.outcome.rate), ticks === null ? 0 : ticks[0]!, maxLife)
 	return {
 		state: {
 			cell: step.finalCell,

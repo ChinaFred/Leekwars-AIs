@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -182,8 +182,12 @@ export interface SimState {
 	readonly opening?: boolean
 }
 
-/** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
-export interface PendingPoison { readonly enemyId: number; readonly ticks: readonly number[] }
+/**
+ * Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. `posed` : poison déjà
+ * sur moi au tour réel (fiche 196, `BookEntities.myPoisonOf`), sûr dans tous les mondes ; absent : poison du plan d'un ennemi à une phase
+ * simulée (`nextPoison`), qu'il ne pose que s'il joue ce plan.
+ */
+export interface PendingPoison { readonly enemyId: number; readonly ticks: readonly number[]; readonly posed?: true }
 
 /**
  * Parts des survivants relues sans des corps (`BeamEnv.freedAt`) : `gain`, danger en plus sur la case (leurs parts relues moins celles de
@@ -402,8 +406,13 @@ export interface TurnStep {
 	readonly lethal: boolean
 	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150 ; 181 : deux mondes), au coût de mort et au journal. */
 	readonly death?: number
-	/** Limite létale appliquée (PV + soin, × acceptation du duel ; 181 : PV touchés) : pour le journal. */
+	/** Limite létale appliquée (PV + soin − pertes sûres : mes tirs sur moi, poison qui tombe ; × acceptation du duel ; 181 : PV touchés) : pour le journal. */
 	readonly limit: number
+	/**
+	 * Poison posé sur moi qui tombe avant mon prochain tour (fiche 196, `BeamFacts.poisonDueOf`) : perte sûre, déjà retirée de `limit` (létalité,
+	 * chance et coût de mort, comme mes tirs sur moi), jamais du score. Absent : aucun.
+	 */
+	readonly poison?: number
 	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
 	readonly deathCost: number
 	/**
