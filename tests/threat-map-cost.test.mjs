@@ -17,6 +17,7 @@ const { computeReachableCells } = await import("../dist/Classes/Context/Reachabl
 const { buildThreatMap, GeometricShotCells } = await import("../dist/Classes/Context/ThreatMap.js")
 const { prepareOptions } = await import("../dist/Classes/Context/ThreatOptions.js")
 const { pairOutcome, topOf } = await import("../dist/Classes/Context/ThreatOutcome.js")
+const { planShots } = await import("../dist/Classes/Context/ShotPlan.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
@@ -234,4 +235,55 @@ test("fiche 199: preparing an enemy's options computes no plan, and its largest 
 	}
 	assert.ok(options > 150 && positive > 100, `${options} options, ${positive} with damage`)
 	assert.equal(plans, 0, `${plans} plans computed while preparing ${options} options`)
+})
+
+/**
+ * `pairOutcome` sans élagage : chaque (configuration, arme qui touche, masque des puces qui touchent) et les puces seules, le premier plan
+ * strictement meilleur gardé ; `keys` reçoit chaque combinaison calculée (sans élagage, chacune est un plan gardé dans `PreparedEnemy.plans`).
+ */
+function exhaustive(option, less, keys) {
+	let best = null
+	option.variants.forEach((variant, v) => {
+		let mask = 0
+		const usable = []
+		variant.chips.forEach((chip, c) => { if (option.hits[chip.index]) { mask |= 1 << c; usable.push(chip.candidate) } })
+		const consider = (w, plan, swap) => {
+			keys.add(`${v}:${w}:${mask}`)
+			if (plan.damage > (best?.plan.damage ?? 0)) best = { plan, swap, variant: v }
+		}
+		variant.weapons.forEach((weapon, w) => {
+			if (option.hits[weapon.index]) consider(w, planShots(variant.tpLeft - less - weapon.swapTp, weapon.candidate, usable), weapon.swapTp)
+		})
+		if (mask !== 0) consider(-1, planShots(variant.tpLeft - less, null, usable), 0)
+	})
+	return best
+}
+
+// Fiche 199 : le meilleur plan d'une paire (`pairOutcome`) essayait chaque configuration de boosts et chaque arme (sac à dos `planShots`, 10 à 12 %
+// des opérations de Poireautecteur en équipe). Un plan dont le majorant (PT partagés au mieux par dégâts par PT, lancers bornés) ne dépasse pas
+// le meilleur déjà trouvé n'est plus calculé : même plan, même configuration, même changement d'arme, moins de plans.
+test("fiche 199: an enemy pair's best plan skips the plans whose bound cannot beat the best found, same outcome as trying them all", () => {
+	let pairs = 0
+	let plans = 0
+	const tried = { all: 0 }
+	for (let seed = 1; seed <= 60; seed++) {
+		const r = seeded(9000 + seed)
+		for (const prepared of preparedOf(seed)) {
+			for (const option of prepared) {
+				const keys = new Set()
+				for (let draw = 0; draw < 12; draw++) {
+					const less = draw % 4 === 3 ? 1 + Math.floor(r() * 3) : 0
+					for (let i = 0; i < option.hits.length; i++) option.hits[i] = draw === 0 || r() < 0.6
+					const got = pairOutcome(option, less)
+					const expected = exhaustive(option, less, less === 0 ? keys : new Set())
+					assert.deepStrictEqual(got, expected, `seed ${seed}, draw ${draw}, less ${less}`)
+					pairs++
+				}
+				plans += option.plans.size
+				tried.all += keys.size
+			}
+		}
+	}
+	assert.ok(pairs > 3000 && tried.all > 3000, `${pairs} pairs, ${tried.all} plans without pruning`)
+	assert.ok(plans < tried.all * 0.8, `${plans} plans computed, ${tried.all} without pruning`)
 })
