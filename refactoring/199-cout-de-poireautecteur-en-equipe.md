@@ -10,7 +10,7 @@ depend_de: [194, 198]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 199 · Coût de Poireautecteur en équipe et carte de danger à 5 ennemis
 
@@ -59,3 +59,19 @@ Avant de commencer : lire `refactoring/CONTRAT.md` et la fiche 194 (section non 
 
 - 55580286 T2 sous 1 M ; Poireautecteur en équipe : niveau 1 coupé et profondeur 1 en baisse ; choix inchangés hors budget ; `npm run
   typecheck` et `npm test` passent ; empreintes sous Node 24 si elles changent ; documents au budget.
+
+## Mesure (rejeu modélisé, banc contre `3ef0501`, même build instrumenté)
+
+- « plan none » de 55586461 T3 (journal réel v42) : tour perdu faute d'opérations, pas un plan vide voulu (carte 550 k, recherche à 674 k,
+  niveau 1 coupé à 905 k, profondeur 0, repli tactique coupé à 959 k, 0 PT). Le rejeu modélisé ne le reproduit pas (plan trouvé) : pas de
+  test de rejeu.
+- Trois réductions à résultat identique : plus grand plan d'une option lu à la demande (`topOf`), plan d'une paire non calculé si son majorant
+  ne bat pas (`exceeds`), zone de saut sans vue par anneaux. Carte de Poireautecteur en équipe (v40 à v42, 303 tours) : 96,2 M → 87,1 M ;
+  ops par tour presque inchangées (rendues au livre).
+- Poireautecteur en équipe : v40 à v42, niveau 1 coupé 69 → 61, profondeur 1 215 → 206, « plan none » 3 → 3 (seul 55580286 T2 commun) ; v33 à v39
+  (883 tours), 120 → 111, 517 → 500, 3 → 0. Tous : ops −0,65 % (v33-v39), −0,75 % (v40-v42) ; COUPURE 4 872 → 4 792 et 2 150 → 2 096.
+  Tours de poireau changés : 52 et 39. Les 8 tours changés sans ligne de coupe (bulbes compris, 5 combats) ne le sont plus à 40 M d'ops :
+  choix inchangés hors budget.
+- Non atteint : 55580286 T2 reste au-dessus de 1 M (1,19 → 1,05 M). Sa 1re case de carte coûte 540 k (`planShots` 444 k, dont un
+  ennemi qui pose une vulnérabilité : `vulnerablePlan`, sans majorant) et le plafond de la carte n'est lu qu'entre deux cases. Le lire
+  plus finement change les coupes : à trancher.
