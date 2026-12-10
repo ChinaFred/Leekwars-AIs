@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { MoveCast } from "./Movement.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { AreaOffset, ItemInfo, ShotCandidate, ShotItem, ShotPlan } from "./ShotPlan.js"
@@ -91,8 +91,12 @@ export interface PreparedEnemy {
 	readonly removed: readonly BodyRef[]
 	/** Le corps tué (`killed`) bordait la zone : elle a été refaite sans lui ; faux : même zone, seule la vue peut changer. */
 	readonly moved: boolean
-	/** Plus grands dégâts d'un plan de l'option (tous ses items directs touchent) : une case où l'ennemi fait déjà autant n'est pas relue. */
-	top: number
+	/**
+	 * Plus grands dégâts d'un plan de l'option (tous ses items directs touchent) : une case où l'ennemi fait déjà autant n'est pas relue. Lus à
+	 * la première demande (`topOf`), jamais à la préparation (fiche 199 : un ennemi hors de portée de mes cases n'en a pas besoin) ; partagés
+	 * par les copies de l'option à mêmes configurations (`fewerMpOption`, `withoutBodiesOption`).
+	 */
+	readonly top: { value?: number }
 	readonly variants: readonly PreparedVariant[]
 	/** Items distincts (armes et puces de toutes les configurations). */
 	readonly items: readonly ShotItem[]

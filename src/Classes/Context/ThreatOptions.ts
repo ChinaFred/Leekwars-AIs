@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -10,7 +10,6 @@ import {
 	sortByRatio, TARGET_CASTER, threatCandidate
 } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
-import { topOf } from "./ThreatOutcome.js"
 import {
 	Caster, EnemyOptions, FreedOption, MAX_MASK_CHIPS, PrepareCuts, PreparedChip, PreparedEnemy, PreparedSplash, PreparedVariant,
 	PreparedWeapon, SplashLevel
@@ -402,12 +401,11 @@ export function prepareOptions(
 		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
 		const option: PreparedEnemy = {
 			enemy, shooter, mpGain, leap: null, pull: null, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false,
-			top: 0, variants: prepared, items, infos, splash, minRange, maxRange,
+			top: {}, variants: prepared, items, infos, splash, minRange, maxRange,
 			...shotsOf(zone, ring ? (entry) => known.zone.costAt(entry.x, entry.y) === null : null),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(), heads: [],
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
-		option.top = topOf(option)
 		if (mpGain === 0) base = option
 		return option
 	})
@@ -415,13 +413,12 @@ export function prepareOptions(
 	// autant) et attraction (zone de base, tir direct seul).
 	const fresh = (zone: ReachableCells, own: PreparedVariant[], leap: MoveCast | null, pull: MoveCast | null, keep: ((entry: ReachableCell) => boolean) | null): PreparedEnemy => {
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain: 0, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: 0,
+			enemy, shooter, mpGain: 0, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: {},
 			variants: pull === null && splash.length > 0 ? own.map((variant) => withSplash(variant, splash)) : own, items, infos, splash: pull === null ? splash : [],
 			minRange, maxRange, ...shotsOf(zone, keep),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(), heads: [],
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
-		option.top = topOf(option)
 		return option
 	}
 	const known = base as PreparedEnemy | null
@@ -534,11 +531,10 @@ function bodyOption(
 	const killing: PreparedEnemy = {
 		...option, killed: body, removed, zone: freed, moved: borders,
 		...(freed === zone ? { shotCells: cells, sx: all.sx, sy: all.sy } : shotsOf(freed)),
-		shooter: { id: enemy.id, x: ox, y: oy, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
+		shooter: { id: enemy.id, x: ox, y: oy, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: {},
 		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(), heads: [],
 		plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
-	killing.top = topOf(killing)
 	return killing
 }
 

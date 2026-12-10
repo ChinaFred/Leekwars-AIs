@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -9,11 +9,18 @@ import { EnemyPart, EnemyReach, EnemyThreat, ShotCellsProvider } from "./ThreatT
 
 /** Carte de danger : plan d'une paire (case de tir, cible), capacité par distance (`reachOf`) et meilleur tir sur une case (fiche 216). */
 
-/** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
+/**
+ * Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct), calculés à
+ * la première lecture (`PreparedEnemy.top`). Écrase `prepared.hits` : à ne lire qu'entre deux paires.
+ */
 export function topOf(prepared: PreparedEnemy): number {
-	const { hits, items } = prepared
-	for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
-	return pairOutcome(prepared)?.plan.damage ?? 0
+	let top = prepared.top.value
+	if (top === undefined) {
+		const { hits, items } = prepared
+		for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
+		prepared.top.value = top = pairOutcome(prepared)?.plan.damage ?? 0
+	}
+	return top
 }
 
 /**

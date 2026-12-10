@@ -14,7 +14,9 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 globalThis.Fight = { turn: 1 }
 
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
-const { buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+const { buildThreatMap, GeometricShotCells } = await import("../dist/Classes/Context/ThreatMap.js")
+const { prepareOptions } = await import("../dist/Classes/Context/ThreatOptions.js")
+const { pairOutcome, topOf } = await import("../dist/Classes/Context/ThreatOutcome.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
@@ -202,4 +204,34 @@ test("fiche 219: building a danger map reads each cell's obstacle flag at most o
 	}
 	assert.ok(reads > 500, `reads ${reads}`)
 	assert.ok(worst <= 1, `reads ${reads}, worst ${worst.toFixed(2)} per cell`)
+})
+
+/** Options préparées de chaque ennemi de la graine (comme `buildThreatMap` : zone de saut gardée entière, corps de mon camp). */
+function preparedOf(seed) {
+	const { me, inputs, bodies } = scenario(seed)
+	return inputs.map((input) => prepareOptions(input, { weapons: 0, boosts: 0 }, false, me.id, true, bodies, new GeometricShotCells()))
+}
+
+// Fiche 199 : le plus grand plan d'une option (`topOf`, tous ses items directs touchent) n'est lu que pour écarter une option ou une case de tir
+// (`optionsThreat`, relectures, collatéral) ; un ennemi hors de portée de mes cases n'en a jamais besoin. 55580286 T2 (tournoi, 5 ennemis) : 502 k
+// opérations de `topOf` sur 1,19 M, tour coupé par le jeu. La préparation ne calcule plus aucun plan ; la valeur lue à la demande est la même.
+test("fiche 199: preparing an enemy's options computes no plan, and its largest plan read on demand is the all-items plan", () => {
+	let options = 0
+	let plans = 0
+	let positive = 0
+	for (let seed = 1; seed <= 60; seed++) {
+		for (const prepared of preparedOf(seed)) {
+			for (const option of prepared) {
+				options++
+				plans += option.plans.size
+				const top = topOf(option)
+				for (let i = 0; i < option.hits.length; i++) option.hits[i] = i < option.items.length
+				assert.equal(top, pairOutcome(option)?.plan.damage ?? 0, `seed ${seed}`)
+				assert.equal(topOf(option), top, `seed ${seed}: read twice`)
+				if (top > 0) positive++
+			}
+		}
+	}
+	assert.ok(options > 150 && positive > 100, `${options} options, ${positive} with damage`)
+	assert.equal(plans, 0, `${plans} plans computed while preparing ${options} options`)
 })
