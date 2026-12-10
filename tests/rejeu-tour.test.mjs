@@ -116,3 +116,15 @@ test("bounding drops detail before turns and keeps the format", () => {
 	assert.deepEqual(tiny.tronque.toursOmis, ["K:3", "K:1"], "identical turns go first")
 	assert.deepEqual(tiny.poireaux[0].tours.map((kept) => kept.tour), [2])
 })
+
+test("the workflow takes no ref, no cache, no secret and reads contents only", () => {
+	const yml = readFileSync(join(ROOT, ".github", "workflows", "rejeu-tour.yml"), "utf8")
+	const code = yml.split("\n").filter((line) => !line.trimStart().startsWith("#")).join("\n")
+	assert.doesNotMatch(code, /^\s+ref:/m, "pas d'entrée ref")
+	assert.doesNotMatch(code, /inputs\.ref|\bREF\b|--ref/, "ni lecture ni passage de ref")
+	assert.doesNotMatch(code, /^\s+cache:/m, "pas de cache npm")
+	assert.doesNotMatch(code, /fetch-depth/, "profondeur par défaut")
+	assert.doesNotMatch(code, /secrets\./, "aucun secret")
+	assert.match(code, /^permissions:\n  contents: read\n(?:\n|\S)/m, "permissions : contents: read seulement")
+	assert.equal((code.match(/^\s*permissions:/gm) ?? []).length, 1, "une seule déclaration de permissions")
+})

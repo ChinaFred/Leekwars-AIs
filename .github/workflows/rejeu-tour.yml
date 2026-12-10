@@ -1,7 +1,7 @@
 # Rejoue des tours d'un combat avec une version de l'IA et dit où elle diverge de ce qui a été joué (scripts/bench/rejeu-tour.mjs).
 # Déclenché par Kass'leek HQ (POST .../actions/workflows/rejeu-tour.yml/dispatches, jeton à grain fin : Actions en écriture),
 # qui retrouve le run par son titre (« Rejeu <demande> … », champ display_title) puis lit l'artefact « rejeu-<demande> »
-# (resultat.json, format rejeu-tour/1, < 60 Ko ; une erreur y est rendue en JSON aussi). Aucun secret : le combat vient du
+# (resultat.json, format rejeu-tour/1, < 60 Ko ; une erreur y est rendue en JSON aussi). Aucun secret, aucun cache npm, pas d'entrée `ref` (toujours le HEAD du run) : le combat vient du
 # rapport public https://leekwars.com/api/fight/get/<id>. Rien n'est écrit dans le dépôt.
 name: Rejeu d'un tour
 run-name: "Rejeu ${{ inputs.demande }} · combat ${{ inputs.fight }}"
@@ -20,11 +20,6 @@ on:
         default: ""
       leek:
         description: "Identifiant du poireau sur le site (vide : nos poireaux du combat)"
-        type: string
-        required: false
-        default: ""
-      ref:
-        description: "Version rejouée : commit (sha) ou tag (vide : la tête de la branche du run)"
         type: string
         required: false
         default: ""
@@ -49,7 +44,6 @@ jobs:
       FIGHT: ${{ inputs.fight }}
       TURNS: ${{ inputs.turns }}
       LEEK: ${{ inputs.leek }}
-      REF: ${{ inputs.ref }}
       DEMANDE: ${{ inputs.demande }}
       RESULT: /tmp/rejeu/resultat.json
     steps:
@@ -61,19 +55,16 @@ jobs:
           [[ "$FIGHT" =~ ^[1-9][0-9]{0,11}$ ]] || fail "fight : identifiant entier attendu"
           [[ -z "$TURNS" || "$TURNS" == "all" || "$TURNS" =~ ^[0-9]{1,3}(,[0-9]{1,3}){0,99}$ ]] || fail "turns : liste d'entiers attendue"
           [[ -z "$LEEK" || "$LEEK" =~ ^[0-9]{1,12}$ ]] || fail "leek : identifiant entier attendu"
-          [[ -z "$REF" || "$REF" =~ ^[0-9a-f]{7,40}$ || ( "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$ && "$REF" != *..* ) ]] || fail "ref : sha ou tag attendu"
 
-      # Historique complet (quelques Mo) : un sha court ou un tag `leek-*` se résout sur place ; le script compile la version
-      # demandée dans son cache sans toucher au répertoire de travail.
+      # Le workflow rejoue toujours le code du commit sur lequel il tourne (HEAD) : pas d'entrée `ref`, le script le compile
+      # dans son cache sans toucher au répertoire de travail. Profondeur par défaut : HEAD suffit.
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: npm
 
       - name: Installer
         run: npm ci --ignore-scripts
@@ -81,7 +72,7 @@ jobs:
       - name: Rejouer
         run: |
           mkdir -p "$(dirname "$RESULT")"
-          args=(--fight "$FIGHT" --ref "${REF:-HEAD}" --out "$RESULT")
+          args=(--fight "$FIGHT" --out "$RESULT")
           [[ -n "$TURNS" ]] && args+=(--turns "$TURNS")
           [[ -n "$LEEK" ]] && args+=(--leek "$LEEK")
           node scripts/bench/rejeu-tour.mjs "${args[@]}"
