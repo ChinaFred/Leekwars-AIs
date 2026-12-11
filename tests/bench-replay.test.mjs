@@ -182,5 +182,6 @@ test("entriesOf: each leek is replayed with its own AI first, then the subordina
 	assert.deepEqual(entriesOf("GrosPoivreau"), ["GrosPoivreau_Book", "Kassbi_Subordinate", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("PsyKeDiLeek"), ["Psykedeleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("AIcoleek"), ["Alcoleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("Poireaujectile"), ["Poireaujectile_Book", "Kassbi_Subordinate", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("Inconnu"), ["Kassbi_Subordinate", "Kassbi_Book"])
 })
