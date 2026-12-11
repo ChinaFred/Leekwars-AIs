@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 122
+// file version: 123
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -57,6 +57,7 @@ import { stealLine, stealsOf } from "./BeamSteal.js"
 import { cutMapLine, readCutMap } from "./BookCutMap.js"
 import type { BeamRun, BookOptions } from "./BookOptions.js"
 import { summonEnvOf } from "./BookSummonEnv.js"
+import { movableBulbsOf, nextTurnRoute, routeLine } from "./BookRoute.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -253,8 +254,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			boostedZone = toZone(entries)
 		}
 	}
+	// Fiche 328 : aux tours simulés, mes bulbes qui peuvent bouger ne sont plus des murs (ils jouent après moi, `BookRoute.ts`) ; tour réel inchangé.
+	const walkers = movableBulbsOf(me)
+	const simulatedWalls = walkers.length === 0 ? {} : { ignoreEntityIds: walkers }
 	// Sauts prêts (fiche 144, `BookLeap.ts`) : zone et danger du tour réel (cases en plus dans `known`), zones des tours simulés.
-	const leaps = leapsOf(me, context, catalog, root.cooldowns, known, budget)
+	const leaps = leapsOf(me, context, catalog, root.cooldowns, known, budget, simulatedWalls)
 	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
 	const zones = new Map<number, Zone>()
 	const sight = new Map<number, boolean>()
@@ -477,7 +481,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			const id = (k * 4096 + state.cell.id) * 128 + mp
 			let zone = zones.get(id)
 			if (zone === undefined) {
-				const computed = computeReachableCells({ id: me.id, cell: state.cell }, mp, Fight.turn + k)
+				const computed = computeReachableCells({ id: me.id, cell: state.cell }, mp, Fight.turn + k, simulatedWalls)
 				budget.tick(computed.size * 4)
 				zones.set(id, zone = toZone([...computed.entries()]))
 			}
@@ -545,7 +549,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (scout !== undefined) log(() => scoutLine(scout, result.beam, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
-		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies
+		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies,
+		// Fiche 328 : la route de mon tour 2 ne sert qu'à mes bulbes qui jouent après moi (mobiles, ou invoqué au tour 1).
+		routeOf: (node) => {
+			if (walkers.length === 0 && (node.steps[0]?.summon ?? null) === null) return null
+			const before = budget.ops()
+			const route = nextTurnRoute(env, node, result.beam)
+			if (route !== null) log(() => routeLine(route, budget.ops() - before), LOG_CONTEXT.PLANNING)
+			return route
+		}
 	}
 }
 
@@ -582,8 +594,13 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
+		// Fiche 328 : route du tour 2 de l'enchaînement retenu et dégâts que j'y perds case par case, publiées pour mes bulbes (`TeamOrders.publishRoute`).
+		const route = run.routeOf(node)
 		// Perte attendue de l'étape retenue, la valeur de la ligne `danger by enemy` : annoncée par le chef avec son ordre (`Team/LeaderLoss.ts`).
-		return { ...plan, expectedLoss: first.outcome.lossCap ?? run.objective.expectedLoss(first.outcome.exposed, first.outcome.rate) }
+		return {
+			...plan, expectedLoss: first.outcome.lossCap ?? run.objective.expectedLoss(first.outcome.exposed, first.outcome.rate),
+			...(route === null ? {} : { route })
+		}
 	}
 	return null
 }

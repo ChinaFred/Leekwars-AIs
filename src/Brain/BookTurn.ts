@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 61
+// file version: 62
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -12,6 +12,7 @@ import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
 import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
@@ -24,7 +25,7 @@ import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
-import { issueOrders, publishOrders, receiveOrders } from "../Team/TeamOrders.js"
+import { issueOrders, publishOrders, publishRoute, receiveOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
@@ -47,6 +48,8 @@ function operations(): number {
  * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par
  * son nom). Les opérations de chaque phase sont journalisées (`[Book]`, `[Observe] ops`) ; en fin de tour, la ligne `Operations:`
  * (`Toolbox/Debug.ts`), sans lecture de la RAM (le moteur la mesure en parcourant le tas, calcul non payé : fiche 313).
+ * Fiche 328 : chaque poireau publie aussi pour ses bulbes, qui jouent juste après lui, la route du tour 2 de son plan et les dégâts qu'il perd par
+ * case occupée (`TeamOrders.publishRoute`) ; ligne `[Book] allies block` quand ses alliés lui retirent des cases de sa zone.
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) et la perte attendue de ce plan (`LeaderLoss.ts` :
  * la marche d'un suiveur qui soigne compte ses PV manquants prévus) ; un suiveur la recopie sur son tableau
  * pour ses bulbes et en tire, comme eux, l'objectif de son tour (fiche 312, `Team/BulbObjectives.ts` : soigner un allié, le booster ou tirer
@@ -96,6 +99,16 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), leapZone: leapZoneFor(me), hitMe
 		}
+		// Fiche 328 : cases de ma zone que mes alliés me retirent (indicateur des combats), seulement si l'un d'eux est à portée de ma marche.
+		guarded(FILE, "alliesBlock", () => {
+			const before = operations()
+			const zone = context.reachable
+			const block = zone === null ? null : alliesBlock(me, zone)
+			const spent = operations() - before
+			if (block !== null) {
+				log(() => `[Book] allies block: ${block.removed} of ${block.total} cells (${block.ids.map((id) => `#${id}`).join(" ")}); ${spent} ops`, LOG_CONTEXT.PLANNING)
+			}
+		})
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
@@ -157,6 +170,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				publishOrders(orders, source)
 			})
 		}
+		// Fiche 328 : route de mon prochain tour pour mes bulbes (avec l'ordre pour le chef), si j'ai fini sur la case finale du plan : elle part de là.
+		guarded(FILE, "publishRoute", () => publishRoute(me, plan?.route !== undefined && me.cell.id === plan.destination.id ? plan.route : null))
 		// Ligne essentielle : le résumé des combats (`scripts/fights/summary.mjs`) tient pour interrompu un tour du poireau qui a des lignes sans elle.
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM, { essential: true })
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).

@@ -1,7 +1,6 @@
 # Observation du tour, faisceau et exécution
 
-Ce document décrit ce que fait l'IA principale (`src/Brain/BookTurn.ts`, lancé par `Main/Kassbi_Book.ts`) à chaque tour, dans l'ordre : observer,
-construire les plans, choisir, exécuter. Les valeurs chiffrées sont celles du code ; elles sont heuristiques et n'ont
+Ce document décrit ce que fait l'IA principale (`src/Brain/BookTurn.ts`, lancé par `Main/Kassbi_Book.ts`) à chaque tour, dans l'ordre : observer, construire les plans, choisir, exécuter. Les valeurs chiffrées sont celles du code ; elles sont heuristiques et n'ont
 pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont dans `docs/strategies.md` (renvois par le titre de section).
 
 ## 1. Observation du tour
@@ -48,10 +47,8 @@ Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là. 
 
 Toute sortie passe par `log(texte, contexte)` (`src/Toolbox/Logger.ts`) :
 
-- Chaque ligne appartient à un **contexte** : `movement`, `strategy`, `combat`, `weapon`, `armor`, `chip`, `planning`, `memory`,
-  `reachable`, `threat`, `operations`, `speech`, `error`, `system`, `debug`, `team_message`, plus les trois contextes d'affichage
-  (`accessible_zone`, `danger_zone`, `target_zone`). Un contexte inactif n'écrit rien ; un texte donné sous forme de fonction n'est
-  exécuté que si le contexte est actif. Tout est actif sauf les trois contextes d'affichage (`new LeekProfile(...)` :
+- Chaque ligne appartient à un **contexte** : `movement`, `strategy`, `combat`, `weapon`, `armor`, `chip`, `planning`, `memory`, `reachable`, `threat`, `operations`, `speech`, `error`, `system`, `debug`, `team_message`, plus les trois contextes d'affichage
+  (`accessible_zone`, `danger_zone`, `target_zone`). Un contexte inactif n'écrit rien ; un texte donné sous forme de fonction n'est exécuté que si le contexte est actif. Tout est actif sauf les trois contextes d'affichage (`new LeekProfile(...)` :
   `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`) ; `.showTeamMessages(false)` coupe `team_message`.
 - La sortie va à `console.log`. Les erreurs sortent en rouge, les messages d'équipe en vert foncé (RVB 0, 100, 0) via
   `Debug.log(texte, couleur)` ; sans `Color.rgb`, sans couleur. `log` ne lève jamais d'exception. Seul `Logger.ts` appelle `console.log` ou `Debug.log` (test `logging-policy`).
@@ -96,6 +93,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, fermé à sa fin et au tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` (`essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` est faux ailleurs.
   Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score ; bulbe : `<cible>` peut différer de la désignée, 324, tir lu sur sa zone du tour, 327), `none (no order)` (pas d'ordre du chef) ou `none (no value)` (rien ne vaut).
   Sortie du chef (fiche 317, `planning`, après l'exécution, si la case finale jouée la ferme) : `[Bulb] exit: final cell <c> closes the best exit of chief #<id>: <libre> loss <a> -> <sortie> loss <b> (+<b − a> HP); zone <n> cells, <r> final cells read, <o> ops` (`<o>` : ouverture et lectures). Faute d'opérations : `COUPURE [sortie du chef]`.
+  Route du chef (fiche 328, quand ma case de départ ou ma case finale y est) : `[Bulb] exit: chief #<id> turn-2 route <cases> dmg <d>, <k> cells taken: start <c> on it (-<perte>)|off, final <c> on it (-<perte>)|off; <o> ops` (`<k>` : cases finales des bulbes joués avant dans la manche, `takeRouteCell` ; `<o>` : lecture des pertes).
 - **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
   500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
   taille, le module compte ce qu'il écrit. Part du module : 500 000 / poireaux de mon éleveur (250 000 en combat d'éleveur), bulbes compris.
@@ -153,10 +151,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). À tout tour aussi (fiche 318, `BeamAllyAids.ts` : allié relu après mes aides des tours d'avant, soin, boucliers, vie max et boosts, `SimState.aidTargets` ; recharges simulées), le candidat « soin » ou « boost » d'un poireau allié, ou « protection » d'un allié,
    poireau ou bulbe (bouclier, vie max ; 146 : `allyAidsOf` ; 320, `BeamGuard.ts` : chaque phase au danger de la case de l'allié à son tour, ennemis avancés vers ma case finale, lu une fois par (état, tour, case), valeur une fois par leurs cases (164) ; essayée où elle vaut > 0 aux statistiques du tour réel, relue à celles du tour par `stepOf`), dans son propre groupe d'actions
    (valeur : `AllySupport.ts`, `AllyGuard.ts` ; 321 : chaque phase ou tour couvert d'un boost ou d'une protection au poids de son tour relatif au lancer). **Achever puis entamer** (`FollowUp`, à tous les tours simulés) : un tir qui tue A à coup sûr sans gagner donne, pour chaque autre ennemi B touché de la même case,
-   un candidat de plus (combo le moins cher qui achève A à coup sûr, ligne lue de 1 PT à ses PT, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
-   tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
+   un candidat de plus (combo le moins cher qui achève A à coup sûr, ligne lue de 1 PT à ses PT, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
    case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ou dont la zone touche un ami (fiche 128) ajoute ses combos de rechange (`alternativesOf` : ceux qui blessent à moins de PT ; le meilleur sans ces items, à défaut sans tir), notés par leur étape.
    Somme de zone (145, `BookZoneSum.ts`) : un combo dont une zone touche un autre ennemi est noté par son étape (ses PV ôtés comptent en dégâts, ôtés à l'état suivant) ; une puce dont une case visée touche la cible et un autre ennemi (`BeamEnv.spread`) ajoute le combo qui la vise, sans son tir direct.
+   Zones des tours simulés (fiche 328, `BookRoute.movableBulbsOf`, sauts compris) : mes bulbes vivants qui peuvent bouger (PM > 0, une voisine libre) n'y sont pas des murs, ils jouent juste après moi ; ennemis, autres alliés, bulbes à 0 PM ou entourés le restent. Tour réel inchangé.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : base de la prime de mise à mort, `killBaseOf`, 193) ; tour gagné (`wins`) si la cible (et B) meurt à coup sûr (fiche 119, `BeamKill.sureKill` : jet minimal du combo ≥ PV ; à défaut, poison ou soin rendu, moyenne ≥ 1,1 × PV) et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
@@ -181,7 +179,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
    paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128),
-   plus, au tour réel, la hausse de la perte attendue de son chef s'il lui ferme sa meilleure sortie (fiche 317, `ChiefExit.ts`, poids `allyHeal`).
+   plus, au tour réel, la hausse de la perte attendue de son chef s'il lui ferme sa meilleure sortie (fiche 317, `ChiefExit.ts`, poids `allyHeal`) et les dégâts de son tour 2 qu'elle bouche sur sa route publiée (fiche 328, poids `allyBoost`).
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
    seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
    la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
@@ -311,6 +309,8 @@ Lignes de journal (contexte `planning`, sauf mention) :
   `[Book] release kept|rejected: [<étape>] gain <g> (best step without it s <s>)` : sa meilleure étape, son score moins le meilleur sans elle (replis compris).
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
   (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
+- `[Book] route: turn 2 via <cases> dmg <d>; closing cells <id> -<perte>, …|no cell closes it; <o> ops` (fiche 328, `BookRoute.nextTurnRoute`, après `[Book] chosen`, avec un de mes bulbes mobile ou une invocation au tour 1) : route du tour 2 retenu (marche, atterrissage du saut, case de tir), publiée pour mes bulbes, et ses cases
+  qui en ôtent seules des dégâts (meilleur tour 2 du faisceau au même tour 1 qui l'évite). `[Book] allies block: <n> of <m> cells (#ids); <o> ops` (début du tour) : cases de ma zone réelle que mes alliés à ≤ PM + 1 de moi me retirent.
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
   then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2 simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
   comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
@@ -372,14 +372,14 @@ comptés par la zone de soin de ma marche (`BookOptions.expectedLossOf`) ; juste
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
 fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, aides reçues observées (`observeAidTurn`, 153 : PT d'un boost d'un autre dépensés, dégâts infligés sous un boost de force ou d'agilité d'un autre), paroles. Ensuite, si je suis le chef :
 ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ; avec la perte attendue de mon plan joué et mes PV si j'ai fini sur sa case finale, `LeaderLoss.plannedLoss`, `TacticalPlan.expectedLoss` ; tableau du module et, s'il reste un
-autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (plans d'alliés,
+autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Chef ou suiveur, route de mon prochain tour pour mes bulbes (fiche 328, `publishRoute`, aucune si je n'ai pas fini sur la case finale du plan). Il ne calcule de plan pour aucun allié (plans d'alliés,
 message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis les lignes `Operations` et `RAM`.
 
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
-(fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets` ; 326 : dont l'invocation qui soutient un ennemi compté), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
+(fiche 308, `followerOrder` ; fiche 324 : tir sur la désignée ou un autre ennemi que son score compte, `orderTargets` ; 326 : dont l'invocation qui soutient un ennemi compté), sortie et route de son chef (fiches 317 et 328, `openChiefExit`, `routeFor`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
 (fiche 302 ; y entrent la cible d'un ordre de tir, 324, et ceux que l'ordre compte, 325), exécution (plan vide : immobile) ; plan B ; `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>`, `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
