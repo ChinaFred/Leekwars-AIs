@@ -3287,5 +3287,59 @@
   "actor": "ChinaFred",
   "run_id": 48769256096,
   "head_commit": "5060ce50fb84e308166c0dba83eb542ad5b66c20"
+ },
+ {
+  "id": "fa3187a",
+  "number": 47,
+  "account": "Kassbi",
+  "published_at": 1796987619,
+  "published_at_iso": "2026-12-11T11:13:39Z",
+  "commit": "fa3187a9bcd89a356402addde09a9353194646bd",
+  "committed_at": 1796987392,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +3 (#100)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +3 (#100)\n\nTicket #100 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+3, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +3 lignes (32 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 48770777877,
+  "head_commit": "fa3187a9bcd89a356402addde09a9353194646bd",
+  "tickets": [
+   100
+  ]
+ },
+ {
+  "id": "fa3187a",
+  "number": 47,
+  "account": "Kassbinette",
+  "published_at": 1796987650,
+  "published_at_iso": "2026-12-11T11:14:10Z",
+  "commit": "fa3187a9bcd89a356402addde09a9353194646bd",
+  "committed_at": 1796987392,
+  "subject": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +3 (#100)",
+  "message": "feat(repliques): SPEECH_POIREAUTECTEUR_LIFE, +3 (#100)\n\nTicket #100 de Kass'leek HQ (« Poireautecteur — répliques : SPEECH_POIREAUTECTEUR_LIFE (+3, −0) »), appliqué par le workflow « Ticket automatique ».\nVersion: Répliques SPEECH_POIREAUTECTEUR_LIFE : +3 lignes (32 au total).\nStratégie: aucun changement de comportement (répliques seulement).\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 48770777877,
+  "head_commit": "fa3187a9bcd89a356402addde09a9353194646bd",
+  "tickets": [
+   100
+  ]
  }
 ]
