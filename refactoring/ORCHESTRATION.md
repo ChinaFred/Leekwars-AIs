@@ -376,6 +376,13 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   garder `regained` pour les PV d'avant la racine. Faille 2 (dégâts annoncés des poireaux alliés absents des tours simulés, `BeamNext.ts`
   `nextState` ; manches à cibles différentes 45 % en défaite, 25 % en victoire) : hypothèse, non mesurable au banc (messages absents).
   À voir aussi : nuls au tour 64 contre des soigneurs (16 sur 82 en v48, 14 % en v43).
+- **Coupures et remesures (11 décembre, même reprise)** : coupures du livre de Kassbi (plafond 5 M ; 410 tours sur 704 en v48, équipe
+  comprise ; GrosPoivreau 35 sur 509) rejouées sans coupure hors jeu sur ses combats seuls v48 : choix changé dans 31 tours coupés sur 147
+  (8 sur 79 à mémoire fidèle ; 3 sur 239 non coupés), dégâts prévus +2,4 % sur les tours coupés : pas de fiche de largeur par poireau.
+  `KILL_CERTAINTY` remesurée sur v43 à v48.1 (567 combats rejoués, 1 345 mises à mort prévues) : c_1 0,67 (IC 0,60 à 0,72 ; 0,70 en v43,
+  0,79 en v44-45, 0,55 en v46-48), c_2 0,555 (IC 0,43 à 0,65) ; erreur hors groupe 269,68 en place contre 266,54 réajusté, écart dans le
+  bruit (IC −12,8 à +7,8) : gardée, à relire avec plus de combats v46+. Base de la prime : 96 paires v43+, constante 437 (IC 239 à 678) sans
+  le combat 55627315 (26 % du total à lui seul) : 434 + 0,19 × part gardée. `TURN_WEIGHTS` et part promise (174) : non remesurés.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
