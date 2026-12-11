@@ -3239,5 +3239,53 @@
   "actor": "ChinaFred",
   "run_id": 48652348451,
   "head_commit": "73ec896ead9a766ebfb971a394eb873452b79f5f"
+ },
+ {
+  "id": "5060ce5",
+  "number": 46,
+  "account": "Kassbi",
+  "published_at": 1796987056,
+  "published_at_iso": "2026-12-11T11:04:16Z",
+  "commit": "5060ce50fb84e308166c0dba83eb542ad5b66c20",
+  "committed_at": 1796983563,
+  "subject": "perf(faisceau): étape sans tir construite une fois par case",
+  "message": "perf(faisceau): étape sans tir construite une fois par case\n\nVersion: Réflexion plus rapide au tour joué : un déplacement sans tir n'est plus recalculé pour chaque boost possible.\nStratégie: aucun changement de comportement à budget égal (étapes, faisceau, scores et travail identiques) ; coût modélisé sur 55452112, 55487843, 55579830 : Poireautecteur, candidats du niveau 1 5 307 721 -> 4 470 622 (-15,8 %, 3b7f629 : 4 328 999), profondeur 2 atteinte sur 6 tours (96bd7af : 5, 3b7f629 : 7) ; Kassbi 21 300 666 -> 16 734 429 (-21,4 %), profondeur 3 sur 19 tours (18).\nTests: empreintes book-beam-equivalence et fiche 165 inchangées (chemin partagé exercé) ; étape reprise = étape recalculée sur 31 980 étapes de 80 combats ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cMV2akjjVfMBzc8jH",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48769256096,
+  "head_commit": "5060ce50fb84e308166c0dba83eb542ad5b66c20"
+ },
+ {
+  "id": "5060ce5",
+  "number": 46,
+  "account": "Kassbinette",
+  "published_at": 1796987087,
+  "published_at_iso": "2026-12-11T11:04:47Z",
+  "commit": "5060ce50fb84e308166c0dba83eb542ad5b66c20",
+  "committed_at": 1796983563,
+  "subject": "perf(faisceau): étape sans tir construite une fois par case",
+  "message": "perf(faisceau): étape sans tir construite une fois par case\n\nVersion: Réflexion plus rapide au tour joué : un déplacement sans tir n'est plus recalculé pour chaque boost possible.\nStratégie: aucun changement de comportement à budget égal (étapes, faisceau, scores et travail identiques) ; coût modélisé sur 55452112, 55487843, 55579830 : Poireautecteur, candidats du niveau 1 5 307 721 -> 4 470 622 (-15,8 %, 3b7f629 : 4 328 999), profondeur 2 atteinte sur 6 tours (96bd7af : 5, 3b7f629 : 7) ; Kassbi 21 300 666 -> 16 734 429 (-21,4 %), profondeur 3 sur 19 tours (18).\nTests: empreintes book-beam-equivalence et fiche 165 inchangées (chemin partagé exercé) ; étape reprise = étape recalculée sur 31 980 étapes de 80 combats ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cMV2akjjVfMBzc8jH",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48769256096,
+  "head_commit": "5060ce50fb84e308166c0dba83eb542ad5b66c20"
  }
 ]
