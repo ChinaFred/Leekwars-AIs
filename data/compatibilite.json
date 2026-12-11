@@ -241,14 +241,20 @@
 		{
 			"id": 21,
 			"nom": "EFFECT_BUFF_RESISTANCE",
-			"niveau": "ignore",
-			"detail": "Seule la résistance brute est lancée comme boost ; Écorce (non brute) jamais. Lue sur mes effets actifs et chez l'ennemi."
+			"niveau": "partiel",
+			"detail": "Résistance (× science) lancée sur moi quand la simulation la juge utile ; Écorce (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancée.",
+			"voies": [
+				"aide"
+			]
 		},
 		{
 			"id": 22,
 			"nom": "EFFECT_BUFF_WISDOM",
-			"niveau": "ignore",
-			"detail": "Seule la sagesse brute est lancée comme boost ; Collier (non brut) jamais. Lue sur mes effets actifs et chez l'ennemi."
+			"niveau": "partiel",
+			"detail": "Sagesse (× science) lancée sur moi quand la simulation la juge utile ; Collier (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancé.",
+			"voies": [
+				"aide"
+			]
 		},
 		{
 			"id": 23,
@@ -487,7 +493,7 @@
 			"id": 52,
 			"nom": "EFFECT_RAW_BUFF_POWER",
 			"niveau": "ignore",
-			"detail": "Puissance lue au tour réel, jamais lancée comme boost."
+			"detail": "Jamais lancée comme boost ; ma puissance n'est pas lue par le livre, seule celle de l'ennemi l'est (carte de danger)."
 		},
 		{
 			"id": 53,
@@ -598,18 +604,6 @@
 			"id": 101,
 			"nom": "mirror",
 			"raison": "Aucune voie de lancer : EFFECT_DAMAGE_RETURN (ignoré)."
-		},
-		{
-			"type": "chip",
-			"id": 103,
-			"nom": "collar",
-			"raison": "Aucune voie de lancer : EFFECT_BUFF_WISDOM (ignoré)."
-		},
-		{
-			"type": "chip",
-			"id": 104,
-			"nom": "bark",
-			"raison": "Aucune voie de lancer : EFFECT_BUFF_RESISTANCE (ignoré)."
 		},
 		{
 			"type": "chip",

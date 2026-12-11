@@ -234,8 +234,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 190 (chance de vie d'une cible déjà visée) : 540, 118, 1 765, 75 (graine 75 : un nœud à mise à mort aidée sort du faisceau).
 	// Fiche 193 (base mesurée de la prime d'un poireau qui n'est pas le dernier) : 546, 120, 1 751, 93.
 	// Part de la perte devant mes alliés (8 décembre 2026, `LossShare.ts`), relevée à la fusion avec la version 41 : 545, 119, 1 753, 91
-	// (graines 6, 27 et 57).
-	assert.deepEqual(totals, { supported: 545, summoned: 119, aided: 1753, killing: 91 })
+	// (graines 6, 27 et 57). Résistance et sagesse jugées par la simulation seule (`BeamVariants.amplifies`, plus de filtre d'appariement) :
+	// 578, 125, 1 843, 92 (plus de candidats à Connaissance ou Solidification).
+	assert.deepEqual(totals, { supported: 578, summoned: 125, aided: 1843, killing: 92 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -319,6 +320,12 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// travail est celle de la branche d'avant fusion (537 058, 2346674a2ffbddf2) dans les 80 mondes ; le travail baisse dans les 17 mondes de la
 	// fiche 194, des mêmes écarts que sur Master (−15 131 ; graine 57 : −955 au lieu de −957, la part y coûte +2) : 537 058 → 521 927, soit
 	// 523 395 − 1 468 (la part : graines 27, 46, 62, 57, 66). Les deux effets s'ajoutent.
-	assert.equal(work, 521927)
-	assert.equal(hash.digest("hex").slice(0, 16), "db914e141e12270e")
+	// Résistance et sagesse jugées par la simulation seule (plus de filtre d'appariement : une variante de Solidification ou de Connaissance
+	// dès qu'un de mes objets lit la statistique, `BeamVariants.amplifies`) : relevée de nouveau (Node 22 seul), monde par monde contre 3b7f629 :
+	// 33 mondes sur 80 changés. Meilleur enchaînement changé dans 10, toujours à un score plus haut ou égal (graines 4, 11, 14, 15, 36, 37, 39,
+	// 62, 74 : Connaissance au tour 1 pour amplifier un soin, une aide de soin ou le vol de vie du tour 2 ; 15 : 105,63 → 145,88, soin du
+	// vaccin au tour 2 150,9 → 225,0 ; 74 : 479,36 → 567,89 ; 28 : même score, autre clé), clés du faisceau dans 17 ; profondeurs inchangées ;
+	// candidats du tour 1 jusqu'à deux fois plus nombreux (19 mondes) ; travail 521 927 → 554 517 (+6,2 % ; graines 58 : +4 452, 41 : +3 240).
+	assert.equal(work, 554517)
+	assert.equal(hash.digest("hex").slice(0, 16), "f8959ded72f56f40")
 })

@@ -120,3 +120,31 @@ test("Knowledge is not cast at full life (nothing to heal)", () => {
 	const steps = credits(best(world({ chips: [cure(40), knowledge()], danger: () => 0, enemies: [[22, 5, 5000]] })))
 	assert.deepEqual(steps[0].boosts, [])
 })
+
+test("Solidification is cast at turn 1 for the shield ready only at turn 2, when turn 2 cannot pay both (no pairing filter)", () => {
+	// Bouclier en recharge au tour 1, prêt au tour 2 ; 8 PT : Solidification (6) et bouclier (4) ne tiennent pas dans le même tour. Avant : le
+	// filtre d'appariement (puce de bouclier prête et payable après le boost) ne la proposait à aucun des deux tours.
+	const steps = credits(best(world({ tp: 8, chips: [shieldChip(3, 20), solidification()].map((c, i) => i === 0 ? { ...c, currentCooldown: 1 } : c),
+		danger: () => 400, enemies: [[22, 5, 5000]] })))
+	assert.deepEqual(steps[0].boosts, ["solidification"])
+	assert.deepEqual(steps[1].supports, ["shield"])
+	assert.equal(steps[1].shield, 58)
+})
+
+test("Knowledge is cast without any heal chip when spare TP buy life steal at missing life, not at full life", () => {
+	// Trois tirs de 20 (12 PT sur 17) : Connaissance (5 PT) vole 60 × 260 / 1000 = 15,6 PV. Avant : jamais sans puce de soin prête.
+	const hurt = credits(best(world({ tp: 17, life: 100, chips: [knowledge()], enemies: [[10, 5, 5000]] })))
+	assert.deepEqual(hurt[0].boosts, ["knowledge"])
+	const full = credits(best(world({ tp: 17, chips: [knowledge()], enemies: [[10, 5, 5000]] })))
+	assert.deepEqual(full[0].boosts, [])
+})
+
+test("non-raw resistance and wisdom boosts (21, 22) are read on me, x (1 + science / 100)", async () => {
+	const { boostItemsOf } = await import("../dist/Classes/Plannification/BookCatalog.js")
+	const bark = chip(30, "bark", 3, 2, [feature(21, 60, 60, 2)])
+	const collar = chip(31, "collar", 3, 2, [feature(22, 80, 80, 2)])
+	assert.deepEqual(boostItemsOf(bark, 100).map((b) => [b.stat, b.gain, b.turns]), [["resistance", 120, 2]])
+	assert.deepEqual(boostItemsOf(collar, 50).map((b) => [b.stat, b.gain, b.turns]), [["wisdom", 120, 2]])
+	// Cibles 22 (Écorce, Collier du jeu : alliés, lanceur, invocations, sans « non-invocations ») : rien sur moi, poireau.
+	assert.deepEqual(boostItemsOf({ ...bark, features: [{ ...bark.features[0], targets: 22 }] }, 100), [])
+})

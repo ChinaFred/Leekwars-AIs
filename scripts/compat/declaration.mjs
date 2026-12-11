@@ -37,8 +37,14 @@ export const DECLARATION = {
 		niveau: "partiel", sauf: ["boxing_glove", "fracture"],
 		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (destructeur) ; sur une puce sans dégâts (Fracture, Gant de boxe), non comptée."
 	},
-	21: { niveau: "ignore", detail: "Seule la résistance brute est lancée comme boost ; Écorce (non brute) jamais. Lue sur mes effets actifs et chez l'ennemi." },
-	22: { niveau: "ignore", detail: "Seule la sagesse brute est lancée comme boost ; Collier (non brut) jamais. Lue sur mes effets actifs et chez l'ennemi." },
+	21: {
+		niveau: "partiel",
+		detail: "Résistance (× science) lancée sur moi quand la simulation la juge utile ; Écorce (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancée."
+	},
+	22: {
+		niveau: "partiel",
+		detail: "Sagesse (× science) lancée sur moi quand la simulation la juge utile ; Collier (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancé."
+	},
 	23: { niveau: "ignore", detail: "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
 	26: {
 		niveau: "joue", sauf: ["exasperation"],
@@ -66,7 +72,7 @@ export const DECLARATION = {
 	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; la mienne n'est pas jouée." },
 	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
 	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
-	52: { niveau: "ignore", detail: "Puissance lue au tour réel, jamais lancée comme boost." },
+	52: { niveau: "ignore", detail: "Jamais lancée comme boost ; ma puissance n'est pas lue par le livre, seule celle de l'ennemi l'est (carte de danger)." },
 	57: { niveau: "ignore", detail: "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté." },
 	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },
 	59: { niveau: "ignore", detail: "État lu seulement chez l'ennemi (fin d'invincibilité) ; je ne pose jamais d'état." },

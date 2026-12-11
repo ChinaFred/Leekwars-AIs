@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -145,8 +145,9 @@ export interface Catalog {
 /**
  * Boosts d'une puce lancée par un lanceur de science `science` sur une entité de bits `bits` (`ItemReach.targetBits` ; défaut : le lanceur
  * poireau) : force, PT, PM, résistance, sagesse, agilité (gains par tour d'effet, PT et PM entiers ; durée `turns` ≥ 1), ses effets qui
- * l'atteignent seuls (`featureReaches`). Sur le lanceur (bit `TARGET_CASTER`) : lancée sur sa case, rien si sa portée min l'interdit
- * (`castsOnSelf` : Férocité, Rempart). Mes boosts (`catalogFor`), mes aides d'allié, celles d'un bulbe simulé (`BookSummon.ts`).
+ * l'atteignent seuls (`featureReaches`) ; non bruts (force, PT, PM, agilité, résistance 21, sagesse 22) × (1 + science / 100). Sur le
+ * lanceur (bit `TARGET_CASTER`) : lancée sur sa case, rien si sa portée min l'interdit (`castsOnSelf` : Férocité, Rempart). Mes boosts
+ * (`catalogFor`), mes aides d'allié, celles d'un bulbe simulé (`BookSummon.ts`).
  */
 export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): BoostItem[] {
 	if ((bits & TARGET_CASTER) !== 0 && !castsOnSelf(infoOf(chip))) return []
@@ -160,8 +161,8 @@ export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): Boo
 	if (tpGain >= 1) boosts.push({ chip, stat: "tp", gain: tpGain, turns: Math.max(1, tpBoostTurns(chip, bits)), cost: chip.cost })
 	const mp = Math.floor(mpBoostOf(chip, science, bits))
 	if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip, bits)), cost: chip.cost })
-	const resistance = resistanceBoostOf(chip, bits)
-	const wisdom = wisdomBoostOf(chip, bits)
+	const resistance = resistanceBoostOf(chip, science, bits)
+	const wisdom = wisdomBoostOf(chip, science, bits)
 	if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip, bits)), cost: chip.cost })
 	if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip, bits)), cost: chip.cost })
 	if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip, bits)), cost: chip.cost })
@@ -367,7 +368,7 @@ export function catalogFor(me: Me): Catalog {
 	const effects = me.effects ?? []
 	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris
 	// (`shieldBuffsOf`) ; boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés.
-	// Magie, science et puissance restent lues au tour réel (le livre ne les fait pas varier).
+	// Magie et science restent lues au tour réel (le livre ne les fait pas varier) ; ma puissance n'est pas lue par le livre.
 	const shieldBuffs = shieldBuffsOf(effects, me.id)
 	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
 	for (const effect of effects) {
