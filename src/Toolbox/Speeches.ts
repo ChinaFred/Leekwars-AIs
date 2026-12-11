@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -159,6 +159,40 @@ export const SPEECH_GROSPOIVREAU_LIFE = [
   "Pousse-toi de là ; tu me caches la vue sur le prochain pigeon."
 ];
 
+/** Récit de Poireaujectile : la balistique, le lance-pierre de l'enfance et les trajectoires parfaites. */
+export const SPEECH_POIREAUJECTILE_LIFE = [
+  "Je suis né d'une graine tirée au lance-pierre par-dessus la haie du voisin.",
+  "Mon premier mot ; « feu ».",
+  "Petit, je visais les pucerons à coups de petits pois ; aucun n'a porté plainte.",
+  "À l'école du potager, j'étais nul en dictée mais premier en balistique.",
+  "Mon parrain était un canon à patates ; il m'a tout appris du recul.",
+  "J'ai poussé en ligne droite ; c'est la seule trajectoire que je respecte.",
+  "On m'a planté trop près du stand de tir ; depuis, je ne rate plus rien.",
+  "Je ne cours pas après mes ennemis ; mes balles le font très bien pour moi.",
+  "Le vent, la distance, l'obstacle ; je calcule tout, puis j'appuie.",
+  "Ma philosophie tient en trois mots ; viser, tirer, recharger.",
+  "Je dis bonjour de loin ; c'est plus poli et nettement plus douloureux.",
+  "Tu peux te cacher derrière un rocher ; j'ai toute la partie pour attendre.",
+  "Chaque douille qui tombe est une graine de victoire.",
+  "J'ai déjà éteint une bougie à trente cases, les feuilles dans le dos.",
+  "Mon fût est fin ; ça fait une cible minuscule et un canon parfait.",
+  "Une ligne de vue dégagée, c'est mon plus beau paysage.",
+  "Ne bouge pas ; tu vas gâcher une trajectoire magnifique.",
+  "Je ne lance pas d'insultes ; je lance du plomb.",
+  "Mon pistolet a un nom, mais il ne le dit qu'aux vaincus.",
+  "Entre toi et moi, il y a dix cases et bientôt beaucoup de trous.",
+  "Le corps à corps, c'est pour ceux qui ne savent pas compter les cases.",
+  "J'ai le doigt qui me démange et la gâchette qui chatouille.",
+  "Tu entends ce sifflement ; trop tard, c'était pour toi.",
+  "Les autres poireaux finissent en soupe ; moi, je finis mes chargeurs.",
+  "Recule tant que tu veux ; ma portée a de la marge.",
+  "Dans le mille ; comme d'habitude, je ne compte même plus.",
+  "Un tir de sommation ; le suivant sera pour ta racine.",
+  "On m'appelle Poireaujectile parce que je pars vite et que j'arrive fort.",
+  "J'ai gravé ton nom sur une balle ; avec une faute, mais elle te trouvera quand même.",
+  "Range ta garde ; rien n'arrête un poireau lancé à pleine vitesse."
+];
+
 /** Récits propres, par nom de poireau en minuscules (`lifeLinesOf`) : une `Map`, pour qu'un nom comme `constructor` ne lise rien d'hérité. */
 const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["poireautecteur", SPEECH_POIREAUTECTEUR_LIFE],
@@ -166,12 +200,13 @@ const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["aicoleek", SPEECH_ALCOLEEK_LIFE], // nom réel sur le site : « AIcoleek » (i majuscule)
 	["psykedeleek", SPEECH_PSYKEDELEEK_LIFE],
 	["psykedileek", SPEECH_PSYKEDELEEK_LIFE], // nom réel sur le site : « PsyKeDiLeek »
-	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE]
+	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE],
+	["poireaujectile", SPEECH_POIREAUJECTILE_LIFE]
 ])
 
 /**
  * Récit du poireau qui parle, choisi par son NOM (sans tenir compte des majuscules) et non par le fichier d'IA exécuté (un test ou une
- * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek et GrosPoivreau ont le leur,
+ * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek, GrosPoivreau et Poireaujectile ont le leur,
  * Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
  */
 export function lifeLinesOf(leekName: string): readonly string[] {
