@@ -3395,5 +3395,55 @@
   "actor": "ChinaFred",
   "run_id": 48790476444,
   "head_commit": "33f8dbb4403408d54cfdbcecd429edc5c3fec37f"
+ },
+ {
+  "id": "fb9d744",
+  "number": 48,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797002326,
+  "published_at_iso": "2026-12-11T15:18:46Z",
+  "commit": "fb9d7446bb616b13c0e7315c166e033ffb3b9482",
+  "committed_at": 1797001505,
+  "subject": "feat(poireaujectile): IA et récit du nouveau poireau tireur",
+  "message": "feat(poireaujectile): IA et récit du nouveau poireau tireur\n\nVersion: Introduit Poireaujectile : tireur aux poids de GrosPoivreau, avec son récit de balistique.\nStratégie: aucun changement de comportement pour les autres poireaux ; Poireaujectile joue le livre avec attaque offensive, mise à mort forte, approche pressée (avant : aucune IA).\nTests: npm run typecheck et npm test (suite complète) ; poireautecteur-entry (tour et récit de Poireaujectile), bench-replay (entriesOf).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cSuUFzVuvkXimb5D7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48811627204,
+  "head_commit": "4a98474fa750a76cb545f6c94c079065bfac44dc"
+ },
+ {
+  "id": "fb9d744",
+  "number": 48,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797002356,
+  "published_at_iso": "2026-12-11T15:19:16Z",
+  "commit": "fb9d7446bb616b13c0e7315c166e033ffb3b9482",
+  "committed_at": 1797001505,
+  "subject": "feat(poireaujectile): IA et récit du nouveau poireau tireur",
+  "message": "feat(poireaujectile): IA et récit du nouveau poireau tireur\n\nVersion: Introduit Poireaujectile : tireur aux poids de GrosPoivreau, avec son récit de balistique.\nStratégie: aucun changement de comportement pour les autres poireaux ; Poireaujectile joue le livre avec attaque offensive, mise à mort forte, approche pressée (avant : aucune IA).\nTests: npm run typecheck et npm test (suite complète) ; poireautecteur-entry (tour et récit de Poireaujectile), bench-replay (entriesOf).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cSuUFzVuvkXimb5D7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48811627204,
+  "head_commit": "4a98474fa750a76cb545f6c94c079065bfac44dc"
  }
 ]
