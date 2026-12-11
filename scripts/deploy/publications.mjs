@@ -112,25 +112,73 @@ export function loadPublications(dataDir) {
 }
 
 /**
- * Numéro lisible (1, 2, 3…) d'un commit publié : celui déjà donné à ce commit sur n'importe quel compte, sinon un de plus que le
- * plus grand (1 pour le premier). Null sans commit.
+ * Fichiers de réglage (chemins relatifs à `src/`) : profils des livres, répliques, IA de test, fichier de version. Une publication qui
+ * ne change qu'eux garde le numéro de logique de la précédente et prend un build (46.1, 46.2…) : HQ compte ses combats avec la logique.
  */
-export function nextVersionNumber(publications, commit) {
-	if (!commit) return null
-	for (const record of publications) {
-		if (record.commit === commit && Number.isInteger(record.number)) return record.number
-	}
-	const numbers = publications.map((record) => record.number).filter(Number.isInteger)
-	return (numbers.length ? Math.max(...numbers) : 0) + 1
+export const TUNING_FILES = [/^Main\/[^/]+_Book\.ts$/, /^Toolbox\/Speeches\.ts$/, /^Tests\//, /^DEPLOYED(\.[a-z]+)?$/i]
+
+/** Vrai pour un fichier de réglage (`TUNING_FILES`), chemin relatif à `src/` (un préfixe `src/` est accepté). */
+export const isTuningFile = (path) => {
+	const relative = String(path).replace(/\\/g, "/").replace(/^src\//, "")
+	return TUNING_FILES.some((pattern) => pattern.test(relative))
 }
 
-/** Numéro déjà enregistré pour ce commit, sinon null. */
-export function versionNumber(dataDir, commit) {
+const buildOf = (record) => (Number.isInteger(record.build) && record.build > 0 ? record.build : 0)
+
+/** `46` ou `46.1` (build) ; null sans numéro. */
+export const versionLabel = (version) =>
+	version && Number.isInteger(version.number) ? (version.build > 0 ? `${version.number}.${version.build}` : String(version.number)) : null
+
+/** Fichiers de `src/` (relatifs à ce dossier) changés entre deux commits, ou null si git échoue. */
+export function changedSourceFiles(sourceFolder, from, to) {
+	try {
+		return git(sourceFolder, "diff", "--name-only", "--relative", from, to, "--", ".").split("\n").map((line) => line.trim()).filter(Boolean)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Version d'un commit publié, `{number, build}` : celle déjà donnée à ce commit sur n'importe quel compte ; sinon, si `changedSince(commit
+ * de la dernière publication)` ne rend que des fichiers de réglage (`isTuningFile`), le numéro de la dernière publication et le build suivant
+ * de ce numéro ; sinon un numéro de plus que le plus grand jamais donné (`former_number` compris : un numéro rangé avec un autre n'est pas
+ * redonné), build 0. `changedSince` rend null si les fichiers sont inconnus : nouveau numéro. Null sans commit.
+ */
+export function nextVersion(publications, commit, changedSince = () => null) {
+	if (!commit) return null
+	for (const record of publications) {
+		if (record.commit === commit && Number.isInteger(record.number)) return { number: record.number, build: buildOf(record) }
+	}
+	const numbered = publications.filter((record) => Number.isInteger(record.number))
+	const used = numbered.flatMap((record) => [record.number, ...(Number.isInteger(record.former_number) ? [record.former_number] : [])])
+	const last = numbered.filter((record) => record.commit).at(-1)
+	if (last) {
+		const files = changedSince(last.commit)
+		if (Array.isArray(files) && files.every(isTuningFile)) {
+			const builds = numbered.filter((record) => record.number === last.number).map(buildOf)
+			return { number: last.number, build: Math.max(0, ...builds) + 1 }
+		}
+	}
+	return { number: (used.length ? Math.max(...used) : 0) + 1, build: 0 }
+}
+
+/** Numéro de logique de `nextVersion` (sans le build). */
+export function nextVersionNumber(publications, commit, changedSince) {
+	return nextVersion(publications, commit, changedSince)?.number ?? null
+}
+
+/** Version `{number, build}` déjà enregistrée pour ce commit, sinon null. */
+export function recordedVersion(dataDir, commit) {
 	if (!commit) return null
 	for (const record of loadPublications(dataDir)) {
-		if (record.commit === commit && Number.isInteger(record.number)) return record.number
+		if (record.commit === commit && Number.isInteger(record.number)) return { number: record.number, build: buildOf(record) }
 	}
 	return null
+}
+
+/** Numéro de logique déjà enregistré pour ce commit, sinon null. */
+export function versionNumber(dataDir, commit) {
+	return recordedVersion(dataDir, commit)?.number ?? null
 }
 
 /** Numéros de tickets d'une liste « 12, 34 » (entrée `tickets` du workflow) ; les éléments illisibles sont ignorés. */
@@ -161,15 +209,20 @@ export function deploymentOrigin(environ = process.env) {
 
 const iso = (epoch) => new Date(epoch * 1000).toISOString().replace(/\.\d{3}Z$/, "Z")
 
-/** Construit l'enregistrement d'une publication ; null si la dernière publication du compte a déjà cette version. */
-export function buildPublication(publications, account, gitState, sourceHash, changes, now, origin = deploymentOrigin({})) {
+/**
+ * Construit l'enregistrement d'une publication ; null si la dernière publication du compte a déjà cette version. `changedSince` : fichiers de
+ * `src/` changés depuis un commit (`nextVersion`).
+ */
+export function buildPublication(publications, account, gitState, sourceHash, changes, now, origin = deploymentOrigin({}), changedSince = () => null) {
 	const publishedAt = Math.trunc(now)
 	const versionId = buildVersionId(gitState, sourceHash)
 	const previous = publications.filter((record) => record.account === account)
 	if (previous.length && previous.at(-1).id === versionId) return null
+	const version = nextVersion(publications, gitState.commit, changedSince)
 	return {
 		id: versionId,
-		number: nextVersionNumber(publications, gitState.commit),
+		number: version?.number ?? null,
+		build: version?.build ?? 0,
 		account,
 		published_at: publishedAt,
 		published_at_iso: iso(publishedAt),
@@ -186,9 +239,9 @@ export function buildPublication(publications, account, gitState, sourceHash, ch
 }
 
 /** Enregistre un PUSH. Retourne l'enregistrement, ou null si la version n'a pas changé. */
-export function recordPublication(dataDir, account, gitState, sourceHash, changes, { now = Date.now() / 1000, retention = DEFAULT_RETENTION, environ = {} } = {}) {
+export function recordPublication(dataDir, account, gitState, sourceHash, changes, { now = Date.now() / 1000, retention = DEFAULT_RETENTION, environ = {}, changedSince } = {}) {
 	const publications = loadPublications(dataDir)
-	const record = buildPublication(publications, account, gitState, sourceHash, changes, now, deploymentOrigin(environ))
+	const record = buildPublication(publications, account, gitState, sourceHash, changes, now, deploymentOrigin(environ), changedSince)
 	if (!record) return null
 	publications.push(record)
 	writeJson(join(dataDir, PUBLICATIONS_FILE), publications)

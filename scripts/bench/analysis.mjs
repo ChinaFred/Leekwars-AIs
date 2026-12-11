@@ -22,7 +22,7 @@ export const entriesOf = (name) => [...new Set([...(ENTRIES[name] ?? ["Kassbi_Su
 export function versionOf(journal) {
 	for (const entries of Object.values(journal ?? {})) {
 		for (const entry of entries) {
-			const found = /^Version : (?:\d+ \(([0-9a-f]{7,40})\)|(\S+))/.exec(String(entry[2] ?? ""))
+			const found = /^Version : (?:\d+(?:\.\d+)? \(([0-9a-f]{7,40})\)|(\S+))/.exec(String(entry[2] ?? ""))
 			if (found !== null) return found[1] ?? found[2]
 		}
 	}

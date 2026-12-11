@@ -1,7 +1,7 @@
 // `DEPLOYED.ts`, écrit à la racine des IA du site à chaque déploiement, portage de l'ancien `ReleaseFile.py` de Garden (même contenu) :
 // commentaires (version, date et origine du déploiement, ligne `Stratégie:`) et la constante `DEPLOYED_VERSION` lue par l'IA (et par HQ :
 // son format ne change pas). Au mieux : un échec est signalé et ne fait jamais échouer le déploiement.
-import { deploymentOrigin, git, loadPublications, nextVersionNumber, readGitState, versionNumber } from "./publications.mjs"
+import { changedSourceFiles, deploymentOrigin, git, loadPublications, nextVersion, readGitState, recordedVersion, versionLabel } from "./publications.mjs"
 import { isReleaseFile, RELEASE_FILE } from "./sources.mjs"
 
 export { isReleaseFile, RELEASE_FILE }
@@ -49,13 +49,17 @@ export function readTag(folder, environ = process.env) {
 	return gitLines(folder, "tag", "--points-at", "HEAD").join(", ")
 }
 
-/** `3 (5b353d5) — <ligne Version:>` (sinon le sujet) ; le commit seul avant la numérotation ; null sans commit. */
+/**
+ * `3 (5b353d5) — <ligne Version:>` (sinon le sujet), `46.1 (…)` pour un build ; le commit seul avant la numérotation ; null sans commit.
+ * `number` : entier, ou libellé déjà formé (`versionLabel`).
+ */
 export function describeVersion(sourceState, number = null) {
 	const commit = sourceState.commit
 	if (!commit) return null
 	const written = VERSION_LINE.exec(sourceState.message || "")
 	const text = written ? written[1].trim() : sourceState.subject ?? ""
-	const label = Number.isInteger(number) ? `${number} (${commit.slice(0, 7)})` : commit.slice(0, 7)
+	const shown = Number.isInteger(number) ? String(number) : typeof number === "string" && /^\d+(\.\d+)?$/.test(number) ? number : null
+	const label = shown ? `${shown} (${commit.slice(0, 7)})` : commit.slice(0, 7)
 	return `${label} — ${text}`.replace(/^[ —]+|[ —]+$/g, "")
 }
 
@@ -106,8 +110,11 @@ export function buildContent(sourceState, branch, tag, { now = Date.now() / 1000
  */
 export function releaseOf(sourceFolder, dataFolder, environ, now, { planned = false } = {}) {
 	const sourceState = readGitState(sourceFolder)
-	let number = dataFolder ? versionNumber(dataFolder, sourceState.commit) : null
-	if (number === null && planned && dataFolder) number = nextVersionNumber(loadPublications(dataFolder), sourceState.commit)
+	let version = dataFolder ? recordedVersion(dataFolder, sourceState.commit) : null
+	if (version === null && planned && dataFolder && sourceState.commit) {
+		version = nextVersion(loadPublications(dataFolder), sourceState.commit, (from) => changedSourceFiles(sourceFolder, from, sourceState.commit))
+	}
+	const number = versionLabel(version)
 	const branch = readBranch(sourceFolder, environ)
 	const content = buildContent(sourceState, branch, readTag(sourceFolder, environ), { now, number, origin: deploymentOrigin(environ) })
 	return { content, number, branch }
