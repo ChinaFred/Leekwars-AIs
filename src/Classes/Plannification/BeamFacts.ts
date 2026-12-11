@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -434,6 +434,7 @@ export interface Fate { readonly limit: number; readonly lethal: boolean; readon
  * du score, `TurnStep.poisonLoss` : ce soin est rendu aussi quand le poison ne tombe pas).
  * Version 44 : fiche 196 (ce poison), avec 198 (PT et PM bruts × cibles, lanceur non compté) et 199 (coût de la carte et du saut).
  * Version 45 : fiches 201 (antidote lancé sur moi, soin posé lu) et 204 (ce poison, perte sûre de toute étape non gagnée), avec 203 (plafond de la carte).
+ * Version 48 : fiches 328 (mes bulbes mobiles hors des murs de mes tours simulés, route du tour 2 payée par leur case) et 329 (journal).
  */
 export function poisonDueOf(state: SimState, removed: readonly number[], covered = true, fall?: { raw: number }): number {
 	const pending = state.poison
