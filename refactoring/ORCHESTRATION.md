@@ -366,6 +366,16 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   à jour) : décision de l'éleveur « oui » (328 + 329 sur la 46.1). Tickets #101 et #103 fermés, #102 fermé sans suite. À suivre en combat :
   tours à 0 PT bouchés par nos alliés (`sondes/tickets-101-103/sweep.mjs`), lignes `[Book] route` et `[Bulb] exit … route`, soins des
   bulbes, ops et SEARCH CUT du chef ; signaux rouges de l'éleveur.
+- **Reprise du 11 décembre (fil « Terminer le plan de bataille », demande de l'éleveur : solder ce qui reste)** : combats v48 suivis (82 du
+  potager, 46 victoires, 20 défaites, 16 nuls ; tours inactifs bouchés par un allié, compte Kassbi : 23 sur 126 combats v43, 3 sur 40 v45,
+  0 sur 30 v48 ; routes écrites, SEARCH CUT à plat). Chef isolé : non confirmé sur 156 combats d'éleveur v43 à v48 (voir « Écarté »).
+  Mesuré : en défaite d'équipe nos poireaux quittent une cible vivante dans 20 à 24 % des tours de tir consécutifs (7 à 8 % en victoire) ;
+  brief du stratège : dans 52 % de ces tours la cible était déjà resoignée à 90 % ; les poireaux ennemis reprennent par leurs soins 85 % de
+  nos dégâts en défaite, 47 % en victoire. Sa faille 1 (soin simulé imputé au coup suivant, `BeamNext.ts` `regained`) codée par le développeur
+  et arrêtée par la règle d'arrêt (voir « Écarté », patch 205). Piste non codée : ne débiter que le soin que mon enchaînement rend possible et
+  garder `regained` pour les PV d'avant la racine. Faille 2 (dégâts annoncés des poireaux alliés absents des tours simulés, `BeamNext.ts`
+  `nextState` ; manches à cibles différentes 45 % en défaite, 25 % en victoire) : hypothèse, non mesurable au banc (messages absents).
+  À voir aussi : nuls au tour 64 contre des soigneurs (16 sur 82 en v48, 14 % en v43).
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.

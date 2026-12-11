@@ -302,6 +302,8 @@ Quatre décisions bloquent le départ ; les 23 autres arrivent avec leur fiche. 
 | Recalibrer seulement la marge de coût d'un nœud (0,55) | Il fallait 1,88 pour éviter la seule coupure récente ; c'est la garde par parent qui corrige |
 | Messages d'« intentions » entre poireaux | Le contenu (cible, dégâts, case finale) est déjà visible au tour de l'allié |
 | Compléter les contrôles de validité d'un plan reçu, réserver des cases | Grossit le message ; ne couvre pas les lignes de vue ; le plan reste périmé |
+| Soin ennemi débité à la phase où il a lieu, pour la part que mon enchaînement a ôtée (11 décembre, brief du stratège sur les changements de cible en défaite) | Même écueil que la 148 : au rejeu v45 à v48.1 (1 777 tours), tirs au tour 1 801 → 669, dégâts prévus −19 %, 138 tours 1 sans tir, 31 tests rouges dont une mise à mort sûre ; une variante « seul le soin rendu possible par mes dégâts » reste à 801 → 754. Patch `outils/patches/205-soin-debite-a-sa-phase.patch` |
+| « Le chef avance seul et meurt en premier » (constat sur 167 combats d'éleveur) | 156 combats d'éleveur v43 à v48 : même écart d'avance en victoire et en défaite, équipes groupées ou étirées à 46 % et 44 % de victoires ; qui meurt en premier suit l'écart de niveau (−20 à −24 contre −6 à −10) |
 | Prime de concentration des tirs | Poids arbitraire ; la mise à mort plus proche est déjà dans le score |
 | Progrès « au prorata des dégâts manquants », ou somme attaque + progrès | Nouveau terme heuristique ; récompense de rester près après un tir |
 | Fonctions `cx(cell)` / `cy(cell)` globales | Ne rendent presque rien : il faut des champs sur nos entrées et des clés par `cell.id` |
