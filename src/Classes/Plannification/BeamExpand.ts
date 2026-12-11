@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 37
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -14,7 +14,7 @@ import { canCastFrom, progressOf } from "./BeamWalk.js"
 import { NO_BOOST } from "./BeamVariants.js"
 import { allyOptionsOf } from "./BeamAllyAids.js"
 import { guardValueOf } from "./BeamGuard.js"
-import { type CellView, stepOf } from "./BeamStep.js"
+import { type CellView, idleStepFrom, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
@@ -252,6 +252,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let loss = 0
 			let idleScore: number | null = null
 			let idleCharge = 0
+			// Tour joué : étape sans tir de la première variante de la case, reprise par les autres (`idleStepFrom`, même étape sans la relire).
+			let idleStep: TurnStep | null = null
 			for (let enemyIdx = 0; enemyIdx < alive.length; enemyIdx++) {
 				const enemy = alive[enemyIdx]!
 				budget.tick(variants.length)
@@ -298,8 +300,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						sink.push(step)
 						if (group.stay === null || betterStep(step, group.stay) < 0) group.stay = step
 					} else if (played && (read.won || (read.damage === 0 && alive[enemyIdx]!.support !== true))) {
-						noteDirect(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
-							read, group, entry, enemyIdx, nearest, progress, danger)
+						const plan = planOf(entry, enemyIdx, pv, read.combo, read.net)
+						const step = shot ? stepOf(env, plan, view ??= viewOf(cell, danger, nearest, progress), group.name)
+							: idleStep === null ? idleStep = stepOf(env, plan, view ??= viewOf(cell, danger, nearest, progress), group.name)
+							: idleStepFrom(idleStep, plan, group.name)
+						noteDirect(step, read, group, entry, enemyIdx, nearest, progress, danger)
 					} else if (wounds || (binding !== 0 && shot && binds(read.combo)) || (shot && (spreads(read.combo, enemyIdx) || boosting[enemyIdx]!))) {
 						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
