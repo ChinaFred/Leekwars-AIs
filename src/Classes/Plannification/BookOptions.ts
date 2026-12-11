@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { ReachableCells } from "../Context/ReachableCells.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
-import type { BeamResult, BeamTrace } from "./BeamTypes.js"
+import type { BeamNode, BeamResult, BeamTrace } from "./BeamTypes.js"
+import type { NextTurnRoute } from "./BookRoute.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog } from "./BookCatalog.js"
 import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
@@ -117,4 +118,9 @@ export interface BeamRun {
 	readonly objective: BookObjective
 	/** Ennemis de l'état : les cibles, sous le plafond (fiche 157, `capTargets`). */
 	readonly targets: Entity[]
+	/**
+	 * Route du tour 2 de l'enchaînement `node` pour mes bulbes (fiche 328, `BookRoute.nextTurnRoute`), ligne `[Book] route` ; null : aucun de mes
+	 * bulbes ne bouge avant mon prochain tour (aucun bulbe mobile, aucune invocation au tour 1) ou pas de tour 2 qui tire.
+	 */
+	readonly routeOf: (node: BeamNode) => NextTurnRoute | null
 }

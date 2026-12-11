@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
+import type { NextTurnRoute } from "./BookRoute.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
 import type { LeapCells } from "../Context/Movement.js"
@@ -164,6 +165,11 @@ export interface TacticalPlan {
 		readonly planned: readonly PlannedTurn[]
 	}
 	readonly state?: { readonly turn: number; readonly enemies: ReadonlyArray<{ enemy: Entity; cell: Cell }> }
+	/**
+	 * Livre, fiche 328 : route du tour 2 de l'enchaînement retenu et dégâts que j'y perds par case occupée (`BookRoute.nextTurnRoute`), publiée en
+	 * fin de tour pour mes bulbes (`TeamOrders.publishRoute`) ; absente : aucun bulbe qui joue après moi, pas de tour 2 qui tire, ou repli.
+	 */
+	readonly route?: NextTurnRoute
 }
 
 export class Unavailable extends Error {}

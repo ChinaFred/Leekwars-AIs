@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
+import type { NextTurnRoute } from "../Classes/Plannification/BookRoute.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { teamChannel } from "./TeamChannel.js"
 import { isOurs } from "./TeamRoles.js"
@@ -37,9 +38,37 @@ const TAG = "kassbi-orders-1"
 /** Dernier ordre publié par ce module (chef) ou reçu par lui (suiveur) : lu par les bulbes invoqués depuis ce module. */
 let board: TeamOrders | null = null
 
+/**
+ * Route du prochain tour de l'invocateur (fiche 328, `BookRoute.nextTurnRoute`) : posée sur le tableau du module à la fin de son tour, avec l'ordre
+ * pour le chef (`publishRoute`, `Brain/BookTurn.ts`) ; ses bulbes, qui jouent juste après lui dans ce module, la lisent à leur tour (`routeFor`,
+ * `ChiefExit.ts`) avec les cases finales de ceux qui ont déjà joué dans la manche (`takeRouteCell`). Jamais envoyée par message.
+ */
+export interface PublishedRoute {
+	readonly route: NextTurnRoute
+	/** Cases finales des bulbes de l'invocateur qui ont déjà joué dans la manche, dans l'ordre. */
+	readonly taken: readonly Cell[]
+}
+let route: { readonly turn: number; readonly owner: number; readonly route: NextTurnRoute; readonly taken: Cell[] } | null = null
+
 /** Tests : chaque IA du jeu a son propre module, les tests les partagent. */
 export function resetTeamOrders(): void {
 	board = null
+	route = null
+}
+
+/** Pose la route du prochain tour de `owner` (null : aucune, la précédente est retirée). */
+export function publishRoute(owner: Entity, next: NextTurnRoute | null): void {
+	route = next === null ? null : { turn: Fight.turn, owner: owner.id, route: next, taken: [] }
+}
+
+/** Route publiée par mon invocateur `ownerId` ce tour (tour d'un bulbe : il vient de jouer) et les cases déjà prises ; null sinon. */
+export function routeFor(ownerId: number): PublishedRoute | null {
+	return route !== null && route.owner === ownerId && route.turn === Fight.turn ? route : null
+}
+
+/** Fin du tour d'un bulbe de `ownerId` : sa case finale `cell` est prise pour les bulbes qui jouent après lui dans la manche. */
+export function takeRouteCell(ownerId: number, cell: Cell): void {
+	if (routeFor(ownerId) !== null) route!.taken.push(cell)
 }
 
 export function encodeOrders(orders: TeamOrders): unknown[] {

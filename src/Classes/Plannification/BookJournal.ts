@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -198,9 +198,10 @@ export function checkForecast(id: number, threat: TacticalContext["threat"]): vo
 
 /**
  * Diagnostic : le meilleur plan du tour 1 NON retenu qui inflige plus que le plan choisi (tour 1 du nœud `node`), son danger final et
- * pourquoi il n'a pas été retenu : létal avec la limite appliquée (pas de case de repli moins dangereuse à portée de PM, groupe hors des
- * `REFINE_KEEP` meilleurs donc sans repli essayé), ou les totaux d'enchaînement (le choix se fait sur eux, pas sur le score d'étape) :
- * celui du meilleur nœud du faisceau que le plan écarté ouvre, sinon son score d'étape, plan non gardé au faisceau. Motif `collateral` en tête
+ * pourquoi il n'a pas été retenu : toujours les totaux d'enchaînement (le choix se fait sur eux, pas sur le score d'étape) : celui du meilleur
+ * nœud du faisceau que le plan écarté ouvre, sinon son score d'étape, plan non gardé au faisceau. S'il est mortel, sa létalité suit en complément
+ * (chance de mort, limite appliquée, repli manquant : aucune case moins dangereuse à portée de PM, groupe hors des `REFINE_KEEP` meilleurs) : le
+ * coût de mort est déjà dans le score, elle n'exclut pas le plan (fiche 329, ticket #101). Motif `collateral` en tête
  * (fiche 323) quand le prix du collatéral retiré à son score (`TurnStep.collateral`) dépasse son coût de mort (`TurnStep.deathCost`).
  */
 export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamTrace, items: Catalog["book"]["items"], mp: number): string {
@@ -217,14 +218,16 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 	const total = node.score.toFixed(1)
 	// Fiche 323 : le collatéral retiré à son score (fiche 308) passe devant le motif quand il dépasse son coût de mort (mortel ou non).
 	const collateral = alt.collateral > alt.deathCost ? `collateral ${alt.collateral.toFixed(1)} > death cost ${alt.deathCost.toFixed(1)}; ` : ""
-	const reason = collateral + (alt.lethal
-		? `lethal, death chance ${(alt.death ?? 0).toFixed(2)} (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)}${alt.poison === undefined ? "" : ` after poison ${alt.poison.toFixed(1)}`})` + (record === undefined
-			? `; group outside the ${REFINE_KEEP} best: no retreat tried`
-			: !trace.retreat ? "; retreat disabled (no MP or hiding not allowed)"
-			: record.retreat === null ? `; no cell with a lower danger within ${mp} MP (farthest reached: ${record.reachedMp} MP)` : "")
-		: (chosen.outcome.won ? "the chosen turn wins the fight; " : "") + (opened === undefined
-			? `not kept in the beam (step score ${alt.score.toFixed(1)}; chosen: step score ${chosen.score.toFixed(1)}, chain total ${total})`
-			: `chain total ${opened.score.toFixed(1)} ${opened.score < node.score ? "<" : "vs"} ${total}`))
+	// Fiche 329 : le comparatif qui a décidé (total d'enchaînement, ou plan non gardé au faisceau) vient toujours en tête ; la létalité de l'écarté
+	// (son coût de mort est déjà dans le score) n'est qu'un complément.
+	const decided = (chosen.outcome.won ? "the chosen turn wins the fight; " : "") + (opened === undefined
+		? `not kept in the beam (step score ${alt.score.toFixed(1)}; chosen: step score ${chosen.score.toFixed(1)}, chain total ${total})`
+		: `chain total ${opened.score.toFixed(1)} ${opened.score < node.score ? "<" : "vs"} ${total}`)
+	const lethal = !alt.lethal ? "" : `; lethal, death chance ${(alt.death ?? 0).toFixed(2)} (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)}${alt.poison === undefined ? "" : ` after poison ${alt.poison.toFixed(1)}`})` + (record === undefined
+		? `; group outside the ${REFINE_KEEP} best: no retreat tried`
+		: !trace.retreat ? "; retreat disabled (no MP or hiding not allowed)"
+		: record.retreat === null ? `; no cell with a lower danger within ${mp} MP (farthest reached: ${record.reachedMp} MP)` : "")
+	const reason = collateral + decided + lethal
 	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
 }
 

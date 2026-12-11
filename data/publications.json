@@ -3345,5 +3345,55 @@
   "tickets": [
    100
   ]
+ },
+ {
+  "id": "33f8dbb",
+  "number": 48,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1796995164,
+  "published_at_iso": "2026-12-11T13:19:24Z",
+  "commit": "33f8dbb4403408d54cfdbcecd429edc5c3fec37f",
+  "committed_at": 1796995008,
+  "subject": "docs(score): version 48, route du chef et motif du plan écarté",
+  "message": "docs(score): version 48, route du chef et motif du plan écarté\n\nVersion: Les bulbes ne bouchent plus le tir du prochain tour de Kassbi (il leur publie sa route, une case qui la ferme leur coûte les dégâts qu'il y perd) ; le journal du plan écarté donne d'abord le total qui a décidé.\nStratégie: fiche 328 : aux tours simulés, mes bulbes qui peuvent bouger ne sont plus des murs ; la case finale d'un bulbe paie au poids allyBoost les dégâts du tour 2 perdus sur la route publiée (avant : rien), avec la sortie de la 317. Rejeu v43 : routes fermées 35 -> 14, dégâts perdus 8 201 -> 2 043, soins des bulbes 59 076 -> 59 041 PV, tour 1 du chef changé 80 fois sur 3 461 sans mise à mort ni victoire perdue, ops du chef +1,2 %. Fiche 329 : journal seul, aucun changement de comportement. Tickets HQ #101 et #103.\nTests: npm run typecheck ; tests ciblés bulb-route, bulb-route-fight-55699324, unchosen-collateral ; npm test passé sur l'état intégré c42b435 (ce commit ne change qu'un commentaire).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 11,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48790476444,
+  "head_commit": "33f8dbb4403408d54cfdbcecd429edc5c3fec37f"
+ },
+ {
+  "id": "33f8dbb",
+  "number": 48,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1796995196,
+  "published_at_iso": "2026-12-11T13:19:56Z",
+  "commit": "33f8dbb4403408d54cfdbcecd429edc5c3fec37f",
+  "committed_at": 1796995008,
+  "subject": "docs(score): version 48, route du chef et motif du plan écarté",
+  "message": "docs(score): version 48, route du chef et motif du plan écarté\n\nVersion: Les bulbes ne bouchent plus le tir du prochain tour de Kassbi (il leur publie sa route, une case qui la ferme leur coûte les dégâts qu'il y perd) ; le journal du plan écarté donne d'abord le total qui a décidé.\nStratégie: fiche 328 : aux tours simulés, mes bulbes qui peuvent bouger ne sont plus des murs ; la case finale d'un bulbe paie au poids allyBoost les dégâts du tour 2 perdus sur la route publiée (avant : rien), avec la sortie de la 317. Rejeu v43 : routes fermées 35 -> 14, dégâts perdus 8 201 -> 2 043, soins des bulbes 59 076 -> 59 041 PV, tour 1 du chef changé 80 fois sur 3 461 sans mise à mort ni victoire perdue, ops du chef +1,2 %. Fiche 329 : journal seul, aucun changement de comportement. Tickets HQ #101 et #103.\nTests: npm run typecheck ; tests ciblés bulb-route, bulb-route-fight-55699324, unchosen-collateral ; npm test passé sur l'état intégré c42b435 (ce commit ne change qu'un commentaire).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 11,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48790476444,
+  "head_commit": "33f8dbb4403408d54cfdbcecd429edc5c3fec37f"
  }
 ]
