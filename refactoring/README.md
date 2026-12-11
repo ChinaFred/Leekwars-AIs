@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-165 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+167 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -180,6 +180,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [318](318-recharge-d-une-aide.md) | Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche | P2 | Opus | `xhigh` | non | 146, 150, 153, 317, 160, 161 | M | fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases) |
 | [320](320-casque-reporte-de-tour-en-tour.md) | Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour | P1 | Opus | `xhigh` | oui | 146, 150, 153, 317, 318 | M | fait (intégrée, 8532514 : séries de tours vides avant une protection 8 -> 4 ; reste : phases couvertes sans escompte, protections posées tôt à 1re phase 0, 17 des 21 tours fidèles changés) |
 | [321](321-phases-d-une-aide-escomptees-au-poids-de-leur-tour.md) | Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert | P1 | Opus | `xhigh` | non | 146, 141, 318, 320 | S | fait |
+| [329](329-motif-affiche-du-plan-ecarte.md) | Journal : le motif affiché du plan écarté est celui qui a décidé (total d'enchaînement), sa létalité en complément | P2 | Sonnet | `medium` | oui | — | S | a-faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -245,6 +246,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [325](325-le-livre-du-bulbe-voit-les-cibles-de-son-ordre.md) | Le livre du bulbe voit toutes les cibles que son ordre compte : un ordre hors de portée ne laisse plus le bulbe inactif | P1 | Opus | `high` | oui | 160, 302, 324 | S | fait (intégrée, 158afbf, déployée en version 34, leek-20261207-1034 : le livre du bulbe voit tout ennemi que l'ordre compte ; banc 242 tours de bulbe changés sur 5 111, 149 inactifs tirent ; coût +17 % en test v33, +1,6 % en classé ; questions tranchées par le stratège sur les combats v34 et v35 : contactDamage « atteignable ce tour » non (aucun tir créé), coût du livre du bulbe non (14 à 19 % du plafond en médiane)) |
 | [326](326-les-bulbes-visent-les-invocations-de-soutien.md) | Nos bulbes comptent aussi les invocations ennemies de soutien dont la mort a une valeur au livre | P1 | Opus | `high` | non | 160, 324, 325, 182 | S | fait (intégrée b47bf50, non déployée : inactifs devenus tirs 11 et 7, lancers sur invocations 187 -> 197, sur poireaux 196 -> 193, signal rouge ; cause : objectif sans portée) |
 | [327](327-l-ordre-d-un-bulbe-lit-ce-qu-il-peut-toucher.md) | L'ordre d'un bulbe lit ce qu'il peut toucher ce tour : le poireau touchable garde son ordre face à une invocation hors de portée | P1 | Opus | `high` | oui | 324, 325, 326 | S | fait (intégrée c354bed, version 37 : lancers sur poireaux 196 -> 193 (326) -> 197, inactifs devenus tirs 20, coupures 48 -> 47, mises à mort prévues 46 -> 47 ; question 2 de la 326 mesurée, variante C2 non gardée) |
+| [328](328-le-bulbe-paie-le-tir-qu-il-bouche.md) | Le bulbe paie le tir qu'il bouche : le chef publie la route de son prochain tour, une case finale de bulbe qui la ferme coûte les dégâts que le chef y perd | P1 | Opus | `xhigh` | oui | 317, 324 | M | a-faire |
 | [153](153-aides-apprises.md) | Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment | P1 | Opus | `xhigh` | oui | 116, 146, 308, 312 | M | fait (déployée : version 2, leek-20261204-0057) |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 

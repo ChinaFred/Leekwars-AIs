@@ -1515,3 +1515,9 @@ _apres("203", id="204", slug="poison-pose-credit-symetrique", couloir="FSC", pri
        titre="Poison posé : crédit symétrique entre l'antidote, la victoire et la mort de l'empoisonneur",
        par="Non.", dep=["196", "201"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("204")["etat"] = "fait"
+_apres("327", id="328", slug="le-bulbe-paie-le-tir-qu-il-bouche", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+       titre="Le bulbe paie le tir qu'il bouche : le chef publie la route de son prochain tour, une case finale de bulbe qui la ferme coûte les dégâts que le chef y perd",
+       par="Oui : la 329 ne touche que le journal du livre.", dep=["317", "324"], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("328", id="329", slug="motif-affiche-du-plan-ecarte", couloir="FSC", prio="P2", moteur="sonnet", effort="medium", taille="S",
+       titre="Journal : le motif affiché du plan écarté est celui qui a décidé (total d'enchaînement), sa létalité en complément",
+       par="Oui : journal seul, couloir à part de la 328.", dep=[], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

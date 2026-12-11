@@ -121,6 +121,9 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `poison-204/` (10 décembre, fiche 204) : bancs et fusion des côtés (`mkbuild204.sh`, `runside.sh`, `merge204.py`, `merge204b.py`), écarts de
   poison, létaux, coupures et ops (`poisdiff204.py`, `lethdiff204.py`, `cutdiff204.py`, `opsdiff204.py`, `opsdist204.py`, `opspois204.py`,
   `phases204.py`), note sans étape contre étape construite (`chkfast.py`, `chkrun.mjs`), sondes d'un tour (`probe339.mjs`, `pf204.py`, `pfrun.mjs`).
+- `tickets-101-103/` (11 décembre, orchestrateur) : `reach.mjs <combat> <tours> <PM>` (cases atteignables avec et sans nos alliés, voisins,
+  entités) et `sweep.mjs <depuis ISO> <v=ISO,…>` (par version : tours à 0 PT, tours bouchés par les alliés, motifs « lethal » du journal) ;
+  lisent `KASSBI_FIGHTS` (défaut `LWGarden/Data/hq-fights`).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.
