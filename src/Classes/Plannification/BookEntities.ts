@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -272,7 +272,9 @@ const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progre
  * (`FriendBody.price`, fiche 128, lus par `pricesOf` à la première case qui en a), en points de mon score. Mémoïsée par case. Éclair (cercle 1) :
  * deux entités à 2 cases sont touchées par la case du milieu, à 3 non ; l'écart vient de la zone des items ennemis, sans constante.
  * S'y ajoute la sortie que ma case fermerait à mon chef (fiche 317, tour réel d'un bulbe, posée par `playBulbTurn` : `ChiefExit.ts`) : la hausse
- * de sa perte attendue, au prix que mon objectif donne aux PV d'un allié protégé (`allyHeal`, comme `AllyGuard.guardCredit`).
+ * de sa perte attendue, au prix que mon objectif donne aux PV d'un allié protégé (`allyHeal`, comme `AllyGuard.guardCredit`) ; et le tir qu'elle
+ * lui boucherait (fiche 328) : les dégâts de son prochain tour qu'il perd, ma case sur sa route publiée, au prix que mon objectif donne aux dégâts
+ * d'un allié (`allyBoost`, comme `AllySupport.allyBoostValue`).
  */
 export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendBody[], objective: BookObjective): (cell: Cell) => number {
 	const memo = new Map<number, number>()
@@ -288,6 +290,8 @@ export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendB
 			}
 			const closed = exit === null ? 0 : exit.closed(cell)
 			if (closed > 0) value += objective.score({ ...NOTHING, allyHeal: closed })
+			const blocked = exit === null ? 0 : exit.blocked(cell)
+			if (blocked > 0) value += objective.score({ ...NOTHING, allyBoost: blocked })
 			memo.set(cell.id, value)
 		}
 		return value

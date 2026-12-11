@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { aliveEnemies, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
@@ -15,6 +15,7 @@ import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "./BulbObjectives.js"
 import { openChiefExit, withChiefExit } from "./ChiefExit.js"
+import { routeFor, takeRouteCell } from "./TeamOrders.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
 const FILE = "src/Team/BulbTurn.ts"
@@ -35,7 +36,9 @@ const FILE = "src/Team/BulbTurn.ts"
  * une invocation qui menace mon camp, sinon épargnée quand l'ordre vise un poireau hors de portée). Sans objectif, le profil seul. Sa case finale paie la
  * perte attendue de ses entités amies sous les coups de zone ennemis qui le visent (`BookOptions.collateral`, fiche 308 : écart aux amis tiré
  * de la zone des items ennemis) et la sortie qu'elle fermerait à son invocateur (fiche 317, `ChiefExit.ts` : hausse de sa perte attendue à son
- * prochain tour, lue sur sa carte du tour, au prix des PV d'un allié protégé ; ligne `[Bulb] exit` quand la case finale jouée en ferme une).
+ * prochain tour, lue sur sa carte du tour, au prix des PV d'un allié protégé ; ligne `[Bulb] exit` quand la case finale jouée en ferme une) et le
+ * tir qu'elle lui boucherait (fiche 328 : sa route publiée, `TeamOrders.routeFor`, dégâts perdus au prix d'un boost de mon chef ; ligne
+ * `[Bulb] exit: chief … route` quand ma case de départ ou ma case finale y est).
  * Exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et
  * n'invoque pas. Son compteur ne repart pas de zéro
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
@@ -72,11 +75,12 @@ export function playBulbTurn(profile: LeekProfile): void {
 			// Fiche 327 : le tir de l'objectif vaut ce que je peux tirer ce tour depuis ma zone atteignable, seul tour où mon livre crédite l'ordre.
 			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf, others, context.reachable)) ?? undefined
 			// Sortie de mon invocateur (fiche 317) : sa carte de ce tour puis la mienne, à la fraction apprise des ennemis selon les poireaux vivants
-			// de mon camp.
+			// de mon camp ; et la route de son prochain tour qu'il vient de publier (fiche 328).
 			const exit = chief === null ? null : guarded(FILE, "openChiefExit", () => {
 				const leeks = teamLeeks(chief, allies)
-				return openChiefExit(me, chief, enemyMemory.getThreatMap(), threat, (id) => enemyMemory.lossFraction(id, leeks))
+				return openChiefExit(me, chief, enemyMemory.getThreatMap(), threat, (id) => enemyMemory.lossFraction(id, leeks), routeFor(chief.id))
 			}) ?? null
+			const start = me.cell
 			// Cibles du livre : la règle des cibles, la cible d'un ordre de tir (fiche 324 : même une invocation que la règle écarte) et tous les
 			// ennemis que l'ordre compte (`orderTargets`, fiche 325 : une invocation qui menace mon camp vaut ses dégâts au score même quand l'ordre
 			// vise un poireau hors de portée) ; une invocation inoffensive reste dehors. Le plan B garde la règle (repli gelé).
@@ -92,7 +96,11 @@ export function playBulbTurn(profile: LeekProfile): void {
 			if (exit !== null) {
 				const line = guarded(FILE, "chiefExitLine", () => exit.line(me.cell)) ?? null
 				if (line !== null) log(line, LOG_CONTEXT.PLANNING, { essential: true })
+				const route = guarded(FILE, "chiefRouteLine", () => exit.routeLine(start, me.cell)) ?? null
+				if (route !== null) log(route, LOG_CONTEXT.PLANNING, { essential: true })
 			}
+			// Ma case finale est prise pour les bulbes de mon invocateur qui jouent après moi (fiche 328).
+			if (chief !== null) takeRouteCell(chief.id, me.cell)
 		})
 	} finally {
 		// Mes PV après le tour de mon bulbe (fiche 221) : son soin sur moi, rendu à la perte de la phase adverse que j'apprends (`observeLosses`).

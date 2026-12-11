@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type ReachableCell, MOVE_NEIGHBOR_OFFSETS, cellKey, computeReachableCells } from "../Classes/Context/ReachableCells.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
 import type { ThreatCell } from "../Classes/Context/ThreatTypes.js"
 import { entryGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { DAMAGE_TAKEN_FRACTION } from "../Classes/Plannification/BookObjective.js"
+import type { PublishedRoute } from "./TeamOrders.js"
 import { logSearchCut } from "../Toolbox/Logger.js"
 
 /**
@@ -21,15 +22,48 @@ import { logSearchCut } from "../Toolbox/Logger.js"
  * seuil nouveau. Hypothèses : les ennemis à leur case du tour du chef ; un corps ne protège pas de la ligne de vue (la carte ne change pas).
  * Coût : un parcours de sa zone (`computeReachableCells`) à l'ouverture, puis un parcours en mémoire par case finale distincte (mémoïsé,
  * arrêté à la première case qui vaut sa meilleure perte) : au plus 2 parcours par case finale. Garde de budget : `CHIEF_EXIT_OPENING`.
+ * Côté attaque (fiche 328) : le tir qu'une case finale bouche à son prochain tour. Le chef publie la route du tour 2 de son enchaînement retenu et
+ * les dégâts qu'il y perd par case occupée (`BookRoute.nextTurnRoute`, `TeamOrders.routeFor`) ; une case finale sur cette route coûte ces dégâts
+ * au poids que mon objectif donne aux dégâts de mon chef (`allyBoost`, comme `AllySupport.allyBoostValue` : le revers d'un boost), ajouté au
+ * côté défense (`BookEntities.collateralOf`). Une simple lecture de la route : sans carte de ce tour ni sous la garde de budget, elle compte.
  */
 export interface ChiefExit {
 	readonly chief: Entity
-	/** Meilleure case de sa zone, moi parti, et sa perte attendue (PV). */
+	/** Meilleure case de sa zone, moi parti, et sa perte attendue (PV) ; sa case, perte 0, quand seule sa route est lue. */
 	readonly best: ExitCell
 	/** Hausse (PV, ≥ 0) de la perte attendue de sa meilleure sortie si je finis sur `cell`. */
 	closed(cell: Cell): number
+	/** Dégâts (≥ 0) du prochain tour de mon chef qu'il perd si je finis sur `cell` (fiche 328 : sa route publiée) ; 0 hors de sa route. */
+	blocked(cell: Cell): number
 	/** Ligne `[Bulb] exit` (tour d'un bulbe) pour la case finale `cell` ; null si elle ne ferme rien. */
 	line(cell: Cell): string | null
+	/**
+	 * Ligne `[Bulb] exit` de la route du chef (fiche 328) quand ma case de départ `start` ou ma case finale `final` y est : route évitée (départ
+	 * dessus, fin dehors) ou payée (fin dessus, dégâts perdus) ; null sinon.
+	 */
+	routeLine(start: Cell, final: Cell): string | null
+}
+
+/**
+ * Côté attaque d'une sortie (fiche 328) : dégâts que `chief` perd par case de sa route publiée `published`, les cases finales des bulbes qui ont
+ * déjà joué dans la manche prises (`NextTurnRoute.lossesWith`, lu une fois à l'ouverture), et ligne de journal.
+ */
+function routeSide(chief: Entity, published: PublishedRoute | null): Pick<ChiefExit, "blocked" | "routeLine"> {
+	const route = published?.route ?? null
+	const before = typeof System === "undefined" ? 0 : System.operations
+	const losses = published === null ? null : published.route.lossesWith(published.taken)
+	const spent = (typeof System === "undefined" ? 0 : System.operations) - before
+	const on = (cell: Cell): boolean => route !== null && (route.cells.includes(cell.id) || losses!.has(cell.id))
+	const lost = (cell: Cell): number => losses?.get(cell.id) ?? 0
+	const where = (cell: Cell): string => on(cell) ? `${cell.id} on it (-${lost(cell).toFixed(1)})` : `${cell.id} off`
+	return {
+		blocked: lost,
+		routeLine(start, final) {
+			if (route === null || (!on(start) && !on(final))) return null
+			return `[Bulb] exit: chief #${chief.id} turn-2 route ${route.cells.join(">")} dmg ${route.damage.toFixed(1)}, ${published!.taken.length} cells taken: ` +
+				`start ${where(start)}, final ${where(final)}; ${spent} ops`
+		}
+	}
 }
 
 /** Une case de la zone du chef et sa perte attendue (PV). */
@@ -46,34 +80,40 @@ export const CHIEF_EXIT_OPENING = 345000
 const ops = (): number => typeof System === "undefined" ? 0 : System.operations
 
 /**
- * Sortie du chef `chief` vue par le bulbe `me`, lue sur la carte du chef `chiefMap` puis sur la mienne `ownMap` (cartes de ce tour) ; null sans
- * carte de ce tour, chef mort, ou ouverture sautée par la garde de budget.
+ * Sortie du chef `chief` vue par le bulbe `me`, lue sur la carte du chef `chiefMap` puis sur la mienne `ownMap` (cartes de ce tour), avec la route
+ * de son prochain tour `route` (fiche 328, `TeamOrders.routeFor` ; null : aucune) ; null : chef mort, ou ni route ni carte lue (aucune carte de
+ * ce tour, ouverture sautée par la garde de budget). Sans carte lue, la route seule compte.
  */
 export function openChiefExit(
-	me: Entity, chief: Entity, chiefMap: ThreatMap | null, ownMap: ThreatMap | null, rateOf: (enemyId: number) => number
+	me: Entity, chief: Entity, chiefMap: ThreatMap | null, ownMap: ThreatMap | null, rateOf: (enemyId: number) => number,
+	route: PublishedRoute | null = null
 ): ChiefExit | null {
 	if (!(chief.life > 0)) return null
 	const turn = Fight.turn
 	const maps: ThreatMap[] = []
 	if (chiefMap !== null && chiefMap.entityId === chief.id && chiefMap.turn === turn && chiefMap.size > 0) maps.push(chiefMap)
 	if (ownMap !== null && ownMap.entityId === me.id && ownMap.turn === turn && ownMap.size > 0) maps.push(ownMap)
-	if (maps.length === 0) return null
+	const routeOnly = (): ChiefExit | null => route === null ? null
+		: { chief, best: { cell: chief.cell, loss: 0 }, closed: () => 0, line: () => null, ...routeSide(chief, route) }
+	if (maps.length === 0) return routeOnly()
 	const remaining = new BookBudget().remainingOps()
 	if (remaining < CHIEF_EXIT_OPENING) {
 		logSearchCut("sortie du chef", "remaining ops < chief exit cost",
 			`reste ${Math.round(remaining)} < ouverture ${CHIEF_EXIT_OPENING} ; le bulbe ne paie aucune sortie ce tour`)
-		return null
+		return routeOnly()
 	}
-	return chiefExitOf(me, chief, maps, rateOf)
+	return chiefExitOf(me, chief, maps, rateOf, route)
 }
 
 /**
- * Sortie du chef, sans garde (`openChiefExit`). Danger d'une case : sur la première carte de `maps` qui l'a, sinon sur la case connue la plus
+ * Sortie du chef, sans garde (`openChiefExit`), avec la route `route` de son prochain tour (fiche 328). Danger d'une case : sur la première carte de `maps` qui l'a, sinon sur la case connue la plus
  * proche de toutes. La carte du chef d'abord (cible exacte : un poireau) ; la mienne ensuite, faite après sa marche : sans elle, un chef déjà
  * enfermé au début de son tour n'a qu'une case sur sa carte (55324909 T9 : `[Threat] 1/1 cells`), toute sa zone s'y lit et la sortie que je
  * lui ferme ne coûte rien.
  */
-export function chiefExitOf(me: Entity, chief: Entity, maps: readonly ThreatMap[], rateOf: (enemyId: number) => number): ChiefExit {
+export function chiefExitOf(
+	me: Entity, chief: Entity, maps: readonly ThreatMap[], rateOf: (enemyId: number) => number, route: PublishedRoute | null = null
+): ChiefExit {
 	const start = ops()
 	const life = chief.life
 	const absolute = chief.absoluteShield || 0
@@ -173,6 +213,7 @@ export function chiefExitOf(me: Entity, chief: Entity, maps: readonly ThreatMap[
 	return {
 		chief,
 		best: free,
+		...routeSide(chief, route),
 		closed(cell) {
 			const exit = exitWith(cell)
 			return exit.loss > free.loss ? exit.loss - free.loss : 0

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type LeapCells, computeLeapCells } from "../Context/Movement.js"
+import type { ReachableOptions } from "../Context/ReachableCells.js"
 import type { SimState, Zone, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import type { BookBudget } from "./BookBudget.js"
@@ -30,10 +31,12 @@ function leapEntries(zone: LeapCells, item: LeapItem): LeapEntry[] {
  * Sauts du faisceau, ou null sans puce de saut. Tour 0 : pour chaque saut prêt et payable, sa zone et sa carte de danger demandées à
  * l'observation (`TacticalContext.leapZone`, une fois) ; ses cases en plus entrent dans `known` (le danger des tours simulés les voit).
  * Indisponibles (absentes, tronquées, danger inconnu) : ce saut n'est pas une variante au tour 0 (`rootLeaps`). Tours simulés : sa zone depuis
- * la case de l'état, à ses PM (danger : `nearestKnown`). Zone complétée mémoïsée par zone de base et saut.
+ * la case de l'état, à ses PM, sans les murs que `walls` retire (fiche 328 : mes bulbes qui bougent) ; danger : `nearestKnown`. Zone complétée
+ * mémoïsée par zone de base et saut.
  */
 export function leapsOf(
-	me: Me, context: TacticalContext, catalog: Catalog, cooldowns: readonly number[], known: Map<number, KnownDanger>, budget: BookBudget
+	me: Me, context: TacticalContext, catalog: Catalog, cooldowns: readonly number[], known: Map<number, KnownDanger>, budget: BookBudget,
+	walls: ReachableOptions = {}
 ): Required<Pick<BeamEnv, "leapZone" | "rootLeaps">> | null {
 	if (catalog.leaps.length === 0) return null
 	const roots = new Map<Chip, readonly LeapEntry[]>()
@@ -62,7 +65,7 @@ export function leapsOf(
 		if (zone !== undefined) return zone
 		let entries = k === 0 ? roots.get(leap.chip) : undefined
 		if (k > 0) {
-			const computed = computeLeapCells({ id: me.id, cell: state.cell }, state.mp, Fight.turn + k, leap.cast)
+			const computed = computeLeapCells({ id: me.id, cell: state.cell }, state.mp, Fight.turn + k, leap.cast, walls)
 			budget.tick(computed.size * 4)
 			entries = leapEntries(computed, leap)
 		}
