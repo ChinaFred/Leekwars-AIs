@@ -373,6 +373,12 @@ declare const Effect: {
 	readonly BUFF_TP: number
 	/** `EFFECT_RAW_BUFF_TP` = 32 (types et constantes officiels). */
 	readonly RAW_BUFF_TP: number
+	/**
+	 * `EFFECT_BUFF_RESISTANCE` = 21 et `EFFECT_BUFF_WISDOM` = 22 (types et constantes officiels, × science du lanceur). Noms de l'objet `Effect`
+	 * non vérifiés : optionnels, lus avec l'identifiant officiel en repli (`ShotPlan.ts`).
+	 */
+	readonly BUFF_RESISTANCE?: number
+	readonly BUFF_WISDOM?: number
 	/** `EFFECT_RAW_BUFF_RESISTANCE` = 42 (types et constantes officiels). */
 	readonly RAW_BUFF_RESISTANCE: number
 	/** `EFFECT_RAW_BUFF_WISDOM` = 44 (types et constantes officiels). */

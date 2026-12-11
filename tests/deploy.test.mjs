@@ -247,10 +247,10 @@ test("deploy: publications keep Garden's schema, numbering and retention; DEPLOY
 	const records = loadPublications(repo.data)
 	assert.deepEqual(records.map((record) => [record.account, record.number]), [["Kassbi", 1], ["B", 1], ["Kassbi", 2], ["B", 2]])
 	const last = records.at(-1)
-	assert.deepEqual(Object.keys(last), ["id", "number", "account", "published_at", "published_at_iso", "commit", "committed_at", "subject", "message",
+	assert.deepEqual(Object.keys(last), ["id", "number", "build", "account", "published_at", "published_at_iso", "commit", "committed_at", "subject", "message",
 		"has_strategy_section", "dirty", "dirty_files", "changes", "origin"])
 	assert.deepEqual({ ...last, committed_at: 0 }, {
-		id: second.slice(0, 7), number: 2, account: "B", published_at: 1_800_000_100, published_at_iso: "2027-01-15T08:01:40Z", commit: second,
+		id: second.slice(0, 7), number: 2, build: 0, account: "B", published_at: 1_800_000_100, published_at_iso: "2027-01-15T08:01:40Z", commit: second,
 		committed_at: 0, subject: "fix(x): y", message: "fix(x): y\n\nVersion: Corrige le tir du livre\nStratégie: aucun changement\nTests: t", has_strategy_section: true,
 		dirty: false, dirty_files: [], changes: { created: 0, updated: 1, deleted_files: 0, deleted_folders: 0 }, origin: "local",
 	})

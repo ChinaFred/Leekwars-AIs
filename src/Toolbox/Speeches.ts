@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -60,11 +60,14 @@ export const SPEECH_POIREAUTECTEUR_LIFE = [
   "Qui veut une part ? Il en restera pour les vaincus.",
   "Vous êtes tous invités au banquet… après votre défaite.",
   "Allez, un dernier tour de piste et on passe à table !",
+  "Mon premier entraînement ? Repousser une horde de fourmis qui lorgnaient sur le pique-nique.",
   "On m'a nommé Poireautecteur le jour où j'ai défendu un gratin contre trois limaces affamées.",
   "Mon premier bouclier, c'était un couvercle de marmite emprunté à la cuisine.",
   "Ma grand-mère poireau disait : protège ton prochain, mais garde-lui une part de flan.",
   "J'ai passé mon enfance à monter la garde devant le garde-manger.",
-  "Un jour, j'ai sauvé une quiche de la gourmandise du chat ; depuis, on m'appelle le héros du buffet."
+  "Un jour, j'ai sauvé une quiche de la gourmandise du chat ; depuis, on m'appelle le héros du buffet.",
+  "Le jour de ma première bataille, j'avais emporté un sandwich de secours, au cas où.",
+  "On dit que je protège les faibles ; en vérité, je surveille surtout la crème brûlée."
 ];
 /** Récit d'Alcoleek : la bibine, la gueule de bois et les coups de boule au comptoir. */
 export const SPEECH_ALCOLEEK_LIFE = [

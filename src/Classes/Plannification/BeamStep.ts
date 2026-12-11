@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -691,4 +691,21 @@ function activeCredit(env: BeamEnv, p: Plan, facts: StateFacts, danger: number, 
 /** Étape du plan `p` : sa lecture sans soins, boucliers ni invocation (`stepReaderOf`), finie sur `p` lui-même. */
 export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	return stepReaderOf(env, p, view, groupName)(p)
+}
+
+/**
+ * Étape sans tir du plan `p` (`p.target` null : combo vide, ni soutien, ni aide d'allié, ni suite, ni invocation, ni réduction d'effets) reprise de
+ * `base`, l'étape sans tir d'une autre variante de boost sur la même case (même état, même tour, même vue) : `stepOf(env, p, view, groupName)` à
+ * l'identique, sans la relire. Sans cible, `stepReaderOf` ne lit la variante que par ce qui est repris ici : boosts, PT gagnés et dépensés
+ * (`outcome.tpSpent`, `boostsCast`, que l'objectif ne lit pas), crédit d'un boost sans tir (`idleCredit`), groupe, clé et plan. Le vol de vie, le
+ * soin, les entraves posées (`phaseEnemiesOf`), mes tirs sur moi et sur mes amis demandent une cible ou un soutien ; `endScore` rend 0 sans cible.
+ */
+export function idleStepFrom(base: TurnStep, p: Plan, groupName: string): TurnStep {
+	const variant = p.variant
+	const tpUsed = p.combo.tp + variant.cost
+	return {
+		...base, combo: p.combo, net: p.net, boosts: variant.boosts, supports: p.supports, tpGain: variant.tpGain, tpUsed,
+		outcome: { ...base.outcome, tpSpent: tpUsed, boostsCast: variant.boosts.length }, idleCredit: p.idleCredit,
+		key: base.key.slice(0, base.key.length - base.group.length) + groupName, group: groupName, plan: p
+	}
 }

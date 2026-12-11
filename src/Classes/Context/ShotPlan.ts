@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { type AreaOffset, MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
 
 export {
@@ -861,22 +861,32 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 	}
 }
 
-/** Identifiants officiels des effets de résistance et de sagesse brutes (`constant/get-all` : EFFECT_RAW_BUFF_RESISTANCE = 42, _WISDOM = 44). */
+/**
+ * Identifiants officiels des effets de résistance et de sagesse (`constant/get-all`, `StatEffects.ts`) : EFFECT_BUFF_RESISTANCE = 21 et
+ * EFFECT_BUFF_WISDOM = 22, × (1 + science du lanceur / 100) ; EFFECT_RAW_BUFF_RESISTANCE = 42 et _WISDOM = 44, bruts.
+ */
+const BUFF_RESISTANCE_ID = 21
+const BUFF_WISDOM_ID = 22
 const RAW_BUFF_RESISTANCE_ID = 42
 const RAW_BUFF_WISDOM_ID = 44
 
-/** La feature est-elle un boost de résistance (`RAW_BUFF_RESISTANCE`, non amplifiable) ? */
+/** La feature est-elle un boost de résistance (`BUFF_RESISTANCE`, amplifié par la science, ou `RAW_BUFF_RESISTANCE`, non amplifiable) ? */
 export function isResistanceBoostType(type: number): boolean {
-	return type === (Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
+	return type === (Effect.BUFF_RESISTANCE ?? BUFF_RESISTANCE_ID) || type === (Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
 }
 
-/** La feature est-elle un boost de sagesse (`RAW_BUFF_WISDOM`, non amplifiable) ? */
+/** La feature est-elle un boost de sagesse (`BUFF_WISDOM`, amplifié par la science, ou `RAW_BUFF_WISDOM`, non amplifiable) ? */
 export function isWisdomBoostType(type: number): boolean {
-	return type === (Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
+	return type === (Effect.BUFF_WISDOM ?? BUFF_WISDOM_ID) || type === (Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
 }
 
-/** Résistance moyenne (Solidification) et sagesse moyenne (Connaissance) qu'une puce apporte à l'entité `bits` ; leurs durées (0 sans). */
-export const resistanceBoostOf = (chip: Chip, bits = SELF_LEEK): number => statGainOf(chip, 0, bits, undefined, Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
+/**
+ * Résistance moyenne (Solidification, Écorce) et sagesse moyenne (Connaissance, Collier) qu'une puce lancée par un lanceur de science `science`
+ * apporte à l'entité `bits` (`statGainOf`) ; leurs durées (0 sans).
+ */
+export const resistanceBoostOf = (chip: Chip, science: number, bits = SELF_LEEK): number =>
+	statGainOf(chip, science, bits, Effect.BUFF_RESISTANCE ?? BUFF_RESISTANCE_ID, Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
 export const resistanceBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isResistanceBoostType)
-export const wisdomBoostOf = (chip: Chip, bits = SELF_LEEK): number => statGainOf(chip, 0, bits, undefined, Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
+export const wisdomBoostOf = (chip: Chip, science: number, bits = SELF_LEEK): number =>
+	statGainOf(chip, science, bits, Effect.BUFF_WISDOM ?? BUFF_WISDOM_ID, Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
 export const wisdomBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isWisdomBoostType)

@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
-import { NO_CARE } from "../Context/ItemCare.js"
+import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
+import type { BookItem } from "./BookItem.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { aidServed } from "../Context/AidShare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -101,44 +102,41 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
 	return best
 }
 
+/** Le soutien lit-il la résistance (boucliers non bruts, moteur `EffectAbsoluteShield`, `EffectRelativeShield`) ou la sagesse (soin, vie max) ? */
+const usesResistance = (care: CareBase): boolean => care.absolute > 0 || care.relative > 0
+const usesWisdom = (care: CareBase): boolean => care.heal > 0 || care.ticks.length > 0 || care.vitality > 0
+
 /**
- * Le meilleur boost de résistance (Solidification) ou de sagesse (Connaissance) PRÊT, ou undefined. Il ne sert qu'à amplifier un
- * bouclier (résistance) ou un soin (sagesse) lancé APRÈS lui : proposé seulement si une puce de ce type est prête, permise par le
- * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal.
- * Aucun effet du même type déjà actif.
+ * Un boost de résistance ou de sagesse sur moi peut-il valoir quelque chose ? Élagage à valeur nulle démontrable, pas un seuil : la simulation
+ * juge la variante (`careStatsOf`, `wisdomOf`, tours simulés par `state.buffs`). Faux seulement si aucun de mes objets ne lit la statistique :
+ * résistance, aucun bouclier non brut parmi mes soutiens (permis par le profil) et mes protections d'allié ; sagesse, ni soin ni vie max parmi
+ * mes soutiens (permis) et mes aides d'allié, ni objet du livre à dégâts directs (vol de vie, moteur `EffectDamage`) ou qui soigne sa cible.
  */
-function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0)) return undefined
+function amplifies(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): boolean {
 	const allowed = env.supportAllowed(state)
-	const wanted = stat === "resistance" ? allowed.shield : allowed.heal && state.life < env.me.maxLife
-	if (!wanted) return undefined
-	let best: BoostItem | undefined
-	for (const boost of env.catalog.boosts) {
-		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost >= state.tp) continue
-		if (best === undefined || boost.gain > best.gain || (boost.gain === best.gain && boost.cost < best.cost)) best = boost
-	}
-	if (best === undefined) return undefined
-	const paired = env.catalog.supports.some((support) =>
-		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= state.tp - best!.cost &&
-		(stat === "resistance" ? support.shields && support.absolute > 0 : support.heals))
-	return paired ? best : undefined
+	const uses = stat === "resistance" ? usesResistance : usesWisdom
+	const permitted = stat === "resistance" ? allowed.shield : allowed.life ?? allowed.heal
+	if (permitted && env.catalog.supports.some(uses)) return true
+	// Aides d'allié : soin d'un poireau, protection d'un poireau ou d'un bulbe (un bulbe ne reçoit jamais de soin, `allyAidsOf`).
+	if (env.catalog.aids.some((aid) => uses(aid.leek.care) || uses(aid.leek.guard) || uses(aid.summon.guard))) return true
+	if (stat === "resistance") return false
+	const book = env.catalog.book
+	const steals = (item: BookItem): boolean => (item.heal ?? 0) > 0 || (item.poison !== true && item.hits.some((hit) => hit > 0))
+	return book.items.some(steals) || (book.summonItems?.some(steals) ?? false)
 }
 
 /**
- * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
- * sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
+ * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM, résistance et sagesse
+ * si un de mes objets les lit : `amplifies`), sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
  * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain. Saut prêt (fiche 144) : chaque variante sans boost de
  * PM, aussi avec lui (`Variant.leap`).
  */
 export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant[] {
 	const none: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: state.tp, mpGain: 0 }
-	const ready = (["tp", "strength", "agility", "mp"] as const).map((stat) => bestReadyBoost(env, state, stat))
+	const ready = (["tp", "strength", "agility", "mp", "resistance", "wisdom"] as const)
+		.map((stat) => (stat !== "resistance" && stat !== "wisdom") || amplifies(env, state, stat) ? bestReadyBoost(env, state, stat) : undefined)
 		.filter((boost): boost is BoostItem => boost !== undefined && !(boost.stat === "mp" && k === 0 && boost.gain > env.rootMpGain))
-	for (const stat of ["resistance", "wisdom"] as const) {
-		const boost = bestSupportBoost(env, state, stat)
-		if (boost !== undefined) ready.push(boost)
-	}
 	const variants: Variant[] = [none]
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const boosts = ready.filter((_, i) => (bits & (1 << i)) !== 0)

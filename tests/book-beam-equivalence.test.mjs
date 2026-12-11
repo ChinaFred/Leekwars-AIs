@@ -104,6 +104,9 @@
 // 4 cas relevés de nouveau, meilleur enchaînement inchangé partout. « two weak enemies » : la mise à mort du tour 2 vaut c_1, scores 189 →
 // 185,22 (rangs 1 à 5 baissent, même ordre) ; « two enemies, three levels » : rangs 2, 3 et 5 changés, travail 4 303 → 4 705 ; « hard: …
 // duel » : travail 29 381 → 29 818 ; « hard: … four boosts » : travail 53 232 → 53 096. La recherche élaguée rend le faisceau de la construction complète.
+// Résistance et sagesse jugées par la simulation seule (plus de filtre d'appariement, `BeamVariants.amplifies`) : « support, shield, resistance
+// and wisdom boosts » relevé de nouveau, travail seul 2 294 → 2 558 (variantes de Solidification et Connaissance aussi au tour 2) ; meilleur
+// enchaînement, faisceau, candidats et groupes du tour 1 inchangés.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -412,7 +415,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "support, shield, resistance and wisdom boosts": {
   "depth": 2,
   "cut": null,
-  "work": 2294,
+  "work": 2558,
   "best": {
    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
    "score": 138.9664,
