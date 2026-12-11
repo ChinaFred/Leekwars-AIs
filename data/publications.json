@@ -3290,7 +3290,9 @@
  },
  {
   "id": "fa3187a",
-  "number": 47,
+  "number": 46,
+  "build": 1,
+  "former_number": 47,
   "account": "Kassbi",
   "published_at": 1796987619,
   "published_at_iso": "2026-12-11T11:13:39Z",
@@ -3317,7 +3319,9 @@
  },
  {
   "id": "fa3187a",
-  "number": 47,
+  "number": 46,
+  "build": 1,
+  "former_number": 47,
   "account": "Kassbinette",
   "published_at": 1796987650,
   "published_at_iso": "2026-12-11T11:14:10Z",

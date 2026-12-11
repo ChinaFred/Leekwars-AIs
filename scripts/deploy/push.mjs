@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url"
 
 import { LeekWarsApi } from "./api.mjs"
 import { deployLocalAis, planDeployment } from "./deploy.mjs"
-import { buildPublication, DEFAULT_RETENTION, deploymentOrigin, loadPublications, messageHasStrategySection, readGitState, recordPublication } from "./publications.mjs"
+import { buildPublication, changedSourceFiles, DEFAULT_RETENTION, deploymentOrigin, loadPublications, messageHasStrategySection, readGitState, recordPublication, versionLabel } from "./publications.mjs"
 import { publishRelease, releaseOf } from "./release.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
@@ -75,12 +75,13 @@ export function recordAccountPublication(options, account, summary, gitState) {
 	let record
 	try {
 		const changes = { created: summary.created, updated: summary.updated, deleted_files: summary.deleted_files, deleted_folders: summary.deleted_folders }
-		record = recordPublication(dataFolder, account, state, summary.source_hash, changes, { retention, environ, ...(now === undefined ? {} : { now }) })
+		const changedSince = (from) => (state.commit ? changedSourceFiles(sourceFolder, from, state.commit) : null)
+		record = recordPublication(dataFolder, account, state, summary.source_hash, changes, { retention, environ, changedSince, ...(now === undefined ? {} : { now }) })
 	} catch (error) {
 		log(`Warning: publication could not be recorded: ${error.message}`)
 		return null
 	}
-	if (record) log(`Publication recorded: version ${record.number} (${record.id}, ${record.subject})`)
+	if (record) log(`Publication recorded: version ${versionLabel(record)} (${record.id}, ${record.subject})`)
 	else log("Publication already recorded for this version.")
 	return record
 }
@@ -141,8 +142,8 @@ async function planAccount(api, login, options, { allowCreate, deleteRemoteOnly 
 	} else {
 		const changes = { created: plan.create.length, updated: plan.update.length, deleted_files: 0, deleted_folders: 0 }
 		const record = buildPublication(loadPublications(options.dataFolder), login, state, plan.sourceHash, changes, options.now ?? Date.now() / 1000,
-			deploymentOrigin(options.environ))
-		log(record ? `  Publication : version ${record.number} (${record.id}, ${record.subject})` : "  Publication : déjà enregistrée pour cette version.")
+			deploymentOrigin(options.environ), (from) => (state.commit ? changedSourceFiles(options.sourceFolder, from, state.commit) : null))
+		log(record ? `  Publication : version ${versionLabel(record)} (${record.id}, ${record.subject})` : "  Publication : déjà enregistrée pour cette version.")
 	}
 	const release = releaseOf(options.sourceFolder, options.dataFolder, options.environ, options.now)
 	log(`  DEPLOYED.ts : ${/^export const DEPLOYED_VERSION = .*$/m.exec(release.content)?.[0]} (numéro connu après l'enregistrement de la publication)`)
