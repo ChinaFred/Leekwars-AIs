@@ -42,7 +42,7 @@ test("fight 55183452, turn 3 of GrosPoivreau: rampart is no shield on me, the da
 	if (Number(chosen[6]) >= 747) assert.match(line, / lethal 0\.\d+\]$/, `a cell whose danger reaches my 747 HP is judged lethal: ${line}`)
 	assert.ok(chosen[2] !== "60" && Number(chosen[4]) === 0 && Number(chosen[6]) === 0, `the flee without shot is played, not the shot on 60: ${line}`)
 	const unchosen = third.lines.find((text) => text.startsWith("[Book] unchosen with more damage: [60>60 "))
-	assert.match(unchosen ?? "", /reason: lethal, death chance 0\.\d+ \(danger 840\.0 >= limit 747\.0\)/, "the shot on 60 is judged lethal")
+	assert.match(unchosen ?? "", /reason: .*; lethal, death chance 0\.\d+ \(danger 840\.0 >= limit 747\.0\)/, "the shot on 60 is judged lethal")
 	// Aucun enchaînement du faisceau ne pose Rempart sur moi, ni ne garde la case 60 comme non mortelle grâce à lui.
 	for (const line of third.lines.filter((text) => text.startsWith("[Book] beam "))) assert.ok(!/support:[^ \]]*rampart/.test(line), line)
 	assert.ok(!third.lines.some((line) => line.includes("chip unavailable")), "no cast refused by the game")

@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 329 · Journal : le motif affiché du plan écarté est celui qui a décidé (total d'enchaînement), sa létalité en complément
 

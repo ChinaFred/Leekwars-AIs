@@ -10,5 +10,5 @@ test("fight 55456007, turn 3 of GrosPoivreau: the played turn keeps its choice, 
 	const chosen = chosenOf(lines)
 	assert.match(chosen, /^\[Book\] chosen: \[27>7 rockfall\* leap:jump@43>27 dmg 235\.4 /, chosen)
 	const unchosen = lines.find((line) => line.startsWith("[Book] unchosen")) ?? ""
-	assert.match(unchosen, /\[45>27 stalactite\+rockfall dmg 632\.3 .* lethal 0\.39\] reason: lethal/, unchosen)
+	assert.match(unchosen, /\[45>27 stalactite\+rockfall dmg 632\.3 .* lethal 0\.39\] reason: .*; lethal, death chance/, unchosen)
 })
