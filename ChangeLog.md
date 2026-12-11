@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-11 — Journal (329) : le plan écarté montre d'abord le total d'enchaînement qui a décidé, sa létalité en complément (ticket HQ 101).
 - 2026-12-10 — Poison posé (204) : perte sûre de toute étape où il tombe ; victoire, lanceur tué et antidote l'évitent pareil (fin du crédit de l'antidote). 55627339 T4 : victoire.
 - 2026-12-10 — Antidote (201) : lancé sur moi quand un poison y est, crédité du poison posé évité ; soin sur la durée posé lu, avant le poison qu'il précède. 55583849 T2 : antidote.
 - 2026-12-10 — Plafond de la carte (203) : relu avant chaque ennemi d'une case ; Poireautecteur à 1 M, 55580286 T2 1,05 → 0,82 M ops ; part 0,60 gardée (validation croisée).
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats notés sans étape (étapes 9 405 → 2 076), `[Book] ops` par niveau ; résumé `--turns` : morts, invocations, poison subi.
 - 2026-11-28 — Carte de danger par distance et majorant (÷6 à ÷16 paires) ; ops : plan B 30 %, stagnation 10 %/tour ; IA du subalterne ; livre : bouclier durable, résistance, sagesse.
-- 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : coffre intact à portée, ennemi plus proche que moi → un tir (le moins cher), puis plan normal (fuite du 27 retirée) ; version loguée au tour 1.
-- 2026-11-27/28 — Boosts de PM, PT, agilité : zone boostée lue, variante au score, lancés sans tir si retenus sur 3 tours (profondeur 3 si rien n'inflige) ; Motivation : crédit futur (54991104).
+- 2026-11-27/28 — Piège du coffre (`ChestTrap.ts`) : un tir si coffre intact à portée et ennemi plus proche ; boosts de PM, PT, agilité : variante au score, lancés sans tir si retenus sur 3 tours.
 - 2026-11-24/27 — V1 : TypeScript 5.8, Garden, carte de danger, mémoire adverse, plan conjoint, replis, tag `leek-*` ; ennemi sous 30 % poursuivi à risque 0 ; stagnation : route +4 %/tour.

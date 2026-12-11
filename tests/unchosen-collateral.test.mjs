@@ -36,12 +36,12 @@ function why(alt) {
 test("unchosen (fiche 323): the collateral removed from the shot's score leads the reason when it exceeds its death cost", () => {
 	// 55446392 T8 (ordre de grandeur relevé par le stratège) : tir mortel, chance 0,08, coût de mort 1,7 ; collatéral 121.
 	const line = why(step("shot", 152.6, { score: -60, lethal: true, death: 0.08, deathCost: 1.7, collateral: 121, danger: 277.5, limit: 250 }))
-	assert.match(line, / reason: collateral 121\.0 > death cost 1\.7; lethal, death chance 0\.08 \(danger 277\.5 >= limit 250\.0\); no cell with a lower danger within 3 MP/)
+	assert.match(line, / reason: collateral 121\.0 > death cost 1\.7; not kept in the beam \(step score -60\.0; chosen: step score 3\.2, chain total 28\.4\); lethal, death chance 0\.08 \(danger 277\.5 >= limit 250\.0\); no cell with a lower danger within 3 MP/)
 	// Le coût de mort l'emporte : motif inchangé.
 	assert.match(why(step("shot", 152.6, { score: -60, lethal: true, death: 0.5, deathCost: 140, collateral: 121, danger: 400, limit: 250 })),
-		/ reason: lethal, death chance 0\.50 /)
+		/ reason: not kept in the beam .*; lethal, death chance 0\.50 /)
 	// Sans collatéral : motif inchangé.
-	assert.match(why(step("shot", 152.6, { score: -60, lethal: true, death: 0.08, deathCost: 1.7, danger: 277.5, limit: 250 })), / reason: lethal, death chance 0\.08 /)
+	assert.match(why(step("shot", 152.6, { score: -60, lethal: true, death: 0.08, deathCost: 1.7, danger: 277.5, limit: 250 })), / reason: not kept in the beam .*; lethal, death chance 0\.08 /)
 	// Étape non mortelle (coût de mort nul) : le collatéral, puis les totaux d'enchaînement.
 	assert.match(why(step("shot", 40, { score: -5, collateral: 50 })), / reason: collateral 50\.0 > death cost 0\.0; not kept in the beam \(step score -5\.0; /)
 })
@@ -91,4 +91,17 @@ test("book step (fiche 323): a step of the played turn carries the collateral pr
 		if (candidate.collateral > 0) charged++
 	}
 	assert.ok(charged > 0, "some steps pay a collateral")
+})
+
+// Fiche 329 (ticket HQ 101, 55699325 T12) : « reason: lethal » laissait croire que la létalité exclut un plan. Le coût de mort est dans le score :
+// le plan écarté (-1233.9, chance de mort 0,94) était au faisceau et a perdu au total d'enchaînement (-1292.2 contre -1281.2). Le comparatif
+// qui a décidé vient en tête, la létalité en complément.
+test("unchosen (fiche 329): a lethal discarded plan shows the chain totals that decided, its lethality follows", () => {
+	const chosen = step("idle", 0, { score: 3.2 })
+	const alt = step("sword", 152.6, { score: -1233.9, lethal: true, death: 0.94, deathCost: 900, danger: 707.6, limit: 37.5 })
+	const trace = { candidates: [chosen, alt], groups: new Map([[alt.group, { retreat: null, reachedMp: 3 }]]), retreat: true }
+	const line = unchosen({ steps: [chosen], score: -1281.2 }, [{ steps: [alt], score: -1292.2 }], trace, items, 3)
+	assert.match(line, / reason: chain total -1292\.2 < -1281\.2; lethal, death chance 0\.94 \(danger 707\.6 >= limit 37\.5\); no cell with a lower danger within 3 MP/)
+	// Écarté non gardé au faisceau : même ordre.
+	assert.match(unchosen({ steps: [chosen], score: -1281.2 }, [], trace, items, 3), / reason: not kept in the beam \(step score -1233\.9; chosen: step score 3\.2, chain total -1281\.2\); lethal, death chance 0\.94 /)
 })
