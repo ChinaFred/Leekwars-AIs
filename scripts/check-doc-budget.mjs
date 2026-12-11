@@ -9,6 +9,7 @@ export const BUDGETS = [
 	{ file: "docs/strategies.md", maxLines: 250, maxLineLength: 400 },
 	{ file: "docs/repli-gele.md", maxLines: 260, maxLineLength: 400 },
 	{ file: "docs/observation-et-faisceau.md", maxLines: 400, maxLineLength: 400 },
+	{ file: "docs/avant-de-juger.md", maxLines: 60, maxLineLength: 400 },
 	{ file: "ChangeLog.md", maxLines: 200, maxLineLength: 200 },
 	{ file: "CLAUDE.md", maxLines: 80 },
 ]

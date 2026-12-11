@@ -45,10 +45,10 @@ Choisis le plus petit circuit qui couvre la demande.
 
 - Réponds dans la conversation : pas de fichier de rapport, de résumé, d'audit ou de sortie de tests, et aucune
   redirection de sortie vers le dépôt. Un hook refuse tout nouveau `.md`/`.txt` hors `docs/`.
-- Cinq documents, avec un budget de taille vérifié au commit (`scripts/check-doc-budget.mjs`) : `README.md`,
+- Six documents, avec un budget de taille vérifié au commit (`scripts/check-doc-budget.mjs`) : `README.md`,
   `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
-  version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
-  exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
+  version, uniquement lors d'un commit demandé), `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau, exécution : tout changement de ces parties le met à jour dans le même commit) et
+  `docs/avant-de-juger.md` (juger une décision, lire le journal ; lue par la revue de HQ, tenue avec les deux précédents). `refactoring/` porte le plan de bataille.
 - Sous `data/`, seuls `publications.json` et `compatibilite.json` (armes et puces que l'IA sait jouer, lue par HQ : `npm run compat`,
   vérifiée par `npm test`) sont suivis par Git ; copie des combats et `resume.md` non.
 
