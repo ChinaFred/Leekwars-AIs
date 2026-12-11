@@ -124,6 +124,9 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 - `tickets-101-103/` (11 décembre, orchestrateur) : `reach.mjs <combat> <tours> <PM>` (cases atteignables avec et sans nos alliés, voisins,
   entités) et `sweep.mjs <depuis ISO> <v=ISO,…>` (par version : tours à 0 PT, tours bouchés par les alliés, motifs « lethal » du journal) ;
   lisent `KASSBI_FIGHTS` (défaut `LWGarden/Data/hq-fights`).
+- `route-328/` (11 décembre, développeur de la fiche 328, plus `kills.mjs` de l'orchestrateur) : rejeu des tours du chef et de ses bulbes
+  sur plusieurs builds (`runner.mjs`, `seq.mjs` : `WORKTREE` = dépôt du build), analyses A contre D (`analyse2.mjs`, `t1.mjs` : tours 1
+  changés, `costs.mjs`, `cuts.mjs` : ops et coupures, `kills.mjs` : mises à mort et victoires perdues ou gagnées).
 - `cibles-326/` (7 décembre, développeur de la fiche 326) : banc des tours de bulbe avant/après (`bulb-bench.mjs`, `bulb-jobs.mjs`, `jobs.sh`,
   `versions.mjs`, `analyse.py` : tirs sur invocations et sur poireaux, inactifs devenus tirs), cibles comptées (`counted.py`, `inspect_items.py`),
   rejeu d'un tour (`turn.mjs`), coût (`instrument.mjs`, `run-all-ops.mjs`), fixture (`make_fixture.py`). Chemins du scratchpad, à adapter.

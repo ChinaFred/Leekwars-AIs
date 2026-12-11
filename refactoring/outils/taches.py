@@ -1521,3 +1521,5 @@ _apres("327", id="328", slug="le-bulbe-paie-le-tir-qu-il-bouche", couloir="EQP",
 _apres("328", id="329", slug="motif-affiche-du-plan-ecarte", couloir="FSC", prio="P2", moteur="sonnet", effort="medium", taille="S",
        titre="Journal : le motif affiché du plan écarté est celui qui a décidé (total d'enchaînement), sa létalité en complément",
        par="Oui : journal seul, couloir à part de la 328.", dep=[], etat="a-faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("329")["etat"] = "fait (intégrée, 805a2cc : journal seul, motif du plan écarté avec le total d'enchaînement d'abord)"
+_fiche("328")["etat"] = "fait (intégrée, c42b435 : routes du tour 2 fermées par nos bulbes 35 -> 14 sur v43 au rejeu, dégâts perdus 8 201 -> 2 043 ; ops du chef +1,2 %)"
