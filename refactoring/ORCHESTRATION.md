@@ -383,6 +383,9 @@ Lire d'abord cette section, puis « Lancer des fiches », « Intégrer une fiche
   0,79 en v44-45, 0,55 en v46-48), c_2 0,555 (IC 0,43 à 0,65) ; erreur hors groupe 269,68 en place contre 266,54 réajusté, écart dans le
   bruit (IC −12,8 à +7,8) : gardée, à relire avec plus de combats v46+. Base de la prime : 96 paires v43+, constante 437 (IC 239 à 678) sans
   le combat 55627315 (26 % du total à lui seul) : 434 + 0,19 × part gardée. `TURN_WEIGHTS` et part promise (174) : non remesurés.
+- **Archive Git des combats : arrêtée** (décision de l'éleveur, 11 décembre). État constaté : plus aucun combat suivi par Git hors des
+  30 fixtures de `tests/fixtures/fights/`, aucun workflow d'archive ; les combats se lisent par `npm run fights:copy` depuis HQ. La mention
+  « l'archive Git reste le défaut » (fiche 10, ligne 4) est caduque.
 - **Suite décidée par l'éleveur** : 176 (vie des tours simulés) après l'intégration de 324 et 175 ; 177 (prime de mise à mort) après la 176,
   rejeu d'abord. Profil de GrosPoivreau inchangé jusque-là, puis rejouer selfHeal indifférent, survival téméraire, attack acharné, defense
   légère (kill prioritaire à éviter). Aucun déploiement sans son accord.
