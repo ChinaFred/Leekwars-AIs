@@ -3795,5 +3795,55 @@
   "actor": "ChinaFred",
   "run_id": 49012027546,
   "head_commit": "3b15203b346ce99c8ce1ea0a1f255bae2682cc48"
+ },
+ {
+  "id": "41250dd",
+  "number": 56,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797105636,
+  "published_at_iso": "2026-12-12T20:00:36Z",
+  "commit": "41250ddba1586023d6e4ed8e590af228c680a6db",
+  "committed_at": 1797105336,
+  "subject": "feat(entree): hook anti-mage pour les six poireaux",
+  "message": "feat(entree): hook anti-mage pour les six poireaux\n\nPourquoi : l'essai réel sur Kassbi (version 55, 5 combats) n'a montré aucune coupure ; l'éleveur demande de généraliser, en restant sur l'équipement de base si l'équipement anti-mage échoue.\nVersion: Chaque poireau note les mages croisés et enfile son équipement anti-mage à la revanche ; s'il manque, il garde son équipement.\nStratégie: Entry/LightEntry.ts porte le code commun (aucun import statique) ; les six entrées Entry/<Nom>.ts déclarent beforeFight() : contre un poireau ennemi noté mage (magie ≥ 150 vue au tour 1, registre « mages » du poireau), setLoadout(\"Anti_Mage_<nom du poireau>\", false). Équipement absent, refus ou exception : aucun changement d'équipement, ligne [Loadout] … refused ou error, le tour se joue normalement. Livre et profils inchangés.\nTests: npm run typecheck (code 0) ; npm run docs:check (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs : un seul import statique par entrée, chargement unique du livre, mage noté puis équipement au nom du poireau, refus et exception sans effet.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49019333930,
+  "head_commit": "9c1953f8c4876bf42df2fc117a96c08d33f6dfe5"
+ },
+ {
+  "id": "41250dd",
+  "number": 56,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797105669,
+  "published_at_iso": "2026-12-12T20:01:09Z",
+  "commit": "41250ddba1586023d6e4ed8e590af228c680a6db",
+  "committed_at": 1797105336,
+  "subject": "feat(entree): hook anti-mage pour les six poireaux",
+  "message": "feat(entree): hook anti-mage pour les six poireaux\n\nPourquoi : l'essai réel sur Kassbi (version 55, 5 combats) n'a montré aucune coupure ; l'éleveur demande de généraliser, en restant sur l'équipement de base si l'équipement anti-mage échoue.\nVersion: Chaque poireau note les mages croisés et enfile son équipement anti-mage à la revanche ; s'il manque, il garde son équipement.\nStratégie: Entry/LightEntry.ts porte le code commun (aucun import statique) ; les six entrées Entry/<Nom>.ts déclarent beforeFight() : contre un poireau ennemi noté mage (magie ≥ 150 vue au tour 1, registre « mages » du poireau), setLoadout(\"Anti_Mage_<nom du poireau>\", false). Équipement absent, refus ou exception : aucun changement d'équipement, ligne [Loadout] … refused ou error, le tour se joue normalement. Livre et profils inchangés.\nTests: npm run typecheck (code 0) ; npm run docs:check (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs : un seul import statique par entrée, chargement unique du livre, mage noté puis équipement au nom du poireau, refus et exception sans effet.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49019333930,
+  "head_commit": "9c1953f8c4876bf42df2fc117a96c08d33f6dfe5"
  }
 ]
