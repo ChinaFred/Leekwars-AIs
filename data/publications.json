@@ -3545,5 +3545,55 @@
   "actor": "ChinaFred",
   "run_id": 48990940900,
   "head_commit": "3d7a39615a18ae10e70b6ca40a68f9d8303d06eb"
+ },
+ {
+  "id": "71b9f56",
+  "number": 51,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797089387,
+  "published_at_iso": "2026-12-12T15:29:47Z",
+  "commit": "71b9f5650e8ec1ad4b0dca100ee0922d7eeceae7",
+  "committed_at": 1797089264,
+  "subject": "feat(score): en avance, le danger coûte ma part de vie relative (#109)",
+  "message": "feat(score): en avance, le danger coûte ma part de vie relative (#109)\n\nPourquoi : combat 55743785, Kassbi à 1 043 PV sur 1 403 reste hors de portée aux tours 8 à 11 devant le dernier ennemi à 428 PV sur 1 060,\nqui regagne 190 PV. Le score payait un PV de perte attendue au même prix du premier au dernier tour, quelle que soit l'avance.\nVersion: Quand il lui reste une plus grande part de vie qu'à ses adversaires, le poireau seul craint moins le danger et va chercher le tir.\nStratégie: sans poireau allié vivant, le prix d'un PV de la perte attendue passe de defense × 1 à defense × (part de vie des poireaux ennemis / part de la mienne), au plus 1 (55743785 T8 : 0,54) ; perte sûre (poison, mes tirs sur moi), coût de mort, limite létale et PV simulés inchangés ; ni bulbe ni suiveur sous ordre. Banc 41011ee → ce commit, 200 combats v48 et v49, 1 760 tours à mémoire fidèle : 30 changés (1,7 %), 9 tours sans tir deviennent un tir, aucun tir perdu ; les tours 8 à 13 de 55743785 ne changent pas (bouclier ennemi de 184).\nTests: npm run typecheck, npm test (tout passe) ; tests/book-lead.test.mjs (nouveau), tests/passive-approach-fight-55039476.test.mjs (attend à égalité, avance à 0,32), tests/poison-symmetry-fight-55627339.test.mjs (tour 3 rejoué comme le combat).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cCTZLMcuvU7wPnwJX",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48991555162,
+  "head_commit": "71b9f5650e8ec1ad4b0dca100ee0922d7eeceae7"
+ },
+ {
+  "id": "71b9f56",
+  "number": 51,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797089418,
+  "published_at_iso": "2026-12-12T15:30:18Z",
+  "commit": "71b9f5650e8ec1ad4b0dca100ee0922d7eeceae7",
+  "committed_at": 1797089264,
+  "subject": "feat(score): en avance, le danger coûte ma part de vie relative (#109)",
+  "message": "feat(score): en avance, le danger coûte ma part de vie relative (#109)\n\nPourquoi : combat 55743785, Kassbi à 1 043 PV sur 1 403 reste hors de portée aux tours 8 à 11 devant le dernier ennemi à 428 PV sur 1 060,\nqui regagne 190 PV. Le score payait un PV de perte attendue au même prix du premier au dernier tour, quelle que soit l'avance.\nVersion: Quand il lui reste une plus grande part de vie qu'à ses adversaires, le poireau seul craint moins le danger et va chercher le tir.\nStratégie: sans poireau allié vivant, le prix d'un PV de la perte attendue passe de defense × 1 à defense × (part de vie des poireaux ennemis / part de la mienne), au plus 1 (55743785 T8 : 0,54) ; perte sûre (poison, mes tirs sur moi), coût de mort, limite létale et PV simulés inchangés ; ni bulbe ni suiveur sous ordre. Banc 41011ee → ce commit, 200 combats v48 et v49, 1 760 tours à mémoire fidèle : 30 changés (1,7 %), 9 tours sans tir deviennent un tir, aucun tir perdu ; les tours 8 à 13 de 55743785 ne changent pas (bouclier ennemi de 184).\nTests: npm run typecheck, npm test (tout passe) ; tests/book-lead.test.mjs (nouveau), tests/passive-approach-fight-55039476.test.mjs (attend à égalité, avance à 0,32), tests/poison-symmetry-fight-55627339.test.mjs (tour 3 rejoué comme le combat).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cCTZLMcuvU7wPnwJX",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48991555162,
+  "head_commit": "71b9f5650e8ec1ad4b0dca100ee0922d7eeceae7"
  }
 ]
