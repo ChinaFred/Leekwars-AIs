@@ -127,7 +127,7 @@ test("exposure preference (fight 55085902): a safe cell wins although closer cel
 // Fiche 188 : la victoire prévue au tour simulé 2 compte à c_1 = 0,79, celle du tour 3 à c_2 = 0,49 (parts réalisées mesurées). Traverser
 // tout de suite et gagner au tour 2 (−6,6) repasse devant attendre, traverser au tour 2 et gagner au tour 3 (−7,7), qui reste au faisceau ;
 // aucun des deux n'est plus payé (avant : 9,0 et 17,5). Contre l'ennemi du combat, le livre attend toujours.
-test("exposed band: crossed by the book's chain, now when the win of the next turn is the more certain (fiche 188); against an enemy that keeps its distance, the book waits", async () => {
+test("exposed band: crossed by the book's chain, now when the win of the next turn is the more certain (fiche 188); against an enemy that keeps its distance, the book waits at equal life shares and walks in when ahead", async () => {
 	const tracker = passive(4)
 	const band = (cell) => cell.id === KASSBI_STUCK ? null : 100
 	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: band })
@@ -143,10 +143,19 @@ test("exposed band: crossed by the book's chain, now when the win of the next tu
 	const native = ThreatMap.prototype.dangerAt
 	ThreatMap.prototype.dangerAt = function (cell) { const value = native.call(this, cell); return value === null ? null : cell.id === Fight.me.cell.id ? value : 100 }
 	try {
-		const played = await turns()
+		// À parts de vie égales (ennemi intact, avance 1), le livre attend sur sa case sûre.
+		const played = await turns({ enemyLife: 189 })
 		for (const m of played.filter((x) => x.passive >= 3)) {
 			assert.ok(m.lines.some((line) => line.startsWith("[Book] chosen:")), `T${m.t}`)
+			assert.ok(!m.lines.some((line) => line.includes(", lead x")), `T${m.t}: no lead at equal life shares`)
 			assert.deepEqual(m.events, [], `T${m.t}: the book waits on its safe cell`)
+		}
+		// Avance (`BookLead.ts`, combat 55743785) : l'ennemi du combat est à 60 PV sur 189 et moi à 339 sur 339 ; un PV de ma perte attendue
+		// coûte 0,32 et le livre entre dans la bande vers sa zone de tir au lieu d'attendre.
+		const ahead = await turns()
+		for (const m of ahead.filter((x) => x.passive >= 3)) {
+			assert.ok(m.lines.some((line) => line.startsWith("[Book] profile") && line.includes(", lead x0.32")), `T${m.t}: lead x0.32 in the journal`)
+			assert.ok(m.events.length > 0 && m.walk.get(m.end) < m.walk.get(KASSBI_STUCK), `T${m.t}: ahead, the book walks into the band: ${JSON.stringify(m.events)}`)
 		}
 	} finally {
 		ThreatMap.prototype.dangerAt = native

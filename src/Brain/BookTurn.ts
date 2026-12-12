@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 63
+// file version: 64
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -12,6 +12,7 @@ import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
+import { leadScale } from "../Classes/Plannification/BookLead.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
@@ -143,6 +144,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self), stealOf: (enemy) => enemyMemory.stealOf(enemy),
 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
 				bulbProfile, ...(order === undefined ? {} : { order }),
+				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne.
+				...(allies.some((ally) => ally.life > 0) ? {} : { lead: leadScale(me, livingTargets(hitMe).living) }),
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})

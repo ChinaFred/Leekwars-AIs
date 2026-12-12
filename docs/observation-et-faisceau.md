@@ -275,7 +275,7 @@ au tour r où la puce est prête (tours simulés + recharge restante ; jamais un
 
 Lignes de journal (contexte `planning`, sauf mention) :
 
-- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
+- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt. `, lead x0.54` en fin de poids : avance (`BookLead.ts`), prix d'un PV de ma perte attendue quand il me reste une plus grande part de vie qu'aux poireaux ennemis (sans allié vivant).
 - `[Book] fight end: turn <t>/<max>, <n> simulated turn(s), played before me: <nom> #id, …|none; last turn win chance <p>` (156) : seulement si l'horizon atteint le dernier tour, essentielle hors tour d'un bulbe (159) ; p : chance de victoire de l'étape du dernier tour de l'enchaînement retenu (`not reached` : coupé avant).
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon. `[Book] enemy bulbs: support <nom> #id (death: <porteur> #id shield <a>/<r> <boost>, heal <h>), …; not targeted <nom> #id, …` (160).
 - `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
