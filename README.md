@@ -102,5 +102,6 @@ lancez `npm run agents:sync`.
 Ce README (fonctionnement et structure), [docs/strategies.md](docs/strategies.md) (stratégie en vigueur) et son annexe
 [docs/repli-gele.md](docs/repli-gele.md) (repli gelé),
 [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md) (observation du tour, journal, faisceau,
-exécution : mis à jour à chaque changement de ces parties) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
+exécution : mis à jour à chaque changement de ces parties), [docs/avant-de-juger.md](docs/avant-de-juger.md) (juger une
+décision, lire le journal ; lue par la revue de HQ) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
 Tout le reste est dans le code et dans `git log`.
