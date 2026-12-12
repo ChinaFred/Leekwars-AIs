@@ -3595,5 +3595,55 @@
   "actor": "ChinaFred",
   "run_id": 48991555162,
   "head_commit": "71b9f5650e8ec1ad4b0dca100ee0922d7eeceae7"
+ },
+ {
+  "id": "38512a5",
+  "number": 52,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797090740,
+  "published_at_iso": "2026-12-12T15:52:20Z",
+  "commit": "38512a5b66c491812541b8a77e8fb269a196a058",
+  "committed_at": 1797090471,
+  "subject": "fix(hooks): retrait de beforeFight, afterFight et de la mémoire des adversaires",
+  "message": "fix(hooks): retrait de beforeFight, afterFight et de la mémoire des adversaires\n\nPourquoi : depuis la version 49 (hook beforeFight, 12 déc. 14h20 UTC), 7 combats sur 52 portent un too_much_ops, contre 8 sur 805 avant ; dans 2 combats (55745331 Kassbi, 55745883 GrosPoivreau) l'IA n'a exécuté aucune opération de tout le combat, tous deux perdus. L'entrée d'erreur (code 101 puis 113 too_much_ops) est la première du journal : le dépassement survient au chargement fait pour le hook. Cause exacte non établie ; retrait immédiat.\nVersion: Retire le choix d'équipement avant le combat et la mémoire des adversaires, qui faisaient parfois couper l'IA par le jeu.\nStratégie: plus de beforeFight() ni d'afterFight() dans les IA de Main/, plus de registre « foes » lu ou écrit, plus de setLoadout : l'équipement porté est toujours joué. Décisions de tour inchangées (elles ne dépendaient pas de la mémoire). Les registres « foes » ou « mages » déjà écrits restent sur le site, inertes.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; nouveau tests/no-fight-hooks.test.mjs (aucune IA de Main/ ne nomme un hook ; échoue sur l'état précédent).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48993825445,
+  "head_commit": "c07e53f663a936fd5686356c3d5b7e554d24c779"
+ },
+ {
+  "id": "38512a5",
+  "number": 52,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797090771,
+  "published_at_iso": "2026-12-12T15:52:51Z",
+  "commit": "38512a5b66c491812541b8a77e8fb269a196a058",
+  "committed_at": 1797090471,
+  "subject": "fix(hooks): retrait de beforeFight, afterFight et de la mémoire des adversaires",
+  "message": "fix(hooks): retrait de beforeFight, afterFight et de la mémoire des adversaires\n\nPourquoi : depuis la version 49 (hook beforeFight, 12 déc. 14h20 UTC), 7 combats sur 52 portent un too_much_ops, contre 8 sur 805 avant ; dans 2 combats (55745331 Kassbi, 55745883 GrosPoivreau) l'IA n'a exécuté aucune opération de tout le combat, tous deux perdus. L'entrée d'erreur (code 101 puis 113 too_much_ops) est la première du journal : le dépassement survient au chargement fait pour le hook. Cause exacte non établie ; retrait immédiat.\nVersion: Retire le choix d'équipement avant le combat et la mémoire des adversaires, qui faisaient parfois couper l'IA par le jeu.\nStratégie: plus de beforeFight() ni d'afterFight() dans les IA de Main/, plus de registre « foes » lu ou écrit, plus de setLoadout : l'équipement porté est toujours joué. Décisions de tour inchangées (elles ne dépendaient pas de la mémoire). Les registres « foes » ou « mages » déjà écrits restent sur le site, inertes.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; nouveau tests/no-fight-hooks.test.mjs (aucune IA de Main/ ne nomme un hook ; échoue sur l'état précédent).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48993825445,
+  "head_commit": "c07e53f663a936fd5686356c3d5b7e554d24c779"
  }
 ]
