@@ -1,16 +1,28 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import test from "node:test"
 
-// Les hooks du jeu (`beforeFight`, `afterFight`) sont retirés depuis les versions 49 et 50 : leur seule présence dans une IA de `Main/`
-// a coïncidé avec des `too_much_ops` dès le chargement (7 combats sur 52, IA muette tout le combat 2 fois). Lecture des sources : le
-// moteur détecte un hook à son nom dans le texte de l'IA.
-test("aucune IA de Main/ ne déclare de hook du jeu", () => {
-	const dir = new URL("../src/Main/", import.meta.url)
-	const files = readdirSync(dir).filter((name) => name.endsWith(".ts"))
-	assert.ok(files.length >= 7)
-	for (const name of files) {
-		const source = readFileSync(new URL(name, dir), "utf8")
-		assert.ok(!/\b(beforeFight|afterFight)\b/.test(source), `${name} ne doit nommer ni beforeFight ni afterFight`)
+// Hooks du jeu (`beforeFight`, `afterFight`) retirés depuis les versions 49 et 50. Cause lue dans le moteur officiel et reproduite en
+// local : dès que le nom d'un hook apparaît dans l'entrée OU dans n'importe quel fichier du compte (`sourceMentionsIdentifier`, même
+// en commentaire), le moteur charge toute l'IA DANS le hook, sous l'horloge de 5 s et sans opérations pour payer ce chargement ;
+// l'IA est alors coupée (`too_much_ops`) ou neutralisée pour tout le combat. Aucun fichier déployé ne doit donc nommer un hook, et un
+// fichier retiré du dépôt doit aussi être supprimé du site (déploiement avec la case « supprimer »).
+const SRC = fileURLToPath(new URL("../src/", import.meta.url))
+
+function sources(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name)
+		if (entry.isDirectory()) return entry.name === "_oldLeekScript" ? [] : sources(path)
+		return entry.name.endsWith(".ts") ? [path] : []
+	})
+}
+
+test("aucun fichier déployé ne nomme un hook du jeu", () => {
+	const files = sources(SRC)
+	assert.ok(files.length >= 100)
+	for (const path of files) {
+		assert.ok(!/\b(beforeFight|afterFight)\b/.test(readFileSync(path, "utf8")), `${path} ne doit nommer ni beforeFight ni afterFight`)
 	}
 })

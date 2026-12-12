@@ -3,7 +3,7 @@
 //
 // Connexion du principal : LEEKWARS_LOGIN + LEEKWARS_PASSWORD (crée les IA et dossiers absents ; avec LEEKWARS_DELETE_REMOTE_ONLY=true,
 // met à la corbeille ceux absents du dépôt), sinon LEEKWARS_API_KEY (écrit seulement dans les IA existantes, ne supprime rien).
-// Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, jamais de suppression ; un compte
+// Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, même option de suppression que le compte principal ; un compte
 // en échec n'arrête pas les autres mais le code de sortie est 1. Après chaque déploiement : publication enregistrée dans
 // data/publications.json (lu par HQ, avec l'origine : workflow, ticket ou local), puis DEPLOYED.ts écrit à la racine des IA du site.
 // DEPLOYED.ts n'est jamais envoyé avec les sources : écrit une fois avec la vraie version (créé d'abord, avec la version prévue, sur un compte
@@ -211,6 +211,9 @@ export async function pushUnattended({
 		if (!farmer) log("Cannot authenticate to the primary Leek Wars account.")
 	}
 
+	// Case « supprimer » du workflow : vaut pour le compte principal (par login) et pour les comptes supplémentaires. Un fichier resté sur
+	// un compte n'est pas inoffensif : le moteur cherche `beforeFight` dans TOUS les fichiers du compte (`tests/no-fight-hooks.test.mjs`).
+	const deleteAsked = String(environ.LEEKWARS_DELETE_REMOTE_ONLY ?? "").trim().toLowerCase() === "true"
 	let code = 0
 	if (!farmer) {
 		code = 2
@@ -218,7 +221,7 @@ export async function pushUnattended({
 	} else {
 		log(`${dryRun ? "Essai (lecture seule)" : "Unattended PUSH"} of ${(gitState.commit ?? "unknown").slice(0, 12)} (${gitState.subject}) to ${farmer.login}${mode === "proxy" ? " via the session proxy (trial)" : ""}`)
 		const byLogin = mode !== "api_key"
-		const deleteRemoteOnly = byLogin && String(environ.LEEKWARS_DELETE_REMOTE_ONLY ?? "").trim().toLowerCase() === "true"
+		const deleteRemoteOnly = byLogin && deleteAsked
 		let ok
 		try {
 			ok = await run(api, farmer.login, options, { allowCreate: byLogin, deleteRemoteOnly })
@@ -242,7 +245,7 @@ export async function pushUnattended({
 			}
 			const extraFarmer = (await extraApi.getFarmerSelf())?.farmer
 			if (!extraFarmer?.login) throw new Error("no farmer")
-			ok = await run(extraApi, extraFarmer.login, options, { allowCreate: true, deleteRemoteOnly: false })
+			ok = await run(extraApi, extraFarmer.login, options, { allowCreate: true, deleteRemoteOnly: deleteAsked })
 		} catch (error) {
 			log(`${login}: failed (${errorName(error)})`)
 			ok = false

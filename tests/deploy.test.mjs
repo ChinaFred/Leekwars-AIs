@@ -209,7 +209,7 @@ test("deploy: a refused re-login is not retried and returns the original 401", a
 	assert.deepEqual(api.authDiagnostics(), { mode: "login", reauthentication: "blocked" })
 })
 
-test("deploy: extra accounts get the same code, never delete, and one failing does not stop the others but fails the run", async () => {
+test("deploy: extra accounts get the same code, delete only on request, and one failing does not stop the others but fails the run", async () => {
 	const repo = repository({ "main.ts": "code" })
 	const remote = { files: { "main.ts": "old", "old.ts": "x" } }
 	const server = leekWars({ Kassbi: structuredClone(remote), A: { ...structuredClone(remote), refuse: true }, B: structuredClone(remote) })
@@ -219,8 +219,11 @@ test("deploy: extra accounts get the same code, never delete, and one failing do
 	assert.match(output, /A: login refused/)
 	assert.match(output, /Extra accounts recap:\n {2}A: FAILED\n {2}B: OK/)
 	assert.equal(server.state.B.files.get("main.ts"), "code")
-	assert.ok(server.state.B.files.has("old.ts"), "an extra account never deletes")
+	assert.ok(!server.state.B.files.has("old.ts"), "an extra account deletes on request, like the primary")
 	assert.ok(!server.state.Kassbi.files.has("old.ts"), "the primary deletes on request")
+	const kept = leekWars({ Kassbi: structuredClone(remote), B: structuredClone(remote) })
+	await push(repository({ "main.ts": "code" }), kept, { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]), GITHUB_ACTIONS: "true" })
+	assert.ok(kept.state.B.files.has("old.ts"), "without the request, an extra account keeps remote-only files")
 	assert.deepEqual(loadPublications(repo.data).map((record) => [record.account, record.number]), [["Kassbi", 1], ["B", 1]])
 	assert.equal(output.split("\n").filter((line) => line === "::add-mask::pw").length, 2)
 })
