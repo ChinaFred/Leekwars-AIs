@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-12 — Équipement anti-mage : mage (magie ≥ 150) noté au tour 1 dans le registre « mages » ; `beforeFight()` enfile `Anti_Mage_<nom>` contre un mage connu, sans potion.
 - 2026-12-11 — IA de Poireaujectile (tireur, poids de GrosPoivreau) : `Main/Poireaujectile_Book.ts`, et son récit de fin de tour (la balistique).
 - 2026-12-11 — Tir bouché (328) : le bulbe paie au poids `allyBoost` le tir du tour 2 que sa case ôte à son chef (route publiée) ; bulbes mobiles hors des murs simulés. v43 : 8 201 → 2 043 ôtés.
 - 2026-12-11 — Journal (329) : le plan écarté montre d'abord le total d'enchaînement qui a décidé, sa létalité en complément (ticket HQ 101).
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase (puces connues, cooldown) ; un `defensive` ne recule que s'il a fui au dernier tour (bien prédits 53 → 69 %).
 - 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats notés sans étape (étapes 9 405 → 2 076), `[Book] ops` par niveau ; résumé `--turns` : morts, invocations, poison subi.
-- 2026-11-27/28 — Carte de danger par distance et majorant ; plan B 30 % des ops ; IA du subalterne ; piège du coffre (`ChestTrap.ts`) ; boosts de PM, PT, agilité : variante au score.
-- 2026-11-24/27 — V1 : TypeScript 5.8, Garden, carte de danger, mémoire adverse, plan conjoint, replis, tag `leek-*` ; ennemi sous 30 % poursuivi à risque 0 ; stagnation : route +4 %/tour.
+- 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.
