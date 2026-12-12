@@ -3445,5 +3445,55 @@
   "actor": "ChinaFred",
   "run_id": 48811627204,
   "head_commit": "4a98474fa750a76cb545f6c94c079065bfac44dc"
+ },
+ {
+  "id": "df7f8b8",
+  "number": 49,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797085151,
+  "published_at_iso": "2026-12-12T14:19:11Z",
+  "commit": "df7f8b871b34612d4458dc86fa206efa93f31636",
+  "committed_at": 1797084855,
+  "subject": "feat(equipement): équipement anti-mage choisi avant le combat",
+  "message": "feat(equipement): équipement anti-mage choisi avant le combat\n\nPourquoi : en solo contre un mage (magie ≥ 150), 80 % des PV perdus viennent du poison (113 combats depuis le 8 déc.), 39 à 49 % de victoires contre 64 % sinon. Le jeu permet de changer d'équipement dans beforeFight() (setLoadout), mais y masque la magie et les puces adverses (leek-wars-generator, EntityClass.resolveStatTarget) : un mage ne se reconnaît qu'à son id, noté à un combat précédent.\nVersion: Contre un mage déjà rencontré, le poireau enfile avant le combat son équipement Anti_Mage_<nom> créé sur le site.\nStratégie: au tour 1 d'un poireau, tout poireau ennemi d'id connu et de magie ≥ 150 entre au registre « mages » (ids, 4 800 caractères au plus, retiré s'il repasse sous 150) ; beforeFight() appelle setLoadout(\"Anti_Mage_<nom>\", false) si un ennemi y est (caractéristiques inchangées, aucune potion), sinon rien : l'équipement porté reste. Équipement absent du site : refus sans effet. Aucune décision de tour changée. Limite : le premier combat contre un mage inconnu se joue en équipement porté (76 % des rencontres de mages sur 4 jours étaient des revanches). Non validé en combat réel.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; nouveau tests/before-fight-loadout.test.mjs (seuil 150, bulbe et id nul ignorés, doublons, retrait, troncature, appel du hook, refus et exception sans effet, export beforeFight des IA de Main/).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48984465148,
+  "head_commit": "6c79f982c00f3a7eceda76c0ef04a6e90d3d7d69"
+ },
+ {
+  "id": "df7f8b8",
+  "number": 49,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797085183,
+  "published_at_iso": "2026-12-12T14:19:43Z",
+  "commit": "df7f8b871b34612d4458dc86fa206efa93f31636",
+  "committed_at": 1797084855,
+  "subject": "feat(equipement): équipement anti-mage choisi avant le combat",
+  "message": "feat(equipement): équipement anti-mage choisi avant le combat\n\nPourquoi : en solo contre un mage (magie ≥ 150), 80 % des PV perdus viennent du poison (113 combats depuis le 8 déc.), 39 à 49 % de victoires contre 64 % sinon. Le jeu permet de changer d'équipement dans beforeFight() (setLoadout), mais y masque la magie et les puces adverses (leek-wars-generator, EntityClass.resolveStatTarget) : un mage ne se reconnaît qu'à son id, noté à un combat précédent.\nVersion: Contre un mage déjà rencontré, le poireau enfile avant le combat son équipement Anti_Mage_<nom> créé sur le site.\nStratégie: au tour 1 d'un poireau, tout poireau ennemi d'id connu et de magie ≥ 150 entre au registre « mages » (ids, 4 800 caractères au plus, retiré s'il repasse sous 150) ; beforeFight() appelle setLoadout(\"Anti_Mage_<nom>\", false) si un ennemi y est (caractéristiques inchangées, aucune potion), sinon rien : l'équipement porté reste. Équipement absent du site : refus sans effet. Aucune décision de tour changée. Limite : le premier combat contre un mage inconnu se joue en équipement porté (76 % des rencontres de mages sur 4 jours étaient des revanches). Non validé en combat réel.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; nouveau tests/before-fight-loadout.test.mjs (seuil 150, bulbe et id nul ignorés, doublons, retrait, troncature, appel du hook, refus et exception sans effet, export beforeFight des IA de Main/).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48984465148,
+  "head_commit": "6c79f982c00f3a7eceda76c0ef04a6e90d3d7d69"
  }
 ]
