@@ -3745,5 +3745,55 @@
   "actor": "ChinaFred",
   "run_id": 49003351688,
   "head_commit": "4bb398d838abcd3737871111c192855448b32349"
+ },
+ {
+  "id": "9cc1346",
+  "number": 55,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797101294,
+  "published_at_iso": "2026-12-12T18:48:14Z",
+  "commit": "9cc1346bb09a7d51b1149f0fe58a00aa1214c302",
+  "committed_at": 1797101057,
+  "subject": "feat(entree): essai réel du hook anti-mage dans l'entrée légère de Kassbi",
+  "message": "feat(entree): essai réel du hook anti-mage dans l'entrée légère de Kassbi\n\nPourquoi : l'éleveur demande l'essai sur le site. En local (moteur officiel, version épinglée par HQ, machine plus lente), ce hook neutralise Kassbi au tour 1 six fois sur six ; cela n'a jamais été vérifié sur le site. À retirer à la première coupure.\nVersion: Essai : Kassbi enfile son équipement anti-mage avant le combat contre un mage déjà croisé.\nStratégie: Entry/Kassbi.ts seul : beforeFight() lit le registre « mages » (et les entrées M de l'ancien « foes ») et appelle setLoadout(\"Anti_Mage_Kassbi\", false) contre un mage connu ; au tour 1, tout poireau ennemi de magie ≥ 150 est noté. Lignes [Loadout] et [Mages] au journal. Aucun changement du livre ni des cinq autres poireaux.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs (mage noté puis équipement au combat suivant, refus, exception) ; moteur officiel en local : IA neutralisée au tour 1 (6 sur 6), essai réel demandé malgré cela.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49012027546,
+  "head_commit": "3b15203b346ce99c8ce1ea0a1f255bae2682cc48"
+ },
+ {
+  "id": "9cc1346",
+  "number": 55,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797101326,
+  "published_at_iso": "2026-12-12T18:48:46Z",
+  "commit": "9cc1346bb09a7d51b1149f0fe58a00aa1214c302",
+  "committed_at": 1797101057,
+  "subject": "feat(entree): essai réel du hook anti-mage dans l'entrée légère de Kassbi",
+  "message": "feat(entree): essai réel du hook anti-mage dans l'entrée légère de Kassbi\n\nPourquoi : l'éleveur demande l'essai sur le site. En local (moteur officiel, version épinglée par HQ, machine plus lente), ce hook neutralise Kassbi au tour 1 six fois sur six ; cela n'a jamais été vérifié sur le site. À retirer à la première coupure.\nVersion: Essai : Kassbi enfile son équipement anti-mage avant le combat contre un mage déjà croisé.\nStratégie: Entry/Kassbi.ts seul : beforeFight() lit le registre « mages » (et les entrées M de l'ancien « foes ») et appelle setLoadout(\"Anti_Mage_Kassbi\", false) contre un mage connu ; au tour 1, tout poireau ennemi de magie ≥ 150 est noté. Lignes [Loadout] et [Mages] au journal. Aucun changement du livre ni des cinq autres poireaux.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs (mage noté puis équipement au combat suivant, refus, exception) ; moteur officiel en local : IA neutralisée au tour 1 (6 sur 6), essai réel demandé malgré cela.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49012027546,
+  "head_commit": "3b15203b346ce99c8ce1ea0a1f255bae2682cc48"
  }
 ]
