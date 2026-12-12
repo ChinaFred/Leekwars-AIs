@@ -1,7 +1,6 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { playBookTurn } from "../Brain/BookTurn.js"
-import { applyFoeLoadout, recordFightResult } from "../Brain/FoeMemory.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
@@ -41,14 +40,4 @@ const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
 	playBookTurn(leekProfile, bulbProfile)
-}
-
-/** Appelé par le jeu avant le premier tour : équipement `Anti_Mage_<nom>` si un ennemi est un mage connu (`Brain/FoeMemory.ts`). */
-export function beforeFight(): void {
-	applyFoeLoadout()
-}
-
-/** Appelé par le jeu après le combat : résultat compté contre chaque poireau ennemi noté (`Brain/FoeMemory.ts`). */
-export function afterFight(): void {
-	recordFightResult()
 }
