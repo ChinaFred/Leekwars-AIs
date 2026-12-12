@@ -3695,5 +3695,55 @@
   "actor": "ChinaFred",
   "run_id": 48994458816,
   "head_commit": "73514b499756348641bff4cf0e467716eed0d61d"
+ },
+ {
+  "id": "f2dcade",
+  "number": 54,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797096273,
+  "published_at_iso": "2026-12-12T17:24:33Z",
+  "commit": "f2dcade4e4bf56f041efee18507083a3f505fba0",
+  "committed_at": 1797096021,
+  "subject": "feat(entree): entrées légères, le livre chargé au premier tour",
+  "message": "feat(entree): entrées légères, le livre chargé au premier tour\n\nPourquoi : dès qu'un fichier du compte nomme un hook du jeu, le moteur charge l'entrée et ses imports avant le combat, sous 5 s et sans opérations pour payer ce chargement (coupures des versions 49 et 50). Étape 1 du hook léger demandé par l'éleveur : des entrées sans import statique, sans hook, à assigner aux poireaux avant de remettre un hook.\nVersion: Ajoute une entrée légère par poireau (dossier Entry), qui charge le livre au premier tour ; sans effet tant qu'elle n'est pas assignée.\nStratégie: aucun changement de comportement. Les poireaux restent assignés à Main/<Nom>_Book.ts ; Entry/<Nom>.ts joue le même tour une fois le livre chargé (moteur officiel en local : mêmes combats, mêmes opérations).\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs (aucun import statique, une entrée par livre, enchaînement du premier tour) ; 6 combats sur le moteur officiel en local avec entrée légère, aucune erreur.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 6,
+   "updated": 0,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49003351688,
+  "head_commit": "4bb398d838abcd3737871111c192855448b32349"
+ },
+ {
+  "id": "f2dcade",
+  "number": 54,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797096306,
+  "published_at_iso": "2026-12-12T17:25:06Z",
+  "commit": "f2dcade4e4bf56f041efee18507083a3f505fba0",
+  "committed_at": 1797096021,
+  "subject": "feat(entree): entrées légères, le livre chargé au premier tour",
+  "message": "feat(entree): entrées légères, le livre chargé au premier tour\n\nPourquoi : dès qu'un fichier du compte nomme un hook du jeu, le moteur charge l'entrée et ses imports avant le combat, sous 5 s et sans opérations pour payer ce chargement (coupures des versions 49 et 50). Étape 1 du hook léger demandé par l'éleveur : des entrées sans import statique, sans hook, à assigner aux poireaux avant de remettre un hook.\nVersion: Ajoute une entrée légère par poireau (dossier Entry), qui charge le livre au premier tour ; sans effet tant qu'elle n'est pas assignée.\nStratégie: aucun changement de comportement. Les poireaux restent assignés à Main/<Nom>_Book.ts ; Entry/<Nom>.ts joue le même tour une fois le livre chargé (moteur officiel en local : mêmes combats, mêmes opérations).\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/light-entries.test.mjs (aucun import statique, une entrée par livre, enchaînement du premier tour) ; 6 combats sur le moteur officiel en local avec entrée légère, aucune erreur.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 6,
+   "updated": 0,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49003351688,
+  "head_commit": "4bb398d838abcd3737871111c192855448b32349"
  }
 ]
