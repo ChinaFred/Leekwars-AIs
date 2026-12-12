@@ -19,6 +19,7 @@ export const ENDPOINTS = {
 	newFolder: "ai-folder/create",
 	deleteAi: "ai/delete",
 	deleteFolder: "ai-folder/delete",
+	setLeekAi: "leek/set-ai",
 }
 /** POST acceptés en lecture seule : ils ne modifient ni les IA ni le compte. */
 export const READ_ONLY_POSTS = new Set([ENDPOINTS.login, ENDPOINTS.readAi])
@@ -288,6 +289,11 @@ export class LeekWarsApi {
 
 	deleteFolder(path) {
 		return this.request("DELETE", ENDPOINTS.deleteFolder, { path })
+	}
+
+	/** Assigne une IA (par chemin) à un poireau du compte connecté. */
+	setLeekAi(leekId, path) {
+		return this.request("POST", ENDPOINTS.setLeekAi, { leek_id: leekId, ai_path: path })
 	}
 }
 
