@@ -1,9 +1,8 @@
 // @version:5.8
-// file version: 64
+// file version: 65
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
-import { noteFoes } from "./FoeMemory.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
@@ -78,8 +77,6 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.
 			log(() => profileLine(leekProfile, me.aiName), LOG_CONTEXT.SYSTEM)
-			// Mémoire des adversaires entre combats (`FoeMemory.ts`) : registre mis à jour une fois, lu par `beforeFight()` au combat suivant.
-			noteFoes()
 		}
 		// Garde de temps du tour (fiche 147) : le compteur du poireau part de 0 ; module rechargé après le tour 1 : ligne `[Guard]`.
 		openTurnGuard(0, Fight.turn)

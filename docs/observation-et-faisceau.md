@@ -101,7 +101,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
   `[Book] later aids`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
-- `[Loadout] Anti_Mage_<moi>: <nom> known -> applied|refused` (`system`, `beforeFight()`, `Brain/FoeMemory.ts`) : ennemi noté M au registre « foes » ; `refused` : équipement absent du site. Tour 1 : `[Foes] <nom> <T> seen k (v.d.n | v.d.n)` (k combats comptés ; porté | anti-mage), `[Foes] +<nom> <T>` (nouveau), `[Foes] <nom> M->F`. Fin : `[Foes] result V|D|N vs <noms> (loadout normal|anti-mage)`.
+- Hooks `beforeFight()` et `afterFight()` : retirés le 12 décembre (versions 49 et 50 : `too_much_ops` dès le chargement, IA muette tout le combat dans 2 combats sur 52) ; aucune ligne `[Loadout]` ni `[Foes]`.
 
 Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`scripts/fights/summary.mjs`).
 
