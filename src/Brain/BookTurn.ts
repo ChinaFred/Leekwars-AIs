@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 64
+// file version: 65
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -144,8 +144,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self), stealOf: (enemy) => enemyMemory.stealOf(enemy),
 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
 				bulbProfile, ...(order === undefined ? {} : { order }),
-				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne.
-				...(allies.some((ally) => ally.life > 0) ? {} : { lead: leadScale(me, livingTargets(hitMe).living) }),
+				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité.
+				...(allies.some((ally) => ally.life > 0) ? {} : { lead: leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor) }),
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})

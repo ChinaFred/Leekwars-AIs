@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isSummon, isTurret } from "../Context/Targets.js"
 
 /**
@@ -11,8 +11,14 @@ import { isSummon, isTurret } from "../Context/Targets.js"
  * (poison posé, mes tirs sur moi), le coût d'un tour mortel (`survival`), la limite létale et mes PV simulés ne changent pas : l'avance ne
  * fait accepter aucune mort et ne retire rien à l'antidote. Lu une fois par tour sur l'état réel, arrondi au centième (journal : `lead x…`
  * en fin de ligne `[Book] profile`). Invocations et tourelles ne comptent pas.
+ *
+ * Avance passive (`passive` : `StagnationTracker.riskFactor`, 1 jusqu'à 2 tours sans dégât infligé par mes actions, 0,5 au 3e, 0 au 4e) : en
+ * avance seulement, le facteur est multiplié par lui. Nuls du 11 au 12 décembre (167 combats solo) : 10 nuls cumulent 217 tours où l'ennemi a
+ * au plus 45 % de sa vie et moi au moins 60 %, dont 126 sans un dégât (55716182 : Poireaujectile attend 55 tours à 9 cases, l'approche coûtait
+ * 45,6 de perte attendue sans tir dans l'horizon). Attendre mène au nul du tour 64 ; à égalité ou derrière, rien ne change, et un tour mortel
+ * garde son coût : ce n'est pas l'approche forcée retirée par la fiche 307 (qui jouait sans le score, quelle que soit l'avance).
  */
-export function leadScale(me: { readonly life: number; readonly maxLife: number }, enemies: readonly Entity[]): number {
+export function leadScale(me: { readonly life: number; readonly maxLife: number }, enemies: readonly Entity[], passive = 1): number {
 	let life = 0
 	let top = 0
 	for (const enemy of enemies) {
@@ -23,5 +29,7 @@ export function leadScale(me: { readonly life: number; readonly maxLife: number 
 	if (!(top > 0) || !(me.life > 0) || !(me.maxLife > 0)) return 1
 	const mine = Math.min(1, me.life / me.maxLife)
 	const scale = life / top / mine
-	return scale >= 1 ? 1 : Math.round(scale * 100) / 100
+	if (scale >= 1) return 1
+	const risk = Number.isFinite(passive) ? Math.max(0, Math.min(1, passive)) : 1
+	return Math.round(scale * risk * 100) / 100
 }
