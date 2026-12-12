@@ -3845,5 +3845,55 @@
   "actor": "ChinaFred",
   "run_id": 49019333930,
   "head_commit": "9c1953f8c4876bf42df2fc117a96c08d33f6dfe5"
+ },
+ {
+  "id": "c8e0bc2",
+  "number": 57,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797116666,
+  "published_at_iso": "2026-12-12T23:04:26Z",
+  "commit": "c8e0bc2fc9f9d50946084682d4556d8ae6358c28",
+  "committed_at": 1797116403,
+  "subject": "fix(entree): retire le hook anti-mage des six entrées légères",
+  "message": "fix(entree): retire le hook anti-mage des six entrées légères\n\nVersion: Retire le hook d'avant-combat : il a coupé Poireautecteur pendant tout un combat ; les poireaux gardent leur équipement habituel.\nStratégie: plus d'équipement anti-mage à la revanche (avant : `Anti_Mage_<nom>` contre un mage connu) ; les mages restent notés au tour 1 ; aucun autre changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; no-fight-hooks couvre de nouveau tout src/, light-entries exige des entrées sans hook.\n\nCombat 55755635 (v56) : codes 101 puis 113 too_much_ops dès le chargement, aucun tour joué, défaite.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49037734679,
+  "head_commit": "caaa77323c4e497a42b41abb910ac9a19b9835f9"
+ },
+ {
+  "id": "c8e0bc2",
+  "number": 57,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797116699,
+  "published_at_iso": "2026-12-12T23:04:59Z",
+  "commit": "c8e0bc2fc9f9d50946084682d4556d8ae6358c28",
+  "committed_at": 1797116403,
+  "subject": "fix(entree): retire le hook anti-mage des six entrées légères",
+  "message": "fix(entree): retire le hook anti-mage des six entrées légères\n\nVersion: Retire le hook d'avant-combat : il a coupé Poireautecteur pendant tout un combat ; les poireaux gardent leur équipement habituel.\nStratégie: plus d'équipement anti-mage à la revanche (avant : `Anti_Mage_<nom>` contre un mage connu) ; les mages restent notés au tour 1 ; aucun autre changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; no-fight-hooks couvre de nouveau tout src/, light-entries exige des entrées sans hook.\n\nCombat 55755635 (v56) : codes 101 puis 113 too_much_ops dès le chargement, aucun tour joué, défaite.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49037734679,
+  "head_commit": "caaa77323c4e497a42b41abb910ac9a19b9835f9"
  }
 ]
