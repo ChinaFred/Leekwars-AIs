@@ -218,6 +218,12 @@ interface FightApi {
 	 * Optionnel : absent des mocks ; lu par le budget du journal (`BookTurn.ts`, fiche 313).
 	 */
 	readonly MAX_TURNS?: number
+	/**
+	 * Équipe gagnante (pont `objects.js` du moteur leek-wars-generator : `get winner()` → `FightClass.getWinner` → `Fight.getWinner()`,
+	 * `mWinteam`) : indice d'équipe du combat, comparable à `Entity.side` ; −1 sans gagnant (nul, ou combat non terminé : seul `afterFight()`
+	 * le lit après `Fight.computeWinner`) ; −2 en chasse au coffre réussie. Optionnel : absent des mocks.
+	 */
+	readonly winner?: number
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
