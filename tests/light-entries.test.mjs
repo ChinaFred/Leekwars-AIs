@@ -20,7 +20,7 @@ test("chaque livre de poireau a son entrée légère, dont le seul import statiq
 		const source = readFileSync(new URL(name, SRC), "utf8")
 		assert.deepEqual(staticImports(source), ["./LightEntry.js"], `${name} : seul import statique permis`)
 		assert.ok(source.includes(`import("../Main/${name.replace(".ts", "_Book.js")}")`), `${name} doit charger son propre livre`)
-		assert.match(source, /export function beforeFight\(\): void \{\n\tapplyMageLoadout\(\)\n\}/)
+		assert.ok(!/\b(beforeFight|afterFight)\b/.test(source), `${name} : aucun hook du jeu (retiré en version 57)`)
 		assert.match(source, /export function turn\(\): void \{\n\tplayTurn\(/)
 	}
 })

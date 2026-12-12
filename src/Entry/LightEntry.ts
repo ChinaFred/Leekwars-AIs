@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Corps commun des entrées légères `Entry/<Nom>.ts` : AUCUN import statique ici non plus (ce fichier est chargé avant le combat avec
@@ -11,7 +11,7 @@
  * registre `foes` (version 50, lu seulement). Au tour 1, caractéristiques lisibles : tout poireau ennemi de magie ≥ 150 y entre. Au combat
  * suivant contre lui, le hook enfile l'équipement `Anti_Mage_<mon nom>` créé sur le site, sans ses caractéristiques (aucune potion) ;
  * équipement absent : refus du jeu, l'équipement porté reste. Lignes de journal, émises une fois le logger chargé : `[Loadout] …`, `[Mages] …`.
- * Validé sur le site (version 55, Kassbi) ; sur le moteur local de HQ, plus lent, le tour 1 dépasse l'horloge de 5 s.
+ * Version 57 : plus aucune entrée ne déclare de hook (une IA coupée au chargement, combat 55755635) ; `applyMageLoadout` reste, sans appelant.
  */
 
 const MAGE_MAGIC_MIN = 150

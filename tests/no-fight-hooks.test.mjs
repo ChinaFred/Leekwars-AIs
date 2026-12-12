@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
-import { join, sep } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 
@@ -19,13 +19,10 @@ function sources(dir) {
 	})
 }
 
-// Exception (12 décembre, essai réel validé sur le site avec Kassbi, version 55) : les entrées légères `Entry/<Nom>.ts`, dont le seul
-// import statique est `LightEntry.ts` (`tests/light-entries.test.mjs`). Elle suppose TOUS les poireaux assignés à leur entrée légère
-// (`scripts/deploy/assignations.json`) : un poireau resté sur `Main/<Nom>_Book.ts` retrouverait les coupures.
-const ENTRY = join(SRC, "Entry") + sep
-
-test("aucun fichier déployé ne nomme un hook du jeu, hors les entrées légères", () => {
-	const files = sources(SRC).filter((path) => !path.startsWith(ENTRY))
+// Second retrait (version 57) : le hook des entrées légères `Entry/<Nom>.ts` (versions 55 et 56) a encore coupé une IA pour tout un
+// combat (55755635, Poireautecteur : codes 101 puis 113 dès le chargement, aucun tour joué). Plus aucune exception.
+test("aucun fichier déployé ne nomme un hook du jeu", () => {
+	const files = sources(SRC)
 	assert.ok(files.length >= 100)
 	for (const path of files) {
 		assert.ok(!/\b(beforeFight|afterFight)\b/.test(readFileSync(path, "utf8")), `${path} ne doit nommer ni beforeFight ni afterFight`)
