@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 118
+// file version: 119
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -226,15 +226,22 @@ const PARENT_COST = { cells: 0.445, variants: 0.532, alive: 1.065, first: 0.345 
 
 /**
  * Log de la taille d'un parent du tour simulé `k` (`PARENT_COST`). Zone lue comme `expandBasis` (PM + meilleur gain, sans les sauts), en
- * cache : le développement du parent la relit sans la recalculer.
+ * cache : le développement du parent la relit sans la recalculer. Variantes à boost visé de PT (fiche 200) : une case n'en lit qu'un gain,
+ * seules celles du plus grand comptent.
  */
 function parentScale(env: BeamEnv, state: SimState, k: number): number {
 	const variants = boostVariants(env, state, k)
 	let gain = 0
-	for (const variant of variants) if (variant.mpGain > gain) gain = variant.mpGain
+	let top = 0
+	for (const variant of variants) {
+		if (variant.mpGain > gain) gain = variant.mpGain
+		if (variant.aim !== undefined && variant.aim.gain > top) top = variant.aim.gain
+	}
+	let read = variants.length
+	if (top > 0) for (const variant of variants) if (variant.aim !== undefined && variant.aim.gain !== top) read--
 	let alive = 0
 	for (const enemy of state.enemies) if (enemy.life > 0) alive++
-	return PARENT_COST.cells * Math.log(env.zone(state, k, state.mp + gain).cells.length) + PARENT_COST.variants * Math.log(variants.length) +
+	return PARENT_COST.cells * Math.log(env.zone(state, k, state.mp + gain).cells.length) + PARENT_COST.variants * Math.log(read) +
 		PARENT_COST.alive * Math.log(Math.max(1, alive))
 }
 

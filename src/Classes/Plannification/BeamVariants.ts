@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -13,6 +13,7 @@ import {
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { wisdomOf } from "./BeamFacts.js"
+import { aimedCastFrom, aimedGains } from "./BeamAimedBoost.js"
 
 /**
  * Premier tir après un tour sans tir (fiche 167), lu par le crédit d'un boost de force posé sans tir (`idleShotShare`) : chance que mon
@@ -150,6 +151,7 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 			buffs: boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
 		})
 	}
+	aimedVariants(env, state, k, variants)
 	// Saut prêt (fiche 144) : chaque variante sans boost de PM, le saut en plus (son coût, ses effets sur moi) ; il est lancé pendant le
 	// déplacement, avant les boosts : ses PT se paient sur ceux du début du tour. Tour 0 : seulement si sa zone et son danger sont lus.
 	const plain = variants.slice()
@@ -163,6 +165,69 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 		}
 	}
 	return variants
+}
+
+/**
+ * Boosts visés prêts (fiche 200, `BeamAimedBoost.ts`), ajoutés après les variantes `variants` (sans saut) et combinés à chacune, comme un boost de
+ * leur caractéristique : prêt, payable, aucun effet de la même caractéristique actif (`bestReadyBoost`), un seul boost de PT et un seul de PM par
+ * variante. PT visé (lancé après l'approche, avant les autres boosts, payable après le boost de PM de la variante : `paidBefore`) : une variante
+ * seulement par gain construit de l'état (`aimedGains`, borne de coût comprise) PLUS GRAND QUE SON COÛT (fiche 202 : il agrandit le combo du tour),
+ * lue aux seules cases de tir d'où ce gain est le meilleur lancer (`Variant.aim`) ; un gain au plus égal au coût n'agrandit jamais le combo du tour :
+ * c'est une option du raffinement des groupes gardés (`BeamRefine.aimedSteps`). PM visé : lancé de ma case de départ, son gain y est lu
+ * (`aimedCastFrom`) ; tour 0 : au plus le gain de la zone lue (`env.rootMpGain`). Aucun seuil : le score juge ce que valent ses PT ou PM contre son
+ * coût.
+ */
+function aimedVariants(env: BeamEnv, state: SimState, k: number, variants: Variant[]): void {
+	if (env.catalog.aimed.length === 0 || env.cellAt === undefined) return
+	let plain: Variant[] | null = null
+	let bases: Variant[] | null = null
+	// PT visés d'abord (ordre du catalogue) : un PM visé se combine aussi avec eux.
+	for (const aimed of env.catalog.aimed) {
+		if (state.cooldowns[env.catalog.chipIndex.get(aimed.chip)!] !== 0 || aimed.cost > state.tp ||
+			state.buffs.some((buff) => buff.stat === aimed.stat && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) continue
+		const turns = aimed.turns
+		if (aimed.stat === "tp") {
+			for (const gain of aimedGains(env, state, aimed)) {
+				// Gains décroissants : au plus le coût, plus aucune variante (option du raffinement).
+				if (gain <= aimed.cost) break
+				const boost: BoostItem = { chip: aimed.chip, stat: "tp", gain, turns, cost: aimed.cost, aimed }
+				for (const base of plain ??= variants.slice()) {
+					if (base.tpGain !== 0 || base.boosts.some((other) => other.stat === "tp" || other.chip === aimed.chip)) continue
+					const cost = base.cost + aimed.cost
+					if (cost > state.tp + gain || paidBefore(base) + aimed.cost > state.tp) continue
+					variants.push({
+						boosts: [boost, ...base.boosts], cost, tpGain: gain, tp: state.tp - cost + gain, mpGain: base.mpGain,
+						buffs: [{ stat: "tp", value: gain, turns }, ...base.buffs], aim: { boost: aimed, gain }
+					})
+				}
+			}
+			continue
+		}
+		const cast = aimedCastFrom(env, state, aimed, state.cell, state.cell.x, state.cell.y)
+		if (cast === null || (k === 0 && cast.gain > env.rootMpGain)) continue
+		const boost: BoostItem = { chip: aimed.chip, stat: "mp", gain: cast.gain, turns, cost: aimed.cost, aimed }
+		for (const base of bases ??= variants.slice()) {
+			if (base.mpGain !== 0 || base.boosts.some((other) => other.chip === aimed.chip)) continue
+			const cost = base.cost + aimed.cost
+			// Lancé le premier (avant le déplacement et le boost de PT de la variante, qu'il faut encore payer après lui).
+			const tpBoost = base.boosts.find((other) => other.stat === "tp")
+			if (aimed.cost + (tpBoost?.cost ?? 0) > state.tp || cost > state.tp + base.tpGain) continue
+			variants.push({
+				...base, boosts: [...base.boosts, boost], cost, tp: state.tp - cost + base.tpGain, mpGain: cast.gain,
+				buffs: [...base.buffs, { stat: "mp", value: cast.gain, turns }]
+			})
+		}
+	}
+}
+
+/**
+ * PT payés avant le lancer d'un boost de PT de la variante (`TacticalExecution`) : son boost de PM (1re action) et son saut (pendant l'approche).
+ * Un boost visé de PT n'est lancé que s'il en reste son coût (fiche 202).
+ */
+export function paidBefore(variant: Variant): number {
+	let paid = variant.leap?.cost ?? 0
+	for (const boost of variant.boosts) if (boost.stat === "mp") paid += boost.cost
+	return paid
 }
 
 /**

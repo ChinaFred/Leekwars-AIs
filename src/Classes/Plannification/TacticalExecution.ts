@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -101,14 +101,17 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	if (plan.mpBoost !== undefined) {
 		const { chip } = plan.mpBoost
 		if (!available()) return
-		if (!(me.life > 0 && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost && me.canUseChip(chip, me))) {
+		// Boost visé (fiche 200) : sur sa case visée, lancé de ma case de départ.
+		const cell = plan.mpBoost.cell
+		if (!(me.life > 0 && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost &&
+			(cell === undefined ? me.canUseChip(chip, me) : me.canUseChipOnCell(chip, cell)))) {
 			interrupted(`MP boost unavailable: ${chip.name}; plan stopped`)
 			return
 		}
-		phase(me, "mp boost", () => ({ chip: chip.name, tpCost: chip.cost, gain: plan.mpBoost!.gain }))
+		phase(me, "mp boost", () => ({ chip: chip.name, tpCost: chip.cost, gain: plan.mpBoost!.gain, ...(cell === undefined ? {} : { cell: { x: cell.x, y: cell.y } }) }))
 		if (!available()) return
 		const mpBefore = me.mp
-		const result = track(me, chip, me, () => me.useChip(chip, me))
+		const result = cell === undefined ? track(me, chip, me, () => me.useChip(chip, me)) : track(me, chip, null, () => me.useChipOnCell(chip, cell))
 		log(() => `[Boost] MP: ${chip.name} result ${result}; now ${me.mp} MP, ${me.tp} TP`, LOG_CONTEXT.CHIP)
 		if (!(result > 0) || !(me.mp > mpBefore)) {
 			interrupted(`MP boost failed: ${chip.name}, result ${result}, MP ${mpBefore} -> ${me.mp}; plan stopped`)
@@ -185,8 +188,27 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			}
 		} else interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y})`)
 	}
+	// Boost visé (fiche 200) : sur sa case visée (`TacticalPlan.boost.cells`), contrôle natif `canUseChipOnCell` ; la case est journalisée.
+	const castOnFreeCell = (chip: Chip, cell: Cell, name: string): void => {
+		if (!available()) return
+		if (me.life > 0 && (casts.get(chip) ?? 0) < chipUsesOf(chip) && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost &&
+			me.canUseChipOnCell(chip, cell)) {
+			casts.set(chip, (casts.get(chip) ?? 0) + 1)
+			phase(me, name, () => ({ chip: chip.name, cell: { x: cell.x, y: cell.y }, tpCost: chip.cost }))
+			if (!available()) return
+			const result = track(me, chip, null, () => me.useChipOnCell(chip, cell))
+			if (!(result > 0)) {
+				casts.set(chip, Infinity)
+				interrupted(`chip refused: ${chip.name} on (${cell.x},${cell.y}), result ${result}`)
+			}
+		} else interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y})`)
+	}
 	// Boost avant tout le reste : les PT, la force et l'agilité (critiques) qu'il donne servent aux actions suivantes du même plan.
-	for (const chip of plan.boost?.chips ?? []) cast(chip, me, "boost")
+	for (const [i, chip] of (plan.boost?.chips ?? []).entries()) {
+		const cell = plan.boost?.cells?.[i] ?? null
+		if (cell === null) cast(chip, me, "boost")
+		else castOnFreeCell(chip, cell, "boost")
+	}
 	for (const chip of plan.protection) cast(chip, me, "protection")
 	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
 	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")

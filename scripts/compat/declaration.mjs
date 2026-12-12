@@ -56,12 +56,12 @@ export const DECLARATION = {
 		detail: "Vie max ôtée comptée seulement sur un objet qui fait aussi des dégâts ; une puce qui n'ôte que de la vie max n'est jamais lancée."
 	},
 	31: {
-		niveau: "partiel", sauf: ["precipitation"],
-		detail: "PM bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Précipitation), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée."
+		niveau: "joue",
+		detail: "PM bruts comptés sur moi ; multipliés par les cibles et posés sur le lanceur (Précipitation) : lancés de ma case de départ sur la case visée de plus grand gain (entités ciblées de sa zone, jamais moi), dès une cible ; le score juge."
 	},
 	32: {
-		niveau: "partiel", sauf: ["covetousness"],
-		detail: "PT bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Convoitise), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée."
+		niveau: "joue",
+		detail: "PT bruts comptés sur moi ; multipliés par les cibles et posés sur le lanceur (Convoitise) : lancés de la case de tir sur la case visée de plus grand gain (entités ciblées de sa zone, jamais moi) ; le score juge, et seuls sont construits ceux qui rendent plus que leur coût sur la durée (Convoitise : 2 cibles au moins, borne de coût)."
 	},
 	39: { niveau: "ignore", detail: "Aucun boost de magie n'est lancé ; ma magie est lue au tour réel seulement." },
 	40: { niveau: "ignore", detail: "Aucun boost de science n'est lancé ; ma science est lue au tour réel seulement." },

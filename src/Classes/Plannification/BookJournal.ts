@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -48,7 +48,7 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 		const released = release === undefined ? "" : ` release:${release.item.chip.name}>#${release.enemyId} ${shieldText(release.before)}>${shieldText(release.after)}` +
 			(release.lost > 0 ? ` poison -${release.lost.toFixed(1)}` : "")
 		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${released}` +
-			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
+			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.aimed === undefined ? b.chip.name : `${b.chip.name}(+${b.gain})`).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${allyAidText(step, step.allyAid)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +

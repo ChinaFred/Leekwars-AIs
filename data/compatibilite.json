@@ -329,35 +329,21 @@
 		{
 			"id": 31,
 			"nom": "EFFECT_RAW_BUFF_MP",
-			"niveau": "partiel",
-			"detail": "PM bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Précipitation), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée.",
+			"niveau": "joue",
+			"detail": "PM bruts comptés sur moi ; multipliés par les cibles et posés sur le lanceur (Précipitation) : lancés de ma case de départ sur la case visée de plus grand gain (entités ciblées de sa zone, jamais moi), dès une cible ; le score juge.",
 			"voies": [
 				"boost",
 				"aide"
-			],
-			"nonExploiteSur": [
-				{
-					"type": "chip",
-					"id": 122,
-					"nom": "precipitation"
-				}
 			]
 		},
 		{
 			"id": 32,
 			"nom": "EFFECT_RAW_BUFF_TP",
-			"niveau": "partiel",
-			"detail": "PT bruts comptés sur la case visée ; multipliés par les cibles et posés sur le lanceur (Convoitise), ils valent 0 sur ma case et le lancer visé sur une zone ennemie n'est pas un candidat : jamais lancée.",
+			"niveau": "joue",
+			"detail": "PT bruts comptés sur moi ; multipliés par les cibles et posés sur le lanceur (Convoitise) : lancés de la case de tir sur la case visée de plus grand gain (entités ciblées de sa zone, jamais moi) ; le score juge, et seuls sont construits ceux qui rendent plus que leur coût sur la durée (Convoitise : 2 cibles au moins, borne de coût).",
 			"voies": [
 				"boost",
 				"aide"
-			],
-			"nonExploiteSur": [
-				{
-					"type": "chip",
-					"id": 120,
-					"nom": "covetousness"
-				}
 			]
 		},
 		{
@@ -610,18 +596,6 @@
 			"id": 106,
 			"nom": "fracture",
 			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_STRENGTH (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 120,
-			"nom": "covetousness",
-			"raison": "Aucune voie de lancer : EFFECT_RAW_BUFF_TP (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 122,
-			"nom": "precipitation",
-			"raison": "Aucune voie de lancer : EFFECT_RAW_BUFF_MP (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",

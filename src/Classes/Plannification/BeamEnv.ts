@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -93,6 +93,8 @@ export interface BeamEnv {
 	 */
 	freedAt?(cell: Cell, k: number, gone: readonly number[], enemies: readonly SimEnemy[]): FreedParts | null
 	lineOfSight(from: Cell, to: Cell): boolean
+	/** Case de coordonnées (x, y), null hors carte : cases visées d'un boost visé (fiche 200, `BeamAimedBoost.ts`). Absente : aucun boost visé. */
+	cellAt?(x: number, y: number): Cell | null
 	/**
 	 * Items d'éclaboussure (`BookItem.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
 	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si chaque puce de zone peut tirer directement sur lui (`BookAim.ts`,

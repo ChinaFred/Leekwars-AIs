@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import type { NextTurnRoute } from "./BookRoute.js"
@@ -121,10 +121,16 @@ export interface TacticalPlan {
 	readonly protection: readonly Chip[]
 	/** Livre : soins, boosts ou protections (fiche 146) sur des alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
 	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" | "protect" }>
-	/** Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT. */
-	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }
-	/** Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. */
-	readonly mpBoost?: { readonly chip: Chip; readonly gain: number }
+	/**
+	 * Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT.
+	 * `cells` (livre, fiche 200) : case visée de chaque lancer de `chips` (même indice) d'un boost visé, null : sur moi ; absent : tous sur moi.
+	 */
+	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number; readonly cells?: readonly (Cell | null)[] }
+	/**
+	 * Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. `cell` (livre, fiche
+	 * 200) : case visée d'un boost visé, lancé de ma case ; absent : sur moi.
+	 */
+	readonly mpBoost?: { readonly chip: Chip; readonly gain: number; readonly cell?: Cell }
 	/** Livre, saut (fiche 144) : marcher jusqu'à `from`, lancer `chip` sur `to`, puis l'approche jusqu'à la case de tir ; un échec arrête le plan. */
 	readonly leap?: { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
 	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
