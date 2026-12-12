@@ -3645,5 +3645,55 @@
   "actor": "ChinaFred",
   "run_id": 48993825445,
   "head_commit": "c07e53f663a936fd5686356c3d5b7e554d24c779"
+ },
+ {
+  "id": "73514b4",
+  "number": 53,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797091122,
+  "published_at_iso": "2026-12-12T15:58:42Z",
+  "commit": "73514b499756348641bff4cf0e467716eed0d61d",
+  "committed_at": 1797090997,
+  "subject": "feat(score): avance passive, le danger fond quand on attend devant (#112)",
+  "message": "feat(score): avance passive, le danger fond quand on attend devant (#112)\n\nPourquoi : du 11 au 12 décembre, 10 nuls solo cumulent 217 tours où l'ennemi a au plus 45 % de sa vie et moi au moins 60 %, dont 126 sans un\ndégât. Combat 55716182 : Poireaujectile attend 55 tours à 9 cases, l'approche coûtait 45,6 de perte attendue sans tir dans l'horizon.\nVersion: Largement devant et sans échange de coups depuis trois tours, le poireau seul avance sur son adversaire au lieu d'attendre le nul.\nStratégie: en avance seulement (facteur d'avance < 1, sans poireau allié vivant), le prix de la perte attendue est multiplié par le facteur de passivité : 1 jusqu'à 2 tours sans dégât infligé, 0,5 au 3e, 0 au 4e (avant : 1 toujours). À égalité ou derrière, rien ne change ; coût d'un tour mortel, limite létale et pertes sûres inchangés. Banc 71b9f56 → ce commit, 200 combats v48 et v49 : 8 combats touchés dont 5 nuls, 11 tours sans tir deviennent un tir, 2 tirs perdus ; 55716182 T13 : marche vers l'ennemi au lieu d'attendre.\nTests: npm run typecheck, npm test (tout passe) ; tests/book-lead.test.mjs (avance passive), tests/passive-approach-fight-55039476.test.mjs.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cCTZLMcuvU7wPnwJX",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48994458816,
+  "head_commit": "73514b499756348641bff4cf0e467716eed0d61d"
+ },
+ {
+  "id": "73514b4",
+  "number": 53,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797091152,
+  "published_at_iso": "2026-12-12T15:59:12Z",
+  "commit": "73514b499756348641bff4cf0e467716eed0d61d",
+  "committed_at": 1797090997,
+  "subject": "feat(score): avance passive, le danger fond quand on attend devant (#112)",
+  "message": "feat(score): avance passive, le danger fond quand on attend devant (#112)\n\nPourquoi : du 11 au 12 décembre, 10 nuls solo cumulent 217 tours où l'ennemi a au plus 45 % de sa vie et moi au moins 60 %, dont 126 sans un\ndégât. Combat 55716182 : Poireaujectile attend 55 tours à 9 cases, l'approche coûtait 45,6 de perte attendue sans tir dans l'horizon.\nVersion: Largement devant et sans échange de coups depuis trois tours, le poireau seul avance sur son adversaire au lieu d'attendre le nul.\nStratégie: en avance seulement (facteur d'avance < 1, sans poireau allié vivant), le prix de la perte attendue est multiplié par le facteur de passivité : 1 jusqu'à 2 tours sans dégât infligé, 0,5 au 3e, 0 au 4e (avant : 1 toujours). À égalité ou derrière, rien ne change ; coût d'un tour mortel, limite létale et pertes sûres inchangés. Banc 71b9f56 → ce commit, 200 combats v48 et v49 : 8 combats touchés dont 5 nuls, 11 tours sans tir deviennent un tir, 2 tirs perdus ; 55716182 T13 : marche vers l'ennemi au lieu d'attendre.\nTests: npm run typecheck, npm test (tout passe) ; tests/book-lead.test.mjs (avance passive), tests/passive-approach-fight-55039476.test.mjs.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cCTZLMcuvU7wPnwJX",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48994458816,
+  "head_commit": "73514b499756348641bff4cf0e467716eed0d61d"
  }
 ]
