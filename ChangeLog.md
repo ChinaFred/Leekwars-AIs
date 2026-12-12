@@ -5,6 +5,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-12
 
 - 2026-12-12 — Boost visé (200) : Convoitise lancée sur une zone d'au moins 2 ennemis (PT × cibles), Précipitation sur sa case visée. GrosPoivreau seul : 20 lancers en 116 combats, ops +0,46 %.
+- 2026-12-12 — Hooks `beforeFight()`/`afterFight()` retirés deux fois (v49-50, puis entrées légères v55-56) : `too_much_ops` au chargement, IA muette tout le combat (55755635).
+- 2026-12-12 — Avance passive : en avance, le prix du danger fond après 2 tours sans dégât infligé (nul au 4e) ; 55716182 : Poireaujectile approche au lieu d'attendre 55 tours.
+- 2026-12-12 — Avance : seul face à des poireaux à qui il reste une moindre part de vie, le danger coûte cette part sur la mienne (55743785 : 0,54). Banc : 9 tours sans tir deviennent un tir.
 - 2026-12-11 — IA de Poireaujectile (tireur, poids de GrosPoivreau) : `Main/Poireaujectile_Book.ts`, et son récit de fin de tour (la balistique).
 - 2026-12-11 — Tir bouché (328) : le bulbe paie au poids `allyBoost` le tir du tour 2 que sa case ôte à son chef (route publiée) ; bulbes mobiles hors des murs simulés. v43 : 8 201 → 2 043 ôtés.
 - 2026-12-11 — Journal (329) : le plan écarté montre d'abord le total d'enchaînement qui a décidé, sa létalité en complément (ticket HQ 101).
@@ -193,8 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
-- 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
-- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase (puces connues, cooldown) ; un `defensive` ne recule que s'il a fui au dernier tour (bien prédits 53 → 69 %).
-- 2026-11-29 — Puces de zone : éclaboussure ennemie comptée par la carte de danger (× 0,8) ; les miennes jamais lancées de leur zone, visées sur une case voisine (× 0,8).
-- 2026-11-29 — Faisceau : table lue par classe de case, candidats notés sans étape (étapes 9 405 → 2 076), `[Book] ops` par niveau ; résumé `--turns` : morts, invocations, poison subi.
-- 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger par distance et majorant, mémoire adverse, plan conjoint, replis, piège du coffre, boosts au score, tag `leek-*`.
+- 2026-11-29 — Repli : cibles du livre. Livre : l'ennemi simulé se soigne à chaque phase. Puces de zone : éclaboussure à la carte (× 0,8). Faisceau : table par classe de case (étapes 9 405 → 2 076).
+- 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.

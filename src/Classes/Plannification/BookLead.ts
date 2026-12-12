@@ -1,0 +1,35 @@
+// @version:5.8
+// file version: 2
+import { isSummon, isTurret } from "../Context/Targets.js"
+
+/**
+ * Prix de mes PV selon mon avance, en combat sans poireau allié vivant (combat 55743785 : Kassbi à 1 043 PV sur 1 403 recule aux tours 8 à
+ * 11 devant le dernier ennemi à 428 PV sur 1 060, qui regagne 190 PV). Le score échange un PV perdu contre un PV infligé au même prix du
+ * premier au dernier tour ; or le combat se gagne au premier mort : quand il me reste une plus grande part de ma vie qu'à mes ennemis, je
+ * peux perdre plus de PV qu'eux avant de mourir. Le prix d'un PV de ma perte attendue (terme de défense du score, `objectiveOf`) est multiplié
+ * par part de vie des poireaux ennemis / part de la mienne, au plus 1 : rien ne change à égalité ni quand je suis derrière. Une perte sûre
+ * (poison posé, mes tirs sur moi), le coût d'un tour mortel (`survival`), la limite létale et mes PV simulés ne changent pas : l'avance ne
+ * fait accepter aucune mort et ne retire rien à l'antidote. Lu une fois par tour sur l'état réel, arrondi au centième (journal : `lead x…`
+ * en fin de ligne `[Book] profile`). Invocations et tourelles ne comptent pas.
+ *
+ * Avance passive (`passive` : `StagnationTracker.riskFactor`, 1 jusqu'à 2 tours sans dégât infligé par mes actions, 0,5 au 3e, 0 au 4e) : en
+ * avance seulement, le facteur est multiplié par lui. Nuls du 11 au 12 décembre (167 combats solo) : 10 nuls cumulent 217 tours où l'ennemi a
+ * au plus 45 % de sa vie et moi au moins 60 %, dont 126 sans un dégât (55716182 : Poireaujectile attend 55 tours à 9 cases, l'approche coûtait
+ * 45,6 de perte attendue sans tir dans l'horizon). Attendre mène au nul du tour 64 ; à égalité ou derrière, rien ne change, et un tour mortel
+ * garde son coût : ce n'est pas l'approche forcée retirée par la fiche 307 (qui jouait sans le score, quelle que soit l'avance).
+ */
+export function leadScale(me: { readonly life: number; readonly maxLife: number }, enemies: readonly Entity[], passive = 1): number {
+	let life = 0
+	let top = 0
+	for (const enemy of enemies) {
+		if (isSummon(enemy) || isTurret(enemy) || !(enemy.life > 0)) continue
+		life += enemy.life
+		top += Math.max(enemy.life, enemy.maxLife || 0)
+	}
+	if (!(top > 0) || !(me.life > 0) || !(me.maxLife > 0)) return 1
+	const mine = Math.min(1, me.life / me.maxLife)
+	const scale = life / top / mine
+	if (scale >= 1) return 1
+	const risk = Number.isFinite(passive) ? Math.max(0, Math.min(1, passive)) : 1
+	return Math.round(scale * risk * 100) / 100
+}

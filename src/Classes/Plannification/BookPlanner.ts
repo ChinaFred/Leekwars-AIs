@@ -104,8 +104,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const order = options.order
 	// Je suis un bulbe : ma perte attendue suit la fraction mesurée sur nos bulbes (fiche 179, `BULB_LOSS_FRACTION`) ; ma vie a un prix (plus bas).
 	const bulb = isAllySummon(me)
+	// Avance (`BookLead.ts`, `BookOptions.lead`) : un PV de ma perte attendue coûte la part de vie des poireaux ennemis sur la mienne (au plus 1).
+	const lead = bulb || order !== undefined ? 1 : options.lead ?? 1
 	const objective = options.objective ??
-		objectiveOf(profile.weights, undefined, bulb ? BULB_LOSS_FRACTION : undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
+		objectiveOf(profile.weights, undefined, bulb ? BULB_LOSS_FRACTION : undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor }, lead)
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
 	const duel: DuelState | null = options.standoff?.active
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null

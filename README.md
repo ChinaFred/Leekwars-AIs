@@ -30,6 +30,7 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | Dossier | Rôle |
 |---|---|
 | `src/Main/` | Points d'entrée déployés : `Kassbi_Book.ts` (déclare le profil, `turn()` délègue à `Brain/BookTurn.ts`) ; `Kassbi_Subordinate.ts` (2e poireau d'équipe : livre de Kassbi sur son profil, relaie l'ordre du chef à ses bulbes) ; `Poireautecteur_Book.ts` (3e poireau : livre de Kassbi aux poids de soigneur) ; `GrosPoivreau_Book.ts` (combattant, poids de Kassbi), `Poireaujectile_Book.ts` (tireur, mêmes poids), `Alcoleek_Book.ts` (soigneur, poids de Poireautecteur), `Psykedeleek_Book.ts` (booster : boost d'allié prioritaire, attaque d'appoint) |
+| `src/Entry/` | Entrées légères assignées aux poireaux (`Entry/<Nom>.ts`, `scripts/deploy/assignations.json`) : seul import statique `LightEntry.ts` (mémoire des mages ; aucun hook du jeu depuis la version 57) ; le livre `Main/<Nom>_Book.ts` est chargé au premier tour par import dynamique (`docs/strategies.md`, « Hooks du jeu »). |
 | `src/Tests/` | IA de test : livre de Kassbi à profils typés (`Test_Offensif.ts`, `Test_Soigneur.ts`…, une phrase simple en tête, poids par niveaux nommés), proposées par HQ pour les combats de test ; jamais assignées à un poireau en classé |
 | `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), cible désignée par le chef (`TeamOrders.ts`, messages : `TeamChannel.ts`), aucun plan transmis (chaque bulbe et chaque poireau allié cherche le sien, fiches 301, 304 et 305), poids que chaque poireau annonce par message (`TeamProfiles.ts`), limite et codes de l'invocation (`BulbSummoning.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` par l'exécution du plan : le bulbe joue le livre avec son profil, dans le module de son invocateur) |
 | `src/Brain/` | Observation du tour (`TurnObservation.ts`), scénario du tour (`planAct`), boosts de force et de PT, arme du tour 1 |
@@ -102,5 +103,6 @@ lancez `npm run agents:sync`.
 Ce README (fonctionnement et structure), [docs/strategies.md](docs/strategies.md) (stratégie en vigueur) et son annexe
 [docs/repli-gele.md](docs/repli-gele.md) (repli gelé),
 [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md) (observation du tour, journal, faisceau,
-exécution : mis à jour à chaque changement de ces parties) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
+exécution : mis à jour à chaque changement de ces parties), [docs/avant-de-juger.md](docs/avant-de-juger.md) (juger une
+décision, lire le journal ; lue par la revue de HQ) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
 Tout le reste est dans le code et dans `git log`.

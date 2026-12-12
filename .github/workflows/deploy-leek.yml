@@ -10,7 +10,7 @@
 # crée les IA et dossiers absents du site, et peut mettre à la corbeille ceux absents du dépôt), sinon
 # LEEKWARS_API_KEY seule (écrit dans les IA existantes, ne crée et ne supprime rien).
 # Optionnel : LEEKWARS_ACCOUNTS, JSON `[{"login":"...","password":"..."}]` (comptes supplémentaires, par login, même
-# code ; jamais de suppression ; un compte en échec n'arrête pas les autres mais fait échouer le workflow).
+# code, même case « supprimer » ; un compte en échec n'arrête pas les autres mais fait échouer le workflow).
 name: Déploiement Leek Wars
 
 on:
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       supprimer:
-        description: "Mettre à la corbeille les IA du site absentes du dépôt (connexion par login seulement)"
+        description: "Mettre à la corbeille les IA du site absentes du dépôt (tous les comptes, connexion par login seulement)"
         type: boolean
         default: false
       tickets:

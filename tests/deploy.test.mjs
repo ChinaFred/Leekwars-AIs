@@ -43,7 +43,7 @@ function leekWars(accounts) {
 	const state = {}
 	for (const [login, account] of Object.entries(accounts)) {
 		state[login] = { password: account.password ?? "pw", apiKey: account.apiKey, refuse: account.refuse ?? false,
-			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})) }
+			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis }
 	}
 	const tokens = new Map()
 	const calls = []
@@ -65,8 +65,12 @@ function leekWars(accounts) {
 		if (!login) return reply(401, { error: "wrong_token" })
 		const account = state[login]
 		switch (`${init.method} ${endpoint}`) {
-			case "GET farmer/get-from-token": return reply(200, { farmer: { login, id: 1 } })
-			case "GET ai/get-farmer-tree": return reply(200, { folders: [...account.folders], files: [...account.files.keys()].map((path) => ({ path })), bin: [] })
+			case "GET farmer/get-from-token": return reply(200, { farmer: { login, id: 1, leeks: account.leeks ?? {} } })
+			case "GET ai/get-farmer-tree": return reply(200, { folders: [...account.folders], files: [...account.files.keys()].map((path) => ({ path })), bin: [], leek_ais: account.leekAis ?? {} })
+			case "POST leek/set-ai":
+				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
+				account.leekAis = { ...account.leekAis, [body.leek_id]: body.ai_path }
+				return reply(200, [])
 			case "POST ai/read": return account.files.has(body.path) ? reply(200, { code: account.files.get(body.path) }) : reply(404, { error: "ai_not_found" })
 			case "POST ai/write":
 				if (!account.files.has(body.path)) return reply(404, { error: "ai_not_found" })
@@ -91,7 +95,7 @@ async function push(repo, server, environ, extra = {}) {
 	const lines = []
 	const code = await pushUnattended({
 		environ, sourceFolder: repo.src, dataFolder: repo.data, now: 1_800_000_000, log: (line) => lines.push(line),
-		apiFactory: (opts) => new LeekWarsApi({ ...opts, fetch: server.fetch, sleep: async () => {} }), ...extra,
+		apiFactory: (opts) => new LeekWarsApi({ ...opts, fetch: server.fetch, sleep: async () => {} }), assignments: {}, ...extra,
 	})
 	return { code, output: lines.join("\n") }
 }
@@ -209,7 +213,7 @@ test("deploy: a refused re-login is not retried and returns the original 401", a
 	assert.deepEqual(api.authDiagnostics(), { mode: "login", reauthentication: "blocked" })
 })
 
-test("deploy: extra accounts get the same code, never delete, and one failing does not stop the others but fails the run", async () => {
+test("deploy: extra accounts get the same code, delete only on request, and one failing does not stop the others but fails the run", async () => {
 	const repo = repository({ "main.ts": "code" })
 	const remote = { files: { "main.ts": "old", "old.ts": "x" } }
 	const server = leekWars({ Kassbi: structuredClone(remote), A: { ...structuredClone(remote), refuse: true }, B: structuredClone(remote) })
@@ -219,8 +223,11 @@ test("deploy: extra accounts get the same code, never delete, and one failing do
 	assert.match(output, /A: login refused/)
 	assert.match(output, /Extra accounts recap:\n {2}A: FAILED\n {2}B: OK/)
 	assert.equal(server.state.B.files.get("main.ts"), "code")
-	assert.ok(server.state.B.files.has("old.ts"), "an extra account never deletes")
+	assert.ok(!server.state.B.files.has("old.ts"), "an extra account deletes on request, like the primary")
 	assert.ok(!server.state.Kassbi.files.has("old.ts"), "the primary deletes on request")
+	const kept = leekWars({ Kassbi: structuredClone(remote), B: structuredClone(remote) })
+	await push(repository({ "main.ts": "code" }), kept, { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]), GITHUB_ACTIONS: "true" })
+	assert.ok(kept.state.B.files.has("old.ts"), "without the request, an extra account keeps remote-only files")
 	assert.deepEqual(loadPublications(repo.data).map((record) => [record.account, record.number]), [["Kassbi", 1], ["B", 1]])
 	assert.equal(output.split("\n").filter((line) => line === "::add-mask::pw").length, 2)
 })
@@ -456,4 +463,27 @@ test("deploy: recording a publication after the branch moved adds only this run'
 	assert.match(record, /for attempt in [^\n]+; do\n\s+if git fetch origin "\$DEFAULT_BRANCH"; then\n\s+git checkout --force -B[^\n]+\n\s+node scripts\/deploy\/merge-publications\.mjs/)
 	assert.match(record, /if git push origin "\$DEFAULT_BRANCH"; then exit 0; fi/)
 	assert.match(workflow, /cp "\$PUBLICATIONS" "\$RUNNER_TEMP\/publications\.before\.json"/)
+})
+
+test("deploy: each account's leeks are assigned the AI of the assignment map, only when it differs and exists", async () => {
+	const repo = repository({ "Main/A_Book.ts": "book", "Entry/A.ts": "entry" })
+	const account = (extra) => ({ files: { "Main/A_Book.ts": "book", "Entry/A.ts": "entry" }, ...extra })
+	const server = leekWars({
+		Kassbi: account({ leeks: { 7: { id: 7, name: "A" }, 8: { id: 8, name: "Autre" } }, leekAis: { 7: "Main/A_Book.ts", 8: "Main/A_Book.ts" } }),
+		B: account({ leeks: { 9: { id: 9, name: "A" } }, leekAis: { 9: "Entry/A.ts" } }),
+	})
+	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]) }
+	const { code, output } = await push(repo, server, environ, { assignments: { A: "Entry/A.ts", Absent: "Entry/X.ts" } })
+	assert.equal(code, 0)
+	assert.deepEqual(server.state.Kassbi.leekAis, { 7: "Entry/A.ts", 8: "Main/A_Book.ts" })
+	assert.match(output, /Assignation A : Main\/A_Book\.ts -> Entry\/A\.ts Done!/)
+	assert.equal(server.calls.filter((call) => call.endpoint === "leek/set-ai").length, 1, "an account already on the wanted AI is left alone")
+
+	const missing = await push(repo, server, environ, { assignments: { Autre: "Entry/Nope.ts" } })
+	assert.equal(missing.code, 1)
+	assert.match(missing.output, /Assignation refusée : Entry\/Nope\.ts absent du site pour Autre/)
+	server.state.Kassbi.refuseAssign = true
+	const refused = await push(repo, server, environ, { assignments: { Autre: "Entry/A.ts" } })
+	assert.equal(refused.code, 1)
+	assert.match(refused.output, /Assignation Autre : .* FAILED \(400\)/)
 })

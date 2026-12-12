@@ -71,6 +71,12 @@ interface Entity {
 	 * (`STATE_INVINCIBLE` = 3). Optionnel : absent des mocks ; lu par `RareEffects.invincibleEnd` (fiche 145).
 	 */
 	readonly states?: readonly number[]
+	/**
+	 * Id du poireau sur le site (pont `objects.js` du moteur leek-wars-generator : `get leekID()` → `getLeekID`). Lisible pendant
+	 * `beforeFight()` (`EntityClass.resolveStatTarget` ne le masque pas) ; null en combat anonyme pour l'entité d'un autre éleveur
+	 * (`EntityClass.getLeekID`, `identityTarget`). Coût en opérations non vérifié. Optionnel : absent des mocks.
+	 */
+	readonly leekID?: number | null
 	distance(target: Entity): number
 }
 
@@ -189,6 +195,13 @@ interface Me extends Entity {
 	 * (`ChipClass.summon`, leek-wars-generator). Retour : celui de `useChip` (> 0 : invoqué).
 	 */
 	summon(chip: Chip, cell: Cell, callback: () => void, name?: string): number
+	/**
+	 * Enfile l'équipement enregistré sous ce nom sur le site (pont `objects.js` : `setLoadout(name, changeStats)` ; `changeStats`, vrai par
+	 * défaut, applique aussi sa répartition de capital, ce qui consomme une potion : `TestHooksFight`). N'agit que dans `beforeFight()` ;
+	 * faux hors de ce hook ou si le nom est inconnu, l'équipement porté reste (`TestHooksFight.setLoadoutWithUnknownNameKeepsCurrentEquipment`).
+	 * Optionnel : absent des mocks.
+	 */
+	setLoadout?(name: string, changeStats?: boolean): boolean
 	say(message: string): void
 }
 
@@ -205,6 +218,12 @@ interface FightApi {
 	 * Optionnel : absent des mocks ; lu par le budget du journal (`BookTurn.ts`, fiche 313).
 	 */
 	readonly MAX_TURNS?: number
+	/**
+	 * Équipe gagnante (pont `objects.js` du moteur leek-wars-generator : `get winner()` → `FightClass.getWinner` → `Fight.getWinner()`,
+	 * `mWinteam`) : indice d'équipe du combat, comparable à `Entity.side` ; −1 sans gagnant (nul, ou combat non terminé : seul `afterFight()`
+	 * le lit après `Fight.computeWinner`) ; −2 en chasse au coffre réussie. Optionnel : absent des mocks.
+	 */
+	readonly winner?: number
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
@@ -271,6 +290,21 @@ interface SystemApi {
 	readonly usedRAM: number
 	readonly maxRAM: number
 }
+
+/**
+ * Registres : stockage persistant de l'IA, par poireau, d'un combat au suivant (pont `objects.js` du moteur : `Registers.get/set/delete/all`
+ * → `getRegister`, `setRegister`, `deleteRegister`, `getRegisters` ; `doc.md` du moteur : « registers persist from one fight to the next » ;
+ * lisibles et inscriptibles dans `beforeFight()`, `TestHooksFight`). Doc LeekScript (non revérifiée dans le moteur) : clé de 100 caractères
+ * au plus, valeur de 5 000 au plus, 100 registres au plus ; `get` rend null pour une clé absente ; `set` rend faux si l'écriture est refusée.
+ */
+interface RegistersApi {
+	get(key: string): string | null
+	set(key: string, value: string): boolean
+	delete(key: string): boolean
+	all(): Record<string, string>
+}
+
+declare const Registers: RegistersApi
 
 declare const Color: ColorApi
 

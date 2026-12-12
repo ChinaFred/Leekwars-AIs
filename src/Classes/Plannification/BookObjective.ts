@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -302,24 +302,27 @@ export interface OrderWeight { readonly kind: OrderKind; readonly factor: number
  * fraction apprise (`expectedLoss`, `TurnOutcome.rate` absente), `DAMAGE_TAKEN_FRACTION` par défaut (un bulbe : `BULB_LOSS_FRACTION`, fiche 179).
  * `order` (fiche 308) : le crédit de l'action demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans
  * son terme, (facteur − 1) fois en plus ; protection : déjà en points, poids 1) ; absent : aucun.
+ * `lead` (`BookLead.leadScale`, entre 0 et 1) : facteur du prix de la perte attendue quand je suis en avance ; absent ou hors bornes : 1.
  */
-export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
+export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight, lead = 1): BookObjective {
 	const w = weights
+	// Avance (`BookLead.ts`) : prix d'un PV de la perte attendue seulement ; une perte sûre (`sureLoss` : mes tirs sur moi, poison posé) garde `defense`.
+	const guard = w.defense * (Number.isFinite(lead) && lead >= 0 && lead < 1 ? lead : 1)
 	// Terme de défense : w.defense × expectedLoss(exposition, fraction de la case), écrit en ligne (aucun appel par note) ; sans fraction de
 	// la case, prix et fraction de l'objectif sont multipliés une fois. Perte attendue au-delà de mes PV : w.defense × mes PV (`lossCap`).
-	const price = w.defense * fraction
+	const price = guard * fraction
 	const factor = order === undefined || !Number.isFinite(order.factor) || order.factor < 0 ? 1 : order.factor
 	const ordered = order === undefined ? 0
 		: (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : order.kind === "protect" ? 1 : w.attack)
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
-			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
+			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}${guard === w.defense ? "" : `, lead x${lead}`}`,
 		survival: w.survival,
 		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
 		// Part tenue (`share`, fiche 174) : × 1 exact sans elle, le score reste celui d'avant au bit près.
 		score: (o) => w.attack * (o.share ?? 1) * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) +
 			(o.allyGuard ?? 0) + w.shield * o.shield -
-			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.share ?? 1) * (o.killed ?? o.damage) : 0) +
+			(o.lossCap !== undefined ? guard * o.lossCap : (o.rate === undefined ? price : guard * o.rate) * o.exposed) + (o.kills ? w.kill * (o.share ?? 1) * (o.killed ?? o.damage) : 0) +
 			(o.spared === undefined ? 0 : (o.share ?? 1) * o.spared) +
 			w.progress * (o.damage > 0 ? o.progress - (o.shotProgress ?? o.progress) : o.progress) +
 			ordered * (o.ordered ?? 0),

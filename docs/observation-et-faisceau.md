@@ -100,8 +100,8 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   Une ligne ordinaire ne sort que si elle laisse la réserve : manches restantes (`Fight.MAX_TURNS`, 64) × la plus grosse manche de lignes
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
   `[Book] later aids`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
-- `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
-  (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
+- `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
+- Hooks `beforeFight()` et `afterFight()` : retirés le 12 décembre (versions 49 et 50 : `too_much_ops` dès le chargement, IA muette tout le combat dans 2 combats sur 52), remis en entrées légères puis retirés à nouveau (version 57, combat 55755635) ; aucune ligne `[Loadout]` ni `[Foes]`, `[Mages] +nom` reste.
 
 Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`scripts/fights/summary.mjs`).
 
@@ -275,7 +275,7 @@ au tour r où la puce est prête (tours simulés + recharge restante ; jamais un
 
 Lignes de journal (contexte `planning`, sauf mention) :
 
-- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
+- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt. `, lead x0.54` : avance (`BookLead.ts`), prix de ma perte attendue, sans allié vivant ; `x0` au 4e tour sans dégât.
 - `[Book] fight end: turn <t>/<max>, <n> simulated turn(s), played before me: <nom> #id, …|none; last turn win chance <p>` (156) : seulement si l'horizon atteint le dernier tour, essentielle hors tour d'un bulbe (159) ; p : chance de victoire de l'étape du dernier tour de l'enchaînement retenu (`not reached` : coupé avant).
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon. `[Book] enemy bulbs: support <nom> #id (death: <porteur> #id shield <a>/<r> <boost>, heal <h>), …; not targeted <nom> #id, …` (160).
 - `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.

@@ -3,7 +3,7 @@
 //
 // Connexion du principal : LEEKWARS_LOGIN + LEEKWARS_PASSWORD (crée les IA et dossiers absents ; avec LEEKWARS_DELETE_REMOTE_ONLY=true,
 // met à la corbeille ceux absents du dépôt), sinon LEEKWARS_API_KEY (écrit seulement dans les IA existantes, ne supprime rien).
-// Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, jamais de suppression ; un compte
+// Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, même option de suppression que le compte principal ; un compte
 // en échec n'arrête pas les autres mais le code de sortie est 1. Après chaque déploiement : publication enregistrée dans
 // data/publications.json (lu par HQ, avec l'origine : workflow, ticket ou local), puis DEPLOYED.ts écrit à la racine des IA du site.
 // DEPLOYED.ts n'est jamais envoyé avec les sources : écrit une fois avec la vraie version (créé d'abord, avec la version prévue, sur un compte
@@ -13,6 +13,7 @@
 // `--dry-run` : se connecte, lit l'arborescence et le contenu des IA, affiche le plan, n'écrit RIEN (ni sur le site, garde-fou du
 // client, ni publications.json). ESSAIS SEULEMENT : `--proxy-session` (ou LEEKWARS_PROXY_SESSION=1) n'envoie aucun identifiant et
 // laisse le proxy d'une session Claude Code injecter celui du compte ; accepté uniquement avec `--dry-run`.
+import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -86,6 +87,41 @@ export function recordAccountPublication(options, account, summary, gitState) {
 	return record
 }
 
+/** IA voulue par poireau (nom du poireau sur le site -> chemin de l'IA) : `scripts/deploy/assignations.json`, absent = aucune assignation. */
+export function wantedAssignments(file = join(dirname(fileURLToPath(import.meta.url)), "assignations.json")) {
+	if (!existsSync(file)) return {}
+	const wanted = JSON.parse(readFileSync(file, "utf8"))
+	if (wanted === null || typeof wanted !== "object" || Array.isArray(wanted)) throw new Error("assignations.json : objet { poireau: chemin } attendu")
+	return wanted
+}
+
+/**
+ * Assigne à chaque poireau du compte connecté l'IA de `assignations.json`, si elle diffère de l'IA en place et existe sur le site. Sert à
+ * basculer tous les poireaux de tous les comptes d'un coup (entrées légères `Entry/<Nom>.ts` avant un hook : `tests/no-fight-hooks.test.mjs`)
+ * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Retourne false si une assignation échoue.
+ */
+export async function assignAis(api, wanted, log) {
+	if (Object.keys(wanted).length === 0) return true
+	const leeks = Object.values((await api.getFarmerSelf())?.farmer?.leeks ?? {})
+	const tree = await api.getAiTree()
+	const paths = new Set((tree?.files ?? []).map((file) => file.path))
+	const current = tree?.leek_ais ?? {}
+	let ok = true
+	for (const leek of leeks) {
+		const path = wanted[leek.name]
+		if (typeof path !== "string" || current[leek.id] === path) continue
+		if (!paths.has(path)) {
+			log(`Assignation refusée : ${path} absent du site pour ${leek.name}`)
+			ok = false
+			continue
+		}
+		const result = await api.setLeekAi(leek.id, path)
+		log(`Assignation ${leek.name} : ${current[leek.id] ?? "?"} -> ${path} ${result.ok ? "Done!" : `FAILED (${result.status})`}`)
+		if (!result.ok) ok = false
+	}
+	return ok
+}
+
 /** Déploie sur un compte connecté puis enregistre la publication et DEPLOYED.ts. Retourne true si le déploiement a réussi. */
 async function pushAccount(api, login, options, { allowCreate, deleteRemoteOnly }) {
 	const { log } = options
@@ -105,7 +141,12 @@ async function pushAccount(api, login, options, { allowCreate, deleteRemoteOnly 
 	}
 	recordAccountPublication(options, login, summary)
 	await publishRelease(api, options.sourceFolder, { environ: options.environ, now: options.now, dataFolder: options.dataFolder, log })
-	return true
+	try {
+		return await assignAis(api, options.assignments ?? wantedAssignments(), log)
+	} catch (error) {
+		log(`Assignation failed: ${error.message}`)
+		return false
+	}
 }
 
 /** Plan d'un compte, sans écriture. */
@@ -160,9 +201,9 @@ async function planAccount(api, login, options, { allowCreate, deleteRemoteOnly 
  */
 export async function pushUnattended({
 	environ = process.env, dryRun = false, proxySession = false, apiFactory = (opts) => new LeekWarsApi(opts),
-	sourceFolder = DEFAULTS.sourceFolder, dataFolder = DEFAULTS.dataFolder, retention = DEFAULTS.retention, now, log = console.log,
+	sourceFolder = DEFAULTS.sourceFolder, dataFolder = DEFAULTS.dataFolder, retention = DEFAULTS.retention, now, log = console.log, assignments,
 } = {}) {
-	const options = { environ, sourceFolder: resolve(sourceFolder), dataFolder: resolve(dataFolder), retention, now, log }
+	const options = { environ, sourceFolder: resolve(sourceFolder), dataFolder: resolve(dataFolder), retention, now, log, assignments }
 	const newApi = () => apiFactory({ readOnly: dryRun, log })
 	const run = dryRun ? planAccount : pushAccount
 	if (proxySession && !dryRun) {
@@ -211,6 +252,9 @@ export async function pushUnattended({
 		if (!farmer) log("Cannot authenticate to the primary Leek Wars account.")
 	}
 
+	// Case « supprimer » du workflow : vaut pour le compte principal (par login) et pour les comptes supplémentaires. Un fichier resté sur
+	// un compte n'est pas inoffensif : le moteur cherche `beforeFight` dans TOUS les fichiers du compte (`tests/no-fight-hooks.test.mjs`).
+	const deleteAsked = String(environ.LEEKWARS_DELETE_REMOTE_ONLY ?? "").trim().toLowerCase() === "true"
 	let code = 0
 	if (!farmer) {
 		code = 2
@@ -218,7 +262,7 @@ export async function pushUnattended({
 	} else {
 		log(`${dryRun ? "Essai (lecture seule)" : "Unattended PUSH"} of ${(gitState.commit ?? "unknown").slice(0, 12)} (${gitState.subject}) to ${farmer.login}${mode === "proxy" ? " via the session proxy (trial)" : ""}`)
 		const byLogin = mode !== "api_key"
-		const deleteRemoteOnly = byLogin && String(environ.LEEKWARS_DELETE_REMOTE_ONLY ?? "").trim().toLowerCase() === "true"
+		const deleteRemoteOnly = byLogin && deleteAsked
 		let ok
 		try {
 			ok = await run(api, farmer.login, options, { allowCreate: byLogin, deleteRemoteOnly })
@@ -242,7 +286,7 @@ export async function pushUnattended({
 			}
 			const extraFarmer = (await extraApi.getFarmerSelf())?.farmer
 			if (!extraFarmer?.login) throw new Error("no farmer")
-			ok = await run(extraApi, extraFarmer.login, options, { allowCreate: true, deleteRemoteOnly: false })
+			ok = await run(extraApi, extraFarmer.login, options, { allowCreate: true, deleteRemoteOnly: deleteAsked })
 		} catch (error) {
 			log(`${login}: failed (${errorName(error)})`)
 			ok = false

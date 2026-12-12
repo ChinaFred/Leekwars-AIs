@@ -10,9 +10,13 @@ Un déploiement change l'IA qui combat réellement. Il ne part jamais d'un simpl
 Ne le propose pas de toi-même après un changement de code et ne le déduis pas d'un « c'est bon » ambigu : demande.
 
 `.github/workflows/deploy-leek.yml` : tests, puis `npm run deploy` (`scripts/deploy/` ; compte principal, puis comptes
-supplémentaires, sans suppression distante), puis tag `leek-AAAAMMJJ-HHMM` posé par le workflow sur le commit déployé (seulement si le
+supplémentaires ; suppression distante seulement si la case « supprimer » est cochée), puis tag `leek-AAAAMMJJ-HHMM` posé par le workflow sur le commit déployé (seulement si le
 déploiement réussit), puis enregistrement de la publication dans `data/publications.json` sur la branche
 par défaut. Les tags `leek-*` sont l'historique des déploiements.
+
+Après les fichiers, le déploiement assigne à chaque poireau de chaque compte l'IA de `scripts/deploy/assignations.json` (nom du poireau ->
+chemin), seulement si elle diffère de l'IA en place. Changer l'IA jouée par un poireau (ou revenir en arrière) = modifier ce fichier, fusionner,
+déployer. Tant qu'un fichier nomme un hook du jeu, tous les poireaux doivent y pointer vers leur entrée légère `Entry/<Nom>.ts`.
 
 ## Avant de lancer
 

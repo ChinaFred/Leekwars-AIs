@@ -60,6 +60,11 @@ export interface BookOptions {
 	 */
 	readonly allies?: readonly Entity[]
 	/**
+	 * Avance (`BookLead.leadScale`, lue par le tour sans poireau allié vivant) : facteur, entre 0 et 1, du prix d'un PV de ma perte attendue
+	 * (`objectiveOf`). Ignoré au tour d'un bulbe et sous un ordre. Absent : 1.
+	 */
+	readonly lead?: number
+	/**
 	 * PV qu'un poireau allié s'attend encore à perdre avant son prochain tour (le chef : perte annoncée avec son ordre, `Team/LeaderLoss.ts`) : la
 	 * zone de soutien de ma marche compte ses PV manquants prévus (`BookEntities.needyAids`) ; le soin du tour joué garde ses PV réels. Absent : 0.
 	 */
