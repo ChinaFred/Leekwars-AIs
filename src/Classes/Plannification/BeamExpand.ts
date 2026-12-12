@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -19,6 +19,8 @@ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { expandBasis, expandReaders } from "./BeamExpandReads.js"
+import { aimedCastFrom } from "./BeamAimedBoost.js"
+import type { AimedBoost } from "./BookCatalog.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -64,7 +66,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	} = expandBasis(env, state, k, catalog, book)
 	if (freeing) { prepared.push(...releases); if (keep !== undefined) keep++ }
 	const {
-		plainPrepared, leapPrepared, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
+		plainPrepared, leapPrepared, aimPlain, aimLeap, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
 		orderTarget, readOf, sparing, harms, binding, binds, boosting, lag, ex, ey, zoneSum, others, otherBodies, splashTouch, spreading,
 		spreads, familyOf, spreadReads, alternativesOf, planOf
 	} = expandReaders(env, state, k, book, budget, alive, prepared, leaping, freeing, mask, facts, missing, startNearest)
@@ -102,6 +104,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			splashTouch[e] = 0
 			spreading[e] = 0
 		}
+	}
+	// Fiche 200 : gain de chaque boost visé de PT depuis la case courante (`aimedCastFrom`), lu une fois par case au premier besoin ; sans variante
+	// visée dans l'état (borne de coût, `BeamAimedBoost.ts`), rien n'est lu par case.
+	const aiming = aimPlain !== null || aimLeap !== null
+	let aimCell: Cell | null = null
+	let aimCellIdx = -1
+	const aimAt: number[] = aiming ? new Array(catalog.aimed.length).fill(-1) : []
+	const aimGains: number[] = aiming ? new Array(catalog.aimed.length).fill(0) : []
+	const aimGainOf = (aimed: AimedBoost): number => {
+		const i = catalog.aimed.indexOf(aimed)
+		if (aimAt[i] !== aimCellIdx) { aimAt[i] = aimCellIdx; aimGains[i] = aimedCastFrom(env, state, aimed, aimCell!, cx, cy)?.gain ?? 0 }
+		return aimGains[i]!
 	}
 	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
 	const distances: number[] = new Array(alive.length)
@@ -231,8 +245,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (distances[e]! + lag[e]! < distances[closest]! + lag[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
-			// Variantes de la case : sans saut, ou de son saut (fiche 144, `ZoneCell.leap`).
-			const variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
+			// Variantes de la case : sans saut, ou de son saut (fiche 144, `ZoneCell.leap`) ; boost visé de PT (fiche 200) : celles dont le gain est
+			// celui de la case.
+			let variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
+			if (aiming) {
+				const lists = entry.leap === undefined ? aimPlain : aimLeap?.get(entry.leap.item) ?? null
+				if (lists !== null) { aimCell = cell; aimCellIdx = cellIdx; variantsAt = lists(aimGainOf) }
+			}
 			const progress = progressOf(walk, cell)
 			const danger = stateDanger(env, facts, cell, k)
 			dangers[cellIdx] = danger

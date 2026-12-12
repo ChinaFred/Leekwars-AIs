@@ -1,23 +1,27 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { SummonOption } from "./BookSummon.js"
+import type { AimedBoost, BoostItem } from "./BookCatalog.js"
 import type { Combo } from "./CombatBook.js"
 import {
 	type AllyAid, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
-	type TurnStep, type Zone, type ZoneCell
+	type TurnStep, type Variant, type Zone, type ZoneCell
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type StateFacts, factsOf, nearestAlive, openingShareOf, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { finishedOf } from "./BeamKill.js"
-import { supportSubsets } from "./BeamVariants.js"
+import { paidBefore, supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
 import { type ExitChoice, RETREAT_EXITS, exitChoiceOf, noteExitStep } from "./BeamRetreatExit.js"
+import { aimedCastFrom, aimedOptionsOf } from "./BeamAimedBoost.js"
 
-/** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation (`refineGroups`). */
+/** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation, boost visé de PT (`refineGroups`). */
 
 const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
+const NO_STEPS: readonly TurnStep[] = []
 
 /**
  * Meilleure case finale d'un groupe d'actions, sur TOUTES les cases de tir du groupe (`cells` : indices dans la zone, `costs` : PM
@@ -230,6 +234,61 @@ function bestSummon(
 }
 
 /**
+ * Lancers visés de PT ajoutés à l'étape `step` d'un groupe raffiné (fiche 202) : chaque boost visé de PT `aiming` (prêt, sans effet de PT actif,
+ * un gain construit au plus égal à son coût dans l'état : `BeamAimedBoost.aimedOptionsOf`, lu une fois par état), lancé de la case de tir avant les
+ * autres boosts (`TacticalExecution`), au meilleur gain que cette case permet (`aimedCastFrom` : portée, motif, vue, cibles comptées par le moteur,
+ * borne de coût). Gain plus grand que le coût : il agrandit le combo du tour, c'est une variante (`BeamVariants.aimedVariants`), rien ici. Sinon
+ * (gain ≤ coût, comparaison exacte) cette option : mêmes actions avec coût − gain PT de moins pour le combo (relu s'il ne tient plus, `reread`), gain
+ * PT de plus aux tours que l'effet couvre (`BeamNext.nextState`). Comme un boost de PT : aucun autre boost de PT dans la variante, payable au lancer
+ * (`paidBefore`). Combo qui tient : l'étape est celle de `step` (son score ne lit ni les PT dépensés ni les boosts lancés, et rien de ce qu'elle lit
+ * ne dépend des PT), sans autre lecture ; sinon relue (`stepOf`). Une étape par puce, dans son propre groupe d'actions (`:B` + rang de la puce) : le
+ * faisceau la garde comme un autre plan, les tours suivants jugent ce que valent ses PT.
+ */
+function aimedSteps(
+	env: BeamEnv, state: SimState, step: TurnStep, reread: (plan: Plan, tp: number) => Reread, aiming: readonly AimedBoost[]
+): readonly TurnStep[] {
+	const catalog = env.catalog
+	const plan = step.plan
+	const variant = plan.variant
+	if (variant.tpGain !== 0 || variant.boosts.some((boost) => boost.stat === "tp")) return NO_STEPS
+	// PT des actions du plan hors combo : soins et boucliers, soutien d'allié, invocation.
+	const other = plan.supports.reduce((sum, support) => sum + support.cost, 0) + (plan.allyAid?.cost ?? 0) + (plan.summon?.option.chip.cost ?? 0)
+	const paid = paidBefore(variant)
+	const shot = plan.shotCell
+	let steps: TurnStep[] | null = null
+	for (const aimed of aiming) {
+		const chipIdx = catalog.chipIndex.get(aimed.chip)!
+		if (paid + aimed.cost > state.tp) continue
+		const cast = aimedCastFrom(env, state, aimed, shot, shot.x, shot.y)
+		if (cast === null || cast.gain > aimed.cost) continue
+		const tp = variant.tp - aimed.cost + cast.gain
+		if (tp < other) continue
+		env.budget.tick(1)
+		const boost: BoostItem = { chip: aimed.chip, stat: "tp", gain: cast.gain, turns: aimed.turns, cost: aimed.cost, aimed }
+		const boosted: Variant = {
+			...variant, boosts: [boost, ...variant.boosts], cost: variant.cost + aimed.cost, tpGain: cast.gain, tp,
+			buffs: [{ stat: "tp", value: cast.gain, turns: aimed.turns }, ...variant.buffs]
+		}
+		let built: TurnStep
+		if (plan.target === null || comboTp(plan) <= tp - other) {
+			const tpUsed = step.tpUsed + aimed.cost
+			built = {
+				...step, boosts: boosted.boosts, tpGain: cast.gain, tpUsed, outcome: { ...step.outcome, tpSpent: tpUsed, boostsCast: boosted.boosts.length },
+				plan: { ...plan, variant: boosted }
+			}
+		} else {
+			const { combo, net, follow } = reread(plan, tp - other)
+			built = stepOf(env, { ...plan, variant: boosted, combo, net, follow, target: combo.items.length > 0 ? plan.target : null })
+		}
+		const group = `${step.group}:B${chipIdx}`
+		;(steps ??= []).push({
+			...built, group, key: `${built.finalCell.id}:${built.shotCell.id}:${group}${built.summon === null ? "" : `@${built.summon.cell.id}`}`
+		})
+	}
+	return steps ?? NO_STEPS
+}
+
+/**
  * Meilleurs membres (`Group.best`) des `keep` meilleurs groupes (`rankOrder`) : la 1re passe de `selectTop` ne prend qu'un meilleur de groupe.
  * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place, ni un groupe sans membre
  * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat). `freeing` : le tour lit une
@@ -322,6 +381,8 @@ export function refineGroups(
 		})
 	}
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
+	// Boosts visés de PT qui peuvent donner une option dans cet état (borne de coût comprise) : null, aucune lecture visée par groupe.
+	const aiming = ranked.length === 0 ? null : aimedOptionsOf(env, state)
 	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
 	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!, freeing), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
@@ -354,15 +415,22 @@ export function refineGroups(
 			}
 		}
 		if (env.trace !== undefined && k === 0) env.trace.groups.set(stay.group, { stay, retreat, reachedMp: reached.reachedMp })
+		// Boost visé de PT (fiche 202) : option de l'étape retenue du groupe, de son soin/bouclier et de son invocation (comptée dans leur phase).
+		if (aiming !== null) for (const aimed of aimedSteps(env, state, best, reread, aiming)) sink.push(aimed)
 		const before = budget.ops()
 		const support = bestSupport(env, state, best, reread)
+		if (support !== null) {
+			sink.push(support)
+			if (aiming !== null) for (const aimed of aimedSteps(env, state, support, reread, aiming)) sink.push(aimed)
+		}
 		supportOps += budget.ops() - before
-		if (support !== null) sink.push(support)
 		if (env.summon === null) continue
 		const start = budget.ops()
 		for (const option of env.summon.options) {
 			const summoned = bestSummon(env, state, best, option, k, reread)
-			if (summoned !== null) sink.push(summoned)
+			if (summoned === null) continue
+			sink.push(summoned)
+			if (aiming !== null) for (const aimed of aimedSteps(env, state, summoned, reread, aiming)) sink.push(aimed)
 		}
 		summonOps += budget.ops() - start
 	}

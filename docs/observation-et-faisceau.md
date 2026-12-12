@@ -133,7 +133,7 @@ et plan dans `BookEntities.ts`, `BookShieldReading.ts`, `BookJournal.ts`, `BookT
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
   de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible, moins le soin qu'ils lui rendent (b_laser : par sagesse, fiche 142 ; `blowOf` le plafonne à ses PV manquants après le coup, rien s'il la tue)
   (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique ; par sorte de cible si les cibles d'un item distinguent invocation et poireau, `reachesTarget` ; par mes PV avec un item à dégâts selon mes PV ; par nombre de cibles de la zone d'un item multiplié, `countsOf`). Le
-  faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
+  faisceau la lit au lieu de recalculer les tirs. Plafond de PT : PT du tour + meilleur boost de PT, arrondi à 5 ; un boost visé prêt (200) le relève à son plus grand gain sur les ennemis du tour, au plus juste (borne de coût), puis le livre est gardé. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`, cible jusqu'à portée + rayon) n'est lu que si le tir direct est
   impossible, ou en combo de rechange (fiche 145, `BookAim.ts` : coordonnées, cases et « zone libre » lues une fois par faisceau, fiche 147 ; « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
   épée large +40 par tir, cumulable) : son n-ième tir lit la force de ses tirs d'avant, la 2e arme et la suite celle de tous ; les puces,
@@ -144,7 +144,7 @@ et plan dans `BookEntities.ts`, `BookShieldReading.ts`, `BookJournal.ts`, `BookT
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM, résistance et sagesse si un de mes objets les lit ; sans seuil de PV ; avec un saut prêt, chaque variante sans PM aussi avec lui, sur les cases qu'il atteint : `ZoneCell.leap`, fiche 144), on lit le combo
-   dans la table, une fois par classe de case (distance, ligne de vue, alignement ; coordonnées des ennemis et de la case lues une fois, fiche 161). Sans tir possible, un candidat par case et par variante
+   dans la table, une fois par classe de case (distance, ligne de vue, alignement ; coordonnées des ennemis et de la case lues une fois, fiche 161). Boost visé de PT (200, 202) : une variante par gain construit > coût, lue aux seules cases d'où il est le meilleur lancer (`aimedLists`) ; gain ≤ coût : option du raffinement (4). Sans tir possible, un candidat par case et par variante
    (contre l'ennemi le plus proche). Tour 1 : une variante « réduction d'effets sur E » (fiche 152, `BeamRelease.ts`) par ennemi à portée qui porte un bouclier ou un boost réductible, sans boost : sa puce, lançable de la case, part avant les tirs ; table de E relue sur ses boucliers réduits ; noté par son étape (poison retiré payé, boosts réduits en entraves) ; jamais sans tir.
    Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
    plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests) ; l'étape sans tir d'une case, construite une fois, est reprise par ses autres variantes (`idleStepFrom` : boosts, PT, groupe, clé). Le repli relit
@@ -199,7 +199,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    Tour joué, sans dégâts : bouclier lancé lu à part (`castShield`, crédit moins celui des seuls actifs ; 175). Le bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
    provisoire (modèle de contact) : à chacun de mes tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés
    comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à chacun de ses tours (fiche 133), retire d'abord ses PV regagnés et ne compte que dès son contact (fiche 183, `BulbContact.ts` : tir possible à ses PM
-   depuis la case d'invocation, parcours mémoïsé avec elle, une unité de travail par case). Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
+   depuis la case d'invocation, parcours mémoïsé avec elle, une unité de travail par case). Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent. **Boost visé de PT** de gain ≤ coût (`aimedSteps`) : sur l'étape retenue, son soin ou bouclier et son invocation, une étape de plus (groupe `:B<rang>`), mêmes actions à coût − gain PT de moins (combo relu s'il ne tient plus).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
    pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`) ; à tout niveau, les étapes sur un bulbe de soutien aussi (160, `supportGroupOf`). Au tour joué, un de plus : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
@@ -264,7 +264,7 @@ au tour r où la puce est prête (tours simulés + recharge restante ; jamais un
   puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas. Un enchaînement fini (`finished` : aucun ennemi vivant, score final) ne garde qu'une copie par tour 1, la mieux classée (180) : une autre ne changerait pas le plan et prendrait la place d'un autre tour 1 (avant : des copies gagnantes remplissaient le faisceau).
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel. Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
-  puces, protections, boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
+  puces, protections, boosts (case visée d'un boost visé : `boost.cells`, `mpBoost.cell` ; introuvable : pas lancé), case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
   (`chipAims`, null : sur la cible) ; avec une suite, `followUp` (cible B, puces et leurs cases visées, segments d'arme, dégâts prévus) ;
   `tpUsed` et `usefulDamage` totalisent les deux.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou si les alliés
@@ -303,7 +303,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] retreat exit: chosen <case> danger <d> exit loss <e>; retreat <case> danger <d> exit loss <e|not read>; <g> groups, <n> exits read, <ops> ops` (158, `PLANNING`) : le tour joué est un 2e repli ; sa lecture, celle de la case de repli du groupe et le coût des lectures de la recherche. Aucune ligne sinon.
 - `[Book] chosen: ...` : le plan retenu (mêmes marqueurs ` won`, ` win`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la
   cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ; `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
-  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
+  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre (dégâts que le bulbe prend à ma place, fiche 124) hors cycle. `boost:covetousness(+2)` : boost visé et son gain.
   `ally <heal|boost|protect>:<puce>>#<allié> <valeur>[ x<part>][ phases <d1>><d2>]` : aide d'allié et son crédit ; ` x` (153) : part servie appliquée (boost : PT et dégâts, ` x<PT>/<dégâts>` s'il porte les deux ; bouclier sur un poireau ; rien pour un soin, la vie max seule ni sur un bulbe) ; ` phases` (320) : danger de la case de l'allié à chaque phase que couvre la protection, s'ils diffèrent.
   `[Book] later aids: T+<k> <aide>` (318) : ses aides aux tours simulés, valeur de l'étape (même forme). ` release:<puce>>#<id> a/r>a'/r'` (152) : réduction d'effets avant les tirs, boucliers de E avant > après ; ` poison -p` : mon poison qu'elle retire.
   `[Book] release kept|rejected: [<étape>] gain <g> (best step without it s <s>)` : sa meilleure étape, son score moins le meilleur sans elle (replis compris).
@@ -327,9 +327,9 @@ complet (`[Tactical] plan before execution {...}`) : PT et PM disponibles et pr�
 
 Ordre des actions :
 
-1. boost de PM, s'il y en a un (échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
+1. boost de PM, s'il y en a un (visé : sur sa case, `useChipOnCell` ; échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ; avec un saut (fiche 144, `plan.leap`, faisceau ` leap:<puce>@<départ>><arrivée>`) : marche jusqu'à son départ, phase `leap` (`useChipOnCell`, échec : plan arrêté), puis l'approche ;
-3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
+3. boosts (leurs PT, force ou agilité servent aux actions suivantes ; boost visé de PT d'abord, sur sa case visée : `canUseChipOnCell`, phase `boost` avec `cell`) ;
 4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives (la réduction d'effets d'abord, fiche 152 ; sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,

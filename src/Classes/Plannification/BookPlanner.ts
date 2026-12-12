@@ -15,6 +15,7 @@ import {
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { bestReadyBoost } from "./BeamVariants.js"
+import { aimedCastFrom, aimedMpGainOf } from "./BeamAimedBoost.js"
 import { allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
 import { logRetreatExit } from "./BeamRetreatExit.js"
@@ -112,7 +113,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
 	const budget = options.budget ?? new BookBudget(options.workLimit, duel === null ? undefined : BOOK_DUEL_SEARCH_FRACTION)
 	const opsStart = budget.ops()
-	const catalog = catalogFor(me)
+	const catalog = catalogFor(me, enemies)
 	if (catalog.book.items.length > MAX_BOOK_ITEMS) {
 		logSearchCut("livre", `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
@@ -239,7 +240,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Boost de PM prêt : zone et carte de danger à PM + gain, demandées à l'observation (une fois). Indisponibles (tronquées, danger
 	// inconnu, plafond d'opérations) : pas de boost de PM au tour 0, le reste du livre est inchangé. Les cases en plus entrent dans
 	// `known` (le danger des tours simulés les voit) ; la carte de PM + gain n'a pas le danger des coffres, `dangerAt` l'ajoute.
-	const mpGain = context.mpZone === undefined ? 0 : bestReadyBoost({ me, catalog }, root, "mp")?.gain ?? 0
+	// PM visés (fiche 200, `BeamAimedBoost.ts`) : gain lu de ma case, ennemis du tour réel (alliés non comptés : aucun boost visé connu ne les vise).
+	const mpGain = context.mpZone === undefined ? 0 : Math.max(bestReadyBoost({ me, catalog }, root, "mp")?.gain ?? 0, aimedMpGainOf(catalog, root,
+		{ cellAt: (x, y) => Field.cellFromXY(x, y), lineOfSight: (from, to) => Field.lineOfSight(from, to) }))
 	const boosted = mpGain > 0 ? context.mpZone!(mpGain) : null
 	let boostedZone: Zone | null = null
 	if (boosted !== null && !boosted.reachable.truncated && !boosted.threat.truncated && !boosted.threat.inputsTruncated) {
@@ -499,7 +502,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}),
 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
 		...(threat.rereadsBodies ? { freedAt } : {}),
-		lineOfSight,
+		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y),
 		aim: aimer.bits,
 		...(criticalHeal > 0 ? { criticalHeal } : {}),
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
@@ -559,7 +562,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			const route = nextTurnRoute(env, node, result.beam)
 			if (route !== null) log(() => routeLine(route, budget.ops() - before), LOG_CONTEXT.PLANNING)
 			return route
-		}
+		},
+		boostCell: (aimed, from, state) => aimedCastFrom(env, state, aimed, from, from.x, from.y)?.cell ?? null
 	}
 }
 
@@ -586,7 +590,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
 		const later = laterOf(catalog, node.steps)
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell))
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell, run.boostCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,

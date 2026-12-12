@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -10,6 +10,7 @@ import { ANTIDOTE_ID, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } 
 import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
+import { type AimedBoost, aimedBoostOf, aimedPeak } from "./BeamAimedBoost.js"
 import { CombatBook } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
@@ -38,7 +39,11 @@ export interface BoostItem {
 	/** Durée de l'effet en tours, le tour du lancer compris : PARAMÈTRE non vérifié en combat (`docs/strategies.md`, « Limites connues »). */
 	readonly turns: number
 	readonly cost: number
+	/** Boost visé (fiches 200 et 202) : lancé sur une case de sa portée, gain selon les cibles de sa zone (`BeamAimedBoost.ts`). Absent : sur ma case. */
+	readonly aimed?: AimedBoost
 }
+
+export type { AimedBoost } from "./BeamAimedBoost.js"
 
 /**
  * Puce de soutien lancée sur moi (`supportOf`) : sa lecture de BASE sur moi (`ItemCare.CareBase` : soin, soin sur la durée, vie max, boucliers),
@@ -130,6 +135,8 @@ export interface Catalog {
 	readonly aids: readonly AidItem[]
 	/** Mes puces de saut (fiche 144, `LeapItem`) ; vide sans elles. */
 	readonly leaps: readonly LeapItem[]
+	/** Mes boosts visés (fiche 200, `AimedBoost`), de PT d'abord ; vide sans eux. */
+	readonly aimed: readonly AimedBoost[]
 	/** Statistiques SANS les boosts actifs, et les boosts actifs à part (ils expirent). */
 	readonly base: {
 		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
@@ -281,9 +288,13 @@ const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatB
 /** PT du tour : `maxTP` (boosts actifs compris), jamais moins que ce qu'il reste (`tp`) ; sans `maxTP`, `tp`. Les tours simulés en partent. */
 const turnTp = (me: Me): number => Math.max(me.tp, me.maxTP ?? me.tp)
 
-/** Plafond de PT de la table : PT du tour + meilleur boost de PT, arrondi à 5, au plus 30 (`TACTICAL_LIMITS.tp`). */
-function bookTp(me: Me, tpGain: number): number {
-	return Math.min(30, Math.ceil(Math.max(1, turnTp(me) + tpGain) / 5) * 5)
+/**
+ * Plafond de PT de la table : PT du tour + meilleur boost de PT, arrondi à 5, au plus 30 (`TACTICAL_LIMITS.tp`) ; `exact` : sans arrondi (relevé
+ * par un boost visé, `catalogFor`).
+ */
+function bookTp(me: Me, tpGain: number, exact = false): number {
+	const need = Math.max(1, turnTp(me) + tpGain)
+	return Math.min(30, exact ? need : Math.ceil(need / 5) * 5)
 }
 
 /**
@@ -293,8 +304,9 @@ function bookTp(me: Me, tpGain: number): number {
  * avec `held`) : un livre gardé garde l'ordre de sa construction (arme alors en main d'abord), qui départage les combos de même total.
  * Chaque item est lu contre un poireau et contre une invocation (cibles de ses features, `bookItemOf`) ; sans effet sur l'une des deux
  * sortes, il y est inerte (`inertOf`) ; la liste contre les invocations n'est gardée que si elle diffère (`CombatBook.summonItems`).
+ * `exact` : un livre reconstruit l'est au plafond juste (`bookTp`).
  */
-export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science) ? me.science : 0): CombatBook {
+export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science) ? me.science : 0, exact = false): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
 	const need = Math.min(30, Math.max(1, turnTp(me) + tpGain))
 	const kept = books.get(me.id)
@@ -313,7 +325,7 @@ export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science
 		summons.push(summon ?? inertOf(leek!))
 		differs ||= leek === null || summon === null || CombatBook.keyOf([leek], 0) !== CombatBook.keyOf([summon], 0)
 	}
-	const book = new CombatBook(withSplashItems(leeks), bookTp(me, tpGain), differs ? withSplashItems(summons) : undefined)
+	const book = new CombatBook(withSplashItems(leeks), bookTp(me, tpGain, exact), differs ? withSplashItems(summons) : undefined)
 	books.set(me.id, { items: new Set(refs), book, science: book.items.some((item) => item.self?.science === true) ? science : null })
 	return book
 }
@@ -340,9 +352,13 @@ export function resetBookCache(): void { books.clear() }
 
 /**
  * Inventaire du tour : le livre d'attaque, les boosts et les puces de soin et de bouclier sur moi, mes aides d'allié, et les boosts déjà
- * actifs. Moi : un poireau, ou un bulbe (il exécute le module de son invocateur) : cibles des effets selon ma sorte (`selfBits`).
+ * actifs. Moi : un poireau, ou un bulbe (il exécute le module de son invocateur) : cibles des effets selon ma sorte (`selfBits`). Plafond de PT du
+ * livre : PT du tour + meilleur boost de PT. Un boost visé prêt (recharge 0) y compte à son plus grand gain construit sur `enemies` à leur case du
+ * tour (fiche 200, `aimedPeak`, borne de coût comprise : Convoitise sans deux ennemis qu'une même zone couvre ne le relève pas) ; un livre qu'il
+ * relève l'est au plus juste (sans arrondi à 5 : borne de coût, les tables grandissent avec le plafond), puis gardé comme un autre. Un gain plus
+ * grand aux tours simulés est lu au plafond.
  */
-export function catalogFor(me: Me): Catalog {
+export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
 	const chips = [...new Set(me.chips)]
 	const science = Number.isFinite(me.science) ? me.science : 0
 	const self = selfBits(isAllySummon(me))
@@ -350,7 +366,9 @@ export function catalogFor(me: Me): Catalog {
 	const supports: SupportItem[] = []
 	const aids: AidItem[] = []
 	const leaps: LeapItem[] = []
+	const aimed: AimedBoost[] = []
 	let bestTp = 0
+	let aimedTp = 0
 	for (const chip of chips) {
 		if (!validCost(chip.cost)) continue
 		for (const boost of boostItemsOf(chip, science, self)) {
@@ -363,6 +381,11 @@ export function catalogFor(me: Me): Catalog {
 		if (aid !== null) aids.push(aid)
 		const leap = leapItemOf(chip, science)
 		if (leap !== null) leaps.push(leap)
+		const aim = aimedBoostOf(chip)
+		if (aim !== null) {
+			aimed.push(aim)
+			if (aim.stat === "tp" && currentCooldownOf(chip) === 0) aimedTp = Math.max(aimedTp, aimedPeak(aim, enemies))
+		}
 	}
 	const buffs: Buff[] = []
 	const effects = me.effects ?? []
@@ -382,7 +405,8 @@ export function catalogFor(me: Me): Catalog {
 		removed[stat] += value
 	}
 	return {
-		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
+		book: aimedTp > bestTp ? bookFor(me, aimedTp, science, true) : bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
+		aimed: aimed.length < 2 ? aimed : aimed.sort((a, b) => Number(a.stat === "mp") - Number(b.stat === "mp")),
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),

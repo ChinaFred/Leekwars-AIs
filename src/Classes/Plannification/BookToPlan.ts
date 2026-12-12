@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -89,7 +89,7 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): 
  * l'ennemi le plus proche, un bulbe de soutien (fiche 160) après les autres.
  */
 export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
-	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
+	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"], boostCell: BeamRun["boostCell"]): TacticalPlan {
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
 	const supports = new Set(step.plan.state.enemies.filter((enemy) => enemy.support === true).map((enemy) => enemy.enemy.id))
@@ -109,8 +109,14 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
 	const release = step.plan.variant.release
 	const releaseTarget = release === undefined ? undefined : step.plan.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)?.enemy
-	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
+	// Boost visé (fiche 200) : sa case visée, de la case de tir (PT) ou de ma case de départ (PM, 1re action) ; introuvable, il n'est pas lancé.
+	const cellOf = (boost: TurnStep["boosts"][number]): Cell | null => boost.aimed === undefined ? null
+		: boostCell(boost.aimed, boost.stat === "mp" ? step.plan.state.cell : step.shotCell, step.plan.state)
+	const boosts = step.boosts.filter((boost) => boost.stat !== "mp" && (boost.aimed === undefined || cellOf(boost) !== null))
+	const boostChips = boosts.map((boost) => boost.chip)
+	const boostCells = boosts.map(cellOf)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
+	const mpCell = mpBoost === undefined ? null : cellOf(mpBoost)
 	return {
 		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
@@ -122,8 +128,9 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		},
 		protection: step.supports.map((support) => support.chip),
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
-		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
-		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
+		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain, ...(boostCells.some((cell) => cell !== null) ? { cells: boostCells } : {}) } : undefined,
+		mpBoost: mpBoost === undefined || (mpBoost.aimed !== undefined && mpCell === null) ? undefined
+			: { chip: mpBoost.chip, gain: mpBoost.gain, ...(mpCell === null ? {} : { cell: mpCell }) },
 		...(step.plan.leap === undefined ? {} : { leap: { chip: step.plan.leap.item.chip, from: step.plan.leap.route.from, to: step.plan.leap.route.to } }),
 		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
