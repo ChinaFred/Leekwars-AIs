@@ -151,10 +151,10 @@ test("exposed band: crossed by the book's chain, now when the win of the next tu
 			assert.deepEqual(m.events, [], `T${m.t}: the book waits on its safe cell`)
 		}
 		// Avance (`BookLead.ts`, combat 55743785) : l'ennemi du combat est à 60 PV sur 189 et moi à 339 sur 339 ; un PV de ma perte attendue
-		// coûte 0,32 et le livre entre dans la bande vers sa zone de tir au lieu d'attendre.
+		// coûte 0,32, puis 0,16 au 3e tour sans dégât infligé et 0 au 4e (avance passive) ; le livre entre dans la bande vers sa zone de tir au lieu d'attendre.
 		const ahead = await turns()
 		for (const m of ahead.filter((x) => x.passive >= 3)) {
-			assert.ok(m.lines.some((line) => line.startsWith("[Book] profile") && line.includes(", lead x0.32")), `T${m.t}: lead x0.32 in the journal`)
+			assert.ok(m.lines.some((line) => line.startsWith("[Book] profile") && /, lead x0(\.\d+)?[:,]/.test(line)), `T${m.t}: lead in the journal`)
 			assert.ok(m.events.length > 0 && m.walk.get(m.end) < m.walk.get(KASSBI_STUCK), `T${m.t}: ahead, the book walks into the band: ${JSON.stringify(m.events)}`)
 		}
 	} finally {

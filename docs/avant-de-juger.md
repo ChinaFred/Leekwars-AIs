@@ -30,7 +30,7 @@ change là-bas dans le même commit.
 - `[Book] turn-2 forecast of turn T at cell C: predicted p, actual a, error a − p (…: none)` : danger prévu au tour T pour le tour 2 simulé, relu sur la carte réelle. Seule une ligne à `none` compare des grandeurs de même nature.
 - `[Book] enemy heal per simulated turn`, `[Book] enemy shields by turn`, `[Book] enemy life steal` : soin, boucliers et vol de vie adverses que le faisceau a simulés.
 - `[Book] allies block: N of M cells (#id …)` : cases de ma zone que mes alliés occupent. `[Book] route: turn 2 via <cases> dmg x; …` : route du tour 2 que le chef publie à ses bulbes. `[Bulb] exit: chief #id turn-2 route …` : la case de départ ou finale du bulbe est sur cette route.
-- `[Book] profile weights attack 1.3, …: depth N, 5 plans, …[, cut: <cause>]` : poids du profil et profondeur atteinte ; `lead x0.54` : en avance, le danger de la case coûte 0,54 de son prix (une approche à découvert est alors voulue). `SEARCH CUT`, `COUPURE [livre]` : recherche écourtée pour tenir le budget (normal) ; `COUPURE [jeu]` : tour coupé par le jeu (à corriger).
+- `[Book] profile weights attack 1.3, …: depth N, 5 plans, …[, cut: <cause>]` : poids du profil et profondeur atteinte ; `lead x0.54` : en avance, le danger de la case coûte 0,54 de son prix (approche à découvert voulue ; `x0` au 4e tour sans dégât). `SEARCH CUT`, `COUPURE [livre]` : recherche écourtée pour tenir le budget (normal) ; `COUPURE [jeu]` : tour coupé par le jeu (à corriger).
 - Tours des bulbes : journal réduit (`[Team] bulb`, `[Team] objective`, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`), écrit après le `[History]` de leur invocateur.
 
 ## Ce que le journal ne dit pas

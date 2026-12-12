@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-12 — Avance passive : en avance, le prix du danger fond après 2 tours sans dégât infligé (nul au 4e) ; 55716182 : Poireaujectile approche au lieu d'attendre 55 tours.
 - 2026-12-12 — Avance : seul face à des poireaux à qui il reste une moindre part de vie, le danger coûte cette part sur la mienne (55743785 : 0,54). Banc : 9 tours sans tir deviennent un tir.
 - 2026-12-12 — Retrait des hooks `beforeFight()`/`afterFight()` et de la mémoire des adversaires (v49, v50) : `too_much_ops` 7 combats sur 52, IA muette 2 fois ; retour au tour seul.
 - 2026-12-11 — IA de Poireaujectile (tireur, poids de GrosPoivreau) : `Main/Poireaujectile_Book.ts`, et son récit de fin de tour (la balistique).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
 - 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
-- 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
-- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase (puces connues, cooldown) ; un `defensive` ne recule que s'il a fui au dernier tour (bien prédits 53 → 69 %).
+- 2026-11-29 — Repli : même règle de cibles que le livre, bulbe inoffensif ignoré. Livre : l'ennemi simulé se soigne à chaque phase ; un `defensive` ne recule que s'il a fui au dernier tour.
 - 2026-11-29 — Puces de zone : éclaboussure comptée par la carte (× 0,8), miennes visées sur une case voisine. Faisceau : table lue par classe de case (étapes 9 405 → 2 076), `[Book] ops` par niveau.
 - 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.

@@ -30,3 +30,19 @@ test("lead: only the expected loss is cheaper; a sure loss, heal and damage keep
 	assert.doesNotMatch(even.name, /lead/)
 	assert.equal(objectiveOf(DEFAULT_PLAN_WEIGHTS, undefined, undefined, undefined, 1.7).score(outcome), even.score(outcome), "out of bounds: 1")
 })
+
+// Avance passive. Combat 55716182 (nul) : Poireaujectile, 209 PV sur 209, attend 55 tours à 9 cases de LeekBastion à moins du tiers de sa vie ;
+// approcher coûtait 45,6 de perte attendue sans tir dans les trois tours simulés. En avance, ce prix fond avec les tours sans dégât infligé.
+test("passive lead: ahead, the price melts with the turns without damage dealt; at equal shares or behind, nothing changes", () => {
+	const me = { life: 209, maxLife: 209 }
+	assert.equal(leadScale(me, [enemy(320, 1000)], 1), 0.32, "up to 2 passive turns: the lead alone")
+	assert.equal(leadScale(me, [enemy(320, 1000)], 0.5), 0.16, "3rd passive turn: half")
+	assert.equal(leadScale(me, [enemy(320, 1000)], 0), 0, "4th passive turn: the expected loss is free, a lethal turn keeps its cost")
+	assert.equal(leadScale(me, [enemy(1000, 1000)], 0), 1, "equal shares: passivity changes nothing")
+	assert.equal(leadScale({ life: 100, maxLife: 209 }, [enemy(900, 1000)], 0), 1, "behind: passivity changes nothing")
+	assert.equal(leadScale(me, [enemy(320, 1000)], Number.NaN), 0.32)
+	const free = objectiveOf(DEFAULT_PLAN_WEIGHTS, undefined, undefined, undefined, 0)
+	const outcome = { damage: 0, heal: 0, shield: 0, exposed: 89.25, rate: 0.5, progress: 3, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	assert.equal(free.score(outcome), DEFAULT_PLAN_WEIGHTS.progress * 3, "the walk is worth its progress")
+	assert.ok(objectiveOf(DEFAULT_PLAN_WEIGHTS).score(outcome) < 0, "at full price the same walk loses")
+})
