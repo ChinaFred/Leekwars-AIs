@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-12 — Équipement anti-mage : mage (magie ≥ 150) noté au tour 1 dans le registre « mages » ; `beforeFight()` enfile `Anti_Mage_<nom>` contre un mage connu, sans potion.
+- 2026-12-12 — Mémoire des adversaires : registre « foes » (type M/S/T/F, V.D.N par équipement) tenu au tour 1 et dans `afterFight()` ; `beforeFight()` enfile `Anti_Mage_<nom>` contre un mage connu.
 - 2026-12-11 — IA de Poireaujectile (tireur, poids de GrosPoivreau) : `Main/Poireaujectile_Book.ts`, et son récit de fin de tour (la balistique).
 - 2026-12-11 — Tir bouché (328) : le bulbe paie au poids `allyBoost` le tir du tour 2 que sa case ôte à son chef (route publiée) ; bulbes mobiles hors des murs simulés. v43 : 8 201 → 2 043 ôtés.
 - 2026-12-11 — Journal (329) : le plan écarté montre d'abord le total d'enchaînement qui a décidé, sa létalité en complément (ticket HQ 101).
