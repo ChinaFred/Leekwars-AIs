@@ -10,7 +10,7 @@ import { chosenOf, journalTurn } from "./helpers/journal-turn.mjs"
 // plus Convoitise avant son bulbe (versions 44 et suivantes). Tour 3 (fiche 328) : son bulbe #2, qui lui retire 18 cases sur 59, n'est plus un
 // mur à ses tours simulés : iceberg depuis 132 (fin en 60) au lieu de grenade_launcher en 62. Le reste du combat est rejoué.
 test("fight 55627339, turn 4 of GrosPoivreau: the uncertain win passes before the antidote", () => {
-	const lines = journalTurn("55627339", "GrosPoivreau", 4, { 1: "216>216 - summon:iced_bulb@182", 3: "132>60 iceberg* leap:jump@182>131" })
+	const lines = journalTurn("55627339", "GrosPoivreau", 4, { 1: "216>216 - summon:iced_bulb@182" })
 	const chosen = chosenOf(lines)
 	assert.match(chosen, / win 0\.\d+/, chosen)
 	assert.doesNotMatch(chosen, /antidote/, chosen)
