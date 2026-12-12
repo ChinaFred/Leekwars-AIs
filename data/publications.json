@@ -3495,5 +3495,55 @@
   "actor": "ChinaFred",
   "run_id": 48984465148,
   "head_commit": "6c79f982c00f3a7eceda76c0ef04a6e90d3d7d69"
+ },
+ {
+  "id": "c92f283",
+  "number": 50,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797089019,
+  "published_at_iso": "2026-12-12T15:23:39Z",
+  "commit": "c92f2834d3e282e28e89222192ba047d9d1e9ce8",
+  "committed_at": 1797088780,
+  "subject": "feat(memoire): mémoire des adversaires, type et résultats par équipement",
+  "message": "feat(memoire): mémoire des adversaires, type et résultats par équipement\n\nPourquoi : la mémoire des mages (v49) ne gardait que des ids ; l'éleveur veut garder, pour chaque adversaire croisé, son type et les résultats contre lui, pour choisir l'équipement (et plus tard le profil) avant le combat et mesurer si l'équipement anti-mage rapporte.\nVersion: Chaque poireau retient ses adversaires (mage, soigneur, tank, force) et ses résultats contre eux, avec et sans l'équipement anti-mage.\nStratégie: registre « foes » (remplace « mages », migré au premier tour puis supprimé) : une entrée id:T:v.d.n:v.d.n par poireau ennemi, type relu au tour 1 (magie ≥ 150 M, sinon sagesse ≥ 200 S, sinon résistance ≥ 200 T, sinon F), 4 800 caractères au plus, les plus anciennes sortent. beforeFight() : Anti_Mage_<nom> contre un ennemi noté M, comme avant. Nouveau afterFight() : victoire, défaite ou nul (Fight.winner contre mon côté) compté dans le triplet de l'équipement joué. Aucun changement de profil ni de décision de tour. afterFight() non encore validé en combat réel.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/foe-memory.test.mjs (17 tests : format, seuils 149/150 et 199/200, migration, éviction, hook, compteurs, plafond 99, natifs qui lèvent, exports beforeFight et afterFight des IA de Main/).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48990940900,
+  "head_commit": "3d7a39615a18ae10e70b6ca40a68f9d8303d06eb"
+ },
+ {
+  "id": "c92f283",
+  "number": 50,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797089051,
+  "published_at_iso": "2026-12-12T15:24:11Z",
+  "commit": "c92f2834d3e282e28e89222192ba047d9d1e9ce8",
+  "committed_at": 1797088780,
+  "subject": "feat(memoire): mémoire des adversaires, type et résultats par équipement",
+  "message": "feat(memoire): mémoire des adversaires, type et résultats par équipement\n\nPourquoi : la mémoire des mages (v49) ne gardait que des ids ; l'éleveur veut garder, pour chaque adversaire croisé, son type et les résultats contre lui, pour choisir l'équipement (et plus tard le profil) avant le combat et mesurer si l'équipement anti-mage rapporte.\nVersion: Chaque poireau retient ses adversaires (mage, soigneur, tank, force) et ses résultats contre eux, avec et sans l'équipement anti-mage.\nStratégie: registre « foes » (remplace « mages », migré au premier tour puis supprimé) : une entrée id:T:v.d.n:v.d.n par poireau ennemi, type relu au tour 1 (magie ≥ 150 M, sinon sagesse ≥ 200 S, sinon résistance ≥ 200 T, sinon F), 4 800 caractères au plus, les plus anciennes sortent. beforeFight() : Anti_Mage_<nom> contre un ennemi noté M, comme avant. Nouveau afterFight() : victoire, défaite ou nul (Fight.winner contre mon côté) compté dans le triplet de l'équipement joué. Aucun changement de profil ni de décision de tour. afterFight() non encore validé en combat réel.\nTests: npm run typecheck (code 0) ; npm test (suite complète, code 0) ; tests/foe-memory.test.mjs (17 tests : format, seuils 149/150 et 199/200, migration, éviction, hook, compteurs, plafond 99, natifs qui lèvent, exports beforeFight et afterFight des IA de Main/).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 48990940900,
+  "head_commit": "3d7a39615a18ae10e70b6ca40a68f9d8303d06eb"
  }
 ]
