@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { playBookTurn } from "../Brain/BookTurn.js"
+import { applyMageLoadout } from "../Brain/MageLoadout.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
@@ -38,4 +39,9 @@ export function turn(): void {
 	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
 	guarded("src/Main/Poireautecteur_Book.ts", "logRole", () => logRole(Fight.me))
 	playBookTurn(leekProfile, bulbProfile)
+}
+
+/** Appelé par le jeu avant le premier tour : équipement `Anti_Mage_<nom>` si un ennemi est un mage connu (`Brain/MageLoadout.ts`). */
+export function beforeFight(): void {
+	applyMageLoadout()
 }
