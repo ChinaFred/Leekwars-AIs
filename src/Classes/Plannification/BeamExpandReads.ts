@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -18,6 +18,7 @@ import { bodiesOf, hurtsMe } from "./BeamStep.js"
 import { otherCells } from "./BookZoneSum.js"
 import { releaseVariants } from "./BeamRelease.js"
 import { boostsOn } from "./BookSupportBulbs.js"
+import { aimedLists } from "./BeamAimedBoost.js"
 
 /**
  * Base d'un tour simulé (`expandTurn`, lignes sorties de lui par la fiche 182) : variantes de boost, zone (sauts compris), masque des items prêts,
@@ -74,6 +75,16 @@ export function expandReaders(
 			const list = leapPrepared.get(leap)
 			if (list === undefined) leapPrepared.set(leap, [pv])
 			else list.push(pv)
+		}
+	}
+	// Fiche 200 : variantes à boost visé de PT, lues aux seules cases d'où il donne leur gain (`aimedLists`) ; null (les deux) : aucune (sans
+	// boost visé, rien n'est lu).
+	const aimPlain = env.catalog.aimed.length === 0 ? null : aimedLists(plainPrepared)
+	let aimLeap: Map<LeapItem, NonNullable<ReturnType<typeof aimedLists>>> | null = null
+	if (env.catalog.aimed.length > 0) {
+		for (const [leap, list] of leapPrepared) {
+			const lists = aimedLists(list)
+			if (lists !== null) (aimLeap ??= new Map()).set(leap, lists)
 		}
 	}
 	const query = { distance: 0, los: false, shape: 0, tp: 0, mask, held: state.held }
@@ -238,7 +249,7 @@ export function expandReaders(
 		...(entry.leap === undefined ? {} : { leap: entry.leap })
 	})
 	return {
-		plainPrepared, leapPrepared, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
+		plainPrepared, leapPrepared, aimPlain, aimLeap, query, shotGroup, idleGroup, groups, shotGroups, idleGroups, newGroup, classCount, reads, readClass,
 		orderTarget, readOf, sparing, harms, binding, binds, boosting, lag, ex, ey, zoneSum, others, otherBodies, splashTouch, spreading,
 		spreads, familyOf, spreadReads, alternativesOf, planOf
 	}

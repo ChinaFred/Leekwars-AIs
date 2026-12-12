@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
-import type { BoostItem, Buff, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
+import type { AimedBoost, BoostItem, Buff, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { LeapRoute } from "../Context/Movement.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { SimBulb, SummonOption } from "./BookSummon.js"
@@ -533,6 +533,11 @@ export interface Variant {
 	readonly leap?: LeapItem
 	/** Réduction d'effets lancée avant les tirs sur la cible (fiche 152, `BeamRelease.ts`) : son coût est dans `cost`. Absente : aucune. */
 	readonly release?: ReleaseCast
+	/**
+	 * Boost visé de PT de la variante (fiche 200, `BeamAimedBoost.ts`) et son gain : elle ne tire que des cases d'où ce boost donne ce gain
+	 * (`aimedLists`). Absent : aucun (un PM visé, lancé de ma case de départ, a son gain fixe dans `boosts`).
+	 */
+	readonly aim?: { readonly boost: AimedBoost; readonly gain: number }
 }
 
 /**
