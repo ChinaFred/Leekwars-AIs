@@ -1,33 +1,19 @@
 // @version:5.8
-// file version: 1
+// file version: 2
+import { applyMageLoadout, playTurn } from "./LightEntry.js"
 
 /**
- * Entrée LÉGÈRE de Alcoleek : aucun import statique. Le livre (`Main/Alcoleek_Book.ts`, profil et tout le tour) est chargé au premier tour par un
- * import dynamique, dont la suite se joue dans le même tour (vérifié sur le moteur officiel : même combat, mêmes opérations qu'avec
- * l'entrée directe). Raison d'être : le moteur charge l'entrée et ses imports statiques AVANT le combat dès qu'un fichier du compte nomme
- * un hook du jeu, sous 5 s et sans opérations pour payer ce chargement ; avec cette entrée, ce chargement anticipé ne coûte que ces lignes.
- * Ce fichier ne nomme aucun hook (`tests/no-fight-hooks.test.mjs`). Retour arrière : réassigner `Main/Alcoleek_Book.ts` au poireau.
+ * Entrée LÉGÈRE de Alcoleek : seul import statique, `LightEntry.ts` (petit, sans import statique lui-même). Le livre (`Main/Alcoleek_Book.ts`,
+ * profil et tout le tour) est chargé au premier tour par l'import dynamique ci-dessous. Hook et mémoire des mages : `LightEntry.ts`.
+ * Tant qu'un hook est nommé ici, TOUS les poireaux des comptes déployés doivent jouer leur entrée légère (`scripts/deploy/assignations.json`).
  */
-let book: { turn: () => void } | null = null
-let loading = false
+
+/** Hook du jeu, avant le tour 1 : équipement anti-mage contre un mage déjà croisé. */
+export function beforeFight(): void {
+	applyMageLoadout()
+}
 
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
-	if (book !== null) {
-		book.turn()
-		return
-	}
-	if (loading) return
-	loading = true
-	void import("../Main/Alcoleek_Book.js").then(
-		(module) => {
-			book = module
-			module.turn()
-		},
-		(error: unknown) => {
-			// Chargement échoué : le tour suivant réessaie, et le jeu rapporte l'erreur relancée.
-			loading = false
-			throw error
-		}
-	)
+	playTurn(() => import("../Main/Alcoleek_Book.js"))
 }
