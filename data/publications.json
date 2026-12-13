@@ -5057,5 +5057,55 @@
   "actor": "ChinaFred",
   "run_id": 49162386205,
   "head_commit": "888836fa56d1aa3460e25583701bc9dd4cf931e7"
+ },
+ {
+  "id": "8875fc8",
+  "number": 78,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797198680,
+  "published_at_iso": "2026-12-13T21:51:20Z",
+  "commit": "8875fc81e4e0ed5421c38ce670e388bb0e77b936",
+  "committed_at": 1797198561,
+  "subject": "feat(equipe): défense de la base et boosts en garde (#143)",
+  "message": "feat(equipe): défense de la base et boosts en garde (#143)\n\nVersion: L'ennemi qui approche ou frappe notre tourelle devient la cible de toute l'équipe, et un poireau en garde lance Motivation au lieu de garder ses PT.\nStratégie: le chef vise le poireau ennemi le plus proche de notre tourelle s'il est à 10 cases ou moins, a passé notre ligne ou si elle a été touchée (drapeau defend, tir × 2,5 pour tous, cible épinglée) ; garde de la base : boosts prêts lancés sur le chef, un allié à portée ou soi (avant : 0 PT dépensé en garde).\nTests: npm run typecheck, npm test (suite complète verte), CI tests verte sur 5372e6db.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49168456578,
+  "head_commit": "8875fc81e4e0ed5421c38ce670e388bb0e77b936"
+ },
+ {
+  "id": "8875fc8",
+  "number": 78,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797198714,
+  "published_at_iso": "2026-12-13T21:51:54Z",
+  "commit": "8875fc81e4e0ed5421c38ce670e388bb0e77b936",
+  "committed_at": 1797198561,
+  "subject": "feat(equipe): défense de la base et boosts en garde (#143)",
+  "message": "feat(equipe): défense de la base et boosts en garde (#143)\n\nVersion: L'ennemi qui approche ou frappe notre tourelle devient la cible de toute l'équipe, et un poireau en garde lance Motivation au lieu de garder ses PT.\nStratégie: le chef vise le poireau ennemi le plus proche de notre tourelle s'il est à 10 cases ou moins, a passé notre ligne ou si elle a été touchée (drapeau defend, tir × 2,5 pour tous, cible épinglée) ; garde de la base : boosts prêts lancés sur le chef, un allié à portée ou soi (avant : 0 PT dépensé en garde).\nTests: npm run typecheck, npm test (suite complète verte), CI tests verte sur 5372e6db.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49168456578,
+  "head_commit": "8875fc81e4e0ed5421c38ce670e388bb0e77b936"
  }
 ]
