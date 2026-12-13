@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -97,7 +97,7 @@ function withoutChip(listed: { chips: Chip[]; aims: Array<Cell | null> | undefin
  * l'ennemi le plus proche, un bulbe de soutien (fiche 160) après les autres.
  */
 export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
-	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"], boostCell: BeamRun["boostCell"]): TacticalPlan {
+	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"], boostCell: BeamRun["boostCell"], careCell: BeamRun["careCell"]): TacticalPlan {
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
 	const supports = new Set(step.plan.state.enemies.filter((enemy) => enemy.support === true).map((enemy) => enemy.enemy.id))
@@ -128,6 +128,10 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 	const boostCells = boosts.map(cellOf)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	const mpCell = mpBoost === undefined ? null : cellOf(mpBoost)
+	// Soutien visé (Perfusion, `BeamAimedCare.ts`) : sa case visée depuis la case de tir ; introuvable, il n'est pas lancé.
+	const careCells = step.supports.map((support) => support.aim === undefined ? null : careCell(support, step.shotCell, step.plan.state))
+	const cared = step.supports.filter((support, i) => support.aim === undefined || careCells[i] !== null)
+	const protectionCells = careCells.filter((cell, i) => step.supports[i]!.aim === undefined || cell !== null)
 	return {
 		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
@@ -137,7 +141,8 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		followUp: step.follow === null || follow === null ? undefined : {
 			target: step.follow.target.enemy, chips: follow.chips, chipAims: follow.aims, weaponSegments: follow.segments, usefulDamage: step.follow.damage
 		},
-		protection: step.supports.map((support) => support.chip),
+		protection: cared.map((support) => support.chip),
+		...(protectionCells.some((cell) => cell !== null) ? { protectionCells } : {}),
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain, ...(boostCells.some((cell) => cell !== null) ? { cells: boostCells } : {}) } : undefined,
 		mpBoost: mpBoost === undefined || (mpBoost.aimed !== undefined && mpCell === null) ? undefined

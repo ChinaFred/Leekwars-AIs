@@ -99,11 +99,13 @@ test("rampart on me is worth 0; a self-castable version would count its targets-
 	assert.equal(catalogFor(meWith([onSelf], { id: 2, summoned: true })).supports[0].relative, 9.5, "a bulb: the targets-22 effect only")
 })
 
-test("drip is not offered on my cell; it stays an ally heal", () => {
+test("drip is not cast on my cell: an aimed support, on a cell 2 away whose zone covers me (x 0.6); it stays an ally heal", () => {
 	resetBookCache()
 	const drip = chipOf("drip")
 	const catalog = catalogFor(meWith([drip, chipOf("bandage")]))
-	assert.deepEqual(catalog.supports.map((support) => support.chip.name), ["bandage"])
+	// Avant le 13 décembre 2026 : bandage seul (la Perfusion n'était jamais lancée sur moi).
+	assert.deepEqual(catalog.supports.map((support) => [support.chip.name, support.aim?.factor ?? null]), [["drip", 0.6], ["bandage", null]])
+	assert.ok(Math.abs(catalog.supports[0].heal - 42.5 * 0.6) < 1e-9)
 	const aid = catalog.aids.find((entry) => entry.chip === drip)
 	assert.equal(aid.leek.heal, 42.5, "an allied leek gets its heal")
 })

@@ -235,8 +235,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Fiche 193 (base mesurée de la prime d'un poireau qui n'est pas le dernier) : 546, 120, 1 751, 93.
 	// Part de la perte devant mes alliés (8 décembre 2026, `LossShare.ts`), relevée à la fusion avec la version 41 : 545, 119, 1 753, 91
 	// (graines 6, 27 et 57). Résistance et sagesse jugées par la simulation seule (`BeamVariants.amplifies`, plus de filtre d'appariement) :
-	// 578, 125, 1 843, 92 (plus de candidats à Connaissance ou Solidification).
-	assert.deepEqual(totals, { supported: 578, summoned: 125, aided: 1843, killing: 92 })
+	// 578, 125, 1 843, 92 (plus de candidats à Connaissance ou Solidification). Perfusion jouable sur moi (13 décembre 2026, `BeamAimedCare.ts`) :
+	// 595, 128, 1 843, 98.
+	assert.deepEqual(totals, { supported: 595, summoned: 128, aided: 1843, killing: 98 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -326,6 +327,12 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 62, 74 : Connaissance au tour 1 pour amplifier un soin, une aide de soin ou le vol de vie du tour 2 ; 15 : 105,63 → 145,88, soin du
 	// vaccin au tour 2 150,9 → 225,0 ; 74 : 479,36 → 567,89 ; 28 : même score, autre clé), clés du faisceau dans 17 ; profondeurs inchangées ;
 	// candidats du tour 1 jusqu'à deux fois plus nombreux (19 mondes) ; travail 521 927 → 554 517 (+6,2 % ; graines 58 : +4 452, 41 : +3 240).
-	assert.equal(work, 554517)
-	assert.equal(hash.digest("hex").slice(0, 16), "f8959ded72f56f40")
+	// Perfusion (puce des mondes, portée 2 à 6, cercle 2) jouable sur moi (13 décembre 2026, `BeamAimedCare.ts` : soutien visé sur une case à 2 dont
+	// la zone me couvre à 0,6 et ne couvre aucun ennemi) : relevée de nouveau (Node 22 seul), monde par monde contre d127f18 : 53 mondes sur 80
+	// changés. Meilleur enchaînement changé dans 10 : plus haut dans 8 (graines 2, 3, 4 : 90,63 → 147,22, 11, 36, 40, 47 : 43,30 → 79,54, 74), même
+	// score dans 1 (43), plus bas dans 1 (41 : 181,90 → 176,09 ; les tours 1 à Perfusion évincent du faisceau celui de l'invocation, largeur fixe) ;
+	// clés du faisceau dans 17, candidats du tour 1 dans 20 ; profondeurs inchangées ; travail 554 517 → 568 176 (+2,5 % ; graines 46 : +1 106,
+	// 67 : +1 119, 18 : +1 044).
+	assert.equal(work, 568176)
+	assert.equal(hash.digest("hex").slice(0, 16), "d113f7fb941d6fd9")
 })

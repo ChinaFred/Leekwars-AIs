@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -14,6 +14,7 @@ import {
 import type { BeamEnv } from "./BeamEnv.js"
 import { wisdomOf } from "./BeamFacts.js"
 import { aimedCastFrom, aimedGains } from "./BeamAimedBoost.js"
+import { aimedCareCell } from "./BeamAimedCare.js"
 
 /**
  * Premier tir après un tour sans tir (fiche 167), lu par le crédit d'un boost de force posé sans tir (`idleShotShare`) : chance que mon
@@ -267,13 +268,16 @@ export function paidBefore(variant: Variant): number {
  * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT. Antidote (`SupportItem.cleanses`, fiche 201) :
  * seulement quand un poison posé au tour réel est encore sur moi (`PendingPoison.posed`, perte sûre de la fiche 196 : ce qu'il évite), à tout
  * niveau de PV ; sans lui, il n'est pas proposé (comme avant la fiche), même contre le poison qu'un plan ennemi poserait à une phase simulée.
+ * Soutien visé (`SupportItem.aim`, Perfusion) : seulement si une case visée convient depuis `from`, la case de lancer (`aimedCareCell`, lue en
+ * dernier) ; sans `from`, jamais.
  */
-export function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[][] {
+export function supportSubsets(env: BeamEnv, state: SimState, tp: number, from?: Cell): SupportItem[][] {
 	const allowed = env.supportAllowed(state)
 	const ready = env.catalog.supports.filter((support) =>
 		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
 		(support.cleanses ? state.poison?.some((entry) => entry.posed === true) === true && (allowed.life ?? allowed.heal)
-			: support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield))
+			: support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield) &&
+		(support.aim === undefined || (from !== undefined && aimedCareCell(env, state, support.chip, support.aim, from) !== null)))
 	const subsets: SupportItem[][] = []
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const subset = ready.filter((_, i) => (bits & (1 << i)) !== 0)

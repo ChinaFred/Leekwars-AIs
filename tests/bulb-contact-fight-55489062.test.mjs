@@ -21,6 +21,9 @@ const { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIEL
 // de l'ennemi le plus proche : sa valeur comptait son caillou dès son 2e tour (contact 1 : écart 14 − 7 − 2 = 5, fermé en un tour par ses 2 PM
 // et les 3 de l'ennemi). Fiche 183 : aucun tir possible à ce tour, un tour de retard mesuré : contact 2, son caillou compte S(2) + S(3) au lieu
 // de S(1) à S(3) ; le chef ne lance pas le rocheux et prend cure + vaccine.
+// Soutien visé (13 décembre 2026, `BeamAimedCare.ts`) : GrosPoivreau porte la Perfusion, désormais jouable sur lui. Le rocheux en 94 reste
+// valu au contact 2 (caillou 11,3), mais l'enchaînement cure + rocheux, puis Perfusion + vaccin au tour 2 (346,3) passe devant cure + vaccin
+// (343,1, toujours au faisceau) : le chef lance cure et le rocheux, le vaccin attend le tour suivant.
 const CHIEF_TURN = 314
 const fight = readFight("55489062")
 const leek = fight.leeks.find((entry) => entry.name === "GrosPoivreau")
@@ -31,7 +34,7 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
-test("fight 55489062, round 6, chief: no rocky bulb on cell 94, 14 cells from the enemy; cure + vaccine (fiche 183)", () => {
+test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 (fiche 183); with the drip, cure + bulb then drip + vaccine", () => {
 	const real = fight.turns.find((turn) => turn.start === CHIEF_TURN)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen: [40>40 - support:cure+vaccine ")), "the fight: cure + vaccine")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
@@ -57,7 +60,10 @@ test("fight 55489062, round 6, chief: no rocky bulb on cell 94, 14 cells from th
 	assert.deepEqual([found.entity, found.round], [0, 6], "GrosPoivreau, round 6")
 	assert.deepEqual(found.causes, [], "state without known doubt")
 	const chosen = found.lines.findLast((line) => line.startsWith("[Book] chosen: ")) ?? assert.fail(found.lines.join("\n"))
-	assert.ok(!found.calls.some((call) => call.startsWith("rocky_bulb@")), `no rocky bulb: ${found.calls.join(", ")}\n${chosen}`)
-	assert.match(chosen, / support:cure\+vaccine /, chosen)
-	assert.ok(found.calls.some((call) => call.startsWith("cure@")) && found.calls.some((call) => call.startsWith("vaccine@")), found.calls.join(", "))
+	// Fiche 183 : caillou du rocheux en 94 au contact 2 (11,3).
+	assert.match(chosen, / support:cure summon:rocky_bulb@94 bulb 35\.4 \(3\.14 x 11\.3: heal 0\.0, boost 0\.0, pebble 11\.3, decoy 0\.0\) /, chosen)
+	const beam = found.lines.filter((line) => line.startsWith("[Book] beam "))
+	assert.match(beam[0], /^\[Book\] beam 346\.3: \[40>40 - support:cure summon:rocky_bulb@94 .*\] \[144>144 - support:drip\+vaccine /, beam[0])
+	assert.ok(beam.some((line) => line.startsWith("[Book] beam 343.1: [40>40 - support:cure+vaccine ")), beam.join("\n"))
+	assert.deepEqual(found.calls.filter((call) => !call.startsWith("move>") && call !== "say"), ["cure@40", "rocky_bulb@94"])
 })

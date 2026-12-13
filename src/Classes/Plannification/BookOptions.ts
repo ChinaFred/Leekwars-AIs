@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { ReachableCells } from "../Context/ReachableCells.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
 import type { BeamNode, BeamResult, BeamTrace, SimState } from "./BeamTypes.js"
 import type { NextTurnRoute } from "./BookRoute.js"
 import type { BookBudget } from "./BookBudget.js"
-import type { AimedBoost, Catalog } from "./BookCatalog.js"
+import type { AimedBoost, Catalog, SupportItem } from "./BookCatalog.js"
 import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
 import type { EffectChips } from "../Context/StatEffects.js"
 import type { EnemyMover } from "./BookEnemyModel.js"
@@ -130,4 +130,6 @@ export interface BeamRun {
 	readonly routeOf: (node: BeamNode) => NextTurnRoute | null
 	/** Case visée du boost visé `aimed` lancé de `from` dans l'état `state` (fiche 200, `BeamAimedBoost.aimedCastFrom`) ; null sans. */
 	readonly boostCell: (aimed: AimedBoost, from: Cell, state: SimState) => Cell | null
+	/** Case visée du soutien visé `support` lancé de `from` dans l'état `state` (Perfusion, `BeamAimedCare.aimedCareCell`) ; null sans. */
+	readonly careCell: (support: SupportItem, from: Cell, state: SimState) => Cell | null
 }
