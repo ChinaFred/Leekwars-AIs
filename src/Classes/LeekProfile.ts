@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
@@ -52,6 +52,17 @@ export class LeekProfile {
 			[LOG_CONTEXT.DANGER_ZONE]: false,
 			[LOG_CONTEXT.TARGET_ZONE]: false
 		}))
+	}
+
+	/** Même profil (réglages, comportements permis, journal) avec les poids `weights` à la place des siens ; le récit reste à l'original. */
+	withWeights(weights: Partial<PlanWeights>): LeekProfile {
+		const copy = new LeekProfile({ ...this.weights, ...weights }, this.fallbackAggression)
+		copy.allowHealing = this.allowHealing
+		copy.allowShielding = this.allowShielding
+		copy.allowHiding = this.allowHiding
+		copy.orderFactor = this.orderFactor
+		copy.leaderGuardFactor = this.leaderGuardFactor
+		return copy
 	}
 
 	/** Ce profil protège le chef élu plus que les autres alliés : sa protection vaut `factor` fois (`LEADER_GUARD.favori`). */
