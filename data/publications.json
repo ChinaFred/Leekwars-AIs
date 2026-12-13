@@ -4807,5 +4807,55 @@
   "actor": "ChinaFred",
   "run_id": 49150922049,
   "head_commit": "f376267f46f9bc9659ad3edf50a58cd9747b394e"
+ },
+ {
+  "id": "17ef90c",
+  "number": 73,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797189842,
+  "published_at_iso": "2026-12-13T19:24:02Z",
+  "commit": "17ef90c47cbf1788df71091bd571b8307b6ae7f0",
+  "committed_at": 1797189699,
+  "subject": "fix(ops): livre sauté après un essai sans plan arrêté à son plafond (#138)",
+  "message": "fix(ops): livre sauté après un essai sans plan arrêté à son plafond (#138)\n\nVersion: Réveille les poireaux à petit budget d'opérations : quand le livre n'a pas le temps de finir, le plan B joue au lieu de rien.\nStratégie: après un tour où le livre s'arrête à son plafond d'opérations sans plan, il est sauté aux tours suivants tant que sa place ne dépasse pas 1,25 × celle de cet essai et qu'il reste autant d'ennemis ; le plan B joue avec cette place (avant : le livre brûlait tout, plan B sur « hard operations reserve; no action » ; Poireaujectile, 1 000 000 d'opérations : 0 PT en 21 tours des combats d'équipe 55786360 et 55786859). Rejeu modélisé de 55786859 : tours 2 à 5, Motivation et marche à 60-76 % des opérations au lieu de rien à 93-99 %. Poireaux dont le livre rend un plan : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; tests/book-starvation.test.mjs ; bench:ops sur 55786859 et 55786360.\n\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f1eG9m62mw6VQvbJW",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49152700506,
+  "head_commit": "17ef90c47cbf1788df71091bd571b8307b6ae7f0"
+ },
+ {
+  "id": "17ef90c",
+  "number": 73,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797189875,
+  "published_at_iso": "2026-12-13T19:24:35Z",
+  "commit": "17ef90c47cbf1788df71091bd571b8307b6ae7f0",
+  "committed_at": 1797189699,
+  "subject": "fix(ops): livre sauté après un essai sans plan arrêté à son plafond (#138)",
+  "message": "fix(ops): livre sauté après un essai sans plan arrêté à son plafond (#138)\n\nVersion: Réveille les poireaux à petit budget d'opérations : quand le livre n'a pas le temps de finir, le plan B joue au lieu de rien.\nStratégie: après un tour où le livre s'arrête à son plafond d'opérations sans plan, il est sauté aux tours suivants tant que sa place ne dépasse pas 1,25 × celle de cet essai et qu'il reste autant d'ennemis ; le plan B joue avec cette place (avant : le livre brûlait tout, plan B sur « hard operations reserve; no action » ; Poireaujectile, 1 000 000 d'opérations : 0 PT en 21 tours des combats d'équipe 55786360 et 55786859). Rejeu modélisé de 55786859 : tours 2 à 5, Motivation et marche à 60-76 % des opérations au lieu de rien à 93-99 %. Poireaux dont le livre rend un plan : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; tests/book-starvation.test.mjs ; bench:ops sur 55786859 et 55786360.\n\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f1eG9m62mw6VQvbJW",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49152700506,
+  "head_commit": "17ef90c47cbf1788df71091bd571b8307b6ae7f0"
  }
 ]
