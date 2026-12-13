@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 69
+// file version: 70
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -29,9 +29,10 @@ import { playBaseGuard } from "../Team/BaseGuard.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
-import { issueOrders, publishOrders, publishRoute, receiveOrders, type TeamOrders } from "../Team/TeamOrders.js"
+import { boardOrders, issueOrders, publishOrders, publishRoute, receiveOrders, type TeamOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
+import { assaultOrdered, stanceProfile } from "../Team/TeamStance.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
@@ -141,6 +142,10 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			leaderLoss = guarded(FILE, "receiveOrders", () =>
 				leaderLossLeft(received = receiveOrders(leaderId), Fight.getAllies().find((ally) => ally.id === leaderId))) ?? 0
 		}
+		// Posture du tour (`Team/TeamStance.ts`) : sous un ordre d'assaut du chef (le mien, publié à mon tour précédent, si je suis chef), mon livre
+		// joue mon profil à la défense un cran plus bas ; le plan B, l'annonce de mon profil et mon récit gardent `leekProfile`.
+		const standing = leading ? boardOrders(me.id) : received as TeamOrders | null
+		const playedProfile = guarded(FILE, "stanceProfile", () => stanceProfile(me, leekProfile, standing?.assault === true, leaderId)) ?? leekProfile
 		const before = operations()
 		// Livre à court d'opérations (`BookStarvation.ts`) : sauté tant que sa place ne dépasse pas celle de son dernier essai sans plan ; le plan B joue.
 		const bookCap = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations * bookSearchCap()
@@ -162,8 +167,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			const threat = context.threat
 			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell, lossRateOf)
 			const order = leading || leaderId === null ? undefined
-				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile, dangerOf)) ?? undefined
-			return planWithBook(me, context, leekProfile, {
+				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, playedProfile, dangerOf)) ?? undefined
+			return planWithBook(me, context, playedProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
 				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id), lossRateOf,
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self), stealOf: (enemy) => enemyMemory.stealOf(enemy),
@@ -203,7 +208,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// aucun allié : chaque bulbe cherche le sien à son tour (`Team/BulbTurn.ts`).
 		if (leading) {
 			guarded(FILE, "publishOrders", () => {
-				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan), context.threat)
+				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan), context.threat, assaultOrdered(me))
 				publishOrders(orders, source)
 			})
 		}

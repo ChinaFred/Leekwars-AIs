@@ -78,7 +78,7 @@ test("base guard: intact base, the leek comes within GUARD_DISTANCE cells, heals
 
 test("orders: the guard travels with the order, with or without the expected loss; an old order without it decodes as before", () => {
 	const plain = { turn: 3, leader: 0, focus: 9, guard: 6 }
-	assert.deepEqual(orders.encodeOrders(plain), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6])
+	assert.deepEqual(orders.encodeOrders(plain), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 0])
 	assert.deepEqual(orders.decodeOrders(orders.encodeOrders(plain)), plain)
 	const full = { turn: 3, leader: 0, focus: 9, expected: { loss: 12.5, life: 300 }, guard: 6 }
 	assert.deepEqual(orders.decodeOrders(orders.encodeOrders(full)), full)
@@ -104,8 +104,34 @@ test("orders: safe cells are the free zero-danger cells of the leader's map near
 	assert.deepEqual(orders.safeCells(threat, { x: 0, y: 0 }), [{ x: 2, y: 0 }, { x: 4, y: 0 }, { x: 5, y: 0 }, { x: 6, y: 0 }])
 	assert.deepEqual(orders.safeCells(null, { x: 0, y: 0 }), [])
 	const sent = { turn: 3, leader: 0, focus: 9, guard: 6, safe: [{ x: 2, y: 0 }, { x: -4, y: 7 }] }
-	assert.deepEqual(orders.encodeOrders(sent), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 2, 0, -4, 7])
+	assert.deepEqual(orders.encodeOrders(sent), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 0, 2, 0, -4, 7])
 	assert.deepEqual(orders.decodeOrders(orders.encodeOrders(sent)), sent)
 	// Paires mal formées : l'ordre vaut sans cases sûres.
-	assert.deepEqual(orders.decodeOrders(["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 2]), { turn: 3, leader: 0, focus: 9, guard: 6 })
+	assert.deepEqual(orders.decodeOrders(["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 0, 2]), { turn: 3, leader: 0, focus: 9, guard: 6 })
+})
+
+// Posture d'assaut (13 décembre 2026, essai de l'éleveur). Combat d'équipe 55789405 : 3 tours sans un tir à 6 contre 1 et sa tourelle. En net
+// surnombre, le chef ordonne l'assaut : chaque poireau joue sa défense un cran plus bas, avec une ligne de journal à chaque changement.
+test("assault stance: ordered only when clearly outnumbering; defense one level lower while the order stands, logged at each change", async () => {
+	const stance = await import("../dist/Team/TeamStance.js")
+	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+	assert.deepEqual([[6, 1], [4, 2], [6, 3], [3, 1], [2, 0], [6, 4], [4, 3], [2, 1], [1, 0], [3, 2]].map(([a, e]) => stance.outnumbers(a, e)),
+		[true, true, true, true, true, false, false, false, false, false])
+	assert.deepEqual([2, 1.5, 1, 0.5, 0, 0.7].map(stance.lowerDefense), [1.5, 1, 0.5, 0, 0, 0.5])
+	stance.resetStances()
+	const profile = new LeekProfile({ attack: 1.3, defense: 1, survival: 1 }).favorLeaderGuard()
+	const me = { id: 4 }
+	let played
+	const on = captureLines(() => { played = stance.stanceProfile(me, profile, true, 0) })
+	assert.deepEqual(on.filter((text) => text.startsWith("[Team] stance")), ["[Team] stance assault (leader #0): defense 1 -> 0.5"])
+	assert.deepEqual({ ...played.weights }, { ...profile.weights, defense: 0.5 })
+	assert.equal(played.leaderGuardFactor, profile.leaderGuardFactor)
+	// Même posture au tour suivant : même profil, aucune ligne ; fin de l'ordre : profil d'origine, une ligne.
+	assert.deepEqual(captureLines(() => assert.equal(stance.stanceProfile(me, profile, true, 0), played)).filter((text) => text.startsWith("[Team] stance")), [])
+	const off = captureLines(() => assert.equal(stance.stanceProfile(me, profile, false, 0), profile))
+	assert.deepEqual(off.filter((text) => text.startsWith("[Team] stance")), ["[Team] stance normal: defense 0.5 -> 1"])
+	// L'ordre voyage avec la posture.
+	const sent = { turn: 3, leader: 0, focus: 9, guard: 6, assault: true }
+	assert.deepEqual(orders.encodeOrders(sent), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 1])
+	assert.deepEqual(orders.decodeOrders(orders.encodeOrders(sent)), sent)
 })

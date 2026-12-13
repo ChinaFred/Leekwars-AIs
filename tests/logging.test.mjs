@@ -532,6 +532,9 @@ test("turn() with the fight's journal spent: only chosen, Guard, History, TURN E
 		const baseline = await playTurn(new LogConfig(), { enemyLife: 10 })
 		const kept = (line) => /^(\[Book\] chosen|\[Guard\] |\[History\] |=== KASSBI BOOK TURN END ===|Operations: )/.test(line)
 		const { turn } = await import("../dist/Main/Kassbi_Book.js")
+		// Posture d'assaut (13 décembre 2026) : le tour de référence a tué le seul ennemi (2 contre 0), son ordre d'assaut resterait sur le
+		// tableau du module, que les tests partagent ; un combat réel a son propre module.
+		;(await import("../dist/Team/TeamOrders.js")).resetTeamOrders()
 		const { actions } = makeCombatWorld(runCounter++, { enemyLife: 10 })
 		initLeekLogging(new LogConfig())
 		// Combat au journal déjà plein pour un poireau seul (500 000) au tour précédent ; le tour compte moi et l'alliée du même éleveur

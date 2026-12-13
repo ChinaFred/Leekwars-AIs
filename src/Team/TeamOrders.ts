@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { aliveEnemies, isTurret, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMapView.js"
 import type { NextTurnRoute } from "../Classes/Plannification/BookRoute.js"
@@ -25,6 +25,8 @@ import { isKin } from "./TeamRoles.js"
  * la lit (`BaseGuard.ts`, seul ordre imposé) ; les autres n'en font rien. Cases sûres (`safe`, idée de l'éleveur) : au plus `SAFE_CELLS` cases
  * libres à danger 0 de la carte de danger que le chef a calculée à son tour (ses cases atteignables), les plus proches de la base ; le même
  * suiveur, qui n'a pas de carte, marche vers l'une d'elles. La carte date du début du tour du chef : indication, pas garantie.
+ * Posture (`assault`, `TeamStance.ts`) : en net surnombre, le chef ordonne l'assaut ; chaque poireau des nôtres joue alors son profil avec la
+ * défense un cran plus bas, tant que l'ordre tient.
  */
 export interface TeamOrders {
 	readonly turn: number
@@ -40,6 +42,8 @@ export interface TeamOrders {
 	readonly guard?: number
 	/** Cases sûres de la carte du chef (coordonnées) ; absent : aucune connue. */
 	readonly safe?: readonly { readonly x: number; readonly y: number }[]
+	/** Posture d'assaut ordonnée à l'équipe (`TeamStance.ts`) ; absent : posture normale. */
+	readonly assault?: true
 }
 
 /** Cases sûres jointes à un ordre, au plus. */
@@ -85,20 +89,23 @@ export function takeRouteCell(ownerId: number, cell: Cell): void {
 
 export function encodeOrders(orders: TeamOrders): unknown[] {
 	const out: unknown[] = [TAG, orders.turn, orders.leader, orders.focus ?? -1]
-	if (orders.expected !== undefined || orders.guard !== undefined) out.push(orders.expected?.loss ?? 0, orders.expected?.life ?? 0)
-	if (orders.guard !== undefined) out.push(orders.guard)
+	const tail = orders.guard !== undefined || orders.assault === true
+	if (orders.expected !== undefined || tail) out.push(orders.expected?.loss ?? 0, orders.expected?.life ?? 0)
+	// Base (−1 : aucune), posture (1 : assaut), puis les cases sûres à plat.
+	if (tail) out.push(orders.guard ?? -1, orders.assault === true ? 1 : 0)
 	if (orders.guard !== undefined && orders.safe !== undefined) for (const cell of orders.safe) out.push(cell.x, cell.y)
 	return out
 }
 
 export function decodeOrders(params: unknown): TeamOrders | null {
 	if (!Array.isArray(params) || params[0] !== TAG || params.length < 4) return null
-	const [, turn, leader, focus, loss, life, guard] = params as unknown[]
+	const [, turn, leader, focus, loss, life, guard, stance] = params as unknown[]
 	if (!Number.isInteger(turn) || !Number.isInteger(leader) || !Number.isInteger(focus)) return null
 	const orders = {
 		turn: turn as number, leader: leader as number, focus: (focus as number) < 0 ? null : focus as number,
 		...(Number.isInteger(guard) && (guard as number) >= 0 ? { guard: guard as number } : {}),
-		...safeFrom(params.slice(7))
+		...(stance === 1 ? { assault: true as const } : {}),
+		...safeFrom(params.slice(8))
 	}
 	// Perte annoncée : deux nombres finis, perte > 0 ; sinon l'ordre vaut sans elle.
 	if (typeof loss !== "number" || typeof life !== "number" || !Number.isFinite(life) || !(loss > 0) || !Number.isFinite(loss)) return orders
@@ -151,7 +158,9 @@ export type FocusSource = "leader plan" | "local rule"
  * Ordre du chef : la cible de son plan si elle vit encore, sinon la règle locale depuis sa case ; `loss` : la perte attendue de son plan joué
  * (`LeaderLoss.plannedLoss`, 0 : aucune), annoncée au dixième de PV avec ses PV de maintenant.
  */
-export function issueOrders(leader: Entity, planTarget: Entity | null, loss = 0, threat: ThreatMap | null = null): { orders: TeamOrders; source: FocusSource } {
+export function issueOrders(
+	leader: Entity, planTarget: Entity | null, loss = 0, threat: ThreatMap | null = null, assault = false
+): { orders: TeamOrders; source: FocusSource } {
 	const alive = planTarget === null ? undefined : aliveEnemies().find((enemy) => enemy.id === planTarget.id && enemy.life > 0)
 	const focus = alive ?? nearestTo(leader.cell, ruleTargets())
 	const expected = Math.round(loss * 10) / 10
@@ -160,7 +169,7 @@ export function issueOrders(leader: Entity, planTarget: Entity | null, loss = 0,
 	const guard = base.id
 	const safe = safeCells(threat, base.cell)
 	return {
-		orders: { turn: Fight.turn, leader: leader.id, focus: focus?.id ?? null, ...(expected > 0 ? { expected: { loss: expected, life: leader.life } } : {}), guard, ...(safe.length > 0 ? { safe } : {}) },
+		orders: { turn: Fight.turn, leader: leader.id, focus: focus?.id ?? null, ...(expected > 0 ? { expected: { loss: expected, life: leader.life } } : {}), guard, ...(safe.length > 0 ? { safe } : {}), ...(assault ? { assault: true as const } : {}) },
 		source: alive === undefined ? "local rule" : "leader plan"
 	}
 }
