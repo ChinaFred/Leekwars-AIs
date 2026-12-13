@@ -509,4 +509,11 @@ test("deploy: the team turret gets the AI wanted for its account, only when it d
 	assert.match(first.output, /Assignation tourelle \(équipe 2480\) : aucune IA -> Main\/T\.ts Done!/)
 	await push(repo, server, environ, { assignments })
 	assert.equal(server.calls.filter((call) => call.endpoint === "team/set-turret-ai").length, 1, "a turret already on the wanted AI is left alone")
+	// Deux comptes dans la même équipe, chacun avec son fichier : le premier pose le sien, le second le laisse (pas d'échange à chaque déploiement).
+	server.state.Kassbi.team = { id: 2480 }
+	server.state.turretAi = null
+	for (const account of [server.state.Kassbi, server.state.B]) account.files.set("Main/U.ts", "turret")
+	const shared = await push(repository({ "Main/T.ts": "turret", "Main/U.ts": "turret" }), server, environ, { assignments: { "Tourelle:Kassbi": "Main/T.ts", "Tourelle:B": "Main/U.ts" } })
+	assert.equal(server.state.turretAi, "Main/T.ts")
+	assert.match(shared.output, /garde Main\/T\.ts, déjà posée par un autre de nos comptes/)
 })
