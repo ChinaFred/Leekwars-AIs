@@ -60,8 +60,9 @@ test("leader: at the end of its turn, the target of its plan is published on the
 	// portée 6 : même exposition, mêmes tirs, écart −2, 3 × 0,503 × 0,658 = 0,99. Part devant seule (même jour, réécrit) : même pas en arrière,
 	// écart −3 -> −2, facteur 1,16 -> 1,064 : 3 × 0,381 × 1,064 = 1,2 (sans le pas : 1,3 ; part moyenne d'avant : 1,1).
 	assert.deepEqual(world.actions, ["move", "shoot", "shoot"])
-	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id, 1.2, 300])
-	assert.deepEqual(orders.boardOrders(world.me.id), { turn: 3, leader: world.me.id, focus: world.enemy.id, expected: { loss: 1.2, life: 300 } })
+	// Garde de la base (13 décembre 2026, réécrit) : l'ordre nomme aussi la base, le chef sans tourelle alliée.
+	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id, 1.2, 300, world.me.id])
+	assert.deepEqual(orders.boardOrders(world.me.id), { turn: 3, leader: world.me.id, focus: world.enemy.id, expected: { loss: 1.2, life: 300 }, guard: world.me.id })
 })
 
 test("leader alone: the board is written, nothing is sent", () => {
@@ -89,7 +90,7 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 		assert.deepEqual(inbox.map((message) => [message.type, message.params[0]]), [[MESSAGE_TYPE.CUSTOM, PROFILE_TAG], [MESSAGE_TYPE.CUSTOM, TAG]])
 		// Faille 3 (réécrit) : avec la perte attendue du plan joué et les PV du chef (300). Part selon l'écart (`LossShare.ts`, réécrit) : 1,0,
 		// avant 1,1 (le chef recule d'un pas vers son allié, voir le test du chef plus haut) ; part devant seule : 1,2.
-		assert.deepEqual(inbox[1].params, [TAG, 4, leader.id, 2, 1.2, 300])
+		assert.deepEqual(inbox[1].params, [TAG, 4, leader.id, 2, 1.2, 300, leader.id])
 		// Tour du suiveur (#5) dans un monde neuf : son allié Kassbi est le chef, même id que l'auteur du message.
 		orders.resetTeamOrders()
 		channel.resetTeamMessages()
@@ -99,8 +100,8 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 	})
 	// Fiche 302 (réécrit) : avant, le suiveur visait la cible reçue (`[Team] follow leader #… : focus #2 (message)`). Après : il recopie
 	// l'ordre sur son tableau, que lisent ses bulbes (objectif, fiche 308) ; son propre livre n'en tient pas compte.
-	assert.deepEqual(orders.boardOrders(leader.id), { turn: 4, leader: leader.id, focus: 2, expected: { loss: 1.2, life: 300 } }, lines.join("\n"))
-	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2,1.2,300]`), lines.join("\n"))
+	assert.deepEqual(orders.boardOrders(leader.id), { turn: 4, leader: leader.id, focus: 2, expected: { loss: 1.2, life: 300 }, guard: leader.id }, lines.join("\n"))
+	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2,1.2,300,${leader.id}]`), lines.join("\n"))
 	assert.ok(!lines.some((text) => text.includes("[object Object]")))
 })
 
