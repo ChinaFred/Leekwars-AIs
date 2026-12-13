@@ -4407,5 +4407,55 @@
   "tickets": [
    127
   ]
+ },
+ {
+  "id": "ade24cf",
+  "number": 65,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797129420,
+  "published_at_iso": "2026-12-13T02:37:00Z",
+  "commit": "ade24cfb9eecbb37756d8b295375b093aeddb89e",
+  "committed_at": 1797129299,
+  "subject": "fix(livre): Inversion sort du livre tant que l'échange n'est pas simulé (#129)",
+  "message": "fix(livre): Inversion sort du livre tant que l'échange n'est pas simulé (#129)\n\nVersion: Ne lance plus Inversion sur un ennemi : l'échange de places n'était pas prévu par le plan.\nStratégie: Inversion n'est plus candidate d'attaque (avant : jouée pour sa vulnérabilité de 20 %, case d'arrivée non évaluée). Aucun changement sans cette puce.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/inversion.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49057094555,
+  "head_commit": "ade24cfb9eecbb37756d8b295375b093aeddb89e"
+ },
+ {
+  "id": "ade24cf",
+  "number": 65,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797129451,
+  "published_at_iso": "2026-12-13T02:37:31Z",
+  "commit": "ade24cfb9eecbb37756d8b295375b093aeddb89e",
+  "committed_at": 1797129299,
+  "subject": "fix(livre): Inversion sort du livre tant que l'échange n'est pas simulé (#129)",
+  "message": "fix(livre): Inversion sort du livre tant que l'échange n'est pas simulé (#129)\n\nVersion: Ne lance plus Inversion sur un ennemi : l'échange de places n'était pas prévu par le plan.\nStratégie: Inversion n'est plus candidate d'attaque (avant : jouée pour sa vulnérabilité de 20 %, case d'arrivée non évaluée). Aucun changement sans cette puce.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/inversion.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49057094555,
+  "head_commit": "ade24cfb9eecbb37756d8b295375b093aeddb89e"
  }
 ]
