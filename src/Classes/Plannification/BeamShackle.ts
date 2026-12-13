@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
 import { MODIFIER_IRREDUCTIBLE, castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
@@ -18,13 +18,13 @@ import { deathMarksOf } from "./BookSupportBulbs.js"
  * `BookEnemyModel.weakenedDangerOf`) et il marche de ses PM réduits (`BeamNext.nextState`).
  */
 
-/** Caractéristiques ôtées par des entraves (somme par caractéristique, PM et PT entiers). */
-export interface Weakening { readonly mp: number; readonly tp: number; readonly strength: number; readonly magic: number }
-export const NO_WEAKENING: Weakening = { mp: 0, tp: 0, strength: 0, magic: 0 }
+/** Caractéristiques ôtées par des entraves (somme par caractéristique, PM et PT entiers) ; `unarmed` : amputé (Sabre luisant), aucun tir d'arme. */
+export interface Weakening { readonly mp: number; readonly tp: number; readonly strength: number; readonly magic: number; readonly unarmed: boolean }
+export const NO_WEAKENING: Weakening = { mp: 0, tp: 0, strength: 0, magic: 0, unarmed: false }
 
 /**
  * Somme des entraves `marks` par caractéristique. PM et PT : arrondis au plus proche (une zone de marche et un budget de PT sont entiers) ;
- * l'agilité (critique ennemi, absent de la carte de danger) et la sagesse (soin) ne relisent rien.
+ * l'agilité (critique ennemi, absent de la carte de danger) et la sagesse (soin) ne relisent rien ; une amputation (`weapon`) : `unarmed`.
  */
 export function weakeningOf(marks: readonly ShackleMark[] | undefined): Weakening {
 	if (marks === undefined || marks.length === 0) return NO_WEAKENING
@@ -32,13 +32,15 @@ export function weakeningOf(marks: readonly ShackleMark[] | undefined): Weakenin
 	let tp = 0
 	let strength = 0
 	let magic = 0
+	let unarmed = false
 	for (const mark of marks) {
 		if (mark.stat === "mp") mp += mark.value
 		else if (mark.stat === "tp") tp += mark.value
 		else if (mark.stat === "strength") strength += mark.value
 		else if (mark.stat === "magic") magic += mark.value
+		else if (mark.stat === "weapon") unarmed = true
 	}
-	return { mp: Math.round(mp), tp: Math.round(tp), strength, magic }
+	return { mp: Math.round(mp), tp: Math.round(tp), strength, magic, unarmed }
 }
 
 /**
@@ -58,7 +60,7 @@ export function wisdomKeepOf(marks: readonly ShackleMark[] | undefined, wisdom: 
 
 /** Les entraves changent-elles une lecture du danger ? */
 export function weakens(weakening: Weakening): boolean {
-	return weakening.mp > 0 || weakening.tp > 0 || weakening.strength > 0 || weakening.magic > 0
+	return weakening.mp > 0 || weakening.tp > 0 || weakening.strength > 0 || weakening.magic > 0 || weakening.unarmed
 }
 
 /**
@@ -78,7 +80,7 @@ export function phaseMarksOf(
 		for (const step of shackles) {
 			if (!step.stacks && placed.has(index)) continue
 			const value = castValueOf({ minValue: step.min, maxValue: step.max }, step.scaled ? factor : 1, critical)
-			if (value > 0) (fresh ??= []).push({ item: index, stat: step.stat, value, turns: step.turns, stacks: step.stacks })
+			if (value > 0) (fresh ??= []).push({ item: index, stat: step.stat, value, turns: step.turns, stacks: step.stacks, ...(step.radius === undefined ? {} : { radius: step.radius }) })
 		}
 		placed.add(index)
 	}

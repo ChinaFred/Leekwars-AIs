@@ -23,6 +23,7 @@ const { ThreatMap, buildThreatMap } = await import("../dist/Classes/Context/Thre
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { steadyHeal } = await import("./helpers/enemy-heal.mjs")
+const { contagionOf } = await import("../dist/Classes/Plannification/BookContagion.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -206,4 +207,130 @@ test("brainwashing: cast alone on a healer (its wisdom shackle halves his heal),
 	// regagnés (`SimEnemy.regained`) : 70 crédités au lieu de 20.
 	assert.deepEqual(healer.items, ["brainwashing"])
 	assert.deepEqual(washWorld(0).items, [], "no heal: nothing to cut")
+})
+
+// --- Sabre luisant : la cible amputée ne tire plus d'arme à la phase adverse ------------------------------------------------------------------
+
+// Moteur : `EffectAddState` (état 13 AMPUTATED : `setWeapon(null)`), `State.setWeapon` / `State.useWeapon` (refusés tant qu'il dure) ; effet
+// non périodique, il perd un tour au début du tour de son lanceur (`Entity.startTurn`) : 1 tour couvre la phase adverse qui suit mon tir.
+const saber = (features = [feature(1, 120, 20), feature(59, 13, 0, 1)]) => ({ id: 609, name: "glowing_saber", cost: 12, minRange: 1, maxRange: 1,
+	launchType: 7, area: 1, needsLos: true, maxUses: 1, features })
+
+/** Moi (#1) en (6,5), 1 PM, 12 PT, `weapon` ; l'ennemi (#2, 5000 PV, 0 PM) en (8,5) tient une massue (100, 10 PT, portée 1 à 10) et une étincelle (20, 5 PT, 2 lancers). */
+function saberWorld(weapon) {
+	delete globalThis.System
+	resetBookCache()
+	const cells = new Map()
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
+	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
+	const club = { id: 72, name: "club", cost: 10, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 100, 0)] }
+	const spark = { id: 18, name: "spark", cost: 5, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 2, area: 1, cooldown: 0,
+		currentCooldown: 0, features: [feature(1, 20, 0)] }
+	const me = { id: 1, name: "me", level: 250, life: 1000, maxLife: 1000, mp: 1, tp: 12, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
+		absoluteShield: 0, relativeShield: 0, weapon, weapons: [weapon], chips: [], effects: [], launchedEffects: [], cell: cells.get("6,5"),
+		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
+	me.cell.entity = me
+	const enemy = { id: 2, name: "enemy", life: 5000, maxLife: 5000, mp: 0, tp: 10, strength: 0, magic: 0, weapon: club, weapons: [club], chips: [spark],
+		absoluteShield: 0, relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get("8,5") }
+	enemy.cell.entity = enemy
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => [enemy], getNearestEnemy: () => enemy, getEnemies: () => [enemy], getAllies: () => [me] }
+	const reachable = computeReachableCells(me, me.mp, 1)
+	const threat = buildThreatMap(me, reachable, [{ id: 2, name: "enemy", strength: 0, tp: 10, weapon: club, otherWeapons: [], chips: [spark], boosts: [],
+		reachable: computeReachableCells(enemy, 0, 1, { ignoreEntityId: me.id }) }], 1)
+	return { me, cells, context: { reachable, threat } }
+}
+
+test("glowing saber: its amputation is read as a 1-turn shackle on the target; other states are not", () => {
+	assert.deepEqual(bookItemOf(saber(), false).shackles.map((step) => [step.stat, step.min, step.max, step.scaled, step.turns, step.stacks]),
+		[["weapon", 1, 1, false, 1, false]], "before: no shackle (the state unread)")
+	assert.equal(bookItemOf(saber([feature(1, 120, 20), feature(59, 2, 0, 1)]), false).shackles, undefined, "unhealable state: not an amputation")
+})
+
+test("glowing saber: the amputated enemy fires only its chips in the next enemy phase; the phase after reads its weapon again", () => {
+	const w = saberWorld(saber())
+	const contact = w.cells.get("7,5")
+	assert.equal(w.context.threat.dangerAt(contact), 100, "map of the turn: the club (100) beats two sparks (40)")
+	const run = planBeam(w.me, w.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	const hit = run.trace.candidates.find((step) => step.finalCell === contact && step.combo.items.length === 1)
+	assert.equal(hit.cellDanger, 40, "after the saber: two sparks only (before: 100)")
+	const plain = saberWorld(saber([feature(1, 120, 20)]))
+	const guard = planBeam(plain.me, plain.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	const near = plain.cells.get("7,5")
+	assert.equal(guard.trace.candidates.find((step) => step.finalCell === near && step.combo.items.length === 1).cellDanger, 100, "guard: no amputation")
+	const deep = planBeam(w.me, w.context, new LeekProfile(), { depth: 2, deepen: true, mover: stayStill })
+	const [first, second] = deep.result.best.steps
+	assert.equal(first.cellDanger, 40)
+	assert.equal(second.plan.state.enemies[0].shackled, undefined, "1 turn: gone after the enemy phase")
+	assert.equal(second.cellDanger, second.combo.items.length === 1 ? 40 : 100)
+})
+
+// --- Covid : le poison se propage à la fin du tour de son porteur, moi compris -------------------------------------------------------------
+
+// Moteur : `Attack.applyOnCell` (PROPAGATION 43 : distance des effets suivants), `Entity.endTurn` (à la fin du tour du porteur, copie du poison,
+// durée et valeurs d'origine, sur toute entité à 2 cases ou moins, sauf celle qui a déjà un effet de l'item : `NOT_REPLACEABLE`).
+const covid = (features = [feature(43, 2, 0, 0, 8), feature(13, 69, 10, 7, 8)]) => ({ id: 152, name: "covid", cost: 8, minRange: 0, maxRange: 2,
+	launchType: 7, area: 1, needsLos: true, maxUses: -1, cooldown: 7, currentCooldown: 0, features })
+
+/** Moi (#1) en (5,5), `mp` PM, 10 PT, `chips` et `weapons` ; un ennemi (#2, 3000 PV, 0 PM) en `at`, d'effets `effects` ; carte faite à la main, danger nul. */
+function covidWorld({ chips = [], weapons = [], at = [7, 5], effects = [], myEffects = [], mp = 0 } = {}) {
+	delete globalThis.System
+	resetBookCache()
+	const cells = new Map()
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
+	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
+	const me = { id: 1, name: "me", level: 250, life: 3000, maxLife: 3000, mp, tp: 10, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
+		absoluteShield: 0, relativeShield: 0, weapon: weapons[0] ?? null, weapons, chips, effects: myEffects, launchedEffects: [], cell: cells.get("5,5"),
+		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
+	me.cell.entity = me
+	const enemy = { id: 2, name: "enemy", life: 3000, maxLife: 3000, mp: 0, tp: 10, strength: 0, magic: 0, weapon: null, weapons: [], chips: [],
+		absoluteShield: 0, relativeShield: 0, effects, launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`) }
+	enemy.cell.entity = enemy
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => [enemy], getNearestEnemy: () => enemy, getEnemies: () => [enemy], getAllies: () => [me] }
+	const reachable = computeReachableCells(me, mp, 1)
+	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) => [cell.x * 4096 + cell.y,
+		{ cell, mpCost: cost, danger: 0, breakdown: [] }])), { candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: 1,
+		pairsEvaluated: 0, lineOfSightCalls: 0 })
+	return { me, cells, context: { reachable, threat } }
+}
+
+test("covid: read as a contagion (one tick x magic, radius 2) on its target; without propagation, a plain poison", () => {
+	const item = bookItemOf(covid(), true)
+	assert.deepEqual(item.shackles.map((step) => [step.stat, step.min, step.max, step.scaled, step.turns, step.radius]), [["contagion", 69, 79, true, 7, 2]],
+		"before: no contagion (propagation unread)")
+	assert.equal(bookItemOf(covid([feature(13, 69, 10, 7, 8)]), true).shackles, undefined)
+})
+
+test("covid cast at 2 cells: my final cell within 2 of its target catches it (1st tick in the danger, 6 later ticks on me); none without propagation", () => {
+	const w = covidWorld({ chips: [covid()] })
+	const run = planBeam(w.me, w.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	const cast = run.trace.candidates.find((step) => step.combo.items.length === 1)
+	assert.ok(cast !== undefined, "covid cast from (5,5)")
+	assert.equal(cast.cellDanger, 74, "before: 0 (my own contagion ignored)")
+	// Les 6 ticks suivants : poison à venir sur moi (`poisonAt`, `BeamNext.nextPoison`) ; au-delà de 2 cases, rien.
+	const read = contagionOf(run.catalog.book, [], () => [], [])
+	const bearer = (x) => [{ enemy: { id: 2 }, life: 3000, cell: { x, y: 5 }, shackled: [{ item: 0, stat: "contagion", value: 74, turns: 7, stacks: false, radius: 2 }] }]
+	assert.deepEqual(read(w.cells.get("5,5"), 0, bearer(7)), { first: 74, later: [74, 74, 74, 74, 74, 74] })
+	assert.equal(read(w.cells.get("5,5"), 0, bearer(8)), null, "3 cells away")
+	const plain = covidWorld({ chips: [covid([feature(13, 69, 10, 7, 8)])] })
+	const guard = planBeam(plain.me, plain.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	assert.equal(guard.trace.candidates.find((step) => step.combo.items.length === 1).cellDanger, 0, "guard: no propagation")
+	assert.equal(contagionOf(guard.catalog.book, [], () => [], []), null, "no contagious item, no bearer: nothing read")
+})
+
+test("covid on an enemy at the real turn: a cell within 2 of it costs its tick, one at 3 does not; nothing if I already carry it", () => {
+	const chip = covid()
+	const carried = [{ type: 13, value: 100, caster: 3, turns: 5, critical: false, item: chip, target: 2, modifiers: 8 }]
+	const pistol = { id: 37, name: "pistol", cost: 3, minRange: 1, maxRange: 8, launchType: 7, area: 1, needsLos: true, maxUses: 2, features: [feature(1, 20, 0)] }
+	const near = covidWorld({ weapons: [pistol], at: [7, 5], effects: carried, mp: 1 })
+	const run = planBeam(near.me, near.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	const at = (x, y) => run.trace.candidates.find((step) => step.finalCell === near.cells.get(`${x},${y}`))
+	assert.equal(at(6, 5).cellDanger, 100, "1 cell away: before 0")
+	assert.equal(at(5, 5).cellDanger, 100, "2 cells away")
+	assert.equal(at(4, 5).cellDanger, 0, "3 cells away")
+	const immune = covidWorld({ weapons: [pistol], at: [7, 5], effects: carried, mp: 1, myEffects: [{ ...carried[0], target: 1 }] })
+	const read = planBeam(immune.me, immune.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	assert.equal(read.trace.candidates.find((step) => step.finalCell === immune.cells.get("6,5")).cellDanger, 0, "already carried: not replaced")
+	const ending = covidWorld({ weapons: [pistol], at: [7, 5], effects: [{ ...carried[0], turns: 1 }], mp: 1 })
+	const last = planBeam(ending.me, ending.context, new LeekProfile(), { depth: 1, mover: stayStill, everyCandidate: true })
+	assert.equal(last.trace.candidates.find((step) => step.finalCell === ending.cells.get("6,5")).cellDanger, 0, "its last tick: gone before its end of turn")
 })

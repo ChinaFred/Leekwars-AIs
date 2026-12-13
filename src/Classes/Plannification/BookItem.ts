@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
 	chipUsesOf, infoOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 import { type EffectStat, isShackleType, statEffectOf } from "../Context/StatEffects.js"
-import { killType, novaDamageType } from "../Context/RareEffects.js"
+import { STATE_AMPUTATED, addStateType, killType, novaDamageType } from "../Context/RareEffects.js"
 
 /**
  * Item du livre (`BookItem`) : arme ou puce lue dans ses caractéristiques (`bookItemOf` : features, cibles, modificateurs, zone,
@@ -70,18 +70,29 @@ export interface PoseStep {
 }
 
 /**
+ * Caractéristique d'une entrave, ou `weapon` : état amputé (`ADD_STATE` 13, Sabre luisant, `RareEffects.ts`), valeur 1, jamais cumulable ; aux
+ * phases qu'il couvre, la cible ne tire d'aucune arme (`BookEnemyModel.weakenedPartOf` : son plan relu sans ses armes). `contagion` : poison qui se
+ * propage (`PROPAGATION` 43, Covid) : valeur d'un tick (× magie), `radius` ; je le reçois si ma case finale est à `radius` ou moins de sa cible
+ * (`BookContagion.ts`).
+ */
+export type ShackleStat = EffectStat | "weapon" | "contagion"
+
+/**
  * Entrave qu'un lancer pose sur sa cible (fiche 143 : `SHACKLE_*`, `RAW_SHACKLE_STRENGTH`, table `StatEffects.ts`) : caractéristique ôtée,
  * valeurs de base du jet (`min`, `max` ; × facteur de zone d'un item d'éclaboussure), amplifiées par la magie du lanceur (`scaled` ; moteur
  * `EffectShackle*` : round((v1 + jet × v2) × (1 + max(0, magie) / 100) × zone × critique)), durée (elle perd un tour au début de MON tour :
  * `turns` phases adverses, celle qui suit le lancer comprise), cumulable (`featureStacks` ; sinon un lancer du même item la remplace).
+ * `weapon` : état amputé (`ShackleStat`).
  */
 export interface ShackleStep {
-	readonly stat: EffectStat
+	readonly stat: ShackleStat
 	readonly min: number
 	readonly max: number
 	readonly scaled: boolean
 	readonly turns: number
 	readonly stacks: boolean
+	/** Contagion (`ShackleStat`) : distance de propagation (moteur `Entity.endTurn`, `getEntitiesAround`). */
+	readonly radius?: number
 }
 
 /** Identifiants officiels (`constant/get-all`) de l'attraction (EFFECT_ATTRACT = 46) et de la poussée (EFFECT_PUSH = 51). */
@@ -94,12 +105,14 @@ const REPEL_ID = 53
 /** Soin brut (EFFECT_RAW_HEAL = 57) et vol de vie (EFFECT_STEAL_LIFE = 61, moteur `EffectStealLife` : la valeur totale de l'effet précédent). */
 const RAW_HEAL_ID = 57
 const STEAL_LIFE_ID = 61
+/** Propagation (EFFECT_PROPAGATION = 43, moteur `Attack.applyOnCell` puis `Entity.endTurn`) : absente de l'objet `Effect` déclaré. */
+export const PROPAGATION_ID = 43
 
 /**
  * Caractéristiques d'une entrave que relit le faisceau : PM, PT, force, magie au danger de la phase adverse (`BeamShackle.weakeningOf`) ; sagesse
  * au soin et au vol de vie simulés de la cible (`BeamShackle.wisdomKeepOf`) ; agilité : rien.
  */
-const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic", "wisdom"])
+const BOUND_STATS: ReadonlySet<ShackleStat> = new Set<ShackleStat>(["mp", "tp", "strength", "magic", "wisdom", "weapon"])
 
 /** Vulnérabilité posée sur la cible (bouclier négatif) : relative (%), absolue (points). */
 export interface Posed { readonly relative: number; readonly absolute: number }
@@ -296,6 +309,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	let selfHeal = 0
 	// Vie max ôtée par la feature précédente (`STEAL_LIFE` en rend la valeur au lanceur) ; 0 si la précédente est d'une autre sorte.
 	let lastNova = 0
+	// Distance de propagation des features suivantes (`PROPAGATION`, moteur `Attack.applyOnCell`) ; 0 : aucune.
+	let propagate = 0
 	for (const feature of item.features ?? []) {
 		const novaBefore = lastNova
 		lastNova = 0
@@ -361,13 +376,22 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				stat: shackle.stat, min: Math.max(0, feature.minValue), max: feature.maxValue, scaled: shackle.scale === "magic",
 				turns: Number.isFinite(feature.turns) && feature.turns > 0 ? feature.turns : Number.POSITIVE_INFINITY, stacks: featureStacks(feature)
 			})
+		} else if (feature.type === addStateType() && feature.minValue === STATE_AMPUTATED && feature.turns !== 0) {
+			// Amputation (Sabre luisant) : la cible ne tire plus d'arme aux phases adverses que l'état couvre ; posée sur l'ennemi simulé comme une entrave.
+			shackles.push({ stat: "weapon", min: 1, max: 1, scaled: false, turns: feature.turns > 0 ? feature.turns : Number.POSITIVE_INFINITY, stacks: false })
 		} else if (isHealType(feature.type) && mean > 0) {
 			// Soin de la cible (b_laser) : rendu après les dégâts du lancer ; sur la durée, tous ses ticks (moteur `EffectHeal`).
 			if (feature.type === Effect.HEAL) heal += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
 			else rawHeal += mean
+		} else if (feature.type === PROPAGATION_ID) {
+			propagate = Math.max(0, Math.floor(feature.minValue))
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
 			const turns = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			// Propagé (Covid) : à la fin de chaque tour de sa cible, posé sur toute entité à `propagate` ou moins (moi compris, `BookContagion.ts`).
+			if (propagate > 0) {
+				shackles.push({ stat: "contagion", min: Math.max(0, feature.minValue), max: feature.maxValue, scaled: true, turns, stacks: false, radius: propagate })
+			}
 			poisonHits.push(mean * turns)
 			for (let tick = 0; tick < turns; tick++) ticks[tick] = (ticks[tick] ?? 0) + mean
 			if (Number.isInteger(feature.modifiers) && ((feature.modifiers & MODIFIER_STACKABLE) === 0 || (feature.modifiers & MODIFIER_NOT_REPLACEABLE) !== 0)) poisonOnce = true

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { ShotPlan } from "./ShotPlan.js"
 import { BodyRef, cellKey, EnemyPart, EnemyReach, EnemyThreat, FriendHit, ThreatCell } from "./ThreatTypes.js"
 
@@ -33,7 +33,7 @@ export class ThreatMap {
 	private cachedMax: number | null = null
 	private cachedMin: number | null = null
 	/** Relecture d'un plan à PT réduits (`withFewerTp`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
-	private readonly replan: ((threat: EnemyPart, less: number) => ShotPlan | null) | null
+	private readonly replan: ((threat: EnemyPart, less: number, unarmed: boolean) => ShotPlan | null) | null
 	/** Relecture d'une case sans des corps (`withoutBodies`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
 	private readonly freed: ((cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null) | null
 	/** Capacité par distance d'un ennemi (`reachOf`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
@@ -59,7 +59,7 @@ export class ThreatMap {
 			evaluatedCells?: number
 			operations?: number | null
 		},
-		replan?: (threat: EnemyPart, less: number) => ShotPlan | null,
+		replan?: (threat: EnemyPart, less: number, unarmed: boolean) => ShotPlan | null,
 		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null,
 		reach?: (enemyId: number) => EnemyReach | null,
 		collateral?: (cell: Cell) => readonly FriendHit[],
@@ -132,10 +132,11 @@ export class ThreatMap {
 	 * Plan de l'ennemi d'une part de cette carte (`breakdownAt`) quand il a `less` PT de moins pour tirer (entrave de PT, fiche 143 : tours
 	 * simulés) : même case de tir et mêmes items qui touchent (`EnemyThreat.hit`), configurations de boost et armes rejugées (`pairOutcome`).
 	 * Minorant du meilleur plan à PT réduits : une autre case de tir pourrait faire mieux. Null : carte faite à la main, ou part sans `hit`.
-	 * Une capacité par distance (`reachOf`) se relit de même : mêmes items à portée.
+	 * Une capacité par distance (`reachOf`) se relit de même : mêmes items à portée. `unarmed` : ennemi amputé (Sabre luisant), ses armes (et leurs
+	 * niveaux d'éclaboussure) retirées des items qui touchent, ses puces seules.
 	 */
-	withFewerTp(threat: EnemyPart, less: number): ShotPlan | null {
-		return this.replan === null ? null : this.replan(threat, less)
+	withFewerTp(threat: EnemyPart, less: number, unarmed = false): ShotPlan | null {
+		return this.replan === null ? null : this.replan(threat, less, unarmed)
 	}
 
 	/**

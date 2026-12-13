@@ -386,7 +386,11 @@
 		{
 			"id": 43,
 			"nom": "EFFECT_PROPAGATION",
-			"niveau": "ignore"
+			"niveau": "joue",
+			"detail": "Covid : poison propagé à la fin du tour de son porteur sur toute entité à 2 cases ou moins ; ma case finale près de sa cible (ou d'un ennemi qui le porte déjà) compte le poison que je recevrais, sauf si je le porte déjà.",
+			"voies": [
+				"attaque"
+			]
 		},
 		{
 			"id": 44,
@@ -510,8 +514,43 @@
 		{
 			"id": 59,
 			"nom": "EFFECT_ADD_STATE",
-			"niveau": "ignore",
-			"detail": "État lu seulement chez l'ennemi (fin d'invincibilité) ; je ne pose jamais d'état."
+			"niveau": "partiel",
+			"detail": "Amputation du Sabre luisant comptée : la cible ne tire que ses puces à la phase adverse qui suit mon tir ; les autres états posés (invincible, inguérissable, dense, stérile du Sabre du désert) ne sont pas comptés, l'invincibilité n'est lue que chez l'ennemi.",
+			"voies": [
+				"attaque"
+			],
+			"nonExploiteSur": [
+				{
+					"type": "chip",
+					"id": 415,
+					"nom": "awakening"
+				},
+				{
+					"type": "weapon",
+					"id": 429,
+					"nom": "desert_saber"
+				},
+				{
+					"type": "chip",
+					"id": 419,
+					"nom": "divine_protection"
+				},
+				{
+					"type": "chip",
+					"id": 448,
+					"nom": "grail_protection"
+				},
+				{
+					"type": "chip",
+					"id": 273,
+					"nom": "hemorrhage"
+				},
+				{
+					"type": "chip",
+					"id": 625,
+					"nom": "neutronium"
+				}
+			]
 		},
 		{
 			"id": 60,
@@ -569,19 +608,19 @@
 			"type": "chip",
 			"id": 273,
 			"nom": "hemorrhage",
-			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (ignoré)."
+			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",
 			"id": 415,
 			"nom": "awakening",
-			"raison": "Aucune voie de lancer : EFFECT_RESURRECT (ignoré), EFFECT_ADD_STATE (ignoré)."
+			"raison": "Aucune voie de lancer : EFFECT_RESURRECT (ignoré), EFFECT_ADD_STATE (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",
 			"id": 419,
 			"nom": "divine_protection",
-			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (ignoré)."
+			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",
@@ -605,13 +644,13 @@
 			"type": "chip",
 			"id": 448,
 			"nom": "grail_protection",
-			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (ignoré)."
+			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",
 			"id": 625,
 			"nom": "neutronium",
-			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (ignoré)."
+			"raison": "Aucune voie de lancer : EFFECT_ADD_STATE (non exploité sur cet objet)."
 		},
 		{
 			"type": "weapon",

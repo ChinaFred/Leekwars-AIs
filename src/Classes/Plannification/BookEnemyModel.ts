@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import type { Shield } from "./BookDamage.js"
@@ -271,6 +271,8 @@ export interface WeakEnemy {
 	readonly tp: number
 	readonly strength: number
 	readonly magic: number
+	/** Amputé (Sabre luisant) : son plan relu sans ses armes, ses puces seules (`ThreatMap.withFewerTp`). */
+	readonly unarmed: boolean
 	readonly stats: { readonly strength: number; readonly magic: number }
 }
 
@@ -284,7 +286,8 @@ function lessFactor(stat: number, less: number): number {
 /**
  * Part `part` d'un ennemi entravé (`WeakEnemy`) sur la case connue `entry` (hypothèse des tours simulés, fiche 143 : il joue la phase avec ses
  * caractéristiques réduites). PM : ennemi déplacé (`followed`), sa capacité à PM réduits depuis sa case simulée (`reachOf`) ; sinon sa part de la
- * carte relue sur ses seules cases de tir à PM réduits (`withFewerMp`). PT : son plan relu à PT réduits (`withFewerTp`, mêmes items qui touchent).
+ * carte relue sur ses seules cases de tir à PM réduits (`withFewerMp`). PT : son plan relu à PT réduits (`withFewerTp`, mêmes items qui touchent) ;
+ * amputé (`unarmed`), relu de même sans ses armes (ses puces seules).
  * Force et magie : coups du plan × (1 + (stat − perte) / 100) / (1 + stat / 100) (dégâts × force, poison × magie, `meanDamage`) ; même plan :
  * minorant du danger (à force réduite, un plan de poison pourrait faire mieux). Null : il ne fait plus de dégâts ; `part` : rien ne change.
  */
@@ -301,8 +304,8 @@ export function weakenedPartOf(entry: KnownDanger, part: EnemyPart, enemy: WeakE
 			if (fewer !== undefined) read = fewer
 		}
 	}
-	if (read !== null && enemy.tp > 0) {
-		const plan = source.withFewerTp(read, enemy.tp)
+	if (read !== null && (enemy.tp > 0 || enemy.unarmed)) {
+		const plan = source.withFewerTp(read, enemy.tp, enemy.unarmed)
 		if (plan !== null) {
 			const { hits: _hits, later: _later, ...rest } = read
 			read = plan.damage > 0 ? {

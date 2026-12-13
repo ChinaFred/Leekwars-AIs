@@ -1,7 +1,6 @@
 // @version:5.8
-// file version: 51
+// file version: 52
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
-import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
 import type { AimedBoost, BoostItem, Buff, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { LeapRoute } from "../Context/Movement.js"
@@ -9,6 +8,7 @@ import type { TurnOutcome } from "./BookObjective.js"
 import type { SimBulb, SummonOption } from "./BookSummon.js"
 import type { SummonFacts, SummonValue } from "./BookSummonValue.js"
 import type { Boost, Stats } from "./BookDamage.js"
+import type { ShackleStat } from "./BookItem.js"
 import type { CombatTable, Combo } from "./CombatBook.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ReleaseCast, Released } from "./BeamRelease.js"
@@ -117,7 +117,7 @@ export interface ExposedMark { readonly item: number; readonly relative: number;
  * Entrave posée par l'item `item` (`book.items`) sur un ennemi (fiche 143) : caractéristique, valeur moyenne posée (arrondi et critique du
  * moteur compris, `StatEffects.castValueOf`), phases adverses qu'elle couvre encore (la prochaine comprise), cumulable ou non.
  */
-export interface ShackleMark { readonly item: number; readonly stat: EffectStat; readonly value: number; readonly turns: number; readonly stacks: boolean }
+export interface ShackleMark { readonly item: number; readonly stat: ShackleStat; readonly value: number; readonly turns: number; readonly stacks: boolean; readonly radius?: number }
 
 export interface SimState {
 	readonly cell: Cell
