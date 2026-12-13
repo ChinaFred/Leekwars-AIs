@@ -129,7 +129,8 @@ export const turretKey = (farmerName) => `Tourelle:${farmerName}`
 
 /**
  * Tourelle d'équipe (une par équipe, IA prise parmi les fichiers d'un membre) : donne à celle de l'équipe du compte connecté l'IA voulue pour
- * `Tourelle:<éleveur>`, si elle diffère et existe sur le site. Compte sans équipe ou sans entrée : rien. Retourne false si le site refuse.
+ * `Tourelle:<éleveur>`, si elle diffère et existe sur le site. Compte sans équipe ou sans entrée : rien ; tourelle qui joue déjà l'IA de tourelle d'un autre
+ * de nos comptes (même équipe) : laissée. Retourne false si le site refuse.
  */
 async function assignTurretAi(api, wanted, farmer, paths, log) {
 	const path = wanted[turretKey(farmer?.name ?? farmer?.login)]
@@ -142,6 +143,12 @@ async function assignTurretAi(api, wanted, farmer, paths, log) {
 	const body = await api.getTeam(teamId)
 	const current = (body?.team ?? body)?.turret_ai?.path ?? null
 	if (current === path) return true
+	// Deux de nos comptes dans la même équipe : la tourelle garde l'IA de tourelle déjà posée par l'autre (sinon chaque déploiement l'échangerait).
+	const ours = Object.entries(wanted).some(([key, value]) => key.startsWith(turretKey("")) && value === current)
+	if (ours) {
+		log(`Tourelle de l'équipe ${teamId} : garde ${current}, déjà posée par un autre de nos comptes`)
+		return true
+	}
 	if (!paths.has(path)) {
 		log(`Assignation refusée : ${path} absent du site pour la tourelle`)
 		return false
