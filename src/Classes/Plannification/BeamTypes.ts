@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 50
+// file version: 51
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -203,6 +203,12 @@ export interface FreedParts {
 	readonly parts: ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[]; readonly later?: readonly number[] }>
 }
 
+/**
+ * Échange de places d'une étape (Inversion, `BookSwap.ts`) : la puce, ma case de lancer `from` (la case de tir lue par la table, `Plan.shotCell`) et
+ * la case `to` de la cible, où je finis l'échange : ses tirs suivants partent de `to` vers `from`, la marche restante aussi (`Plan.finalCell`).
+ */
+export interface SwapMove { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
+
 /** Saut d'une case de zone (fiche 144) : la puce et sa route (marcher jusqu'à `route.from`, sauter sur `route.to`, marcher jusqu'à la case). */
 export interface ZoneLeap { readonly item: LeapItem; readonly route: LeapRoute }
 /** Case d'une zone et son coût en PM ; `leap` : case atteinte avec ce saut, au coût de sa route (lue par les seules variantes de ce saut). */
@@ -305,6 +311,8 @@ export interface Plan {
 	readonly startDistance: number
 	/** Saut de l'étape (fiche 144) : la route de sa case de tir (`ZoneCell.leap`) ; absent : aucun. */
 	readonly leap?: ZoneLeap
+	/** Échange de places de l'étape (Inversion, `BookSwap.ts`), 1re action offensive ; absent : aucun. */
+	readonly swap?: SwapMove
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon ; négatif, fiche 167) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
 	/** Invocation en dernière action du tour, depuis `finalCell` (`bestSummon`) : la case est choisie par `stepOf` ; absente sinon. */

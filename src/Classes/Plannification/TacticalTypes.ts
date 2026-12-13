@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import type { NextTurnRoute } from "./BookRoute.js"
@@ -32,6 +32,11 @@ export interface TacticalContext {
 	 * DEMANDE, lecture seule ; null : indisponibles. Absent : aucun saut au tour joué.
 	 */
 	readonly leapZone?: (chip: Chip) => { readonly reachable: LeapCells; readonly threat: ThreatMap } | null
+	/**
+	 * Livre (Inversion, `BookSwap.ts`) : zone atteinte depuis la case de l'ennemi `enemy` avec mes PM et sa carte de danger, calculées À LA
+	 * DEMANDE, lecture seule ; null : indisponibles. Absent : aucun échange au tour joué.
+	 */
+	readonly swapZone?: (enemy: Entity) => { readonly reachable: ReachableCells; readonly threat: ThreatMap } | null
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; absent : jamais. Lu pour les invocations (`livingTargets`). */
 	readonly hitMe?: (enemyId: number) => boolean
 	/**
@@ -133,6 +138,11 @@ export interface TacticalPlan {
 	readonly mpBoost?: { readonly chip: Chip; readonly gain: number; readonly cell?: Cell }
 	/** Livre, saut (fiche 144) : marcher jusqu'à `from`, lancer `chip` sur `to`, puis l'approche jusqu'à la case de tir ; un échec arrête le plan. */
 	readonly leap?: { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
+	/**
+	 * Livre, Inversion (`BookSwap.ts`) : lancée de `from` (la case de tir) sur `target` en `to`, avant les autres puces ; je finis sur `to`, la
+	 * cible sur `from`, d'où les tirs suivants et le déplacement final partent. Un échec arrête le plan.
+	 */
+	readonly swap?: { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
 	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
 	readonly summon?: { readonly chip: Chip; readonly cell: Cell }
 	/** Livre : suite sur un 2e ennemi après la mise à mort de `target` (`TacticalExecution.ts`) ; absente : tout sur `target`. */

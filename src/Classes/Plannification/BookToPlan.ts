@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -84,6 +84,14 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): 
 	return segments
 }
 
+/** Puces d'un combo et leurs cases visées sans le 1er lancer de `chip` (l'échange, joué dans sa propre phase). */
+function withoutChip(listed: { chips: Chip[]; aims: Array<Cell | null> | undefined }, chip: Chip): { chips: Chip[]; aims: Array<Cell | null> | undefined } {
+	const at = listed.chips.indexOf(chip)
+	if (at < 0) return listed
+	const aims = listed.aims?.filter((_, i) => i !== at)
+	return { chips: listed.chips.filter((_, i) => i !== at), aims: aims?.some((cell) => cell !== null) ? aims : undefined }
+}
+
 /**
  * Plan du tour 1 d'un enchaînement. `enemies` : tous les ennemis de l'état (`state`, contrôle de l'exécution) ; cible d'un plan sans tir :
  * l'ennemi le plus proche, un bulbe de soutien (fiche 160) après les autres.
@@ -102,8 +110,11 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		const aims = chipItems.map((i) => items[i]!.splash !== undefined ? aimCell(step.shotCell, target.cell, i, others) : null)
 		return { chips: chipItems.map((i) => items[i]!.ref as Chip), aims: aims.some((cell) => cell !== null) ? aims : undefined }
 	}
-	const own = step.target === null ? { chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip), aims: undefined }
+	const listed = step.target === null ? { chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip), aims: undefined }
 		: chipsOn(step.combo, step.target)
+	// Inversion (`BookSwap.ts`) : sa propre phase, avant les autres puces (`TacticalPlan.swap`) ; hors de la liste des puces offensives.
+	const swap = step.plan.swap
+	const own = swap === undefined ? listed : withoutChip(listed, swap.chip)
 	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
 	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo) }
 	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
@@ -132,6 +143,7 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		mpBoost: mpBoost === undefined || (mpBoost.aimed !== undefined && mpCell === null) ? undefined
 			: { chip: mpBoost.chip, gain: mpBoost.gain, ...(mpCell === null ? {} : { cell: mpCell }) },
 		...(step.plan.leap === undefined ? {} : { leap: { chip: step.plan.leap.item.chip, from: step.plan.leap.route.from, to: step.plan.leap.route.to } }),
+		...(swap === undefined ? {} : { swap: { chip: swap.chip, from: swap.from, to: swap.to } }),
 		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
 		searchStatus: `book beam depth ${depth}${cut ? `; cut: ${cut}` : ""}`, later,

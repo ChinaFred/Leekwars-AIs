@@ -47,6 +47,6 @@ test("une déclaration qui diverge du code est refusée", async () => {
 	const { 23: _antidote, ...withoutAntidote } = DECLARATION
 	assert.match(await errorsWith(withoutAntidote), /EFFECT_ANTIDOTE \(23\).*nommé par le code/)
 	// Niveau déclaré contraire à la sonde, dans les deux sens.
-	assert.match(await errorsWith({ ...DECLARATION, 11: { niveau: "joue", detail: "x" } }), /EFFECT_INVERT \(11\).*aucun objet/)
+	assert.match(await errorsWith({ ...DECLARATION, 47: { niveau: "joue", detail: "x" } }), /EFFECT_SHACKLE_AGILITY \(47\).*aucun objet/)
 	assert.match(await errorsWith({ ...DECLARATION, 13: { niveau: "ignore", detail: "x" } }), /EFFECT_POISON \(13\).*l'exploite/)
 })

@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 66
+// file version: 67
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
-import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, teamLeeks } from "./TurnObservation.js"
+import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, swapZoneFor, teamLeeks } from "./TurnObservation.js"
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -107,7 +107,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		const hitMe = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 		const context = {
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
-			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), leapZone: leapZoneFor(me), hitMe
+			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), leapZone: leapZoneFor(me), swapZone: swapZoneFor(me), hitMe
 		}
 		// Fiche 328 : cases de ma zone que mes alliés me retirent (indicateur des combats), seulement si l'un d'eux est à portée de ma marche.
 		guarded(FILE, "alliesBlock", () => {

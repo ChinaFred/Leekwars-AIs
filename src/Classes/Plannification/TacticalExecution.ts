@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -38,10 +38,12 @@ export function executeTacticalPlan(me: Me, plan: TacticalPlan, bulbAI: (() => v
 
 function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void {
 	const executionBudget = new ExecutionBudget()
+	// Cases attendues des ennemis que mes actions déplacent (Inversion : sa cible sur ma case de lancer), par identifiant.
+	const moved = new Map<number, Cell>()
 	// Un ennemi mort pendant mes actions (PV 0, `Entity.dead` de la doc) n'a pas « bougé » : il ne périme ni le plan ni le recul final
-	// (combat 55082504 tour 3 : bulbe tué, recul final annulé, 290 PV subis).
+	// (combat 55082504 tour 3 : bulbe tué, recul final annulé, 290 PV subis). Un ennemi que j'ai déplacé comme prévu non plus.
 	const currentState = (): boolean => !plan.state || (plan.state.turn === Fight.turn &&
-		plan.state.enemies.every(({ enemy, cell }) => enemy.life <= 0 || same(enemy.cell, cell)))
+		plan.state.enemies.every(({ enemy, cell }) => enemy.life <= 0 || same(enemy.cell, moved.get(enemy.id) ?? cell)))
 	const available = (): boolean => {
 		if (executionBudget.available()) return true
 		interrupted("global operations reserve; stop")
@@ -51,7 +53,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	log(() => `[Tactical] plan before execution ${JSON.stringify({
 		mode: "complete intent; native checks may cancel actions",
 		order: [...(plan.mpBoost ? ["mp boost"] : []), ...(plan.leap ? ["leap"] : []), "approach", "boost", "protection", ...(plan.allySupports ? ["ally support"] : []),
-			"equipment if needed", "offensive chips", "weapon shots", ...(plan.followUp ? ["follow-up"] : []), "final move", ...(plan.summon ? ["summon"] : [])],
+			...(plan.swap ? ["swap"] : []), "equipment if needed", "offensive chips", "weapon shots", ...(plan.followUp ? ["follow-up"] : []), "final move", ...(plan.summon ? ["summon"] : [])],
 		target: { id: plan.target.id, position: { x: plan.target.cell.x, y: plan.target.cell.y } },
 		origin: { x: me.cell.x, y: me.cell.y },
 		shotCell: { x: plan.shotCell.x, y: plan.shotCell.y },
@@ -69,6 +71,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		}),
 		mpBoost: plan.mpBoost === undefined ? null : { name: plan.mpBoost.chip.name, cost: plan.mpBoost.chip.cost, gain: plan.mpBoost.gain },
 		...(plan.leap ? { leap: { name: plan.leap.chip.name, cost: plan.leap.chip.cost, from: { x: plan.leap.from.x, y: plan.leap.from.y }, to: { x: plan.leap.to.x, y: plan.leap.to.y } } } : {}),
+		...(plan.swap ? { swap: { name: plan.swap.chip.name, cost: plan.swap.chip.cost, from: { x: plan.swap.from.x, y: plan.swap.from.y }, to: { x: plan.swap.to.x, y: plan.swap.to.y } } } : {}),
 		...(plan.summon ? { summon: { name: plan.summon.chip.name, cost: plan.summon.chip.cost, cell: { x: plan.summon.cell.x, y: plan.summon.cell.y } } } : {}),
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
 		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
@@ -213,6 +216,25 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
 	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")
 	if (!available()) return
+	// Inversion (`BookSwap.ts`) : lancée de la case de tir sur la cible ; je dois finir sur sa case et elle sur la mienne (cible statique : rien ne
+	// bouge ; dense : refus). Sinon le plan s'arrête : ses tirs et son déplacement final partent de sa case.
+	if (plan.swap !== undefined) {
+		const { chip, from, to } = plan.swap
+		const target = plan.target
+		if (!(me.life > 0 && target.life > 0 && same(me.cell, from) && same(target.cell, to) && me.chips.includes(chip) && chip.currentCooldown === 0 &&
+			me.tp >= chip.cost && me.canUseChip(chip, target))) {
+			interrupted(`swap unavailable: ${chip.name} on #${target.id}; plan stopped`)
+			return
+		}
+		phase(me, "swap", () => ({ chip: chip.name, target: target.id, cell: { x: to.x, y: to.y }, tpCost: chip.cost }))
+		if (!available()) return
+		const result = track(me, chip, target, () => me.useChip(chip, target))
+		if (!(result > 0) || !same(me.cell, to) || !same(target.cell, from)) {
+			interrupted(`swap failed: ${chip.name}, result ${result}, me (${me.cell.x},${me.cell.y}), #${target.id} (${target.cell.x},${target.cell.y}); plan stopped`)
+			return
+		}
+		moved.set(target.id, from)
+	}
 	const equip = (weapon: Weapon): boolean => {
 		if (me.weapon === weapon || me.tp < 1 || me.life <= 0) return true
 		if (!available()) return false

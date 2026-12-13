@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 124
+// file version: 125
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -53,6 +53,7 @@ import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseIt
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
+import { swapsOf } from "./BookSwap.js"
 import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
 import { stealLine, stealsOf } from "./BeamSteal.js"
 import { cutMapLine, readCutMap } from "./BookCutMap.js"
@@ -264,6 +265,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const simulatedWalls = walkers.length === 0 ? {} : { ignoreEntityIds: walkers }
 	// Sauts prêts (fiche 144, `BookLeap.ts`) : zone et danger du tour réel (cases en plus dans `known`), zones des tours simulés.
 	const leaps = leapsOf(me, context, catalog, root.cooldowns, known, budget, simulatedWalls)
+	// Inversion (`BookSwap.ts`) : zone et danger autour de la case d'une cible tuée à coup sûr, demandés au faisceau du tour joué (cases dans `known`).
+	const swapZone = swapsOf(context, catalog, known)
 	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
 	const zones = new Map<number, Zone>()
 	const sight = new Map<number, boolean>()
@@ -480,7 +483,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
 		...(options.keepOf === undefined ? {} : { keepOf: options.keepOf }),
 		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon, ...(options.everyCandidate === true ? { everyCandidate: true } : {}),
-		...(leaps === null ? {} : leaps),
+		...(leaps === null ? {} : leaps), ...(swapZone === null ? {} : { swapZone }),
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp
