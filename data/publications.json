@@ -3995,5 +3995,55 @@
   "actor": "ChinaFred",
   "run_id": 49044184550,
   "head_commit": "722537e3d6c785a025f0d9eb440d95cb8e6a11a9"
+ },
+ {
+  "id": "0653c71",
+  "number": 60,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797122457,
+  "published_at_iso": "2026-12-13T00:40:57Z",
+  "commit": "0653c71c3be1a0419ba9de459fdc42f08b7a86fc",
+  "committed_at": 1797122147,
+  "subject": "refactor(main): supprime l'IA du subalterne, assignée à aucun poireau",
+  "message": "refactor(main): supprime l'IA du subalterne, assignée à aucun poireau\n\nPourquoi : `Main/Kassbi_Subordinate.ts` n'est plus jouée (chaque poireau a son livre) ; l'éleveur demande de la retirer.\nVersion: Retire l'ancienne IA du subalterne, que plus aucun poireau ne joue.\nStratégie: aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; les tests d'équipe jouent désormais `GrosPoivreau_Book` (même profil de référence).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cz8gBVAVKFB3TEDeE",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 1,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49046782109,
+  "head_commit": "6aabf532c7d9cafd081b2bb04a4ff75e60c3e5d0"
+ },
+ {
+  "id": "0653c71",
+  "number": 60,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797122489,
+  "published_at_iso": "2026-12-13T00:41:29Z",
+  "commit": "0653c71c3be1a0419ba9de459fdc42f08b7a86fc",
+  "committed_at": 1797122147,
+  "subject": "refactor(main): supprime l'IA du subalterne, assignée à aucun poireau",
+  "message": "refactor(main): supprime l'IA du subalterne, assignée à aucun poireau\n\nPourquoi : `Main/Kassbi_Subordinate.ts` n'est plus jouée (chaque poireau a son livre) ; l'éleveur demande de la retirer.\nVersion: Retire l'ancienne IA du subalterne, que plus aucun poireau ne joue.\nStratégie: aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; les tests d'équipe jouent désormais `GrosPoivreau_Book` (même profil de référence).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cz8gBVAVKFB3TEDeE",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 1,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49046782109,
+  "head_commit": "6aabf532c7d9cafd081b2bb04a4ff75e60c3e5d0"
  }
 ]
