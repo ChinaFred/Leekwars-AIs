@@ -4457,5 +4457,55 @@
   "actor": "ChinaFred",
   "run_id": 49057094555,
   "head_commit": "ade24cfb9eecbb37756d8b295375b093aeddb89e"
+ },
+ {
+  "id": "3cb4a11",
+  "number": 66,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797156007,
+  "published_at_iso": "2026-12-13T10:00:07Z",
+  "commit": "3cb4a11ae8c16eff33e12042ec92cd743174877a",
+  "committed_at": 1797155848,
+  "subject": "fix(livre): plus de coupure « trop d'ennemis » (plantes, 5 poireaux et plus) (#130)",
+  "message": "fix(livre): plus de coupure « trop d'ennemis » (plantes, 5 poireaux et plus) (#130)\n\nPourquoi : tournoi d'IA de la semaine 50. Le livre plafonne à 4 cibles. Un piment adverse (plante, invocation qui n'est pas un Bulb) passait\npour un poireau : `enemies bound (5 > 4)` à chaque tour, plan B, trois poireaux sur quatre sans tir (55643847). Sur 19 combats d'éleveur du\ntournoi : 7 avec piment adverse, 7 défaites ; 12 sans, 10 victoires. À plus de 4 poireaux adverses (équipe à 6, guerre à 8, battle royale),\nle livre ne jouait jamais.\nVersion: Ne perd plus son plan quand l'adversaire pose un piment ou aligne plus de 4 poireaux : garde les 4 cibles les plus proches.\nStratégie: `isSummon` lit `Entity.summoned` (avant : classe Bulb seule), une plante suit la règle des invocations. Plus de 4 cibles non écartables : le livre garde les 4 premières (cible de l'ordre, distance, danger) au lieu de rendre la main ; les autres restent sources de danger et empêchent la victoire de l'état (`BeamEnv.outside`). Rejeu 55643847 (poireau 6) : 13 tours coupés sur 15 → 0 ; 55595443 (6 contre 6) : 17 sur 26 → 1. Aucun changement à 4 ennemis ou moins sans plante.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/book-target-cap.test.mjs (3 tests ajoutés), combat-book-beam (5 poireaux : livre joué).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dZGjHkxUHnrRq1vU6\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49095511398,
+  "head_commit": "3cb4a11ae8c16eff33e12042ec92cd743174877a"
+ },
+ {
+  "id": "3cb4a11",
+  "number": 66,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797156039,
+  "published_at_iso": "2026-12-13T10:00:39Z",
+  "commit": "3cb4a11ae8c16eff33e12042ec92cd743174877a",
+  "committed_at": 1797155848,
+  "subject": "fix(livre): plus de coupure « trop d'ennemis » (plantes, 5 poireaux et plus) (#130)",
+  "message": "fix(livre): plus de coupure « trop d'ennemis » (plantes, 5 poireaux et plus) (#130)\n\nPourquoi : tournoi d'IA de la semaine 50. Le livre plafonne à 4 cibles. Un piment adverse (plante, invocation qui n'est pas un Bulb) passait\npour un poireau : `enemies bound (5 > 4)` à chaque tour, plan B, trois poireaux sur quatre sans tir (55643847). Sur 19 combats d'éleveur du\ntournoi : 7 avec piment adverse, 7 défaites ; 12 sans, 10 victoires. À plus de 4 poireaux adverses (équipe à 6, guerre à 8, battle royale),\nle livre ne jouait jamais.\nVersion: Ne perd plus son plan quand l'adversaire pose un piment ou aligne plus de 4 poireaux : garde les 4 cibles les plus proches.\nStratégie: `isSummon` lit `Entity.summoned` (avant : classe Bulb seule), une plante suit la règle des invocations. Plus de 4 cibles non écartables : le livre garde les 4 premières (cible de l'ordre, distance, danger) au lieu de rendre la main ; les autres restent sources de danger et empêchent la victoire de l'état (`BeamEnv.outside`). Rejeu 55643847 (poireau 6) : 13 tours coupés sur 15 → 0 ; 55595443 (6 contre 6) : 17 sur 26 → 1. Aucun changement à 4 ennemis ou moins sans plante.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/book-target-cap.test.mjs (3 tests ajoutés), combat-book-beam (5 poireaux : livre joué).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dZGjHkxUHnrRq1vU6\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49095511398,
+  "head_commit": "3cb4a11ae8c16eff33e12042ec92cd743174877a"
  }
 ]
