@@ -237,7 +237,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// (graines 6, 27 et 57). Résistance et sagesse jugées par la simulation seule (`BeamVariants.amplifies`, plus de filtre d'appariement) :
 	// 578, 125, 1 843, 92 (plus de candidats à Connaissance ou Solidification). Perfusion jouable sur moi (13 décembre 2026, `BeamAimedCare.ts`) :
 	// 595, 128, 1 843, 98. Soin de zone d'allié jamais proposé avec un ennemi dans sa zone (13 décembre 2026, `withoutEnemyHeals`) : 597, 128, 1 840, 98.
-	assert.deepEqual(totals, { supported: 597, summoned: 128, aided: 1840, killing: 98 })
+	// Duel : une étape sans dégâts garde son danger entier (`duelRiskOf`), relevé à la fusion des deux : 598, 128, 1 839, 98.
+	assert.deepEqual(totals, { supported: 598, summoned: 128, aided: 1839, killing: 98 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -335,6 +336,11 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 67 : +1 119, 18 : +1 044).
 	// Soin de zone d'allié écarté quand sa zone couvre un ennemi (13 décembre 2026, `BeamAllyAids.withoutEnemyHeals`, combat 55786859 T8) : relevée de
 	// nouveau ; moins d'aides essayées, travail 568 176 → 567 341.
-	assert.equal(work, 567341)
-	assert.equal(hash.digest("hex").slice(0, 16), "7d8d11a04ad41e1f")
+	// Duel (13 décembre 2026, `BookStandoff.duelRiskOf` : une étape sans dégâts garde son danger entier, au lieu de × `riskScale`) : relevée de
+	// nouveau (Node 22 seul), monde par monde contre abf4272b : 10 mondes sur 80 changés, tous parmi les 27 en duel (graines 3, 8, 19, 21, 25, 27,
+	// 34, 56, 58, 79) ; les 53 hors duel sont identiques. Candidats du tour 1 changés dans les 10 (scores des étapes sans tir) ; meilleur
+	// enchaînement et clés du faisceau changés dans 1 (graine 56 : 401,80 → 408,95, tour 1 sans tir sur une autre case, travail 7 402 → 7 302) ;
+	// profondeurs inchangées ; travail 568 176 → 568 076 seul ; à la fusion des deux changements : 567 241.
+	assert.equal(work, 567241)
+	assert.equal(hash.digest("hex").slice(0, 16), "da79d770a16b0c5c")
 })

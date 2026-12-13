@@ -5,6 +5,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-12
 
 - 2026-12-13 — Un seul chef pour nos deux comptes : l'allié d'un autre compte qui parle nos messages est des nôtres (6 contre 6 : deux chefs, deux cibles 13 tours sur 24) ; relève : plus haut niveau.
+- 2026-12-13 — Duel : une étape sans dégâts paie son danger entier (avant : × 0 dès le 2e tour de duel, saut sans tir sur 651 de danger) ; banc : 38 tours changés sur 1 381.
 - 2026-12-13 — Petit budget d'opérations : après un tour où le livre s'arrête à son plafond sans plan, il est sauté et le plan B joue (Poireaujectile : 0 PT en 21 tours d'équipe).
 - 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
 - 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
@@ -122,7 +123,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
 ## 2026-11
-
 - 2026-12-01 — Livre : le soin de soi n'est crédité que sur les PV manquants au tour réel ; J5.1 rejoué : Poireautecteur à 0 PT dans le danger 20 -> 7 tours, boucle de soin 25 -> 1 (fiche 130).
 - 2026-12-01 — Livre : la zone de soutien de la marche ne garde que le soin d'un allié blessé (aide notée au tour 1) ; J5.1 rejoué : Poireautecteur « exposed » 63 tours sur 131, 0 après (fiche 130).
 - 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).

@@ -4857,5 +4857,55 @@
   "actor": "ChinaFred",
   "run_id": 49152700506,
   "head_commit": "17ef90c47cbf1788df71091bd571b8307b6ae7f0"
+ },
+ {
+  "id": "d345d50",
+  "number": 74,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797190281,
+  "published_at_iso": "2026-12-13T19:31:21Z",
+  "commit": "d345d5015b066c7120837f449a0322c94e14c226",
+  "committed_at": 1797190167,
+  "subject": "fix(livre): en duel, une étape sans dégâts garde le prix du danger (#139)",
+  "message": "fix(livre): en duel, une étape sans dégâts garde le prix du danger (#139)\n\nVersion: En duel, un tour qui n'inflige aucun dégât ne reçoit plus le rabais de danger.\nStratégie: duel (risk x0.5 puis x0) : le danger exposé d'une étape à 0 dégât reste entier (avant : multiplié par le facteur du duel) ; une étape qui frappe garde le rabais. Banc 157 combats : 38 tours changés sur 1 381.\nTests: npm run typecheck, npm test (dont tests/book-duel-risk.test.mjs), npm run docs:check.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49153518978,
+  "head_commit": "d345d5015b066c7120837f449a0322c94e14c226"
+ },
+ {
+  "id": "d345d50",
+  "number": 74,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797190314,
+  "published_at_iso": "2026-12-13T19:31:54Z",
+  "commit": "d345d5015b066c7120837f449a0322c94e14c226",
+  "committed_at": 1797190167,
+  "subject": "fix(livre): en duel, une étape sans dégâts garde le prix du danger (#139)",
+  "message": "fix(livre): en duel, une étape sans dégâts garde le prix du danger (#139)\n\nVersion: En duel, un tour qui n'inflige aucun dégât ne reçoit plus le rabais de danger.\nStratégie: duel (risk x0.5 puis x0) : le danger exposé d'une étape à 0 dégât reste entier (avant : multiplié par le facteur du duel) ; une étape qui frappe garde le rabais. Banc 157 combats : 38 tours changés sur 1 381.\nTests: npm run typecheck, npm test (dont tests/book-duel-risk.test.mjs), npm run docs:check.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f9kfYExQUbzV7hfx9",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49153518978,
+  "head_commit": "d345d5015b066c7120837f449a0322c94e14c226"
  }
 ]
