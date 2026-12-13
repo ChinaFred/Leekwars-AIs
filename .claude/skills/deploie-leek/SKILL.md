@@ -16,7 +16,7 @@ par défaut. Les tags `leek-*` sont l'historique des déploiements.
 
 Après les fichiers, le déploiement assigne à chaque poireau de chaque compte l'IA de `scripts/deploy/assignations.json` (nom du poireau ->
 chemin), seulement si elle diffère de l'IA en place. Changer l'IA jouée par un poireau (ou revenir en arrière) = modifier ce fichier, fusionner,
-déployer. Tant qu'un fichier nomme un hook du jeu, tous les poireaux doivent y pointer vers leur entrée légère `Entry/<Nom>.ts`.
+déployer. Les six poireaux pointent vers leur livre `Main/<Nom>_Book.ts`. Retirer une IA assignée : d'abord déployer la nouvelle assignation sans la case « supprimer », puis redéployer avec (la mise à la corbeille passe avant l'assignation).
 
 ## Avant de lancer
 

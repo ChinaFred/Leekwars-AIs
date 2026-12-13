@@ -97,7 +97,7 @@ export function wantedAssignments(file = join(dirname(fileURLToPath(import.meta.
 
 /**
  * Assigne à chaque poireau du compte connecté l'IA de `assignations.json`, si elle diffère de l'IA en place et existe sur le site. Sert à
- * basculer tous les poireaux de tous les comptes d'un coup (entrées légères `Entry/<Nom>.ts` avant un hook : `tests/no-fight-hooks.test.mjs`)
+ * basculer tous les poireaux de tous les comptes d'un coup
  * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Retourne false si une assignation échoue.
  */
 export async function assignAis(api, wanted, log) {

@@ -1,8 +1,8 @@
 {
-	"Kassbi": "Entry/Kassbi.ts",
-	"Poireautecteur": "Entry/Poireautecteur.ts",
-	"Poireaujectile": "Entry/Poireaujectile.ts",
-	"GrosPoivreau": "Entry/GrosPoivreau.ts",
-	"AIcoleek": "Entry/Alcoleek.ts",
-	"PsyKeDiLeek": "Entry/Psykedeleek.ts"
+	"Kassbi": "Main/Kassbi_Book.ts",
+	"Poireautecteur": "Main/Poireautecteur_Book.ts",
+	"Poireaujectile": "Main/Poireaujectile_Book.ts",
+	"GrosPoivreau": "Main/GrosPoivreau_Book.ts",
+	"AIcoleek": "Main/Alcoleek_Book.ts",
+	"PsyKeDiLeek": "Main/Psykedeleek_Book.ts"
 }

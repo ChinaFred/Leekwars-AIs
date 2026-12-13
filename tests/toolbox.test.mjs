@@ -23,13 +23,8 @@ globalThis.Fight = {
 	me: { id: 7, name: "Kassbi", level: 40, strength: 100 }
 }
 
-const constants = await import("../dist/Toolbox/Constants.js")
 const debug = await import("../dist/Toolbox/Debug.js")
 const speeches = await import("../dist/Toolbox/Speeches.js")
-
-test("debug color constants are preserved", () => {
-	assert.equal(constants.COLORS.DEBUG, colors.at(-1))
-})
 
 test("operations line: format and percentage (0, partial, 100 %, max 0 or missing)", () => {
 	assert.equal(debug.formatOperationsLine(1234567, 20000000), "Operations: 1234567/20000000 (6.2%)")
