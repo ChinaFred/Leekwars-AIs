@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 58
+// file version: 59
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -8,7 +8,7 @@ import { GeometricShotCells } from "./GeometricShotCells.js"
 import { collateralReader } from "./ThreatCollateral.js"
 import { ThreatMap } from "./ThreatMapView.js"
 import { enemyOptions, fewerMpOption, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
-import { bestThreat, fewerTpPlan, reachOfOptions, topOf } from "./ThreatOutcome.js"
+import { bestThreat, fewerTpPlan, reachOfOptions, topOf, unarmedHitOf } from "./ThreatOutcome.js"
 import { pullThreat } from "./ThreatPull.js"
 import { EnemyOptions, FreedOption, PrepareCuts, PreparedEnemy } from "./ThreatPrepared.js"
 import {
@@ -164,11 +164,12 @@ export function buildThreatMap(
 		pairsEvaluated: budget.pairs,
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
-	}, (threat, less) => {
+	}, (threat, less, unarmed) => {
 		const item = prepared.find((entry) => entry.base[0]!.enemy.id === threat.enemyId)?.of(threat.countKey ?? "")
 			.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1) &&
 				(option.leap?.chip.id ?? 0) === (threat.leap ?? 0) && (option.pull?.chip.id ?? 0) === (threat.pull ?? 0))
-		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
+		if (item === undefined || threat.hit === undefined) return null
+		return fewerTpPlan(item, unarmed ? unarmedHitOf(item, threat.hit) : threat.hit, less)
 	}, (cell, gone) => {
 		const tx = cell.x
 		const ty = cell.y

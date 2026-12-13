@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Effets rares lus comme le moteur (fiche 145 ; leek-wars-generator, relu) :
@@ -9,6 +9,9 @@
  *   manquants de la cible, 0 sur une entité invincible ; aucun PV courant retiré ;
  * - état invincible (`ADD_STATE` 59, valeur `STATE_INVINCIBLE` = 3, `EffectAddState`) : `EffectDamage`, `EffectLifeDamage`, `EffectPoison` et
  *   `EffectNovaDamage` valent 0 sur l'entité ;
+ * - état amputé (`ADD_STATE` 59, valeur `STATE_AMPUTATED` = 13, Sabre luisant) : la cible lâche son arme (`EffectAddState` : `setWeapon(null)`) et
+ *   ne peut ni en tirer ni en rééquiper une (`State.setWeapon`, `State.useWeapon` : `USE_INVALID_STATE`) tant qu'il dure ; effet non périodique, il
+ *   perd un tour au début du tour de son lanceur (`Entity.startTurn`, `launchedEffects`) : 1 tour couvre les phases adverses jusqu'à mon tour suivant ;
  * - `CRITICAL_TO_HEAL` (58, effet PASSIF d'arme, `Entity.activateOnCriticalPassiveEffect`) : à chaque coup critique du porteur (arme ou puce,
  *   `State` : `onCritical`), chaque arme qu'il porte (en main ou non) le soigne de v1 + jet × v2 (`RAW_HEAL`, sans sagesse) s'il est blessé.
  * Identifiants officiels (`constant/get-all`) en repli : les noms de l'objet `Effect` de l'API ne sont pas vérifiés.
@@ -19,6 +22,8 @@ export const ADD_STATE_ID = 59
 export const CRITICAL_TO_HEAL_ID = 58
 /** `STATE_INVINCIBLE` (`constant/get-all`), valeur d'un effet `ADD_STATE` et d'un élément de `Entity.states`. */
 export const STATE_INVINCIBLE = 3
+/** `STATE_AMPUTATED` (`constant/get-all`, moteur `EntityState.AMPUTATED`) : plus d'arme en main ni de tir d'arme. */
+export const STATE_AMPUTATED = 13
 
 /**
  * Dégâts modélisés d'un `KILL` : plus que les PV de toute entité ; le faisceau plafonne chaque coup aux PV de sa cible (`blowOf`, somme de
@@ -28,7 +33,7 @@ export const KILL_DAMAGE = 1e9
 
 export const killType = (): number => Effect.KILL ?? KILL_ID
 export const novaDamageType = (): number => Effect.NOVA_DAMAGE ?? NOVA_DAMAGE_ID
-const addStateType = (): number => Effect.ADD_STATE ?? ADD_STATE_ID
+export const addStateType = (): number => Effect.ADD_STATE ?? ADD_STATE_ID
 const criticalToHealType = (): number => Effect.CRITICAL_TO_HEAL ?? CRITICAL_TO_HEAL_ID
 
 /**

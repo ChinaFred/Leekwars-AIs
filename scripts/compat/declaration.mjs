@@ -80,6 +80,10 @@ export const DECLARATION = {
 		detail: "Magie lancée sur moi (Sorcellerie, Prisme) seulement si un objet que je porte la lit (poison, entrave) : poison et entraves du tour relus à magie boostée ; sans un tel objet, jamais lancée pour elle."
 	},
 	40: { niveau: "ignore", detail: "Aucun boost de science n'est lancé ; ma science est lue au tour réel seulement." },
+	43: {
+		niveau: "joue",
+		detail: "Covid : poison propagé à la fin du tour de son porteur sur toute entité à 2 cases ou moins ; ma case finale près de sa cible (ou d'un ennemi qui le porte déjà) compte le poison que je recevrais, sauf si je le porte déjà."
+	},
 	45: {
 		niveau: "partiel", sauf: ["transmutation"],
 		detail: "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée."
@@ -102,7 +106,10 @@ export const DECLARATION = {
 	},
 	57: { niveau: "joue", detail: "Soin brut du Foudroyeur amélioré (sur son lanceur) : 100 PV par tir crédités comme mon vol de vie, plafonnés à mes PV manquants." },
 	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },
-	59: { niveau: "ignore", detail: "État lu seulement chez l'ennemi (fin d'invincibilité) ; je ne pose jamais d'état." },
+	59: {
+		niveau: "partiel", sauf: ["awakening", "desert_saber", "divine_protection", "grail_protection", "hemorrhage", "neutronium"],
+		detail: "Amputation du Sabre luisant comptée : la cible ne tire que ses puces à la phase adverse qui suit mon tir ; les autres états posés (invincible, inguérissable, dense, stérile du Sabre du désert) ne sont pas comptés, l'invincibilité n'est lue que chez l'ennemi."
+	},
 	60: { niveau: "ignore", detail: "Géré par la libération, mais le seul objet qui le porte (Exaspération) a un coût nul : jamais lancé." },
 	61: { niveau: "joue", detail: "Vol de vie du fusil quantique : la vie max qu'il ôte à sa cible (× science) me revient, créditée comme mon vol de vie, plafonnée à mes PV manquants." }
 }

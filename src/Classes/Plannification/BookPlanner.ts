@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 126
+// file version: 127
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -60,6 +60,7 @@ import { cutMapLine, readCutMap } from "./BookCutMap.js"
 import type { BeamRun, BookOptions } from "./BookOptions.js"
 import { summonEnvOf } from "./BookSummonEnv.js"
 import { movableBulbsOf, nextTurnRoute, routeLine } from "./BookRoute.js"
+import { contagionOf } from "./BookContagion.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -205,6 +206,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Poison posé sur moi (fiche 196, `myPoisonOf`) : il tombe au début de mes prochains tours (limite létale, `BeamFacts.poisonDueOf` ; PV, `nextState`).
 	// Soin sur la durée posé sur moi (fiche 201, `myHealingOf`) : rendu au début de mes prochains tours (`nextState`), avant le poison qu'il précède.
 	const myEffects = me.effects ?? []
+	// Poison qui se propage (Covid, `BookContagion.ts`) : reçu sur ma case finale près d'un porteur ; null sans un tel item au livre ni porteur ennemi.
+	const contagion = contagionOf(catalog.book, enemies, effectsOf, myEffects)
 	const rootPoison = myPoisonOf(myEffects, meInvincible)
 	const rootHealing = myHealingOf(myEffects)
 	const root: SimState = {
@@ -496,9 +499,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return zone
 		},
 		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }), ...(supports.size === 0 ? {} : { supports }),
-		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
+		dangerAt: contagion === null ? (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell)
+			: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell) + (contagion(cell, k, enemies)?.first ?? 0),
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
-		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
+		poisonAt: contagion === null ? (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)) : (cell, k, enemies) => {
+			const own = poisonOf(entryAt(cell, k, enemies))
+			const caught = k < meInvincible ? null : contagion(cell, k, enemies)
+			return caught === null || caught.later.length === 0 ? own : [...own, { enemyId: me.id, later: caught.later }]
+		},
 		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
 		...(lossRateOf === undefined ? {} : {
 			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell), cell, enemies)

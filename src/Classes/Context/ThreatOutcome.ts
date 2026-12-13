@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -293,6 +293,35 @@ export function fewerTpPlan(prepared: PreparedEnemy, hit: number | readonly bool
 		memo.set(hit, outcome = pairOutcome(prepared, less))
 	}
 	return outcome?.plan ?? EMPTY_PLAN
+}
+
+/** Positions (`hits`, `weights`) des armes d'une option et de leurs niveaux d'éclaboussure, par option (lues à la première amputation). */
+const weaponSlots = new WeakMap<PreparedEnemy, readonly number[]>()
+
+/**
+ * Items qui touchent `hit` (signature ou tableau, `EnemyThreat.hit`) sans les armes de l'option (`PreparedVariant.weapons`) ni leurs niveaux
+ * d'éclaboussure : l'ennemi amputé (Sabre luisant, moteur `State.useWeapon` : `USE_INVALID_STATE`) ne tire que ses puces (`withFewerTp`).
+ */
+export function unarmedHitOf(prepared: PreparedEnemy, hit: number | readonly boolean[]): number | readonly boolean[] {
+	let slots = weaponSlots.get(prepared)
+	if (slots === undefined) {
+		const weapons = new Set<number>()
+		for (const variant of prepared.variants) for (const weapon of variant.weapons) weapons.add(weapon.index)
+		const found = [...weapons]
+		for (const entry of prepared.splash) if (weapons.has(entry.item)) for (const level of entry.levels) found.push(level.index)
+		weaponSlots.set(prepared, slots = found)
+	}
+	if (typeof hit !== "number") {
+		const kept = hit.slice()
+		for (const slot of slots) kept[slot] = false
+		return kept
+	}
+	let signature = hit
+	for (const slot of slots) {
+		const weight = prepared.weights[slot]!
+		if (Math.floor(signature / weight) % 2 === 1) signature -= weight
+	}
+	return signature
 }
 
 /** Meilleur plan d'une signature, mémoïsé (`hits` réécrits d'après elle) ; seulement si la signature est exacte (`MAX_SIGNATURE_ITEMS`). */

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -130,6 +130,8 @@ export class CombatBook {
 	readonly posing: number
 	/** Items qui posent une entrave sur la cible (`BookItem.shackles`, fiche 143), bits ; 0 : aucune (rien n'est relu). */
 	readonly shackling: number
+	/** Un item pose un poison qui se propage (Covid, entrave « contagion ») : ma case finale près de sa cible est relue (`BookContagion.ts`). */
+	readonly contagious: boolean
 	/** Items sans effet sur un poireau (`inertOf`), sur une invocation : jamais proposés par leur table. */
 	readonly inertLeek: number
 	readonly inertSummon: number
@@ -179,6 +181,7 @@ export class CombatBook {
 			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
 		this.posing = all.reduce((bits, item, i) => item.poses !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
 		this.shackling = all.reduce((bits, item, i) => item.shackles !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
+		this.contagious = all.some((item) => item.shackles?.some((step) => step.stat === "contagion") === true)
 		this.inertLeek = inert(items)
 		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
 		const binding = (list: readonly BookItem[]): number => list.reduce((bits, item, i) => (item.shackles !== undefined || item.nova !== undefined) &&

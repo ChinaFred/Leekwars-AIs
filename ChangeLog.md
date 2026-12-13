@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
 - 2026-12-13 — Objets 201-300 : Lance solaire tirée en dernier (répulsion non simulée) ; soin de mes tirs sur moi (Foudroyeur amélioré, fusil quantique), contrecoup du Dopage, Lavage de cerveau.
 - 2026-12-13 — Inversion revient, jouée comme un saut sur la case de sa cible : seulement si elle l'achève à coup sûr (tirs à case seule de là) et que la case est sûre ; 0 tour changé sans porteur.
 - 2026-12-13 — Plus de coupure « trop d'ennemis » : un piment adverse compte comme une invocation ; à plus de 4 poireaux adverses le livre garde les 4 plus proches. Rejeu : 17 tours coupés → 1.
@@ -75,8 +76,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-04 — Cibles (157) : au-delà de 4, le livre garde les plus dangereuses, sans plan B ; un ennemi dont l'arme tenue explique ma perte rend les autres non suspects (46 sur 105 de moins).
 - 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; ses variantes : un groupe de diversité, 6e place au tour 1.
 - 2026-12-04 — Aides apprises (153) : bouclier et boost sur un allié × part servie (garde 0,386, dégâts 0,587, PT 0,338), apprise sur mon poireau ; J9 : 17 tours sur 1 011 changés.
-- 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
-- 2026-12-03 — Livre (154) : un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche ; 11 tours de J9 au repli.
+- 2026-12-03 — Livre : bulbe allié lu une fois pour ses PV (315 ; 8 bulbes : 348 000 → 48 000 ops) ; groupe sans candidat (zone sans éclaboussure) ne plante plus (154 ; 11 tours J9).
 - 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
 - 2026-12-03 — Mort apprise (150) : un tour mortel coûte P × (1 000 + excès), P mesurée (0,37 à mes PV, 0,79 à 5 fois) ; bulbe : P × sa valeur ; J9.2 : 12 tours changés sur 287, J9 : 22 sur 1 001.
 - 2026-12-03 — Soin ennemi (149) : paquet des puces prêtes, plafonné aux PV manquants, vitalité, part apprise (a priori 0,6, poids 4) ; ligne `[Book] scout` ; J9.2 : 24 tours sur 287.
