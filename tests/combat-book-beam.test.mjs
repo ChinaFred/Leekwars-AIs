@@ -1441,10 +1441,10 @@ test("search cut: the book is refused by the enemy bound or truncated data with 
 		assert.ok(four.run !== null)
 		assert.deepEqual(four.lines, [], "4 enemies: at the bound")
 		const five = cuts(world({ enemies: [[10, 5, 100], [11, 5, 100], [12, 5, 100], [13, 5, 100], [14, 5, 100]] }))
-		assert.equal(five.run, null)
-		assert.equal(five.lines.length, 1, five.lines.join("\n"))
-		assert.match(five.lines[0], /^SEARCH CUT \[livre\] cause=enemies bound \(5 > 4\) ops=\?\/\? repli=plan conjoint puis plan B$/)
-		assert.deepEqual(five.clear, ["COUPURE [livre] : trop d'ennemis ; ops=?/? repli=plan conjoint puis plan B"])
+		// Cinq poireaux (tournoi d'IA, équipe à 6) : le livre garde les 4 premiers au rang (distance) au lieu de rendre la main, sans ligne rouge.
+		assert.ok(five.run !== null)
+		assert.deepEqual(five.lines, [], "5 leeks: the book keeps 4 targets, no cut")
+		assert.ok(five.run.trace.candidates.every((step) => !step.outcome.won), "a leek outside the state: no winning step")
 		// Fiche 159 : carte coupée avec des cases lues, le livre joue sans ligne rouge ; données de la carte coupées, ou carte coupée avant sa
 		// première case : refus, une ligne rouge (avant la fiche, toute carte coupée était refusée).
 		const truncated = world()
@@ -2824,6 +2824,8 @@ const bulbWorld = (summonerOf) => {
 	w.me.maxLife = 218
 	w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
 	w.foes[1].summoner = summonerOf(w.foes[0])
+	// Invocation factice (`summoned: true`, pas un `Bulb`) : cible comme un bulbe qui m'a touché (`Targets.isSummon` lit `summoned`).
+	w.context.hitMe = () => true
 	return w
 }
 
@@ -2855,6 +2857,7 @@ test("enemy bulbs: the bulb of a leek killed without winning leaves the danger o
 	const w = world({ tp: 12, chips: [rock()], enemies: [[10, 5, 13, { maxLife: 300 }], [11, 5, 90, { maxLife: 90, summoned: true }], [10, 7, 1000]],
 		threats: () => [[2, 30], [3, 50], [4, 10]] })
 	w.foes[1].summoner = w.foes[0]
+	w.context.hitMe = () => true
 	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true })
 	const killsA = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills && step.follow === null)
 	assert.ok(killsA.length > 0)
@@ -3327,6 +3330,7 @@ const teamWorld = (ally) => {
 		mate.cell.entity = mate
 		Fight.getAllies = () => [w.me, mate]
 	}
+	w.context.hitMe = () => true
 	return w
 }
 /** Meilleure mise à mort sûre de l'invocation `id` depuis ma case, deux tirs d'arme, sans suite. */
@@ -4271,6 +4275,7 @@ const weakNearRetreat = () => {
 	const w = world({ me: [2, 5], mp: 6, chips: [sparkChip()], enemies: [[15, 5, 2000, { mp: 0, chips: [cure()] }], [2, 0, 3, { mp: 0, summoned: true }]],
 		danger: (cell) => toHealer(cell) <= 11 ? 120 : 0 })
 	globalThis.Field.lineOfSight = () => false
+	w.context.hitMe = () => true
 	return w
 }
 

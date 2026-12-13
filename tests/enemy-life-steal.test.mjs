@@ -94,6 +94,8 @@ test("life steal (fiche 218): a plan that kills him over two turns no longer out
 	const plan = (read) => {
 		const w = world({ chips: [spark, blast], foes: [{ x: 10, life: 60, maxLife: 300, wisdom: 500, part: 100, summoned: true }, { x: 11, life: 1000 }] })
 		const memory = memoryOf(w.foes)
+		// Invocation factice (`summoned`, pas un `Bulb`) : une cible, comme un bulbe qui m'a touché (`Targets.isSummon` lit `summoned`).
+		w.context.hitMe = () => true
 		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, advanceOf: () => 0, lossRateOf: () => 0.5,
 			...(read ? { stealOf: (enemy) => memory.stealOf(enemy) } : {}) })
 		const first = run.result.best.steps[0]

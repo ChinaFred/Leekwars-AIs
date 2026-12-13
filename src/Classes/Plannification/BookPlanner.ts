@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 124
+// file version: 125
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -97,7 +97,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
 	// Fiche 157 : ennemis de l'état, les cibles sous le plafond (`BookTargetCap.ts`) ; null : ligne rouge `enemies bound`, le livre ne peut pas jouer.
 	// Fiche 160 : et les bulbes de soutien ennemis (`BookSupportBulbs.ts`) ; `foes` : sans eux, pour les valeurs de mes bulbes et alliés.
-	const stateEnemies = bookEnemiesOf(living, eligible, me, threat)
+	const stateEnemies = bookEnemiesOf(living, eligible, me, threat, options.order?.target)
 	if (stateEnemies === null) return null
 	const { enemies, foes, supports, effectsOf } = stateEnemies
 
@@ -517,7 +517,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
-		summoners: summonersOf(enemies)
+		summoners: summonersOf(enemies), ...(stateEnemies.outside > 0 ? { outside: stateEnemies.outside } : {})
 	}, end)
 	logBeamInputs(allyHealers, needy, heals, enemies, depth, nurses, eligible, living, supports, root, shieldReadings, shieldsAt)
 	const opsPrepared = budget.ops()
