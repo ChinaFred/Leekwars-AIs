@@ -4195,5 +4195,55 @@
   "actor": "ChinaFred",
   "run_id": 49051056874,
   "head_commit": "6647fb08e443aa6138dc92fc1af23a79011b5392"
+ },
+ {
+  "id": "9da20b1",
+  "number": 63,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797127224,
+  "published_at_iso": "2026-12-13T02:00:24Z",
+  "commit": "9da20b11efc2692ba2927bc0ff79b85d8a6f284a",
+  "committed_at": 1797127080,
+  "subject": "feat(livre): le danger d'ennemis inertes ne coûte plus rien",
+  "message": "feat(livre): le danger d'ennemis inertes ne coûte plus rien\n\nVersion: N'a plus peur d'un ennemi qui ne fait rien : au 4e tour sans acte adverse, il avance et tire.\nStratégie: prix de la perte attendue × 0,5 au 3e tour où aucun ennemi vivant n'a bougé, ne s'est soigné, n'a gagné d'effet ni touché mon camp, 0 au 4e (avant : plein) ; perte sûre, tour mortel et limite létale inchangés. Nul 55760475 rejoué : approche au tour 5 au lieu de 59 tours d'attente. 250 combats récents : 6 tours changés sur 4 283, aucun tir retiré, unités de travail 12 505 → 12 512.\nTests: npm run typecheck et npm test passent ; tests/enemy-idle.test.mjs échoue sans la règle.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dLxoyABUfgFAE558B",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49053870428,
+  "head_commit": "6a4adbf721520184544aebfffca9796699dd1671"
+ },
+ {
+  "id": "9da20b1",
+  "number": 63,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797127255,
+  "published_at_iso": "2026-12-13T02:00:55Z",
+  "commit": "9da20b11efc2692ba2927bc0ff79b85d8a6f284a",
+  "committed_at": 1797127080,
+  "subject": "feat(livre): le danger d'ennemis inertes ne coûte plus rien",
+  "message": "feat(livre): le danger d'ennemis inertes ne coûte plus rien\n\nVersion: N'a plus peur d'un ennemi qui ne fait rien : au 4e tour sans acte adverse, il avance et tire.\nStratégie: prix de la perte attendue × 0,5 au 3e tour où aucun ennemi vivant n'a bougé, ne s'est soigné, n'a gagné d'effet ni touché mon camp, 0 au 4e (avant : plein) ; perte sûre, tour mortel et limite létale inchangés. Nul 55760475 rejoué : approche au tour 5 au lieu de 59 tours d'attente. 250 combats récents : 6 tours changés sur 4 283, aucun tir retiré, unités de travail 12 505 → 12 512.\nTests: npm run typecheck et npm test passent ; tests/enemy-idle.test.mjs échoue sans la règle.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dLxoyABUfgFAE558B",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49053870428,
+  "head_commit": "6a4adbf721520184544aebfffca9796699dd1671"
  }
 ]
