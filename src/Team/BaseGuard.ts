@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 1
-import { allyBits } from "../Classes/Context/ItemReach.js"
+// file version: 2
+import { allyBits, SELF_LEEK } from "../Classes/Context/ItemReach.js"
 import { track } from "../Classes/Context/StagnationTracker.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
-import { currentCooldownOf, pureHealOf } from "../Classes/Plannification/BookCatalog.js"
+import { boostItemsOf, currentCooldownOf, pureHealOf } from "../Classes/Plannification/BookCatalog.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -16,7 +16,9 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  *      celles que le chef a jointes à son ordre (`TeamOrders.safe`, danger 0 sur sa carte : je n'en ai pas) ; sans case sûre, jusqu'à
  *      `GUARD_DISTANCE` cases de la base ;
  *   2. soin pur de la base tant qu'elle a des PV manquants, puis de moi ;
- *   3. PT restants : tir sur l'ennemi vivant le plus proche que le jeu permet de viser (arme tenue, puis puces de dégâts prêtes), sans bouger.
+ *   3. PT restants : tir sur l'ennemi vivant le plus proche que le jeu permet de viser (arme tenue, puis puces de dégâts prêtes), sans bouger ;
+ *   4. PT restants : chaque puce de boost prête (Motivation…), une fois, sur le chef, sinon l'allié vivant le plus proche à portée, sinon moi
+ *      (combats 55793093 et 55794464, version 77 : 0 PT dépensé sur les quatre tours de garde, le plan B lançait au moins Motivation).
  * Ligne `[Team] guard: …` (essentielle). Rien n'est joué (false) si la base est morte ou absente : le plan B reprend.
  */
 export const GUARD_DISTANCE = 3
@@ -95,6 +97,18 @@ export function playBaseGuard(
 			const casts = cast(me, chip, enemy, () => enemy.life > 0)
 			if (casts > 0) done.push(`shot:${chip.name} #${enemy.id} x${casts}`)
 		}
+	}
+	// 4. Boosts prêts, une fois chacun : le chef, puis l'allié le plus proche, puis moi.
+	const science = Number.isFinite(me.science) ? Math.max(0, me.science) : 0
+	const friends = Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0)
+		.sort((a, b) => Number(b.id === leaderId) - Number(a.id === leaderId) || distance(me.cell, a.cell) - distance(me.cell, b.cell) || a.id - b.id)
+	for (const chip of me.chips ?? []) {
+		if (currentCooldownOf(chip) !== 0 || chip.cost > me.tp) continue
+		const onAlly = boostItemsOf(chip, science, allyBits(false)).length > 0
+		const target = (onAlly ? friends.find((ally) => me.canUseChip(chip, ally)) : undefined)
+			?? (boostItemsOf(chip, science, SELF_LEEK).length > 0 && me.canUseChip(chip, me) ? me as Entity : undefined)
+		if (target === undefined) continue
+		if (track(me, chip, target, () => me.useChip(chip, target)) > 0) done.push(`boost:${chip.name} ${target.id === me.id ? "self" : `#${target.id}`}`)
 	}
 	log(() => `[Team] guard: base #${base.id} (order of leader #${leaderId}, book skipped for operations), distance ${distance(me.cell, base.cell)}: ` +
 		`${done.length === 0 ? "hold" : done.join(", ")}`, LOG_CONTEXT.STRATEGY, { essential: true })

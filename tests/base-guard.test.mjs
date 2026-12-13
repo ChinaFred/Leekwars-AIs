@@ -110,6 +110,23 @@ test("orders: safe cells are the free zero-danger cells of the leader's map near
 	assert.deepEqual(orders.decodeOrders(["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 0, 2]), { turn: 3, leader: 0, focus: 9, guard: 6 })
 })
 
+// Combats d'équipe 55793093 et 55794464 (version 77) : 0 PT dépensé sur les quatre tours de garde, Motivation jamais lancée.
+test("base guard: leftover TP cast each ready boost chip once, on the leader in range, else on the leek itself", () => {
+	const fight = { ...globalThis.Fight }
+	const motivation = () => ({ id: 15, name: "motivation", cost: 4, cooldown: 6, currentCooldown: 0, minRange: 0, maxRange: 5, needsLos: true, launchType: 7,
+		features: [{ type: 7, minValue: 2, maxValue: 2, turns: 3, targets: 31, modifiers: 0 }] })
+	try {
+		const near = world({ at: 3, chips: [motivation()] })
+		const lines = captureLines(() => assert.equal(playBaseGuard(near.me, near.base, 6), true))
+		assert.deepEqual(near.actions, ["motivation#6"])
+		assert.ok(lines.some((text) => text.endsWith("boost:motivation #6")), lines.join("\n"))
+		// Aucun allié à portée (case sûre atteinte à 9 cases) : sur moi.
+		const far = world({ at: 9, chips: [motivation()] })
+		captureLines(() => assert.equal(playBaseGuard(far.me, far.base, 6, [{ x: 9, y: 0 }]), true))
+		assert.deepEqual(far.actions, ["motivation#5"])
+	} finally { Object.assign(globalThis.Fight, fight) }
+})
+
 // Posture d'assaut (13 décembre 2026, essai de l'éleveur). Combat d'équipe 55789405 : 3 tours sans un tir à 6 contre 1 et sa tourelle. En net
 // surnombre, le chef ordonne l'assaut : chaque poireau joue sa défense un cran plus bas, avec une ligne de journal à chaque changement.
 test("assault stance: ordered only when clearly outnumbering; defense one level lower while the order stands, logged at each change", async () => {
