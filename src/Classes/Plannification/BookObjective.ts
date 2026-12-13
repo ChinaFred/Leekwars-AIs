@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -130,6 +130,8 @@ export interface BookObjective {
 	expectedLoss(exposed: number, rate?: number): number
 	/** Prix d'une perte sûre de `self` PV (`TurnOutcome.self`) : `defense` × `self`, sans la fraction de la perte attendue. */
 	sureLoss(self: number): number
+	/** Valeur de `damage` dégâts infligés hors de la table (renvoi de dégâts, `BeamFacts.returnedDamage`) : `attack` × `damage`. */
+	dealt(damage: number): number
 }
 
 /**
@@ -326,7 +328,8 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 			(o.spared === undefined ? 0 : (o.share ?? 1) * o.spared) +
 			w.progress * (o.damage > 0 ? o.progress - (o.shotProgress ?? o.progress) : o.progress) +
 			ordered * (o.ordered ?? 0),
-		sureLoss: (self) => w.defense * self
+		sureLoss: (self) => w.defense * self,
+		dealt: (damage) => w.attack * damage
 	}
 }
 

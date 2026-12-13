@@ -37,6 +37,10 @@ export const DECLARATION = {
 		niveau: "partiel", sauf: ["boxing_glove", "fracture"],
 		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (destructeur) ; sur une puce sans dégâts (Fracture, Gant de boxe), non comptée."
 	},
+	20: {
+		niveau: "joue",
+		detail: "Renvoi lancé sur moi (Épine, Miroir, Ronce) quand le score le juge utile : crédité au poids de l'attaque, renvoi × agilité × perte attendue de ma case avant mes boucliers, à chaque phase adverse couverte ; jamais lancé sur un allié."
+	},
 	21: {
 		niveau: "partiel",
 		detail: "Résistance (× science) lancée sur moi quand la simulation la juge utile ; Écorce (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancée."

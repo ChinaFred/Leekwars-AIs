@@ -236,7 +236,11 @@
 		{
 			"id": 20,
 			"nom": "EFFECT_DAMAGE_RETURN",
-			"niveau": "ignore"
+			"niveau": "joue",
+			"detail": "Renvoi lancé sur moi (Épine, Miroir, Ronce) quand le score le juge utile : crédité au poids de l'attaque, renvoi × agilité × perte attendue de ma case avant mes boucliers, à chaque phase adverse couverte ; jamais lancé sur un allié.",
+			"voies": [
+				"soutien"
+			]
 		},
 		{
 			"id": 21,
@@ -581,18 +585,6 @@
 		},
 		{
 			"type": "chip",
-			"id": 100,
-			"nom": "thorn",
-			"raison": "Aucune voie de lancer : EFFECT_DAMAGE_RETURN (ignoré)."
-		},
-		{
-			"type": "chip",
-			"id": 101,
-			"nom": "mirror",
-			"raison": "Aucune voie de lancer : EFFECT_DAMAGE_RETURN (ignoré)."
-		},
-		{
-			"type": "chip",
 			"id": 106,
 			"nom": "fracture",
 			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_STRENGTH (non exploité sur cet objet)."
@@ -638,12 +630,6 @@
 			"id": 170,
 			"nom": "brainwashing",
 			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_WISDOM (ignoré)."
-		},
-		{
-			"type": "chip",
-			"id": 172,
-			"nom": "bramble",
-			"raison": "Aucune voie de lancer : EFFECT_DAMAGE_RETURN (ignoré)."
 		},
 		{
 			"type": "chip",

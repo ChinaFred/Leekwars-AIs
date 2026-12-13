@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Renvoi de dégâts (Épine, Miroir, Ronce) : soutien sur moi, crédité % × (1 + agilité / 100) × perte attendue avant boucliers par phase couverte ; non mesuré en combat.
 - 2026-12-12 — Boost visé (200) : Convoitise lancée sur une zone d'au moins 2 ennemis (PT × cibles), Précipitation sur sa case visée. GrosPoivreau seul : 20 lancers en 116 combats, ops +0,46 %.
 - 2026-12-12 — Hooks `beforeFight()`/`afterFight()` retirés deux fois (v49-50, puis entrées légères v55-56) : `too_much_ops` au chargement, IA muette tout le combat (55755635).
 - 2026-12-12 — Avance passive : en avance, le prix du danger fond après 2 tours sans dégât infligé (nul au 4e) ; 55716182 : Poireaujectile approche au lieu d'attendre 55 tours.
@@ -170,8 +171,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.
 - 2026-11-30 — Livre : la notation élaguée des tours simulés n'écrit plus `tpSpent` ni `boostsCast`, qu'aucun objectif ne lit ; mêmes plans, moins d'opérations (gain déduit).
 - 2026-11-30 — Livre : un livre de combat gardé par entité, sans dépendre de l'arme en main ; modèle de bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'opérations (gain déduit).
-- 2026-11-30 — Livre : le repli relit le danger déjà calculé par la boucle des candidats et garde les voisines des cases sur la zone ; mêmes plans, moins d'opérations (gain déduit).
-- 2026-11-30 — Livre : le danger d'une case se lit par son identifiant (plus de lecture de coordonnées pour une case connue) ; mêmes plans, moins d'opérations (gain déduit, non mesuré).
+- 2026-11-30 — Livre : le repli relit le danger de la boucle des candidats (voisines gardées), danger d'une case lu par son identifiant ; mêmes plans, moins d'opérations (non mesuré).
 - 2026-11-30 — Outils : retire les aides de mesure sans appelant (`Operations`, `debugBeginTurn`, `debugEndTurn`, `debugSet`, `debugMap`) ; aucun changement de comportement.
 - 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).
 - 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.

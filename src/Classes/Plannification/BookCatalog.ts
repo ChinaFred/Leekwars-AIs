@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
-import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
+import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, ownCellTargets,
 	resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
@@ -27,9 +27,10 @@ export interface Buff {
 /**
  * Bouclier actif sur moi (négatif : vulnérabilité, fiche 143) : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
  * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit). `item` :
- * identifiant de la puce qui l'a posé (relance : `SupportItem.stacks`) ; absent : inconnu, jamais remplacé.
+ * identifiant de la puce qui l'a posé (relance : `SupportItem.stacks`) ; absent : inconnu, jamais remplacé. `returned` : renvoi de dégâts en %
+ * (Épine, `EffectDamageReturn`, sans bouclier : `absolute` et `relative` à 0), crédité par `BeamFacts.returnedDamage` ; absent : aucun.
  */
-export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number; readonly item?: number }
+export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number; readonly item?: number; readonly returned?: number }
 
 export interface BoostItem {
 	readonly chip: Chip
@@ -56,6 +57,7 @@ export interface SupportItem extends CareBase {
 	readonly heals: boolean
 	/** Soin sur la durée ou vie max (`ticks`, `vitality`, `nova`) : vaut aussi à PV pleins (`BeamVariants.supportSubsets`). */
 	readonly lasting: boolean
+	/** Bouclier ou renvoi de dégâts (`CareBase.turns` > 0) : posé en `ShieldBuff` pour sa durée, permis par `allowShielding`. */
 	readonly shields: boolean
 	/**
 	 * Relance pendant son effet (moteur `Effect.createEffect`) : cumulable (`STACKABLE` sur ses effets de bouclier), le nouveau bouclier
@@ -147,6 +149,8 @@ export interface Catalog {
 	readonly buffs: readonly Buff[]
 	/** Boucliers déjà actifs au début du tour. */
 	readonly shields: readonly ShieldBuff[]
+	/** Un renvoi de dégâts parmi mes soutiens ou actif sur moi (`ShieldBuff.returned`) : seul alors le faisceau le crédite. Absent : aucun. */
+	readonly returns?: true
 }
 
 /**
@@ -221,7 +225,7 @@ export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean
 }
 
 /**
- * Puce de soutien (seulement des soins, des gains de vie max, des boucliers, `ItemCare.isCareType`, et des antidotes, fiche 201) lancée sur moi,
+ * Puce de soutien (seulement des soins, des gains de vie max, des boucliers, des renvois de dégâts, `ItemCare.isCareType`, et des antidotes, fiche 201) lancée sur moi,
  * sur ma case (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) et son antidote (`SupportItem.cleanses`) ; null
  * sans effet sur moi. Rempart (portée 2-7) : null ; une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur
  * `filterTarget`), pas celui de cibles 22. Antidote (puce 110 : `ANTIDOTE` puis soin, cibles 30) : un soutien qui retire mes poisons et soigne.
@@ -260,21 +264,25 @@ function aidOf(chip: Chip, science: number): AidItem | null {
  * `Effect.item`) : une relance non cumulable de la même puce le remplace. Vulnérabilité posée par un autre (un ennemi) : sans item ; elle perd un
  * tour au début du tour de son lanceur, AVANT qu'il tire à la phase qui suit : elle couvre une phase de moins (shotgun, 1 tour : aucune ;
  * neutrino, 2 tours : la prochaine). `playsFirst` : l'entité joue avant la phase adverse qui vient (mon bulbe, lu à mon tour) : les effets
- * qu'elle s'est posés perdent aussi un tour avant elle.
+ * qu'elle s'est posés perdent aussi un tour avant elle. Renvoi de dégâts (Épine) : `ShieldBuff.returned`, sans bouclier.
  */
 export function shieldBuffsOf(effects: readonly Effect[], ownerId: number, playsFirst = false): ShieldBuff[] {
 	const shields: ShieldBuff[] = []
 	for (const effect of effects) {
 		if (!(effect.turns > 0)) continue
-		const line = statEffectOf(effect.type)
-		if (line === null || (line.stat !== "absolute" && line.stat !== "relative")) continue
-		const value = signedValueOf(effect)
-		if (value === 0) continue
+		const returned = effect.type === damageReturnType()
+		const line = returned ? null : statEffectOf(effect.type)
+		if (!returned && (line === null || (line.stat !== "absolute" && line.stat !== "relative"))) continue
+		const value = returned ? effect.value : signedValueOf(effect)
+		if (returned ? !(value > 0) : value === 0) continue
 		const source = typeof effect.item === "number" ? effect.item : effect.item?.id
 		const item = value > 0 && typeof source === "number" ? { item: source } : {}
 		const caster = typeof effect.caster === "number" ? effect.caster : effect.caster?.id
 		const turns = (value < 0 && caster !== ownerId) || (playsFirst && caster === ownerId) ? effect.turns - 1 : effect.turns
-		if (turns > 0) shields.push({ absolute: line.stat === "absolute" ? value : 0, relative: line.stat === "relative" ? value : 0, turns, ...item })
+		if (turns > 0) {
+			shields.push(returned ? { absolute: 0, relative: 0, turns, ...item, returned: value }
+				: { absolute: line!.stat === "absolute" ? value : 0, relative: line!.stat === "relative" ? value : 0, turns, ...item })
+		}
 	}
 	return shields
 }
@@ -413,6 +421,7 @@ export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
 			mp: Math.max(0, Math.max(me.mp, me.maxMP ?? me.mp) - removed.mp),
 			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom), science
 		},
-		buffs, shields: shieldBuffs
+		buffs, shields: shieldBuffs,
+		...(supports.some((support) => support.returns !== undefined) || shieldBuffs.some((shield) => shield.returned !== undefined) ? { returns: true as const } : {})
 	}
 }

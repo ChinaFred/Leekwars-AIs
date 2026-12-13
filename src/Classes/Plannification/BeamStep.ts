@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -13,7 +13,8 @@ import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, m
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
-	nearestAlive, openingShareOf, poisonDueOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+	nearestAlive, openingShareOf, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins,
+	wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardReadOf } from "./BeamGuard.js"
 import { sparedOf } from "./BeamTeam.js"
@@ -470,7 +471,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 							if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
 							absolute += care.absolute
 							relative += care.relative
-							cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id })
+							cast.push({ absolute: care.absolute, relative: care.relative, turns: support.turns, item: id, ...(care.returns === undefined ? {} : { returned: care.returns }) })
 						}
 					}
 					supportCost += support.cost
@@ -519,6 +520,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
 		const shields: readonly ShieldBuff[] = hurt === null ? kept
 			: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
+		// Mon renvoi de la phase (Épine), si j'en ai un.
+		const returned = won || !env.catalog.returns ? 0 : returnedDamage(env, returnedOf(kept), danger, rate)
 		// Perte attendue (fiche 131) : au plus mes PV à la fin de mon tour (`standing`), le reste est la mort (`TurnOutcome.lossCap`).
 		const standing = Math.max(0, state.life + restored - self)
 		const loss = env.objective.expectedLoss(exposed, rate)
@@ -588,6 +591,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
 		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)
+		if (returned > 0) score += env.objective.dealt(returned)
 		if (self > 0) score -= env.objective.sureLoss(self)
 		if (poisonLoss > 0) score -= env.objective.sureLoss(poisonLoss)
 		if (friendly !== null) score -= friendly.loss
@@ -671,7 +675,7 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 			key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: q, summon,
 			follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
-			...(zone === null ? {} : { zone: zone.hurts }), ...(guardPhases === undefined ? {} : { guardPhases })
+			...(zone === null ? {} : { zone: zone.hurts }), ...(guardPhases === undefined ? {} : { guardPhases }), ...(returned > 0 ? { returned } : {})
 		}
 	}
 }

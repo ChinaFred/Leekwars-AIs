@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -11,6 +11,7 @@ import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { type Released, releasedShield } from "./BeamRelease.js"
 import type { DuelState, SimEnemy, SimState, Variant } from "./BeamTypes.js"
+import type { ShieldBuff } from "./BookCatalog.js"
 import type { BeamEnv } from "./BeamEnv.js"
 
 /**
@@ -308,6 +309,23 @@ export function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: n
  * Même fonction pour les boucliers d'un allié (`AllyGuard.ts`, fiche 146).
  */
 export { boundExposure }
+
+/** Renvoi de dégâts actif pendant la phase adverse (`ShieldBuff.returned`, Épine), en % ; 0 sans lui. */
+export function returnedOf(shields: readonly ShieldBuff[]): number {
+	let percent = 0
+	for (const shield of shields) if (shield.returned !== undefined) percent += shield.returned
+	return percent
+}
+
+/**
+ * Dégâts que mon renvoi (`percent` %, `returnedOf`) inflige à mes assaillants pendant la phase adverse (moteur `EffectDamage` : part des dégâts
+ * du coup AVANT mes boucliers, renvoyée à son auteur) : `percent` / 100 × perte attendue du danger `danger` de ma case à la fraction `rate`
+ * (`expectedLoss`, sans mes boucliers). Crédités au poids de l'attaque (`BookObjective.dealt`). Hypothèses : le danger compte aussi le poison,
+ * que le moteur ne renvoie pas ; ni plafond aux PV de l'auteur, ni réduction d'effets ennemie.
+ */
+export function returnedDamage(env: BeamEnv, percent: number, danger: number, rate: number | undefined): number {
+	return percent > 0 && danger > 0 ? percent / 100 * env.objective.expectedLoss(danger, rate) : 0
+}
 
 /**
  * Danger exposé sous mes boucliers (`absolute`, `relative` % plafonné à 100). Moteur (`EffectDamage`) : chaque coup perd le relatif puis

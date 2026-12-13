@@ -427,4 +427,6 @@ declare const Effect: {
 	readonly RAW_BUFF_POWER?: number
 	/** `Effect.LIFE_DAMAGE` (28 : `leekwars.d.ts` du client, moteur `Effect.java`, `EffectLifeDamage`). Optionnel : absent des objets factices. */
 	readonly LIFE_DAMAGE?: number
+	/** `Effect.DAMAGE_RETURN` (20 : `FightConstants.java` `EFFECT_DAMAGE_RETURN`, `EffectDamageReturn`). Optionnel : absent des objets factices. */
+	readonly DAMAGE_RETURN?: number
 }

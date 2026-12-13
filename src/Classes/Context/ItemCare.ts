@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { MODIFIER_ON_CASTER, featureReaches } from "./ItemReach.js"
 import { MODIFIER_MULTIPLIED_BY_TARGETS, type ShotItem, featuresOf, isHealType } from "./ShotPlan.js"
 
@@ -15,6 +15,8 @@ export { isHealType } from "./ShotPlan.js"
  * - `BOOST_MAX_LIFE` (12, `EffectVitality`) : × sagesse ; ajoute autant à la vie max qu'aux PV, jamais plafonné.
  * - `NOVA_VITALITY` (45, `EffectNovaVitality`) : × science ; vie max seulement.
  * - `ABSOLUTE_SHIELD`, `RELATIVE_SHIELD` (`EffectAbsoluteShield`, `EffectRelativeShield`) : × (1 + résistance / 100) ; bruts (37, 54) : sans.
+ * - `DAMAGE_RETURN` (20, `EffectDamageReturn`) : % renvoyé × (1 + agilité / 100) ; `EffectDamage` et `EffectLifeDamage` renvoient à l'auteur
+ *   d'un coup direct cette part de ses dégâts AVANT les boucliers de la cible (ni poison, ni coup sur soi-même).
  * Le critique (× 1,3, chance agilité / 1000 du lanceur, `criticalFactorOf`) vaut pour tout le lancer : son espérance multiplie tout.
  * Une statistique négative ne rend pas l'effet négatif (moteur : `Math.max(0, valeur)`, bouclier posé seulement s'il est > 0). Valeurs moyennes,
  * sans l'arrondi du moteur. Effet « sur le lanceur » (`ON_CASTER`) : facteur de zone 1.
@@ -38,20 +40,23 @@ const BOOST_MAX_LIFE_ID = 12
 const NOVA_VITALITY_ID = 45
 const RAW_ABSOLUTE_SHIELD_ID = 37
 const RAW_RELATIVE_SHIELD_ID = 54
+const DAMAGE_RETURN_ID = 20
 
 const vitalityType = (): number => Effect.BOOST_MAX_LIFE ?? BOOST_MAX_LIFE_ID
 const novaType = (): number => Effect.NOVA_VITALITY ?? NOVA_VITALITY_ID
 const rawAbsoluteType = (): number => Effect.RAW_ABSOLUTE_SHIELD ?? RAW_ABSOLUTE_SHIELD_ID
 const rawRelativeType = (): number => Effect.RAW_RELATIVE_SHIELD ?? RAW_RELATIVE_SHIELD_ID
+/** Renvoi de dégâts (`EFFECT_DAMAGE_RETURN` = 20, moteur `Effect.java`) : Épine, Miroir, Ronce. */
+export const damageReturnType = (): number => Effect.DAMAGE_RETURN ?? DAMAGE_RETURN_ID
 
 /** La feature est-elle un bouclier (absolu, relatif, bruts compris) ? */
 export function isShieldType(type: number): boolean {
 	return type === Effect.ABSOLUTE_SHIELD || type === Effect.RELATIVE_SHIELD || type === rawAbsoluteType() || type === rawRelativeType()
 }
 
-/** La feature est-elle un soin, un gain de vie max ou un bouclier, ce que lit `careBaseOf` ? */
+/** La feature est-elle un soin, un gain de vie max, un bouclier ou un renvoi de dégâts, ce que lit `careBaseOf` ? */
 export function isCareType(type: number): boolean {
-	return isHealType(type) || isShieldType(type) || type === vitalityType() || type === novaType()
+	return isHealType(type) || isShieldType(type) || type === vitalityType() || type === novaType() || type === damageReturnType()
 }
 
 /**
@@ -73,7 +78,9 @@ export interface CareBase {
 	readonly rawAbsolute: number
 	readonly relative: number
 	readonly rawRelative: number
-	/** Durée des boucliers en tours, le tour du lancer compris (au moins 1 s'il y en a ; 0 sans bouclier). */
+	/** Renvoi de dégâts en % (`DAMAGE_RETURN`), × agilité ; absent : aucun. */
+	readonly returns?: number
+	/** Durée des boucliers et du renvoi en tours, le tour du lancer compris (au moins 1 s'il y en a ; 0 sans eux). */
 	readonly turns: number
 }
 
@@ -95,6 +102,7 @@ export function careBaseOf(item: ShotItem, bits: number, factor = 1, count = 1):
 	let rawAbsolute = 0
 	let relative = 0
 	let rawRelative = 0
+	let returns = 0
 	let turns = 0
 	let ticks: number[] | null = null
 	let any = false
@@ -118,13 +126,14 @@ export function careBaseOf(item: ShotItem, bits: number, factor = 1, count = 1):
 		}
 		if (type === vitalityType()) { vitality += mean; continue }
 		if (type === novaType()) { nova += mean; continue }
-		if (type === Effect.ABSOLUTE_SHIELD) absolute += mean
+		if (type === damageReturnType()) returns += mean
+		else if (type === Effect.ABSOLUTE_SHIELD) absolute += mean
 		else if (type === Effect.RELATIVE_SHIELD) relative += mean
 		else if (type === rawAbsoluteType()) rawAbsolute += mean
 		else rawRelative += mean
 		turns = Math.max(turns, 1, length)
 	}
-	return any ? { heal, rawHeal, ticks: ticks ?? [], vitality, nova, absolute, rawAbsolute, relative, rawRelative, turns } : NO_CARE
+	return any ? { heal, rawHeal, ticks: ticks ?? [], vitality, nova, absolute, rawAbsolute, relative, rawRelative, ...(returns > 0 ? { returns } : {}), turns } : NO_CARE
 }
 
 /** Statistiques du lanceur au moment du lancer (sagesse, résistance, science, agilité : critique). */
@@ -138,6 +147,8 @@ export interface Care {
 	readonly nova: number
 	readonly absolute: number
 	readonly relative: number
+	/** Renvoi de dégâts en %, agilité et critique compris ; absent : aucun. */
+	readonly returns?: number
 	readonly turns: number
 }
 
@@ -155,7 +166,8 @@ export function careAt(base: CareBase, stats: CareStats): Care {
 	return {
 		heal: base.heal * wisdom + base.rawHeal * critical, ticks: base.ticks.map((tick) => tick * wisdom), vitality: base.vitality * wisdom,
 		nova: base.nova * statScale(stats.science) * critical, absolute: base.absolute * resistance + base.rawAbsolute * critical,
-		relative: base.relative * resistance + base.rawRelative * critical, turns: base.turns
+		relative: base.relative * resistance + base.rawRelative * critical,
+		...(base.returns === undefined ? {} : { returns: base.returns * statScale(stats.agility) * critical }), turns: base.turns
 	}
 }
 

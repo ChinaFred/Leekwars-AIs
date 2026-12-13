@@ -5,7 +5,7 @@
 //   attaque     livre de combat (`bookFor`, `BookItem.bookItemOf`) : dégâts, poison, mise à mort, vulnérabilité, entraves, vie max ôtée…
 //   boost       boost lancé sur moi (`catalogFor().boosts`) : force, PT, PM, agilité, résistance, sagesse ; boost visé, PT ou PM × cibles de
 //               la zone d'une case visée, posé sur moi (`catalogFor().aimed`, Convoitise, Précipitation)
-//   soutien     soin, vie max ou bouclier lancé sur moi (`catalogFor().supports`)
+//   soutien     soin, vie max, bouclier ou renvoi de dégâts lancé sur moi (`catalogFor().supports`)
 //   aide        soin, boost ou protection lancé sur un allié (`catalogFor().aids`)
 //   saut        téléportation du lanceur (`catalogFor().leaps`)
 //   liberation  réduction d'effets lancée sur un ennemi (`BeamRelease.releaseItemsOf`)

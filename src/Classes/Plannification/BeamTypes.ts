@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 49
+// file version: 50
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { TwoWorlds } from "./BeamFacts.js"
@@ -425,6 +425,8 @@ export interface TurnStep {
 	 * gagné ne paie rien, le monde tué pas le poison de sa cible). Lu par le plafond du raffinement (`BeamRank.ceilingOf`). Absent : 0.
 	 */
 	readonly poisonLoss?: number
+	/** Dégâts que mon renvoi (Épine) inflige pendant la phase adverse (`BeamFacts.returnedDamage`), crédités dans `score`. Absent : 0. */
+	readonly returned?: number
 	/** Coût de mort déjà retranché de `score` (`deathOf`) ; 0 : aucun. Journal (`unchosen`, fiche 323). */
 	readonly deathCost: number
 	/**
