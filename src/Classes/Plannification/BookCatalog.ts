@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -333,7 +333,11 @@ export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science
 		summons.push(summon ?? inertOf(leek!))
 		differs ||= leek === null || summon === null || CombatBook.keyOf([leek], 0) !== CombatBook.keyOf([summon], 0)
 	}
-	const book = new CombatBook(withSplashItems(leeks), bookTp(me, tpGain, exact), differs ? withSplashItems(summons) : undefined)
+	// Entrave seule contre les deux sortes de cible (`BeamBind.ts`) : lancée sur sa cible seulement, sans item d'éclaboussure (rangs des deux listes gardés).
+	const acts = (item: BookItem): boolean => item.hits.length > 0 || item.poses !== undefined || item.kill === true
+	const bare = new Set<number>()
+	leeks.forEach((item, i) => { if (!acts(item) && !acts(summons[i]!)) bare.add(i) })
+	const book = new CombatBook(withSplashItems(leeks, bare), bookTp(me, tpGain, exact), differs ? withSplashItems(summons, bare) : undefined)
 	books.set(me.id, { items: new Set(refs), book, science: book.items.some((item) => item.self?.science === true) ? science : null })
 	return book
 }

@@ -26,16 +26,16 @@ export const DECLARATION = {
 		detail: "Compté sur une puce de soutien (soins, boucliers, vie max seulement) ; ignoré sur le lanceur d'un saut (Téléportation) et à côté d'un boost de puissance (Maturation)."
 	},
 	17: {
-		niveau: "partiel", sauf: ["ball_and_chain", "slow_down"],
-		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (hache) ; une puce d'entrave seule n'est jamais lancée."
+		niveau: "joue",
+		detail: "Entrave relue au danger de la phase adverse (PM de la cible réduits, × magie) : sur un objet de dégâts (hache) avec ses tirs ; seule (Ralentissement, Boulet), lancée sur un ennemi quand ce crédit bat un tir."
 	},
 	18: {
-		niveau: "partiel", sauf: ["plutonium_bazooka", "soporific", "tranquilizer"],
-		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (katana) ; une puce ou une arme d'entrave seule n'est jamais lancée."
+		niveau: "joue",
+		detail: "Entrave relue au danger de la phase adverse (PT de la cible réduits, × magie) : sur un objet de dégâts (katana) avec ses tirs ; seule (Tranquillisant, Soporifique, Bazooka au plutonium), lancée sur un ennemi quand ce crédit bat un tir."
 	},
 	19: {
-		niveau: "partiel", sauf: ["boxing_glove", "fracture"],
-		detail: "Entrave comptée seulement sur un objet qui fait aussi des dégâts (destructeur) ; sur une puce sans dégâts (Fracture, Gant de boxe), non comptée."
+		niveau: "partiel", sauf: ["boxing_glove"],
+		detail: "Entrave relue au danger de la phase adverse (force de la cible réduite, × magie) : sur un objet de dégâts (destructeur) ; seule (Fracture), lancée quand ce crédit bat un tir ; Gant de boxe : sa poussée n'est pas modélisée, jamais lancé."
 	},
 	20: {
 		niveau: "joue",
@@ -74,8 +74,8 @@ export const DECLARATION = {
 		detail: "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée."
 	},
 	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; la mienne n'est pas jouée." },
-	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
-	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score, et aucun objet de dégâts ne la porte." },
+	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Écrasement) n'est pas lancée." },
+	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Lavage de cerveau) n'est pas lancée." },
 	52: { niveau: "ignore", detail: "Jamais lancée comme boost ; ma puissance n'est pas lue par le livre, seule celle de l'ennemi l'est (carte de danger)." },
 	57: { niveau: "ignore", detail: "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté." },
 	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },

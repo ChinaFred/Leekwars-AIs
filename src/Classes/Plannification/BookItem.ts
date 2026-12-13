@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -83,6 +83,9 @@ export interface ShackleStep {
 	readonly turns: number
 	readonly stacks: boolean
 }
+
+/** Caractéristiques d'une entrave que relit le danger de la phase adverse (`BeamShackle.weakeningOf`) ; agilité et sagesse : rien. */
+const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic"])
 
 /** Vulnérabilité posée sur la cible (bouclier négatif) : relative (%), absolue (points). */
 export interface Posed { readonly relative: number; readonly absolute: number }
@@ -193,12 +196,13 @@ export interface BookItem {
  * `items` suivis de leurs items d'éclaboussure : pour chaque puce de zone (`areaOffsets` de sa `ref`), un item par distance de la zone
  * au facteur > 0 (Éclair, cercle 1 : un item à 0,8). Mêmes coût, lancers, cooldown et statistique que la puce ; portée [0, portée
  * max + distance] (fiche 145 : la case visée est à portée, la cible jusqu'à `distance` plus loin), sans ligne de vue ni motif ni rayon
- * d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`).
+ * d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`). `bare` : indices sans éclaboussure (entrave seule contre
+ * les deux sortes de cible, `bookFor` : elle ne se lance que sur sa cible, `BeamBind.ts`).
  */
-export function withSplashItems(items: readonly BookItem[]): BookItem[] {
+export function withSplashItems(items: readonly BookItem[], bare?: ReadonlySet<number>): BookItem[] {
 	const all = [...items]
 	items.forEach((item, of) => {
-		if (item.isWeapon || item.ref === undefined || item.splash !== undefined) return
+		if (item.isWeapon || item.ref === undefined || item.splash !== undefined || bare?.has(of) === true) return
 		let last = 0
 		for (const [dx, dy] of areaOffsets(item.ref.area)) {
 			const distance = Math.abs(dx) + Math.abs(dy)
@@ -229,7 +233,7 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
 export const MAX_BOOK_ITEMS = 31
 
 /**
- * Item du jeu vers `BookItem`, ou null (aucun dégât, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
+ * Item du jeu vers `BookItem`, ou null (aucun dégât ni entrave jouée, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
  * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
  * (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
@@ -253,6 +257,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	let self = null as SelfBoost | null
 	const onMe: SelfStep[] = []
 	const shackles: ShackleStep[] = []
+	// Effet sur la cible qu'aucune branche ne lit (poussée du Gant de boxe…) : une entrave seule n'est alors pas jouée (`binds`).
+	let unread = false
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts, vulnérabilité et bouclier brut sur moi (`onMe`) ; bonus de force d'une arme (`self`).
@@ -317,13 +323,15 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				turns: Math.max(self?.turns ?? 1, Number.isFinite(feature.turns) ? feature.turns : 1),
 				stacks: (self?.stacks ?? true) && (feature.modifiers & MODIFIER_STACKABLE) !== 0, science: (self?.science ?? false) || amplified
 			}
-		}
+		} else unread = true
 	}
 	const poison = hits.length === 0 && poisonHits.length > 0
 	if (poison) hits.push(...poisonHits)
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
-	// Un item qui ne fait que poser une vulnérabilité (j_laser) vaut par les coups qui la suivent.
-	if ((hits.length === 0 && poses.length === 0 && !kill) || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
+	// Un item qui ne fait que poser une vulnérabilité (j_laser) vaut par les coups qui la suivent ; une entrave seule (Tranquillisant), par le
+	// danger relu de la phase adverse (`BeamBind.ts`), si elle ôte une caractéristique que ce danger lit et rien d'autre sur la cible.
+	const binds = !unread && shackles.some((step) => BOUND_STATS.has(step.stat))
+	if ((hits.length === 0 && poses.length === 0 && !kill && !binds) || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
 		ref: item, isWeapon: !isChip, hits, lows, highs, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,

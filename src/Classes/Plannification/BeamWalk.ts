@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -84,7 +84,8 @@ const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progre
  */
 function firingCells(env: BeamEnv, grid: WalkGrid, target: Cell): SupportCells {
 	const book = env.catalog.book
-	const mask = book.maskOf(() => true)
+	// Une entrave seule (`BeamBind.ts`) ne fait aucun dégât : elle n'ouvre pas de case de tir.
+	const mask = book.maskOf(() => true) & ~(book.bindLeek & book.bindSummon)
 	const splash = book.splashMaskOf(() => true)
 	const reach = book.maxDistance
 	const cells: Cell[] = []
