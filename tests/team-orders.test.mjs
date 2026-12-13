@@ -7,7 +7,7 @@ const orders = await import("../dist/Team/TeamOrders.js")
 const channel = await import("../dist/Team/TeamChannel.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
-const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const subordinate = await import("../dist/Main/GrosPoivreau_Book.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
 const TAG = "kassbi-orders-1"

@@ -176,12 +176,12 @@ test("versionOf: the commit of the fight, from the old `Version : <commit>` line
 	assert.equal(versionOf({ 1: [[0, 1, "[Book] chosen"]] }), null)
 })
 
-test("entriesOf: each leek is replayed with its own AI first, then the subordinate, then Kassbi_Book", () => {
+test("entriesOf: each leek is replayed with its own AI first, then Kassbi_Book", () => {
 	assert.deepEqual(entriesOf("Kassbi"), ["Kassbi_Book"])
 	assert.deepEqual(entriesOf("Poireautecteur"), ["Poireautecteur_Book", "Kassbi_Book"])
-	assert.deepEqual(entriesOf("GrosPoivreau"), ["GrosPoivreau_Book", "Kassbi_Subordinate", "Kassbi_Book"])
-	assert.deepEqual(entriesOf("PsyKeDiLeek"), ["Psykedeleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
-	assert.deepEqual(entriesOf("AIcoleek"), ["Alcoleek_Book", "Kassbi_Subordinate", "Kassbi_Book"])
-	assert.deepEqual(entriesOf("Poireaujectile"), ["Poireaujectile_Book", "Kassbi_Subordinate", "Kassbi_Book"])
-	assert.deepEqual(entriesOf("Inconnu"), ["Kassbi_Subordinate", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("GrosPoivreau"), ["GrosPoivreau_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("PsyKeDiLeek"), ["Psykedeleek_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("AIcoleek"), ["Alcoleek_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("Poireaujectile"), ["Poireaujectile_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("Inconnu"), ["Kassbi_Book"])
 })

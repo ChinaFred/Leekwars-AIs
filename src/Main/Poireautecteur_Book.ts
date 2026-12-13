@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -9,7 +9,7 @@ import { logRole } from "../Team/TeamRoles.js"
 
 /**
  * IA de Poireautecteur, 3e poireau d'équipe. Suiveur (le chef est élu par son nom : Kassbi), il joue le livre de Kassbi
- * (`playBookTurn`, comme `Kassbi_Subordinate.ts`) avec ses propres armes et puces, lues à chaque tour. Différence : ses poids de
+ * (`playBookTurn`, comme `GrosPoivreau_Book.ts`) avec ses propres armes et puces, lues à chaque tour. Différence : ses poids de
  * soigneur (ci-dessous). Son récit de fin de tour (la mangeaille et la fête) ne dépend pas de ce fichier mais du nom du poireau
  * qui le joue (`lifeLinesOf`, `Toolbox/Speeches.ts`).
  */

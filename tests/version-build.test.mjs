@@ -16,7 +16,7 @@ test("fichiers de réglage : profils des livres, répliques, IA de test, fichier
 	for (const path of ["Main/Kassbi_Book.ts", "src/Main/Alcoleek_Book.ts", "Toolbox/Speeches.ts", "Tests/Test_Tank.ts", "DEPLOYED.ts"]) {
 		assert.equal(isTuningFile(path), true, path)
 	}
-	for (const path of ["Main/Kassbi_Subordinate.ts", "Brain/BookTurn.ts", "Classes/Plannification/WeightLevels.ts", "Toolbox/Debug.ts"]) {
+	for (const path of ["Brain/BookTurn.ts", "Classes/Plannification/WeightLevels.ts", "Toolbox/Debug.ts"]) {
 		assert.equal(isTuningFile(path), false, path)
 	}
 })

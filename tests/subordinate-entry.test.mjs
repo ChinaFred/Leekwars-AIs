@@ -4,7 +4,7 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 
 installGlobals()
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
-const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const subordinate = await import("../dist/Main/GrosPoivreau_Book.js")
 
 // Sans chef, le subalterne joue comme Kassbi (même livre, même faisceau) : mêmes actions, même plan journalisé.
 test("subordinate entry without orders plays the same turn as the Kassbi entry", () => {
