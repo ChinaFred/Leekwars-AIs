@@ -1,0 +1,37 @@
+// @version:5.8
+// file version: 1
+import { playBookTurn } from "../Brain/BookTurn.js"
+import { LeekProfile } from "../Classes/LeekProfile.js"
+import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
+import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
+import { guarded } from "../Toolbox/Debug.js"
+import { logRole } from "../Team/TeamRoles.js"
+
+/**
+ * IA d'Opioleek, quatrième poireau du compte Kassbinette (né le 13 décembre 2026, niveau 1 : Pistolet, capital en force). Il joue le livre
+ * de Kassbi (`playBookTurn`) avec ses propres armes et puces, lues à chaque tour, et les poids de combattant de GrosPoivreau : attaque
+ * offensive, mise à mort forte, approche pressée, soin perso accessoire, alliés indifférents (sens de chaque poids : `Kassbi_Book.ts` et
+ * `WeightLevels.ts`). En équipe, le chef est élu à chaque tour (`TeamRoles.ts`). Son récit de fin de tour (le pavot, la dose et le manque)
+ * suit le nom du poireau (`lifeLinesOf`, `Toolbox/Speeches.ts`).
+ */
+const leekProfile = new LeekProfile({
+	attack: ATTACK.offensif,
+	kill: KILL.fort,
+	defense: DEFENSE.normal,
+	shield: SHIELD.inclus,
+	selfHeal: SELF_HEAL.accessoire,
+	allyHeal: ALLY_HEAL.indifferent,
+	allyBoost: ALLY_BOOST.indifferent,
+	progress: PROGRESS.presse,
+	survival: SURVIVAL.important
+})
+
+/** Profil de ses bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`). */
+const bulbProfile = new LeekProfile(BULB_WEIGHTS)
+
+/** Point d'entrée appelé par le jeu à chaque tour. */
+export function turn(): void {
+	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
+	guarded("src/Main/Opioleek_Book.ts", "logRole", () => logRole(Fight.me))
+	playBookTurn(leekProfile, bulbProfile)
+}

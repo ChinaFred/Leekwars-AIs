@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -193,6 +193,40 @@ export const SPEECH_POIREAUJECTILE_LIFE = [
   "Range ta garde ; rien n'arrête un poireau lancé à pleine vitesse."
 ];
 
+/** Récit d'Opioleek : le champ de pavots, la dose, le manque et la dernière fois, promis. */
+export const SPEECH_OPIOLEEK_LIFE = [
+  "Je suis né dans un champ de pavots ; le jardinier jure qu'il avait semé des poireaux.",
+  "Mon premier biberon était une tisane de pavot ; j'ai dormi jusqu'au CP.",
+  "J'ai arrêté cent fois ; c'est bien la preuve que c'est facile.",
+  "Ce n'est pas une addiction ; c'est un abonnement.",
+  "Mon médecin m'a prescrit du repos ; j'ai compris « du pavot ».",
+  "Je plane si haut que les pucerons me prennent pour un nuage.",
+  "Je ne suis pas lent ; je suis en libération prolongée.",
+  "Juste une dernière dose, promis ; comme les quarante dernières.",
+  "Mon dealer est un bulbe ; il fait crédit, mais il a de la mémoire.",
+  "Tu trembles de peur ; moi, c'est le manque, ne te flatte pas.",
+  "Douleur ; connais pas, j'ai pris mes précautions ce matin.",
+  "Tu me tapes dessus ; je te répondrai dès que je l'aurai senti.",
+  "Chaque PT dépensé est une petite pilule de bonheur.",
+  "Mon pistolet est chargé de somnifères à haute vélocité.",
+  "Approche, je vais te bercer ; ça pique un peu au début.",
+  "Ton sang-froid m'impressionne ; le mien est sous ordonnance.",
+  "J'ai vu un dragon rose derrière toi ; ne te retourne pas, il est timide.",
+  "Compte les cases jusqu'à moi ; tu dormiras avant la fin.",
+  "Mes pupilles font la taille d'une tête d'épingle ; ça aide pour viser.",
+  "On dit que l'opium endort le peuple ; je vais commencer par toi.",
+  "Ne me secoue pas ; je suis plein de larmes de pavot.",
+  "Ma cure a duré une matinée ; la rechute, tout l'après-midi.",
+  "Je ne fuis pas ; je vais chercher ma dose et je reviens.",
+  "À la réunion des poireaux anonymes, j'ai gardé le micro et les biscuits.",
+  "Toi, tu as des PV ; moi, j'ai une tolérance.",
+  "Je me gratte ; ce n'est pas nerveux, c'est pharmacologique.",
+  "L'effet retombe ; quelqu'un va payer, et tu es le plus près.",
+  "Fais de beaux rêves ; c'est moi qui régale.",
+  "On m'appelle Opioleek parce que, quand on m'a goûté, on y revient.",
+  "Encore une victoire ; je sens que je deviens accro."
+];
+
 /** Récits propres, par nom de poireau en minuscules (`lifeLinesOf`) : une `Map`, pour qu'un nom comme `constructor` ne lise rien d'hérité. */
 const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["poireautecteur", SPEECH_POIREAUTECTEUR_LIFE],
@@ -201,12 +235,13 @@ const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["psykedeleek", SPEECH_PSYKEDELEEK_LIFE],
 	["psykedileek", SPEECH_PSYKEDELEEK_LIFE], // nom réel sur le site : « PsyKeDiLeek »
 	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE],
-	["poireaujectile", SPEECH_POIREAUJECTILE_LIFE]
+	["poireaujectile", SPEECH_POIREAUJECTILE_LIFE],
+	["opioleek", SPEECH_OPIOLEEK_LIFE]
 ])
 
 /**
  * Récit du poireau qui parle, choisi par son NOM (sans tenir compte des majuscules) et non par le fichier d'IA exécuté (un test ou une
- * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek, GrosPoivreau et Poireaujectile ont le leur,
+ * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek, GrosPoivreau, Poireaujectile et Opioleek ont le leur,
  * Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
  */
 export function lifeLinesOf(leekName: string): readonly string[] {

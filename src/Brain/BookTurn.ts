@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 65
+// file version: 66
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -12,6 +12,7 @@ import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { leadScale } from "../Classes/Plannification/BookLead.js"
+import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
@@ -32,6 +33,14 @@ import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
+/** Inertie des ennemis (`EnemyIdle.ts`) : observée au début de chaque tour de mon poireau, lue par le prix de ma perte attendue. */
+const idle = new IdleTracker()
+
+/** Option `lead` du livre : l'avance (1 avec un allié vivant) × le facteur d'inertie ; absente quand rien ne change. */
+export function leadOption(lead: number, idleFactor: number): { lead?: number } {
+	const value = Math.round(lead * idleFactor * 100) / 100
+	return value < 1 ? { lead: value } : {}
+}
 
 const FILE = "src/Brain/BookTurn.ts"
 
@@ -112,6 +121,11 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		})
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
+		// Ennemis inertes (`EnemyIdle.ts`) : aucun n'a bougé, ne s'est soigné ni n'a touché mon camp depuis plusieurs tours.
+		guarded(FILE, "idle", () => {
+			idle.observe(Fight.turn, Fight.getEnemies().filter((enemy) => enemy.life > 0), Fight.getAllies().filter((ally) => ally.life > 0))
+			if (idle.factor < 1) log(() => `[Book] idle enemies: ${idle.turns} turns, expected loss x${idle.factor}`, LOG_CONTEXT.PLANNING)
+		})
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
 		// (contexte `TEAM_MESSAGE`) puis recopie l'ordre du chef sur son tableau, que lisent ses bulbes et son propre objectif (fiche 312).
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
@@ -142,7 +156,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
 				bulbProfile, ...(order === undefined ? {} : { order }),
 				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité.
-				...(allies.some((ally) => ally.life > 0) ? {} : { lead: leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor) }),
+				// Ennemis inertes (`EnemyIdle.ts`) : ce prix fond encore (× 0,5 au 3e tour inerte, 0 au 4e), avec ou sans allié.
+				...leadOption(allies.some((ally) => ally.life > 0) ? 1 : leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor), idle.factor),
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})
