@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -128,12 +128,19 @@ export function stealOf(blow: Blow | null, enemy: SimEnemy | null | undefined, w
 }
 
 /**
- * Soin de mes coups critiques (fiche 145, `CRITICAL_TO_HEAL` passif de mes armes, `BeamEnv.criticalHeal`) : chaque lancer du combo, à la
- * chance de critique `critical` (moteur `onCritical` : arme ou puce). 0 sans arme à ce passif. Plafond à mes PV manquants : à l'appelant.
+ * Soin que me rendent les lancers d'un combo, hors vol de vie de ma sagesse (`stealOf`) : celui de mes coups critiques (fiche 145, `CRITICAL_TO_HEAL`
+ * passif de mes armes, `BeamEnv.criticalHeal` : chaque lancer, à la chance de critique `critical` ; moteur `onCritical` : arme ou puce) et celui de
+ * chaque lancer « sur le lanceur » (`BookItem.selfHeal`, `BeamEnv.selfHealing` : soin brut du Foudroyeur amélioré, vol de vie du fusil quantique).
+ * 0 sans tel item. Plafond à mes PV manquants : à l'appelant.
  */
-export function critHealOf(env: BeamEnv, combo: Combo | null | undefined, critical: number | undefined): number {
+export function ownHealOf(env: BeamEnv, combo: Combo | null | undefined, critical: number | undefined): number {
 	const heal = env.criticalHeal
-	return heal === undefined || combo === null || combo === undefined || !((critical ?? 0) > 0) ? 0 : heal * critical! * combo.items.length
+	const crit = heal === undefined || combo === null || combo === undefined || !((critical ?? 0) > 0) ? 0 : heal * critical! * combo.items.length
+	if (env.selfHealing !== true || combo === null || combo === undefined) return crit
+	const items = env.catalog.book.items
+	let own = crit
+	for (const index of combo.items) own += items[index]!.selfHeal ?? 0
+	return own
 }
 
 /** Part de `left` (PV qu'il garde après des dégâts) venue du soin simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`). */

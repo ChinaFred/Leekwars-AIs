@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
 import { type ClassRead, type Finisher, type FollowQuery, type Group, type Plan, type PreparedVariant, type Reread, type SimEnemy, type SimState,
 	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
-import { type StateFacts, blowOf, critHealOf, eatenOf, fallenWith, signatureOf, stealOf, wins } from "./BeamFacts.js"
+import { type StateFacts, blowOf, eatenOf, fallenWith, ownHealOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
 import { NOT_SURE, carries, killBaseOf, killOdds, missedWeight, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
 import { sparedOf } from "./BeamTeam.js"
 
@@ -171,6 +171,8 @@ export function followReaders(
 		// Aucun item prêt ne touche `b` d'ici : pas de suite, sans chercher le combo qui achève `a`.
 		if ((book.usableAt(distance, los, shape) & (mask | splash)) === 0) return null
 		const finisher = finisherOf(read, pv, a, aDistance, aLos, aShape, aSplash)
+		// Arme qui repousse dans le combo qui achève `a` (`CombatBook.repelBits`) : `b` peut avoir été repoussé (zone laser), pas de suite.
+		if ((finisher.used & book.repelBits) !== 0) return null
 		const slot = (splash * alive.length + b) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
 		const known = finisher.follows.get(slot)
 		if (known !== undefined) return known
@@ -223,7 +225,7 @@ export function followReaders(
 					(blow.before >= other.life && odds === null ? killBaseOf(env, facts, other, second - (other.regained ?? 0), target) * followWeight : 0),
 				followSure, regained: facts.regaining ? eatenOf(target, first) * targetWeight + eatenOf(other, second) * followWeight : 0,
 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
-					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
+					ownHealOf(env, finisher.combo, pv.stats.critical) + ownHealOf(env, combo, pv.stats.critical)),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }, ...ordered, ...(spared > 0 ? { spared } : {}),
 				...(odds === null ? {} : {
 					win: {

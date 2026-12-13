@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 125
+// file version: 126
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -507,7 +507,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(threat.rereadsBodies ? { freedAt } : {}),
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y),
 		aim: aimer.bits,
-		...(criticalHeal > 0 ? { criticalHeal } : {}),
+		...(criticalHeal > 0 ? { criticalHeal } : {}), ...(catalog.book.selfHealing ? { selfHealing: true as const } : {}),
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
 		...(heals.size === 0 ? {} : { heals }),
 		...(nurses.size === 0 ? {} : { nurses }), ...(steals === null ? {} : { steals }),

@@ -430,6 +430,13 @@ declare const Effect: {
 	/** `EFFECT_ATTRACT` = 46, `EFFECT_PUSH` = 51 (`constant/get-all`, moteur `Attack.applyOnCell`). Optionnels : identifiants officiels en repli. */
 	readonly ATTRACT?: number
 	readonly PUSH?: number
+	/**
+	 * `EFFECT_AFTEREFFECT` = 25 (contrecoup, `EffectAftereffect`), `EFFECT_REPEL` = 53 (répulsion), `EFFECT_STEAL_LIFE` = 61 (vol de vie,
+	 * `EffectStealLife`) : `constant/get-all`. Noms de l'objet `Effect` non vérifiés : optionnels, identifiants officiels en repli.
+	 */
+	readonly AFTEREFFECT?: number
+	readonly REPEL?: number
+	readonly STEAL_LIFE?: number
 	/** `Effect.RAW_BUFF_POWER` (52 : `leekwars.d.ts` du client, moteur `Effect.java`). Optionnel : absent des objets factices des tests. */
 	readonly RAW_BUFF_POWER?: number
 	/** `Effect.LIFE_DAMAGE` (28 : `leekwars.d.ts` du client, moteur `Effect.java`, `EffectLifeDamage`). Optionnel : absent des objets factices. */

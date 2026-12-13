@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -148,6 +148,15 @@ export class CombatBook {
 	 * `BookSwap.ts` les ajoute à sa lecture. 0 : aucun.
 	 */
 	readonly swapBits: number
+	/**
+	 * Armes qui repoussent leur cible (`BookItem.repels`, Lance solaire), bits : 2e arme d'un combo à deux armes (`CombatTable.build`), aucune suite
+	 * après elles (`BeamFollow`) ; le déplacement n'est pas simulé. 0 : aucune.
+	 */
+	readonly repelBits: number
+	/** Un item au moins me soigne à chaque lancer (`BookItem.selfHeal`) : `BeamEnv.selfHealing`, lu par `BeamFacts.ownHealOf`. */
+	readonly selfHealing: boolean
+	/** Un item au moins pose une entrave de sagesse (Lavage de cerveau) : `nextState` relit le soin de sa cible (`BeamShackle.wisdomKeepOf`). */
+	readonly wisdomBinding: boolean
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -165,6 +174,7 @@ export class CombatBook {
 		this.multiplies = all.some((item) => item.multiplied !== undefined)
 		this.healsTarget = all.some((item) => item.heal !== undefined || item.rawHeal !== undefined)
 		this.novas = all.some((item) => item.nova !== undefined)
+		this.wisdomBinding = all.some((item) => item.shackles?.some((step) => step.stat === "wisdom") === true)
 		const inert = (list: readonly BookItem[]): number =>
 			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
 		this.posing = all.reduce((bits, item, i) => item.poses !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
@@ -184,12 +194,14 @@ export class CombatBook {
 		let weaponBits = 0
 		let splashBits = 0
 		let swapBits = 0
+		let repelBits = 0
 		const groups = new Map<number, number[]>()
 		items.forEach((item, i) => {
 			// Échange (Inversion) : seul, aucun dégât ; ses tirs suivants sont ceux des autres items, à la même distance (`BookSwap.ts`).
 			if (item.swap === true) swapBits |= 1 << i
 			else maxDistance = Math.max(maxDistance, item.maxRange)
 			if (item.isWeapon) weaponBits |= 1 << i
+			if (item.repels === true) repelBits |= 1 << i
 			if (item.splash !== undefined) {
 				splashBits |= 1 << i
 				const levels = groups.get(item.splash.of)
@@ -201,6 +213,8 @@ export class CombatBook {
 		this.weaponBits = weaponBits
 		this.splashBits = splashBits
 		this.swapBits = swapBits
+		this.repelBits = repelBits
+		this.selfHealing = items.some((item) => item.selfHeal !== undefined)
 		this.splashGroups = [...groups].map(([of, levels]) => ({ of, levels }))
 		this.selfBoosted = items.some((item) => item.self !== undefined)
 		this.hurtsMe = items.some((item) => item.onMe !== undefined)
@@ -241,7 +255,8 @@ export class CombatBook {
 			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`) +
 			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`) +
 			(item.shackles === undefined ? "" : `E${item.shackles.map((step) => `${step.stat}:${step.min}:${step.max}:${step.scaled ? 1 : 0}:${step.turns}:${step.stacks ? 1 : 0}`).join("+")}`) +
-			(item.kill === true ? "K" : "") + (item.nova === undefined ? "" : `N${item.nova}`) + (item.swap === true ? "X" : "")
+			(item.kill === true ? "K" : "") + (item.nova === undefined ? "" : `N${item.nova}`) + (item.swap === true ? "X" : "") +
+			(item.repels === true ? "R" : "") + (item.selfHeal === undefined ? "" : `G${item.selfHeal}`)
 		].join(",")).join(";")
 	}
 
@@ -356,8 +371,8 @@ export class CombatBook {
 
 	/**
 	 * Meilleur combo à `maxTp` budgets pour (items utilisables, arme en main, armes du combo) : tableau indexé par PT. `weapons` =
-	 * armes jouées DANS CET ORDRE (aucune : puces seules ; une ou deux : au moins un tir de chacune). Chaque arme autre que `held`
-	 * coûte 1 PT de changement ; l'arme en main doit donc venir en premier (sinon la remettre coûterait un PT de plus).
+	 * armes jouées DANS CET ORDRE (aucune : puces seules ; une ou deux : au moins un tir de chacune). La 1re arme coûte 1 PT de changement si
+	 * elle n'est pas `held`, la 2e toujours 1 : l'arme en main vient donc en premier, sauf une arme qui repousse (`repelBits`), toujours 2e.
 	 * Bonus de force sur le lanceur (`BookItem.self`) : le n-ième tir d'une arme lit la force de ses n − 1 tirs d'avant et de ceux de
 	 * la 1re arme (`State.gained`) ; le 1er tir ne lit pas le sien (le moteur pose les dégâts avant le bonus). Les puces, lancées avant
 	 * les tirs (`TacticalExecution.ts`), lisent `stats` : la table est exacte pour l'ordre joué (puces, 1re arme, 2e arme).
@@ -442,9 +457,11 @@ export class CombatBook {
 		let states: Array<State | undefined> = new Array(maxTp + 1)
 		states[start.tp] = start
 		// Combo à arme : seuls des états avec au moins un tir de chaque arme (un état sans arme au même coût exact masquerait le combo à arme).
-		for (const option of weapons) {
+		for (let w = 0; w < weapons.length; w++) {
+			const option = weapons[w]!
 			const weapon = items[option]!
-			const equip = option !== held ? 1 : 0
+			// 2e arme : la 1re est en main après ses tirs, même si celle-ci était en main au début du tour (arme qui repousse, `build`).
+			const equip = w > 0 || option !== held ? 1 : 0
 			const cast = castOf(weapon, stats, shield, countOf(option))
 			const next: Array<State | undefined> = new Array(maxTp + 1)
 			for (let cost = 0; cost <= maxTp; cost++) {
@@ -631,14 +648,23 @@ export class CombatTable {
 	private build(usable: number, held: number, option: number): Combo[] {
 		const book = this.book
 		// ANY : puces seules, chaque arme seule, puis chaque PAIRE d'armes (l'arme en main d'abord). Ordre = départage des égalités :
-		// à total égal, le combo le plus simple (moins d'armes) gagne.
+		// à total égal, le combo le plus simple (moins d'armes) gagne. Arme qui repousse (`repelBits`) : toujours 2e, aucun tir après le sien
+		// sur une cible déplacée ; deux telles armes : pas de paire.
 		const options: number[][] = option === ANY ? [[]] : [option === NONE ? [] : [option]]
 		if (option === ANY) {
 			const weapons: number[] = []
 			book.items.forEach((item, i) => { if (item.isWeapon && (usable & (1 << i)) !== 0) weapons.push(i) })
 			for (const i of weapons) options.push([i])
+			const repel = book.repelBits
 			for (let a = 0; a < weapons.length; a++) {
-				for (let b = a + 1; b < weapons.length; b++) options.push(weapons[b] === held ? [weapons[b]!, weapons[a]!] : [weapons[a]!, weapons[b]!])
+				for (let b = a + 1; b < weapons.length; b++) {
+					const first = weapons[a]!
+					const second = weapons[b]!
+					if (repel === 0) { options.push(second === held ? [second, first] : [first, second]); continue }
+					const late = (repel & (1 << first)) !== 0
+					if (late && (repel & (1 << second)) !== 0) continue
+					options.push(late ? [second, first] : (repel & (1 << second)) !== 0 || second !== held ? [first, second] : [second, first])
+				}
 			}
 		} else if (option >= 0 && (usable & (1 << option)) === 0) return new Array(book.maxTp + 1).fill(EMPTY_COMBO)
 		const vectors = options.map((o) => book.buildOption(this.stats, this.shield, usable, held, o, this.items))

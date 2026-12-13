@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -53,10 +53,30 @@ export interface BoostItem {
 	 * variante me rend ce tour les PT, PM et caractéristiques ôtés (`BeamVariants.freedOf`), l'état suivant n'en porte plus (`nextState`).
 	 */
 	readonly frees?: true
+	/**
+	 * PV que la puce ôte à l'entité boostée (contrecoup, `AFTEREFFECT`, Dopage ; moteur `EffectAftereffect` : (v1 + jet × v2) × (1 + science / 100)
+	 * au lancer, puis autant au début de chacun de ses `turns` tours) : sur le 1er boost de la puce seulement. Retranché du gain d'un boost d'allié
+	 * (`AllySupport.allyBoostGain`). Absent : aucun.
+	 */
+	readonly hurt?: number
 }
 
 /** Identifiant officiel du retrait d'entraves (`constant/get-all` : EFFECT_REMOVE_SHACKLES = 49). */
 const REMOVE_SHACKLES_ID = 49
+/** Identifiant officiel du contrecoup (`constant/get-all` : EFFECT_AFTEREFFECT = 25). */
+const AFTEREFFECT_ID = 25
+
+/** Contrecoup moyen que la puce pose sur une entité de bits `bits` (`BoostItem.hurt`), coup du lancer et ticks de sa durée compris ; 0 : aucun. */
+function aftereffectOf(chip: Chip, science: number, bits: number): number {
+	let hurt = 0
+	for (const feature of featuresOf(chip)) {
+		if (feature.type !== (Effect.AFTEREFFECT ?? AFTEREFFECT_ID) || !featureReaches(feature, bits)) continue
+		const mean = (feature.minValue + feature.maxValue) / 2
+		const ticks = Number.isFinite(feature.turns) && feature.turns > 0 ? feature.turns : 0
+		if (mean > 0) hurt += mean * (1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100) * (1 + ticks)
+	}
+	return hurt
+}
 
 export type { AimedBoost } from "./BeamAimedBoost.js"
 
@@ -197,6 +217,8 @@ export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): Boo
 	if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip, bits)), cost: chip.cost })
 	if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip, bits)), cost: chip.cost })
 	if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip, bits)), cost: chip.cost })
+	const hurt = boosts.length === 0 ? 0 : aftereffectOf(chip, science, bits)
+	if (hurt > 0) boosts[0] = { ...boosts[0]!, hurt }
 	return boosts
 }
 
