@@ -195,7 +195,7 @@ Fichiers : `EnemyMemory.ts` et ses modules (README), `EnemyProfile.ts`, `EnemyBe
 - **Garde-fous** : `MAX_THREAT_PAIRS` = 16 000 paires, arrêt à `OPS_BUDGET.THREAT_MAP`, relu avant chaque ennemi d'une case (203) ; au-delà, `truncated` (non lues absentes, jamais sûres). **Carte coupée** (159, `BookCutMap.ts`) : le livre joue, chaque non lue au danger de la lue la plus dangereuse de l'anneau (lues voisines d'une non lue), ou de sa lue la plus proche si elle l'est plus.
 
 ## Budgets d'opérations
-Parts de `System.maxOperations` (`OPS_BUDGET`, `src/Toolbox/Budgets.ts`, sauf mention). Politiques, non calibrées, sauf la garde de temps (bornée sur les coupures de J9).
+Parts de `System.maxOperations` (`OPS_BUDGET`, `src/Toolbox/Budgets.ts`, sauf mention). Politiques, non calibrées, sauf la garde de temps (bornée sur les coupures de J9). Livre sauté après un essai sans plan arrêté à son plafond, tant que sa place ≤ `BOOK_RETRY_ROOM` (1,25) × celle de l'essai et autant d'ennemis : le plan B joue (`Brain/BookStarvation.ts`).
 
 | Constante | Valeur | Rôle |
 |---|---|---|

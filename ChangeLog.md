@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Petit budget d'opérations : après un tour où le livre s'arrête à son plafond sans plan, il est sauté et le plan B joue (Poireaujectile : 0 PT en 21 tours d'équipe).
 - 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
 - 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
 - 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
-- 2026-11-29 — Équipe : messages `Network` (CUSTOM) : poids de chaque poireau, cible du chef et plan de chaque allié à son profil ; bulbes : ordre du chef puis livre ; boost d'allié (`allyBoost`).
-- 2026-11-29 — Profil : poids de plan par IA (fin de l'agressivité) ; équipe : chacun soigne lui-même ou un allié ; `summon` reçoit l'IA du bulbe ; repli : cibles du livre.
+- 2026-11-29 — Équipe : messages `Network` (poids, cible du chef, plans), boost d'allié ; profil : poids de plan par IA ; chacun soigne lui-même ou un allié ; repli : cibles du livre.
