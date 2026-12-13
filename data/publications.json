@@ -4507,5 +4507,55 @@
   "actor": "ChinaFred",
   "run_id": 49095511398,
   "head_commit": "3cb4a11ae8c16eff33e12042ec92cd743174877a"
+ },
+ {
+  "id": "c7a2d55",
+  "number": 67,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797156664,
+  "published_at_iso": "2026-12-13T10:11:04Z",
+  "commit": "c7a2d55a819b1ba7000d7b12b23cf9ba66f005c1",
+  "committed_at": 1797156536,
+  "subject": "feat(livre): Inversion jouée pour achever une cible, échange simulé (#131)",
+  "message": "feat(livre): Inversion jouée pour achever une cible, échange simulé (#131)\n\nVersion: Rejoue Inversion, seulement pour échanger sa place avec un ennemi tué à coup sûr dans le tour.\nStratégie: Inversion candidate au tour joué comme un saut sur la case de la cible, si elle meurt au jet minimal (vulnérabilité 20 % comptée) ; avant : bloquée. Aucun changement sans cette puce.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/inversion.test.mjs (8).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49096581989,
+  "head_commit": "c7a2d55a819b1ba7000d7b12b23cf9ba66f005c1"
+ },
+ {
+  "id": "c7a2d55",
+  "number": 67,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797156699,
+  "published_at_iso": "2026-12-13T10:11:39Z",
+  "commit": "c7a2d55a819b1ba7000d7b12b23cf9ba66f005c1",
+  "committed_at": 1797156536,
+  "subject": "feat(livre): Inversion jouée pour achever une cible, échange simulé (#131)",
+  "message": "feat(livre): Inversion jouée pour achever une cible, échange simulé (#131)\n\nVersion: Rejoue Inversion, seulement pour échanger sa place avec un ennemi tué à coup sûr dans le tour.\nStratégie: Inversion candidate au tour joué comme un saut sur la case de la cible, si elle meurt au jet minimal (vulnérabilité 20 % comptée) ; avant : bloquée. Aucun changement sans cette puce.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/inversion.test.mjs (8).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49096581989,
+  "head_commit": "c7a2d55a819b1ba7000d7b12b23cf9ba66f005c1"
  }
 ]
