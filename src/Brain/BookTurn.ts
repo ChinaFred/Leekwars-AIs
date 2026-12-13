@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 67
+// file version: 68
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -16,7 +16,8 @@ import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
-import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
+import { bookSearchCap, openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
+import { BOOK_RETRY_ROOM, BookStarvation } from "./BookStarvation.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
@@ -35,6 +36,8 @@ import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 const standoff = new StandoffTracker()
 /** Inertie des ennemis (`EnemyIdle.ts`) : observée au début de chaque tour de mon poireau, lue par le prix de ma perte attendue. */
 const idle = new IdleTracker()
+/** Livre à court d'opérations : dernier essai sans plan (`BookStarvation.ts`). */
+const starvation = new BookStarvation()
 
 /** Option `lead` du livre : l'avance (1 avec un allié vivant) × le facteur d'inertie ; absente quand rien ne change. */
 export function leadOption(lead: number, idleFactor: number): { lead?: number } {
@@ -137,8 +140,17 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				leaderLossLeft(receiveOrders(leaderId), Fight.getAllies().find((ally) => ally.id === leaderId))) ?? 0
 		}
 		const before = operations()
+		// Livre à court d'opérations (`BookStarvation.ts`) : sauté tant que sa place ne dépasse pas celle de son dernier essai sans plan ; le plan B joue.
+		const bookCap = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations * bookSearchCap()
+		const bookRoom = bookCap - before
+		const foes = livingTargets(hitMe).living.length
+		const skipped = starvation.skips(bookRoom, foes)
+		if (skipped) {
+			log(() => `[Book] skipped: no plan within its operations at its last try (room ${Math.round(bookRoom)} <= ${BOOK_RETRY_ROOM} x ` +
+				`${Math.round(starvation.lastRoom ?? 0)}, ${foes} enemies); plan B`, LOG_CONTEXT.PLANNING, { essential: true })
+		}
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
-		plan = guarded(FILE, "planWithBook", () => {
+		plan = skipped ? null : guarded(FILE, "planWithBook", () => {
 			allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
 			const leeks = teamLeeks(me, allies)
@@ -161,6 +173,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})
+		if (!skipped) starvation.record(bookRoom, foes, plan !== null, operations() >= bookCap)
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		// Mon profil et les dégâts prévus de ma chaîne retenue (fiche 130), annoncés avant l'exécution : la valeur d'un boost d'un allié sur moi les lit.
 		guarded(FILE, "announceProfile", () => announceProfile(me, leekProfile, plan?.later?.planned ?? null))
