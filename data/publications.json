@@ -5007,5 +5007,55 @@
   "actor": "ChinaFred",
   "run_id": 49160539372,
   "head_commit": "08aff1d3c57ee393a1584919d210e781f553712c"
+ },
+ {
+  "id": "888836f",
+  "number": 77,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797195285,
+  "published_at_iso": "2026-12-13T20:54:45Z",
+  "commit": "888836fa56d1aa3460e25583701bc9dd4cf931e7",
+  "committed_at": 1797195160,
+  "subject": "feat(equipe): posture d'assaut ordonnée par le chef en net surnombre (#142)",
+  "message": "feat(equipe): posture d'assaut ordonnée par le chef en net surnombre (#142)\n\nVersion: En net surnombre, le chef passe l'équipe à l'assaut : chacun accepte plus de coups pour finir le combat au lieu d'attendre à l'abri.\nStratégie: quand nos poireaux vivants sont au moins 2 fois plus nombreux que les poireaux ennemis et au moins 2 de plus (4 contre 2, 6 contre 3, 3 contre 1, 2 contre 0 et sa tourelle), l'ordre du chef porte la posture d'assaut ; chaque poireau des nôtres, chef compris, joue alors son livre avec le poids defense un cran plus bas (normal 1 -> léger 0,5) tant que l'ordre tient, avec une ligne [Team] stance à chaque changement (avant : même profil quel que soit le rapport de forces ; combat 55789405 : 3 tours sans un tir à 6 contre 1). Survie, autres poids, plan B, bulbes et tourelle : aucun changement. À effectifs proches : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; tests/base-guard.test.mjs (posture). Banc de rejeu sans réponse (21 tours validés sur 800, messages absents). Non vérifié en combat réel.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49162386205,
+  "head_commit": "888836fa56d1aa3460e25583701bc9dd4cf931e7"
+ },
+ {
+  "id": "888836f",
+  "number": 77,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797195339,
+  "published_at_iso": "2026-12-13T20:55:39Z",
+  "commit": "888836fa56d1aa3460e25583701bc9dd4cf931e7",
+  "committed_at": 1797195160,
+  "subject": "feat(equipe): posture d'assaut ordonnée par le chef en net surnombre (#142)",
+  "message": "feat(equipe): posture d'assaut ordonnée par le chef en net surnombre (#142)\n\nVersion: En net surnombre, le chef passe l'équipe à l'assaut : chacun accepte plus de coups pour finir le combat au lieu d'attendre à l'abri.\nStratégie: quand nos poireaux vivants sont au moins 2 fois plus nombreux que les poireaux ennemis et au moins 2 de plus (4 contre 2, 6 contre 3, 3 contre 1, 2 contre 0 et sa tourelle), l'ordre du chef porte la posture d'assaut ; chaque poireau des nôtres, chef compris, joue alors son livre avec le poids defense un cran plus bas (normal 1 -> léger 0,5) tant que l'ordre tient, avec une ligne [Team] stance à chaque changement (avant : même profil quel que soit le rapport de forces ; combat 55789405 : 3 tours sans un tir à 6 contre 1). Survie, autres poids, plan B, bulbes et tourelle : aucun changement. À effectifs proches : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; tests/base-guard.test.mjs (posture). Banc de rejeu sans réponse (21 tours validés sur 800, messages absents). Non vérifié en combat réel.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49162386205,
+  "head_commit": "888836fa56d1aa3460e25583701bc9dd4cf931e7"
  }
 ]
