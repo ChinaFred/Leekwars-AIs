@@ -20,6 +20,8 @@ export const ENDPOINTS = {
 	deleteAi: "ai/delete",
 	deleteFolder: "ai-folder/delete",
 	setLeekAi: "leek/set-ai",
+	getTeam: "team/get/",
+	setTurretAi: "team/set-turret-ai",
 }
 /** POST acceptés en lecture seule : ils ne modifient ni les IA ni le compte. */
 export const READ_ONLY_POSTS = new Set([ENDPOINTS.login, ENDPOINTS.readAi])
@@ -294,6 +296,16 @@ export class LeekWarsApi {
 	/** Assigne une IA (par chemin) à un poireau du compte connecté. */
 	setLeekAi(leekId, path) {
 		return this.request("POST", ENDPOINTS.setLeekAi, { leek_id: leekId, ai_path: path })
+	}
+
+	/** Équipe `teamId` (lecture publique) : `turret_ai` est l'IA de sa tourelle, ou null. */
+	async getTeam(teamId) {
+		return (await this.request("GET", `${ENDPOINTS.getTeam}${teamId}`)).body
+	}
+
+	/** Donne une IA du compte connecté (par chemin) à la tourelle de son équipe (client officiel : PUT `team/set-turret-ai`). */
+	setTurretAi(path) {
+		return this.request("PUT", ENDPOINTS.setTurretAi, { ai_path: path })
 	}
 }
 

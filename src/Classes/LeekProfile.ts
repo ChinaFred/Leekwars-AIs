@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
@@ -23,7 +23,7 @@ import { LEADER_GUARD, ORDER } from "./Plannification/WeightLevels.js"
  *   (fiche 146) ; 1 par défaut : le chef vaut un allié comme un autre.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
  * - Le récit dit en fin de tour (`storyOf`, `TurnSpeech.tellLeekLife`) : choisi par le NOM du poireau qui joue le profil
- *   (`lifeLinesOf`), pas par le fichier d'IA.
+ *   (`lifeLinesOf`), pas par le fichier d'IA ; sauf récit imposé (`tells`) : une tourelle, dont le nom en combat n'est pas le nôtre.
  */
 export class LeekProfile {
 	public readonly weights: PlanWeights
@@ -40,6 +40,8 @@ export class LeekProfile {
 	/** Récit en cours et nom du poireau pour lequel il a été choisi (curseur propre à ce profil, persiste d'un tour à l'autre). */
 	private story: LeekStory | null = null
 	private storyLeek = ""
+	/** Récit imposé par le fichier d'IA (`tells`) : dit quel que soit le nom de l'entité ; null : récit du nom. */
+	private ownLines: readonly string[] | null = null
 
 	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
 		this.weights = planWeights(weights)
@@ -78,10 +80,17 @@ export class LeekProfile {
 		return this.logContext(LOG_CONTEXT.TEAM_MESSAGE, enabled)
 	}
 
-	/** Récit du poireau `leekName` (`lifeLinesOf`) ; son curseur persiste d'un tour à l'autre, il repart de zéro si le nom change. */
+	/** Impose le récit de ce profil, quel que soit le nom de l'entité qui le joue (tourelle : son nom en combat est celui du jeu). */
+	tells(lines: readonly string[]): this {
+		this.ownLines = lines
+		this.story = null
+		return this
+	}
+
+	/** Récit du poireau `leekName` (`lifeLinesOf`), ou le récit imposé (`tells`) ; son curseur persiste d'un tour à l'autre, il repart de zéro si le nom change. */
 	storyOf(leekName: string): LeekStory {
-		if (this.story === null || this.storyLeek !== leekName) {
-			this.story = new LeekStory(lifeLinesOf(leekName))
+		if (this.story === null || (this.ownLines === null && this.storyLeek !== leekName)) {
+			this.story = new LeekStory(this.ownLines ?? lifeLinesOf(leekName))
 			this.storyLeek = leekName
 		}
 		return this.story

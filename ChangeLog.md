@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
 - 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
 - 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
 - 2026-12-13 — Objets 201-300 : Lance solaire tirée en dernier (répulsion non simulée) ; soin de mes tirs sur moi (Foudroyeur amélioré, fusil quantique), contrecoup du Dopage, Lavage de cerveau.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Équipe : messages `Network` (CUSTOM) : poids de chaque poireau, cible du chef et plan de chaque allié à son profil ; bulbes : ordre du chef puis livre ; boost d'allié (`allyBoost`).
-- 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
-- 2026-11-29 — Équipe : chacun soigne lui-même ou un allié (option notée par le score). Invocations : `summon` reçoit l'IA du bulbe. Repli : cibles du livre ; l'ennemi simulé se soigne.
+- 2026-11-29 — Profil : poids de plan par IA (fin de l'agressivité) ; équipe : chacun soigne lui-même ou un allié ; `summon` reçoit l'IA du bulbe ; repli : cibles du livre.

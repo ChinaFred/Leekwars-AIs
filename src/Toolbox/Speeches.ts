@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -225,6 +225,62 @@ export const SPEECH_OPIOLEEK_LIFE = [
   "Fais de beaux rêves ; c'est moi qui régale.",
   "On m'appelle Opioleek parce que, quand on m'a goûté, on y revient.",
   "Encore une victoire ; je sens que je deviens accro."
+];
+
+/** Récit de la tourelle du compte Kassbi (`Main/Tourelle_Kassbi.ts`, `LeekProfile.tells`) : le vigile insomniaque, accro au café, vissé au sol. */
+export const SPEECH_TOURELLE_KASSBI_LIFE = [
+  "Je n'ai pas bougé depuis ma pose ; douze cafés par tour, et pourtant.",
+  "On m'a vissée au sol ; c'était ça ou je courais chercher du café.",
+  "Je ne dors jamais ; ce n'est pas de la vigilance, c'est de la caféine.",
+  "Zéro PM ; mais mon cœur, lui, fait le tour de la carte.",
+  "Je tremble ; ce n'est pas la peur, c'est le neuvième expresso.",
+  "Les poireaux boivent, fument, planent ; moi je surveille, et je bois du café.",
+  "Je garde la base ; surtout la machine à café.",
+  "Mon premier tir du matin part toujours avant ma première tasse ; excuse-le.",
+  "Tu avances vers moi ; apporte du sucre, on gagnera du temps.",
+  "Décaféiné ; ne prononce plus jamais ce mot devant moi.",
+  "J'ai vingt cœurs ; ils battent tous trop vite.",
+  "Je ne suis pas rigide ; je suis en infusion.",
+  "Un poireau m'a proposé une tisane ; je l'ai classé parmi les ennemis.",
+  "Je te vois venir de loin ; je n'ai pas cligné des yeux depuis mardi.",
+  "Mon venin est torréfié maison ; note de noisette, fin de bouche amère.",
+  "Je soigne mes alliés ; ils me doivent tous un café.",
+  "Poireautecteur fait la fête ; moi je fais la fermeture, tous les soirs.",
+  "Ma pause dure zéro tour ; le syndicat est au courant.",
+  "Tu peux tourner autour de moi ; j'ai l'habitude, c'est la caféine qui fait pareil.",
+  "On dit que je suis une tour de garde ; je suis surtout de garde.",
+  "J'arrête le café demain ; comme chaque demain depuis ma pose.",
+  "Si je tombe, l'équipe tombe ; et la cafetière avec, c'est ça le drame.",
+  "Reste à portée ; j'ai encore des PT et je n'ai pas sommeil.",
+  "Encore un tour sans dormir ; je me sens en pleine forme, et toi tu clignotes."
+];
+
+/** Récit de la tourelle du compte Kassbinette (`Main/Tourelle_Kassbinette.ts`, `LeekProfile.tells`) : l'officine de l'équipe, qui sert chacun selon son vice sans quitter le comptoir. */
+export const SPEECH_TOURELLE_KASSBINETTE_LIFE = [
+  "Je ne bouge pas ; c'est la clientèle qui vient à moi.",
+  "Bienvenue à l'officine ; prenez un ticket et un bouclier.",
+  "AIcoleek a une ardoise chez moi ; elle est plus longue que la carte.",
+  "PsyKeDiLeek me demande si je suis réelle ; je lui facture la consultation.",
+  "Opioleek passe « juste dire bonjour » ; six fois par tour.",
+  "GrosPoivreau ne prend rien ; il dit ça la bouche pleine de poivre.",
+  "Ma Motivation est en vente libre ; les effets secondaires sont pour l'ennemi.",
+  "Un petit Soin pour la route ; la maison fait crédit aux poireaux blessés.",
+  "Mon Venin est sans ordonnance ; ouvre grand, toi, en face.",
+  "Je suis une tourelle ; pas une salle d'attente, avancez au combat.",
+  "Zéro PM ; un bon commerce ne quitte jamais son coin de rue.",
+  "Ralentissement, trois PT la dose ; tu verras, on s'y fait très vite.",
+  "Je ne juge personne ; je tiens les comptes, c'est pire.",
+  "Mes poireaux ne sont pas dépendants ; ils sont fidèles.",
+  "L'équipe d'en face n'a pas de vice ; on voit ce que ça donne à l'arrivée.",
+  "Je distribue des boucliers ; les regrets, c'est en supplément.",
+  "On me dit mauvaise fréquentation ; je ne fréquente personne, je suis vissée ici.",
+  "Sevrage ; je ne connais pas ce mot, et mes clients non plus.",
+  "Tu tapes sur la pharmacie ; tu vas fâcher quatre poireaux en manque.",
+  "Épine offerte dès quatre PT d'achat ; touche-moi, pour voir.",
+  "J'ouvre au tour un et je ne ferme jamais ; c'est ça, le service public.",
+  "Si je tombe, toute l'équipe est en manque ; et là, bon courage.",
+  "Posologie : un tir matin, midi et soir ; ne pas dépasser la dose, toi tu la dépasses.",
+  "Encore une victoire ; ce soir, tournée générale, c'est la tourelle qui régale."
 ];
 
 /** Récits propres, par nom de poireau en minuscules (`lifeLinesOf`) : une `Map`, pour qu'un nom comme `constructor` ne lise rien d'hérité. */
