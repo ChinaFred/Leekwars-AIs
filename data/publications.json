@@ -4095,5 +4095,55 @@
   "actor": "ChinaFred",
   "run_id": 49047532293,
   "head_commit": "0f40eb0d76303d2515c37e5488e43f53883e2f99"
+ },
+ {
+  "id": "fe6bffb",
+  "number": 62,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797124929,
+  "published_at_iso": "2026-12-13T01:22:09Z",
+  "commit": "fe6bffb7d766bb770d90adbc65c4772ddd4a9b0d",
+  "committed_at": 1797124806,
+  "subject": "feat(livre): entraves sans dégâts lancées seules, Bazooka au plutonium (#122)",
+  "message": "feat(livre): entraves sans dégâts lancées seules, Bazooka au plutonium (#122)\n\nVersion: Sait lancer seules les entraves de PT, PM et force (Tranquillisant, Soporifique, Ralentissement, Boulet, Fracture) et tirer le Bazooka au plutonium.\nStratégie: une entrave seule devient un candidat à 0 dégât sur un ennemi, noté par le danger évité ; avant : jamais lancée. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/shackle-only.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49050516120,
+  "head_commit": "fe6bffb7d766bb770d90adbc65c4772ddd4a9b0d"
+ },
+ {
+  "id": "fe6bffb",
+  "number": 62,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797124961,
+  "published_at_iso": "2026-12-13T01:22:41Z",
+  "commit": "fe6bffb7d766bb770d90adbc65c4772ddd4a9b0d",
+  "committed_at": 1797124806,
+  "subject": "feat(livre): entraves sans dégâts lancées seules, Bazooka au plutonium (#122)",
+  "message": "feat(livre): entraves sans dégâts lancées seules, Bazooka au plutonium (#122)\n\nVersion: Sait lancer seules les entraves de PT, PM et force (Tranquillisant, Soporifique, Ralentissement, Boulet, Fracture) et tirer le Bazooka au plutonium.\nStratégie: une entrave seule devient un candidat à 0 dégât sur un ennemi, noté par le danger évité ; avant : jamais lancée. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/shackle-only.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49050516120,
+  "head_commit": "fe6bffb7d766bb770d90adbc65c4772ddd4a9b0d"
  }
 ]

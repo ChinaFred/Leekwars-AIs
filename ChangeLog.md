@@ -5,11 +5,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-12
 
 - 2026-12-13 — IA d'Opioleek (4e poireau de Kassbinette, poids de GrosPoivreau) : `Main/Opioleek_Book.ts`, et son récit de fin de tour (le pavot et le manque).
+- 2026-12-13 — Entraves seules (Tranquillisant, Ralentissement, Soporifique, Boulet, Fracture, Bazooka au plutonium) : combo à 0 dégât, noté par le danger relu de la cible ; non mesuré en combat.
 - 2026-12-13 — Renvoi de dégâts (Épine, Miroir, Ronce) : soutien sur moi, crédité % × (1 + agilité / 100) × perte attendue avant boucliers par phase couverte ; non mesuré en combat.
 - 2026-12-12 — Boost visé (200) : Convoitise lancée sur une zone d'au moins 2 ennemis (PT × cibles), Précipitation sur sa case visée. GrosPoivreau seul : 20 lancers en 116 combats, ops +0,46 %.
 - 2026-12-12 — Hooks `beforeFight()`/`afterFight()` retirés deux fois (v49-50, puis entrées légères v55-56) : `too_much_ops` au chargement, IA muette tout le combat (55755635).
-- 2026-12-12 — Avance passive : en avance, le prix du danger fond après 2 tours sans dégât infligé (nul au 4e) ; 55716182 : Poireaujectile approche au lieu d'attendre 55 tours.
-- 2026-12-12 — Avance : seul face à des poireaux à qui il reste une moindre part de vie, le danger coûte cette part sur la mienne (55743785 : 0,54). Banc : 9 tours sans tir deviennent un tir.
+- 2026-12-12 — Avance : passive, le prix du danger fond après 2 tours sans dégât (55716182) ; seul face à des poireaux plus entamés, le danger coûte leur part de vie sur la mienne (55743785).
 - 2026-12-11 — IA de Poireaujectile (tireur, poids de GrosPoivreau) : `Main/Poireaujectile_Book.ts`, et son récit de fin de tour (la balistique).
 - 2026-12-11 — Tir bouché (328) : le bulbe paie au poids `allyBoost` le tir du tour 2 que sa case ôte à son chef (route publiée) ; bulbes mobiles hors des murs simulés. v43 : 8 201 → 2 043 ôtés.
 - 2026-12-11 — Journal (329) : le plan écarté montre d'abord le total d'enchaînement qui a décidé, sa létalité en complément (ticket HQ 101).
