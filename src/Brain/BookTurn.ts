@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 68
+// file version: 69
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -25,10 +25,11 @@ import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, openJournalTurn, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
+import { playBaseGuard } from "../Team/BaseGuard.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
-import { issueOrders, publishOrders, publishRoute, receiveOrders } from "../Team/TeamOrders.js"
+import { issueOrders, publishOrders, publishRoute, receiveOrders, type TeamOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
@@ -134,10 +135,11 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
 		// PV que le chef s'attend encore à perdre d'après son ordre (`LeaderLoss.ts`) : ma marche compte ses PV manquants prévus.
 		let leaderLoss = 0
+		let received: TeamOrders | null = null
 		if (!leading) {
 			guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
 			leaderLoss = guarded(FILE, "receiveOrders", () =>
-				leaderLossLeft(receiveOrders(leaderId), Fight.getAllies().find((ally) => ally.id === leaderId))) ?? 0
+				leaderLossLeft(received = receiveOrders(leaderId), Fight.getAllies().find((ally) => ally.id === leaderId))) ?? 0
 		}
 		const before = operations()
 		// Livre à court d'opérations (`BookStarvation.ts`) : sauté tant que sa place ne dépasse pas celle de son dernier essai sans plan ; le plan B joue.
@@ -178,8 +180,12 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Mon profil et les dégâts prévus de ma chaîne retenue (fiche 130), annoncés avant l'exécution : la valeur d'un boost d'un allié sur moi les lit.
 		guarded(FILE, "announceProfile", () => announceProfile(me, leekProfile, plan?.later?.planned ?? null))
 		// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
+		// Garde de la base (`Team/BaseGuard.ts`) : suiveur au livre sauté faute d'opérations, sous un ordre du chef qui nomme la base ; sinon le plan B.
+		const orders = received as TeamOrders | null
+		const guarding = skipped && orders?.guard !== undefined && (guarded(FILE, "playBaseGuard", () =>
+			playBaseGuard(me, Fight.getAllies().find((ally) => ally.id === orders.guard), orders.leader, orders.safe)) ?? false)
 		if (plan !== null) executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
-		else planAct(me, leekProfile, context)
+		else if (!guarding) planAct(me, leekProfile, context)
 		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
 		// Mon tour est clos (PV de fin de tour, historique, paroles) avant l'ordre de l'équipe.
@@ -197,7 +203,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// aucun allié : chaque bulbe cherche le sien à son tour (`Team/BulbTurn.ts`).
 		if (leading) {
 			guarded(FILE, "publishOrders", () => {
-				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan))
+				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan), context.threat)
 				publishOrders(orders, source)
 			})
 		}

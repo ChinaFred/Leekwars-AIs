@@ -123,5 +123,6 @@ test("faille 3: the leader joins to its order the expected loss of the plan it p
 	const { world, lines, order } = leaderTurn(40)
 	const loss = Number(/ loss ([\d.]+)$/.exec(lines.find((line) => line.startsWith("[Book] danger by enemy")) ?? assert.fail(lines.join("\n")))[1])
 	assert.ok(loss > 0, `the final cell of the plan is exposed: ${lines.join("\n")}`)
-	assert.deepEqual(order, [ORDERS, 4, world.me.id, world.enemy.id, loss, world.me.life])
+	// Garde de la base (13 décembre 2026, réécrit) : sans tourelle alliée, la base est le chef.
+	assert.deepEqual(order, [ORDERS, 4, world.me.id, world.enemy.id, loss, world.me.life, world.me.id])
 })
