@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -26,6 +26,7 @@ import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { releaseCost } from "./BeamRelease.js"
 import { endScore } from "./BeamEnd.js"
+import { duelRiskOf } from "./BookStandoff.js"
 
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
@@ -567,8 +568,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		}
 		if (self > 0) outcome = { ...outcome, self }
 		if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
-		const judged = duel !== null && duel.riskScale !== 1
-			? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
+		// Duel : exposé et plafond au facteur du duel, entiers sans dégâts (`duelRiskOf`).
+		const scale = duel === null || duel.riskScale === 1 ? 1 : duelRiskOf(duel.riskScale, exposed, damage)
+		const judged = scale !== 1 ? { ...outcome, exposed: exposed * scale, ...(capped ? { lossCap: standing * scale } : {}) } : outcome
 		// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 		// Coût de mort et prix du collatéral retranchés : portés sur l'étape pour le journal (fiche 323, `unchosen`), sans autre lecteur.
 		let score = env.objective.score(judged) - death + (summon?.value.total ?? 0)

@@ -4312,9 +4312,10 @@ test("fire zone per target (fiche 140): a weak enemy near the retreat no longer 
 })
 
 // Fiche 140, garde : un seul ennemi visé, une seule zone de tir (la même qu'avant) : décision, unités de travail et progrès de chaque candidat
-// inchangés (valeurs relevées avant la fiche, sur le monde de la fiche 138).
+// inchangés (valeurs relevées avant la fiche, sur le monde de la fiche 138). Duel : une étape sans dégâts garde son danger entier (`duelRiskOf`) :
+// profondeur 3, travail 7 945 → 8 586 (les tours simulés sans tir paient le danger, d'autres nœuds développés) ; décision et profondeur 1 inchangées.
 test("fire zone per target (fiche 140), guard: a single target, decision, work units and progress of every candidate unchanged", () => {
-	const frozen = { 1: ["130:130:2:1x3:0:0", 324], 3: ["130:130:2:1x3:0:0", 7945] }
+	const frozen = { 1: ["130:130:2:1x3:0:0", 324], 3: ["130:130:2:1x3:0:0", 8586] }
 	for (const depth of [1, 3]) {
 		const w = outOfSightHealer()
 		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL })

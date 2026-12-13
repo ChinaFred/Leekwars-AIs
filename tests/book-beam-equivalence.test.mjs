@@ -107,6 +107,10 @@
 // Résistance et sagesse jugées par la simulation seule (plus de filtre d'appariement, `BeamVariants.amplifies`) : « support, shield, resistance
 // and wisdom boosts » relevé de nouveau, travail seul 2 294 → 2 558 (variantes de Solidification et Connaissance aussi au tour 2) ; meilleur
 // enchaînement, faisceau, candidats et groupes du tour 1 inchangés.
+// Duel : une étape sans dégâts garde son danger entier (`BookStandoff.duelRiskOf`, variante STRICTE ; avant : × `riskScale` comme un tir) : les
+// 2 cas en duel relevés de nouveau. « duel » : rang 5 du faisceau (tour 2 sans tir sur une case à danger) 65,65 → 65,14, hachage des candidats
+// du tour 1 ; « hard: … duel » : hachage des candidats du tour 1 seul. Meilleur enchaînement, profondeurs, travail et groupes inchangés ; les
+// 11 cas hors duel sont identiques.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -570,13 +574,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:6",
-    "score": 65.65,
-    "steps": "857135609a531862"
+    "score": 65.14,
+    "steps": "fa41448fac25632e"
    }
   ],
   "candidates": {
    "count": 28,
-   "hash": "e4d54d409f7e8560"
+   "hash": "44eda11abb1ffc60"
   },
   "groups": "092b484f4840dce8"
  },
@@ -744,7 +748,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 356,
-   "hash": "1617dbb7cc9cd1d2"
+   "hash": "9b5190885816a630"
   },
   "groups": "a00211009320a796"
  },
