@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -7,8 +7,8 @@ import type { CareStats } from "../Context/ItemCare.js"
 import type { ClassRead, Group, Pending, PreparedVariant, SimState, TurnStep, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	careStatsOf, castsAny, deathAt, fallenWith, freedGain, poisonDueOf, shieldedExposure, openingShareOf, signatureOf, stateDanger, withFreed,
-	withoutFallen
+	careStatsOf, castsAny, deathAt, fallenWith, freedGain, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, openingShareOf, signatureOf,
+	stateDanger, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf } from "./BeamWalk.js"
 import { NO_BOOST } from "./BeamVariants.js"
@@ -196,6 +196,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const relative = Math.min(100, facts.relative)
 	// Boucliers actifs : exposition coup par coup (`shieldedExposure`) ; sinon le danger tel quel, sans lecture des coups.
 	const shielded = facts.absolute !== 0 || relative !== 0
+	// Mon renvoi de dégâts actif à la phase (Épine, `BeamFacts.returnedOf`), crédité comme `stepOf` (`returnedDamage`) ; 0 sans lui.
+	const returning = env.catalog.returns === true ? returnedOf(state.shields) : 0
 	const accept = facts.duel === null ? 1 : facts.duel.accept
 	// Deux mondes (fiche 181, `SimState.worlds`) : mortel s'il l'est dans celui où il touche (`low`) ; coût `deathAt`.
 	const low = state.worlds?.hit ?? state.life
@@ -396,6 +398,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.spared = read.spared
 							score = env.objective.score(scratch) -
 								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal, cellDue) : 0)
+							if (returning > 0 && !read.won) score += env.objective.dealt(returnedDamage(env, returning, rankDanger, cellRate))
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							// Perte sûre du poison posé retranchée du score (fiche 204), mondes pesés : `Pending.poisonLoss`.
 							if (sure !== 0) { charge = read.won ? 0 : poisonLoss(finishes ? killSure : sure, heal); score -= charge }
@@ -425,6 +428,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 									let killedScore = env.objective.score(scratch) -
 										((heal > 0 ? lethalOf(killExposed, heal, killDue) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal, killDue) : 0)
 									if (charged) killedScore -= collateral!
+									if (returning > 0) killedScore += env.objective.dealt(returnedDamage(env, returning, killDanger, killRate))
 									if (sure !== 0) {
 										const killCharge = poisonLoss(killSure, heal)
 										killedScore -= killCharge
@@ -606,6 +610,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						let score = env.objective.score(followScratch) -
 							(atLethal ? deathAt(env, state, facts.duel, bare, heal, followDue) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)
+						if (returning > 0 && !won) score += env.objective.dealt(returnedDamage(env, returning, rankDanger, followScratch.rate))
 						// Perte sûre du poison posé (fiche 204), sans celui des cibles tuées ; rien au tour gagné.
 						if (sure !== 0) { charge = won ? 0 : poisonLoss(fall.raw, heal); score -= charge }
 						if (played && !atLethal && followRead.damage > fleeing.lost) fleeing.lost = followRead.damage
