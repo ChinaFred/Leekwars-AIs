@@ -2,7 +2,8 @@
 // `npm run build`), pas une liste recopiée. L'objet est présenté seul à l'inventaire d'un poireau fictif (`BookCatalog.catalogFor`) ; les
 // voies par lesquelles le planificateur peut le lancer sont celles où il apparaît :
 //
-//   attaque     livre de combat (`bookFor`, `BookItem.bookItemOf`) : dégâts, poison, mise à mort, vulnérabilité, entraves, vie max ôtée…
+//   attaque     livre de combat (`bookFor`, `BookItem.bookItemOf`) : dégâts, poison, mise à mort, vulnérabilité, entraves (seules aussi,
+//               `BeamBind.ts`), vie max ôtée…
 //   boost       boost lancé sur moi (`catalogFor().boosts`) : force, PT, PM, agilité, résistance, sagesse ; boost visé, PT ou PM × cibles de
 //               la zone d'une case visée, posé sur moi (`catalogFor().aimed`, Convoitise, Précipitation)
 //   soutien     soin, vie max, bouclier ou renvoi de dégâts lancé sur moi (`catalogFor().supports`)
@@ -72,7 +73,8 @@ export async function loadSonde(effectNames) {
 		const book = catalog.book
 		const releases = isChip ? releaseItemsOf(catalog) : []
 		const summon = isChip && isSummonChip(ref)
-		const active = (entry) => entry.ref === ref && entry.splash === undefined && (entry.hits.length > 0 || (entry.poses?.length ?? 0) > 0 || entry.kill === true)
+		const active = (entry) => entry.ref === ref && entry.splash === undefined && (entry.hits.length > 0 || (entry.poses?.length ?? 0) > 0 || entry.kill === true ||
+			(entry.shackles?.length ?? 0) > 0)
 		const found = new Set()
 		if (book.items.some(active) || (book.summonItems ?? []).some(active)) found.add("attaque")
 		if (catalog.boosts.length > 0 || catalog.aimed.length > 0) found.add("boost")

@@ -168,55 +168,26 @@
 		{
 			"id": 17,
 			"nom": "EFFECT_SHACKLE_MP",
-			"niveau": "partiel",
-			"detail": "Entrave comptée seulement sur un objet qui fait aussi des dégâts (hache) ; une puce d'entrave seule n'est jamais lancée.",
+			"niveau": "joue",
+			"detail": "Entrave relue au danger de la phase adverse (PM de la cible réduits, × magie) : sur un objet de dégâts (hache) avec ses tirs ; seule (Ralentissement, Boulet), lancée sur un ennemi quand ce crédit bat un tir.",
 			"voies": [
 				"attaque"
-			],
-			"nonExploiteSur": [
-				{
-					"type": "chip",
-					"id": 93,
-					"nom": "ball_and_chain"
-				},
-				{
-					"type": "chip",
-					"id": 92,
-					"nom": "slow_down"
-				}
 			]
 		},
 		{
 			"id": 18,
 			"nom": "EFFECT_SHACKLE_TP",
-			"niveau": "partiel",
-			"detail": "Entrave comptée seulement sur un objet qui fait aussi des dégâts (katana) ; une puce ou une arme d'entrave seule n'est jamais lancée.",
+			"niveau": "joue",
+			"detail": "Entrave relue au danger de la phase adverse (PT de la cible réduits, × magie) : sur un objet de dégâts (katana) avec ses tirs ; seule (Tranquillisant, Soporifique, Bazooka au plutonium), lancée sur un ennemi quand ce crédit bat un tir.",
 			"voies": [
 				"attaque"
-			],
-			"nonExploiteSur": [
-				{
-					"type": "weapon",
-					"id": 506,
-					"nom": "plutonium_bazooka"
-				},
-				{
-					"type": "chip",
-					"id": 95,
-					"nom": "soporific"
-				},
-				{
-					"type": "chip",
-					"id": 94,
-					"nom": "tranquilizer"
-				}
 			]
 		},
 		{
 			"id": 19,
 			"nom": "EFFECT_SHACKLE_STRENGTH",
 			"niveau": "partiel",
-			"detail": "Entrave comptée seulement sur un objet qui fait aussi des dégâts (destructeur) ; sur une puce sans dégâts (Fracture, Gant de boxe), non comptée.",
+			"detail": "Entrave relue au danger de la phase adverse (force de la cible réduite, × magie) : sur un objet de dégâts (destructeur) ; seule (Fracture), lancée quand ce crédit bat un tir ; Gant de boxe : sa poussée n'est pas modélisée, jamais lancé.",
 			"voies": [
 				"attaque"
 			],
@@ -225,11 +196,6 @@
 					"type": "chip",
 					"id": 163,
 					"nom": "boxing_glove"
-				},
-				{
-					"type": "chip",
-					"id": 106,
-					"nom": "fracture"
 				}
 			]
 		},
@@ -455,13 +421,13 @@
 			"id": 47,
 			"nom": "EFFECT_SHACKLE_AGILITY",
 			"niveau": "ignore",
-			"detail": "Entrave d'agilité : rien n'est relu au score, et aucun objet de dégâts ne la porte."
+			"detail": "Entrave d'agilité : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Écrasement) n'est pas lancée."
 		},
 		{
 			"id": 48,
 			"nom": "EFFECT_SHACKLE_WISDOM",
 			"niveau": "ignore",
-			"detail": "Entrave de sagesse : rien n'est relu au score, et aucun objet de dégâts ne la porte."
+			"detail": "Entrave de sagesse : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Lavage de cerveau) n'est pas lancée."
 		},
 		{
 			"id": 49,
@@ -561,36 +527,6 @@
 		},
 		{
 			"type": "chip",
-			"id": 92,
-			"nom": "slow_down",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_MP (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 93,
-			"nom": "ball_and_chain",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_MP (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 94,
-			"nom": "tranquilizer",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_TP (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 95,
-			"nom": "soporific",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_TP (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 106,
-			"nom": "fracture",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_STRENGTH (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
 			"id": 141,
 			"nom": "alteration",
 			"raison": "Aucune voie de lancer : EFFECT_NOVA_DAMAGE (non exploité sur cet objet)."
@@ -684,12 +620,6 @@
 			"id": 175,
 			"nom": "explorer_rifle",
 			"raison": "Aucune voie de lancer : EFFECT_HEAL (non exploité sur cet objet), EFFECT_MOVED_TO_MP (ignoré)."
-		},
-		{
-			"type": "weapon",
-			"id": 506,
-			"nom": "plutonium_bazooka",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_TP (non exploité sur cet objet), EFFECT_DAMAGE_TO_RESISTANCE (ignoré)."
 		}
 	],
 	"notes": [

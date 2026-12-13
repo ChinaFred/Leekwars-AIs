@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -20,6 +20,7 @@ import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { expandBasis, expandReaders } from "./BeamExpandReads.js"
 import { aimedCastFrom } from "./BeamAimedBoost.js"
+import { bindCombosOf } from "./BeamBind.js"
 import type { AimedBoost } from "./BookCatalog.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
@@ -126,6 +127,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, fiche 146), essayés à chaque case candidate d'où la puce atteint l'allié (une
 	// protection, si `guardValueOf` > 0 depuis cette case, fiche 320) ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le
 	// score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
+	// Entraves seules (`BeamBind.ts`) : 0 sans tel item, rien n'est lu par candidat que ce test.
+	const binders = book.bindLeek | book.bindSummon
 	const allyOptions = allyOptionsOf(env, state, k)
 	const allyGroups = new Map<string, Group>()
 	const guardAt: number[] = new Array(allyOptions.length).fill(-1)
@@ -626,6 +629,29 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (leads) followGroup.best = pending
 						if (ranks) insertTop(top, pending, keep!)
 						if (rich) { richest = pending; richDamage = followRead.damage; richScore = score }
+					}
+				}
+				// Entrave seule (`BeamBind.ts`), après les variantes de la case : par variante, un combo à 0 dégât par item lançable de la classe, sauf si
+				// sa zone touche un ami ; noté par son étape (danger de la phase relu sur la cible entravée). Sans tel item : un test par case et cible.
+				if (binders !== 0 && inRange) {
+					const bound = book.usableAt(distance, los, shape) & mask & binders
+					if (bound !== 0) {
+						for (const pv of variantsAt) {
+							if (entry.cost > state.mp + pv.variant.mpGain || !(pv.variant.tp > 0)) continue
+							for (const combo of bindCombosOf(book, enemy.enemy.summoned === true, bound, pv.variant.tp, state.held)) {
+								if (harms(combo, enemyIdx)) continue
+								const alt = readOf(pv, enemyIdx, combo, 0)
+								candidates++
+								arrival++
+								const altGroup = alt.group!
+								if (env.allowRetreat) { altGroup.cells.push(cellIdx); altGroup.costs.push(entry.cost); altGroup.combos.push(combo) }
+								const step = stepOf(env, planOf(entry, enemyIdx, pv, combo, 0), view ??= viewOf(cell, danger, nearest, progress), altGroup.name)
+								if (!prune) {
+									sink.push(step)
+									if (altGroup.stay === null || betterStep(step, altGroup.stay) < 0) altGroup.stay = step
+								} else noteBuilt(step, alt, altGroup, entry, enemyIdx, nearest, progress, danger)
+							}
+						}
 					}
 				}
 				// Réductions d'effets (fiche 152), après les variantes de la case comme leur rang : sur leur ennemi, lançables de la case, avec un
