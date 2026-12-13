@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
-import { castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
+import { MODIFIER_IRREDUCTIBLE, castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
 import type { Buff } from "./BookCatalog.js"
 import type { BookItem } from "./BookItem.js"
 import { criticalChanceOf } from "./BookDamage.js"
@@ -93,7 +93,7 @@ export function enemyShacklesOn(
 	parts: ReadonlyArray<{ readonly enemyId: number; readonly weapon?: Weapon | null; readonly weaponShots?: number; readonly chips?: readonly Chip[] }>,
 	enemies: readonly SimEnemy[], gone: readonly number[], summoned: boolean
 ): Buff[] {
-	const totals = new Map<string, { stat: Buff["stat"]; turns: number; value: number }>()
+	const totals = new Map<string, { stat: Buff["stat"]; turns: number; value: number; locked: boolean }>()
 	for (const part of parts) {
 		if (gone.includes(part.enemyId)) continue
 		const casts = new Map<Weapon | Chip, number>()
@@ -108,18 +108,20 @@ export function enemyShacklesOn(
 				if (!BUFF_STATS.has(line.stat)) continue
 				const value = castValueOf(feature, scaleFactorOf(line, { magic }), 0) * (featureStacks(feature) ? count : 1)
 				const turns = Number.isFinite(feature.turns) && feature.turns > 0 ? feature.turns : Number.POSITIVE_INFINITY
-				const key = `${line.stat}:${turns}`
+				const locked = ((Number.isInteger(feature.modifiers) ? feature.modifiers : 0) & MODIFIER_IRREDUCTIBLE) !== 0
+				const key = `${line.stat}:${turns}:${locked}`
 				const total = totals.get(key)
-				if (total === undefined) totals.set(key, { stat: line.stat as Buff["stat"], turns, value })
+				if (total === undefined) totals.set(key, { stat: line.stat as Buff["stat"], turns, value, locked })
 				else total.value += value
 			}
 		}
 	}
 	const buffs: Buff[] = []
-	for (const { stat, turns, value } of totals.values()) {
+	for (const { stat, turns, value, locked } of totals.values()) {
 		const expected = HIT_LOSS_FRACTION * value
 		const lost = stat === "mp" || stat === "tp" ? Math.round(expected) : expected
-		if (lost > 0) buffs.push({ stat, value: -lost, turns })
+		// Irréductible (`IRREDUCTIBLE`) : un Affranchissement ne la retire pas (`Buff.locked`).
+		if (lost > 0) buffs.push({ stat, value: -lost, turns, ...(locked ? { locked: true as const } : {}) })
 	}
 	return buffs
 }
@@ -166,7 +168,10 @@ export function phaseEnemiesOf(env: BeamEnv, p: Plan, killed = false): readonly 
 	for (const buff of p.state.buffs) if (buff.stat === "agility") agility += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "agility") agility += buff.value
 	const critical = criticalChanceOf(agility)
-	const magic = env.catalog.base.magic
+	// Ma magie du tour (boost de magie compris, Sorcellerie) : × valeur de mes entraves.
+	let magic = env.catalog.base.magic
+	for (const buff of p.state.buffs) if (buff.stat === "magic") magic += buff.value
+	for (const buff of p.variant.buffs) if (buff.stat === "magic") magic += buff.value
 	const itemsOf = (enemy: SimEnemy): readonly BookItem[] => book.summonItems !== undefined && enemy.enemy.summoned === true ? book.summonItems : book.items
 	const enemies = p.state.enemies
 	const marks = new Map<SimEnemy, readonly ShackleMark[] | undefined>()

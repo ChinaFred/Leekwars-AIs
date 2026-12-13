@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type Boost, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { keptCellOf } from "./BookEnemyModel.js"
 import { selfGainOf } from "./BookItem.js"
@@ -166,7 +166,7 @@ function readAt(
 	let agility = catalog.base.agility
 	const boosts: Boost[] = []
 	for (const buff of [...state.buffs, ...plan.variant.buffs]) {
-		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		if (buff.stat === "strength" || buff.stat === "magic") boosts.push({ stat: buff.stat, value: buff.value, turns: Math.max(1, buff.turns) })
 		else if (buff.stat === "agility") agility += buff.value
 	}
 	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })

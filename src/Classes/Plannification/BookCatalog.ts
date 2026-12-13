@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, ownCellTargets,
-	resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
+	magicBoostOf, magicBoostTurns, resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf,
+	wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { ANTIDOTE_ID, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { ANTIDOTE_ID, MODIFIER_IRREDUCTIBLE, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
@@ -20,8 +21,13 @@ import { validCost } from "./TacticalTypes.js"
  * (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule les effets d'items différents). Absent : puce de
  * boost, bulbe, ou effet lu au tour réel (`catalogFor`). Une entrave n'est pas un boost actif : elle n'empêche pas d'en lancer un.
  */
+/**
+ * Valeur négative : une entrave sur moi (seules les entraves ôtent une caractéristique, `StatEffects`) ; `locked` : irréductible (`IRREDUCTIBLE`),
+ * un Affranchissement ne la retire pas (moteur `Entity.removeShackles`, `BoostItem.frees`).
+ */
 export interface Buff {
-	readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number; readonly item?: number
+	readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom" | "magic"; readonly value: number; readonly turns: number; readonly item?: number
+	readonly locked?: true
 }
 
 /**
@@ -42,7 +48,15 @@ export interface BoostItem {
 	readonly cost: number
 	/** Boost visé (fiches 200 et 202) : lancé sur une case de sa portée, gain selon les cibles de sa zone (`BeamAimedBoost.ts`). Absent : sur ma case. */
 	readonly aimed?: AimedBoost
+	/**
+	 * La puce retire aussi mes entraves (Affranchissement, `REMOVE_SHACKLES` 49, moteur `EffectRemoveShackles` : avant ses autres effets) : la
+	 * variante me rend ce tour les PT, PM et caractéristiques ôtés (`BeamVariants.freedOf`), l'état suivant n'en porte plus (`nextState`).
+	 */
+	readonly frees?: true
 }
+
+/** Identifiant officiel du retrait d'entraves (`constant/get-all` : EFFECT_REMOVE_SHACKLES = 49). */
+const REMOVE_SHACKLES_ID = 49
 
 export type { AimedBoost } from "./BeamAimedBoost.js"
 
@@ -149,6 +163,12 @@ export interface Catalog {
 	readonly buffs: readonly Buff[]
 	/** Boucliers déjà actifs au début du tour. */
 	readonly shields: readonly ShieldBuff[]
+	/** Mes boosts de magie sur moi (Sorcellerie, Prisme : stat « magic »), lus même sans objet qui lit ma magie ; absent : aucun. */
+	readonly magicBoosts?: readonly BoostItem[]
+	/** Un boost de magie et un objet du livre qui lit ma magie : alors seulement `magicBoosts` est dans `boosts`, essayé par le faisceau. */
+	readonly magicBoosted?: true
+	/** Un de mes boosts retire mes entraves (`BoostItem.frees`, Affranchissement) : seul alors le faisceau les retire. Absent : aucun. */
+	readonly freeing?: true
 	/** Un renvoi de dégâts parmi mes soutiens ou actif sur moi (`ShieldBuff.returned`) : seul alors le faisceau le crédite. Absent : aucun. */
 	readonly returns?: true
 }
@@ -333,7 +353,7 @@ export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science
 		summons.push(summon ?? inertOf(leek!))
 		differs ||= leek === null || summon === null || CombatBook.keyOf([leek], 0) !== CombatBook.keyOf([summon], 0)
 	}
-	// Entrave seule contre les deux sortes de cible (`BeamBind.ts`) : lancée sur sa cible seulement, sans item d'éclaboussure (rangs des deux listes gardés).
+	// Entrave ou vie max ôtée seule contre les deux sortes de cible (`BeamBind.ts`) : lancée sur sa cible seulement, sans item d'éclaboussure (rangs des deux listes gardés).
 	const acts = (item: BookItem): boolean => item.hits.length > 0 || item.poses !== undefined || item.kill === true
 	const bare = new Set<number>()
 	leeks.forEach((item, i) => { if (!acts(item) && !acts(summons[i]!)) bare.add(i) })
@@ -381,12 +401,37 @@ export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
 	const aimed: AimedBoost[] = []
 	let bestTp = 0
 	let aimedTp = 0
+	const buffs: Buff[] = []
+	const effects = me.effects ?? []
+	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris
+	// (`shieldBuffsOf`) ; boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés.
+	// Magie active et science restent lues au tour réel (seul un boost de magie lancé au faisceau varie) ; ma puissance n'est pas lue par le livre.
+	const shieldBuffs = shieldBuffsOf(effects, me.id)
+	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
+	for (const effect of effects) {
+		if (!(effect.turns > 0)) continue
+		const line = statEffectOf(effect.type)
+		const value = signedValueOf(effect)
+		if (line === null || value === 0 || line.stat === "absolute" || line.stat === "relative") continue
+		const stat = line.stat
+		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
+		const locked = value < 0 && ((Number.isInteger(effect.modifiers) ? effect.modifiers : 0) & MODIFIER_IRREDUCTIBLE) !== 0
+		buffs.push({ stat, value, turns: effect.turns, ...(locked ? { locked: true as const } : {}) })
+		removed[stat] += value
+	}
+	const magicBoosts: BoostItem[] = []
+	// PT que mes entraves réductibles m'ôtent (Affranchissement les rend : plafond du livre).
+	const freedTp = buffs.reduce((sum, buff) => buff.value < 0 && buff.locked !== true && buff.stat === "tp" ? sum - buff.value : sum, 0)
 	for (const chip of chips) {
 		if (!validCost(chip.cost)) continue
-		for (const boost of boostItemsOf(chip, science, self)) {
+		const frees = featuresOf(chip).some((feature) => feature.type === (Effect.REMOVE_SHACKLES ?? REMOVE_SHACKLES_ID) && featureReaches(feature, self))
+		for (const found of boostItemsOf(chip, science, self)) {
+			const boost: BoostItem = frees ? { ...found, frees: true } : found
 			boosts.push(boost)
-			if (boost.stat === "tp") bestTp = Math.max(bestTp, boost.gain)
+			if (boost.stat === "tp") bestTp = Math.max(bestTp, boost.gain + (frees ? freedTp : 0))
 		}
+		const magic = castsOnSelf(infoOf(chip)) ? magicBoostOf(chip, self) : 0
+		if (magic > 0) magicBoosts.push({ chip, stat: "magic", gain: magic, turns: Math.max(1, magicBoostTurns(chip, self)), cost: chip.cost })
 		const support = supportOf(chip, self)
 		if (support !== null) supports.push(support)
 		const aid = aidOf(chip, science)
@@ -399,25 +444,14 @@ export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
 			if (aim.stat === "tp" && currentCooldownOf(chip) === 0) aimedTp = Math.max(aimedTp, aimedPeak(aim, enemies))
 		}
 	}
-	const buffs: Buff[] = []
-	const effects = me.effects ?? []
-	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris
-	// (`shieldBuffsOf`) ; boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés.
-	// Magie et science restent lues au tour réel (le livre ne les fait pas varier) ; ma puissance n'est pas lue par le livre.
-	const shieldBuffs = shieldBuffsOf(effects, me.id)
-	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
-	for (const effect of effects) {
-		if (!(effect.turns > 0)) continue
-		const line = statEffectOf(effect.type)
-		const value = signedValueOf(effect)
-		if (line === null || value === 0 || line.stat === "absolute" || line.stat === "relative") continue
-		const stat = line.stat
-		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
-		buffs.push({ stat, value, turns: effect.turns })
-		removed[stat] += value
-	}
+	const book = aimedTp > bestTp ? bookFor(me, aimedTp, science, true) : bookFor(me, bestTp, science)
+	// Boost de magie sur moi (Sorcellerie) : variante du faisceau seulement si un objet du livre lit ma magie (poison, entrave × magie : `magicBoosted`).
+	// Lu par la table (`CombatBook.resolveBoost`) et mes entraves (`phaseEnemiesOf`) ; une magie déjà active reste lue au tour réel (base).
+	const readsMagic = (item: BookItem): boolean => item.stat === "magic" || item.ticks !== undefined || item.shackles?.some((step) => step.scaled) === true
+	const magicBoosted = magicBoosts.length > 0 && (book.items.some(readsMagic) || book.summonItems?.some(readsMagic) === true)
+	if (magicBoosted) boosts.push(...magicBoosts)
 	return {
-		book: aimedTp > bestTp ? bookFor(me, aimedTp, science, true) : bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
+		book, chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
 		aimed: aimed.length < 2 ? aimed : aimed.sort((a, b) => Number(a.stat === "mp") - Number(b.stat === "mp")),
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
@@ -425,7 +459,7 @@ export function catalogFor(me: Me, enemies: readonly Entity[] = []): Catalog {
 			mp: Math.max(0, Math.max(me.mp, me.maxMP ?? me.mp) - removed.mp),
 			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom), science
 		},
-		buffs, shields: shieldBuffs,
+		buffs, shields: shieldBuffs, ...(magicBoosts.length === 0 ? {} : { magicBoosts }), ...(magicBoosted ? { magicBoosted: true as const } : {}), ...(boosts.some((boost) => boost.frees) ? { freeing: true as const } : {}),
 		...(supports.some((support) => support.returns !== undefined) || shieldBuffs.some((shield) => shield.returned !== undefined) ? { returns: true as const } : {})
 	}
 }

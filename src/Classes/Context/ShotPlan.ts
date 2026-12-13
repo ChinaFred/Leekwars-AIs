@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
 
 export {
@@ -890,3 +890,10 @@ export const resistanceBoostTurns = (chip: Chip, bits = SELF_LEEK): number => st
 export const wisdomBoostOf = (chip: Chip, science: number, bits = SELF_LEEK): number =>
 	statGainOf(chip, science, bits, Effect.BUFF_WISDOM ?? BUFF_WISDOM_ID, Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
 export const wisdomBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isWisdomBoostType)
+
+/** Identifiant officiel de la magie brute (`constant/get-all` : EFFECT_RAW_BUFF_MAGIC = 39 ; aucun boost de magie non brut au jeu). */
+const RAW_BUFF_MAGIC_ID = 39
+const isMagicBoostType = (type: number): boolean => type === (Effect.RAW_BUFF_MAGIC ?? RAW_BUFF_MAGIC_ID)
+/** Magie moyenne qu'une puce apporte à l'entité `bits` (Sorcellerie ; moteur `EffectRawBuffMagic` : round(v1 + jet × v2), brute) ; sa durée. */
+export const magicBoostOf = (chip: Chip, bits = SELF_LEEK): number => statGainOf(chip, 0, bits, undefined, Effect.RAW_BUFF_MAGIC ?? RAW_BUFF_MAGIC_ID)
+export const magicBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isMagicBoostType)
