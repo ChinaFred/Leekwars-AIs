@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { teamChannel } from "./TeamChannel.js"
 
 /**
  * Rôles d'équipe : chef (`leader`), suiveur (`follower`, poireau allié) ou bulbe (`bulb`, invocation). Le chef est
@@ -10,9 +11,12 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * gardé d'un combat à l'autre ; aucune IA active ne s'en sert).
  * La succession est donc automatique : un chef mort disparaît des vivants, le suivant dans la règle prend la relève.
  *
- * Règle : parmi les alliés vivants DE NOTRE ÉLEVEUR (`isOurs`) qui ne sont pas des invocations, le poireau nommé `LEADER_NAME`
- * (Kassbi) si présent, sinon le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les invocations viennent
- * après). Le poireau d'un autre éleveur n'est jamais chef : son IA n'envoie rien. Sans autre poireau à nous, je suis mon propre chef.
+ * Règle : parmi les alliés vivants DES NÔTRES (`isKin`) qui ne sont pas des invocations, le poireau nommé `LEADER_NAME`
+ * (Kassbi) si présent, sinon le plus haut niveau, à égalité le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les
+ * invocations viennent après). Des nôtres : de notre éleveur (`isOurs`), ou poireau allié d'un autre compte qui parle nos messages
+ * (`hearSpeakers`, 13 décembre 2026 : en équipe 6 contre 6, nos deux comptes avaient chacun leur chef et deux cibles différentes à 13 tours
+ * sur 24, combats 55786360, 55786859 et 55788771). Le poireau d'un éleveur qui ne parle pas nos messages n'est jamais chef : son IA n'envoie
+ * rien. Sans autre poireau des nôtres, je suis mon propre chef.
  * Un bulbe ne devient jamais chef : `entity.summoned` (doc officielle `leekwars.d.ts`), ou `instanceof Bulb` (classe de la doc
  * JavaScript_and_TypeScript) ; l'ordre par `id` les écarte aussi.
  */
@@ -26,8 +30,12 @@ export interface TeamMember {
 	readonly name: string
 	readonly alive: boolean
 	readonly summon: boolean
-	/** De notre éleveur (`isOurs`) : seul un poireau à nous peut être élu chef. */
+	/** De notre éleveur (`isOurs`) : quota de journal partagé. */
 	readonly ours: boolean
+	/** Des nôtres (`isKin`) : seul un poireau des nôtres peut être élu chef ; absent : vaut `ours`. */
+	readonly kin?: boolean
+	/** Niveau : sans le poireau nommé, le plus haut niveau est chef ; absent : l'`id` seul départage. */
+	readonly level?: number
 }
 
 /** Invocation alliée : `Entity.summoned` (doc officielle), ou classe `Bulb`. */
@@ -56,27 +64,83 @@ export function isOurs(entity: Entity): boolean {
 	return typeof farmer === "number" && theirs.farmerID === farmer
 }
 
-export function memberOf(entity: Entity): TeamMember {
-	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity), ours: isOurs(entity) }
+/** Étiquette commune de nos messages (`TeamOrders.ts`, `TeamProfiles.ts`). */
+const TAG_PREFIX = "kassbi-"
+
+/** Poireaux alliés d'un autre éleveur dont un message porte notre étiquette (par `id`), et dernier tour d'écoute par entité. */
+const speakers = new Set<number>()
+const heard = new Map<number, number>()
+
+/** Tests : chaque IA du jeu a son propre module, les tests les partagent. */
+export function resetSpeakers(): void {
+	speakers.clear()
+	heard.clear()
 }
 
-/** Alliés du combat, moi compris (ajouté si le jeu ne le liste pas). */
+/** Poireau d'un éleveur (pas une tourelle, `farmerID` -1, ni un éleveur illisible) : seul lui reconnaît des alliés à leurs messages. */
+function hasFarmer(entity: Entity | null): boolean {
+	return entity !== null && typeof entity.farmerID === "number" && entity.farmerID > 0
+}
+
+/**
+ * Début du tour d'un poireau (une fois par entité et par tour, jamais un bulbe ni une tourelle) : note les poireaux alliés qui ne sont pas de
+ * notre éleveur et dont un message reçu porte notre étiquette (notre second compte, qui joue la même IA). `sendTo` ne contrôle pas le camp :
+ * l'auteur doit figurer dans `Fight.getAllies()`. Ligne `[Team] ally #<id> speaks our messages` à la première écoute. Coût : `getMessages`.
+ */
+export function hearSpeakers(me: Entity): void {
+	if (heard.get(me.id) === Fight.turn || isAllySummon(me) || !hasFarmer(me)) return
+	heard.set(me.id, Fight.turn)
+	const channel = teamChannel()
+	if (channel === null) return
+	let allies: Entity[] | null = null
+	for (const message of channel.received()) {
+		if (speakers.has(message.author) || message.author === me.id) continue
+		const tag: unknown = Array.isArray(message.params) ? message.params[0] : null
+		if (typeof tag !== "string" || !tag.startsWith(TAG_PREFIX)) continue
+		allies ??= Fight.getAllies()
+		const author = allies.find((ally) => ally.id === message.author)
+		if (author === undefined || isAllySummon(author) || !hasFarmer(author) || isOurs(author)) continue
+		speakers.add(author.id)
+		log(() => `[Team] ally #${author.id} speaks our messages: one leader, one focus`, LOG_CONTEXT.STRATEGY)
+	}
+}
+
+/** Des nôtres : de notre éleveur (`isOurs`), ou entité d'un poireau allié entendu avec notre étiquette (`hearSpeakers`), si j'ai un éleveur. */
+export function isKin(entity: Entity): boolean {
+	if (isOurs(entity)) return true
+	if (speakers.size === 0) return false
+	const theirs = ownerOf(entity)
+	return theirs !== null && speakers.has(theirs.id) && hasFarmer(ownerOf(Fight.me))
+}
+
+export function memberOf(entity: Entity): TeamMember {
+	const ours = isOurs(entity)
+	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity), ours, kin: ours || isKin(entity), level: entity.level }
+}
+
+/** Alliés du combat, moi compris (ajouté si le jeu ne le liste pas) ; les alliés qui parlent nos messages sont d'abord écoutés (`hearSpeakers`). */
 export function teamMembers(): TeamMember[] {
+	hearSpeakers(Fight.me)
 	const members = Fight.getAllies().map(memberOf)
 	const me = Fight.me
 	if (!members.some((member) => member.id === me.id)) members.push(memberOf(me))
 	return members
 }
 
-/** Identifiant du chef élu, ou null s'il ne reste aucun poireau vivant de notre éleveur. */
+/** Niveau lu pour l'élection : 0 s'il est absent. */
+const levelOf = (member: TeamMember): number => typeof member.level === "number" && Number.isFinite(member.level) ? member.level : 0
+
+/** Identifiant du chef élu, ou null s'il ne reste aucun poireau vivant des nôtres. */
 export function electLeader(members: readonly TeamMember[], leaderName: string = LEADER_NAME): number | null {
 	let best: TeamMember | null = null
 	for (const member of members) {
-		if (!member.alive || member.summon || !member.ours) continue
+		if (!member.alive || member.summon || !(member.kin ?? member.ours)) continue
 		if (best === null) { best = member; continue }
 		const named = member.name === leaderName
 		const bestNamed = best.name === leaderName
-		if (named !== bestNamed ? named : member.id < best.id) best = member
+		const level = levelOf(member)
+		const bestLevel = levelOf(best)
+		if (named !== bestNamed ? named : level !== bestLevel ? level > bestLevel : member.id < best.id) best = member
 	}
 	return best === null ? null : best.id
 }

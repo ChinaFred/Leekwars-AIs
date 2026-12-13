@@ -38,7 +38,7 @@ test("follower: each received message is logged once (author, type, raw params),
 		`[Team] message from #5 type ${MESSAGE_TYPE.ATTACK}: "hello"`,
 		"[Team] message from #6 type ?: [1]"
 	])
-	assert.equal(reads, 3, `profiles + journal + order reads: ${reads}`)
+	assert.equal(reads, 4, `speakers + profiles + journal + order reads: ${reads}`)
 	// Second passage dans le même tour (même entité) : aucune nouvelle ligne. Fiche 305 (réécrit) : `followerPlanning` supprimé, le
 	// journal qu'il appelait (`logTeamMessages`) est appelé directement.
 	const again = withChannel(inbox, () => captureLines(() => channel.logTeamMessages(world.me.id)))

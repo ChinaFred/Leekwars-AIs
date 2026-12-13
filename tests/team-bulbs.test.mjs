@@ -624,3 +624,46 @@ test("fiche 308: an enemy flash would hit Kassbi through the bulb next to him: t
 		else assert.equal(gap, 1, "without an area item it bandages from its cell")
 	}
 })
+
+// 13 décembre 2026, combats d'équipe 6 contre 6 (55786360, 55786859, 55788771) : nos deux comptes avaient chacun leur chef (Kassbi et
+// GrosPoivreau), avec deux cibles différentes à 13 tours sur 24. Un poireau allié d'un autre compte qui parle nos messages est des nôtres :
+// un seul chef, un seul ordre. Avant : `electLeader` ne retenait que les poireaux du même `farmerID`.
+test("kin: an allied leek of another account that speaks our messages joins our team; one leader for both accounts", () => {
+	const leek = (id, name, farmerID, level) => ({ id, name, life: 300, level, summoned: false, farmerID })
+	const kassbi = leek(0, "Kassbi", 98285, 112), protector = leek(1, "Poireautecteur", 98285, 58)
+	const gros = leek(2, "GrosPoivreau", 17875, 151), psy = leek(4, "PsyKeDiLeek", 17875, 53)
+	const stranger = leek(7, "Zombizou", 512, 300), turret = { id: 6, name: "turret", life: 1000, level: 1, summoned: false, farmerID: -1 }
+	const enemy = leek(9, "Foe", 777, 100)
+	const saved = { Fight: globalThis.Fight, Network: globalThis.Network, Message: globalThis.Message }
+	const tagged = (author, tag) => ({ author, type: 13, params: [tag, 1, 2, 3] })
+	let inbox = []
+	const play = (me, turn) => {
+		globalThis.Fight = { me, turn, getAllies: () => [kassbi, protector, gros, psy, stranger, turret] }
+		return roles.electLeader(roles.teamMembers())
+	}
+	try {
+		roles.resetSpeakers()
+		globalThis.Message = { Type: { CUSTOM: 13 } }
+		globalThis.Network = { sendAll() {}, getMessages: () => inbox }
+		// Rien entendu : chaque compte a son chef (GrosPoivreau : plus haut niveau de son compte).
+		assert.equal(play(psy, 1), 2)
+		assert.equal(play(protector, 1), 0)
+		// PsyKeDiLeek entend Kassbi et Poireautecteur (notre étiquette), un étranger et un ennemi (autre étiquette ou hors du camp) : Kassbi est chef.
+		inbox = [tagged(kassbi, "kassbi-orders-1"), tagged(protector, "kassbi-profile-1"), tagged(stranger, "other-ai"), tagged(enemy, "kassbi-orders-1"),
+			tagged(turret, "kassbi-profile-1")]
+		const lines = captureLines(() => assert.equal(play(psy, 2), 0))
+		assert.equal(lines.filter((text) => text.startsWith("[Team] ally #")).length, 2, "une ligne par allié reconnu")
+		const members = roles.teamMembers()
+		assert.deepEqual(members.map((m) => [m.id, m.ours, m.kin]), [[0, false, true], [1, false, true], [2, true, true], [4, true, true], [7, false, false], [6, false, false]])
+		// Kassbi mort : le plus haut niveau des nôtres prend la relève (GrosPoivreau 151, pas Poireautecteur 58 au plus petit `id`).
+		kassbi.life = 0
+		assert.equal(play(psy, 3), 2)
+		// Une tourelle (`farmerID` -1) ne reconnaît personne à ses messages : elle reste son propre chef.
+		kassbi.life = 300
+		roles.resetSpeakers()
+		assert.equal(play(turret, 2), 6)
+	} finally {
+		Object.assign(globalThis, saved)
+		roles.resetSpeakers()
+	}
+})

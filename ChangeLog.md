@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Un seul chef pour nos deux comptes : l'allié d'un autre compte qui parle nos messages est des nôtres (6 contre 6 : deux chefs, deux cibles 13 tours sur 24) ; relève : plus haut niveau.
 - 2026-12-13 — Duel : une étape sans dégâts paie son danger entier (avant : × 0 dès le 2e tour de duel, saut sans tir sur 651 de danger) ; banc : 38 tours changés sur 1 381.
 - 2026-12-13 — Petit budget d'opérations : après un tour où le livre s'arrête à son plafond sans plan, il est sauté et le plan B joue (Poireaujectile : 0 PT en 21 tours d'équipe).
 - 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
-- 2026-11-29 — Équipe : messages `Network` (poids, cible du chef, plans), boost d'allié ; profil : poids de plan par IA ; chacun soigne lui-même ou un allié ; repli : cibles du livre.
