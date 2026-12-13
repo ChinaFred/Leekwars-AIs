@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import type { NextTurnRoute } from "./BookRoute.js"
@@ -124,6 +124,11 @@ export interface TacticalPlan {
 	 */
 	readonly chipAims?: readonly (Cell | null)[]
 	readonly protection: readonly Chip[]
+	/**
+	 * Livre : case visée de chaque lancer de `protection` (même indice) d'un soutien visé (Perfusion, `BeamAimedCare.ts`), null : sur moi ; absent :
+	 * tous sur moi.
+	 */
+	readonly protectionCells?: readonly (Cell | null)[]
 	/** Livre : soins, boosts ou protections (fiche 146) sur des alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
 	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" | "protect" }>
 	/**

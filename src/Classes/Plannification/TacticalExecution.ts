@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -8,6 +8,7 @@ import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 import { ExecutionBudget, EXECUTION_BUDGET_POLICY } from "./ExecutionBudget.js"
 import { track } from "../Context/StagnationTracker.js"
 import { aimRefusal } from "./BookAim.js"
+import { careAimOf, careRefusal } from "./BeamAimedCare.js"
 import { summonResultName } from "../../Team/BulbSummoning.js"
 import { TacticalPlan, WeaponSegment, same, weaponSegmentsOf } from "./TacticalTypes.js"
 
@@ -74,7 +75,10 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		...(plan.swap ? { swap: { name: plan.swap.chip.name, cost: plan.swap.chip.cost, from: { x: plan.swap.from.x, y: plan.swap.from.y }, to: { x: plan.swap.to.x, y: plan.swap.to.y } } } : {}),
 		...(plan.summon ? { summon: { name: plan.summon.chip.name, cost: plan.summon.chip.cost, cell: { x: plan.summon.cell.x, y: plan.summon.cell.y } } } : {}),
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
-		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
+		protection: plan.protection.map((chip, i) => {
+			const cell = plan.protectionCells?.[i] ?? null
+			return cell === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, cell: { x: cell.x, y: cell.y } }
+		}),
 		...(plan.followUp ? { followUp: {
 			target: { id: plan.followUp.target.id, position: { x: plan.followUp.target.cell.x, y: plan.followUp.target.cell.y } },
 			chips: plan.followUp.chips.map((chip, i) => {
@@ -212,7 +216,18 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		if (cell === null) cast(chip, me, "boost")
 		else castOnFreeCell(chip, cell, "boost")
 	}
-	for (const chip of plan.protection) cast(chip, me, "protection")
+	// Soutien visé (Perfusion, `BeamAimedCare.ts`) : sur sa case visée, zone revérifiée (moi dedans, ni ennemi ni coffre), puis `canUseChipOnCell`.
+	for (const [i, chip] of plan.protection.entries()) {
+		const cell = plan.protectionCells?.[i] ?? null
+		const aim = cell === null ? null : careAimOf(chip)
+		if (cell === null) cast(chip, me, "protection")
+		else if (aim === null) interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y}), not an aimed support`)
+		else {
+			const refusal = careRefusal(me, chip, aim, cell)
+			if (refusal !== null) interrupted(refusal)
+			else castOnFreeCell(chip, cell, "protection")
+		}
+	}
 	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
 	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")
 	if (!available()) return

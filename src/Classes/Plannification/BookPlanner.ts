@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 127
+// file version: 128
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -16,6 +16,7 @@ import {
 import type { BeamEnv } from "./BeamEnv.js"
 import { bestReadyBoost } from "./BeamVariants.js"
 import { aimedCastFrom, aimedMpGainOf } from "./BeamAimedBoost.js"
+import { aimedCareCell } from "./BeamAimedCare.js"
 import { allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
 import { logRetreatExit } from "./BeamRetreatExit.js"
@@ -574,7 +575,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (route !== null) log(() => routeLine(route, budget.ops() - before), LOG_CONTEXT.PLANNING)
 			return route
 		},
-		boostCell: (aimed, from, state) => aimedCastFrom(env, state, aimed, from, from.x, from.y)?.cell ?? null
+		boostCell: (aimed, from, state) => aimedCastFrom(env, state, aimed, from, from.x, from.y)?.cell ?? null,
+		careCell: (support, from, state) => support.aim === undefined ? null : aimedCareCell(env, state, support.chip, support.aim, from)
 	}
 }
 
@@ -601,7 +603,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
 		const later = laterOf(catalog, node.steps)
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell, run.boostCell))
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell, run.boostCell, run.careCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,

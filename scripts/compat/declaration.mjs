@@ -19,7 +19,7 @@ export const DECLARATION = {
 	},
 	2: {
 		niveau: "partiel", sauf: ["explorer_rifle", "inversion"],
-		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
+		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié (sur moi : ma case, ou une case voisine dont la zone me couvre sans couvrir d'ennemi, Perfusion × 0,6), sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
 	},
 	11: {
 		niveau: "partiel", sauf: ["repotting"],
@@ -85,8 +85,8 @@ export const DECLARATION = {
 		detail: "Covid : poison propagé à la fin du tour de son porteur sur toute entité à 2 cases ou moins ; ma case finale près de sa cible (ou d'un ennemi qui le porte déjà) compte le poison que je recevrais, sauf si je le porte déjà."
 	},
 	45: {
-		niveau: "partiel", sauf: ["transmutation"],
-		detail: "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée."
+		niveau: "partiel",
+		detail: "Compté sur une puce de soutien lancée sur moi : sur ma case (Mutation) ou sur une case voisine dont la zone me couvre, sans ennemi dedans (Transmutation, × 0,8) ; vie max seule sur un allié : jamais lancée."
 	},
 	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; mon Grappin, lancé sur la case de sa cible, ne déplace rien et son entrave d'agilité n'est pas relue : jamais lancé contre un ennemi." },
 	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Écrasement) n'est pas lancée." },

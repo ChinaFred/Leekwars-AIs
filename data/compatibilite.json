@@ -21,7 +21,7 @@
 			"id": 2,
 			"nom": "EFFECT_HEAL",
 			"niveau": "partiel",
-			"detail": "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner.",
+			"detail": "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié (sur moi : ma case, ou une case voisine dont la zone me couvre sans couvrir d'ennemi, Perfusion × 0,6), sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner.",
 			"voies": [
 				"attaque",
 				"soutien",
@@ -405,16 +405,9 @@
 			"id": 45,
 			"nom": "EFFECT_NOVA_VITALITY",
 			"niveau": "partiel",
-			"detail": "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée.",
+			"detail": "Compté sur une puce de soutien lancée sur moi : sur ma case (Mutation) ou sur une case voisine dont la zone me couvre, sans ennemi dedans (Transmutation, × 0,8) ; vie max seule sur un allié : jamais lancée.",
 			"voies": [
 				"soutien"
-			],
-			"nonExploiteSur": [
-				{
-					"type": "chip",
-					"id": 161,
-					"nom": "transmutation"
-				}
 			]
 		},
 		{
@@ -591,12 +584,6 @@
 			"id": 157,
 			"nom": "repotting",
 			"raison": "Aucune voie de lancer : EFFECT_INVERT (non exploité sur cet objet), EFFECT_DAMAGE (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
-			"id": 161,
-			"nom": "transmutation",
-			"raison": "Aucune voie de lancer : EFFECT_NOVA_VITALITY (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",

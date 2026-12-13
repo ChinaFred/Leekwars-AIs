@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import type { SummonOption } from "./BookSummon.js"
 import type { AimedBoost, BoostItem } from "./BookCatalog.js"
 import type { Combo } from "./CombatBook.js"
@@ -178,7 +178,7 @@ function bestSupport(
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
 	const readers: SharedReaders = []
-	for (const subset of supportSubsets(env, state, tp)) {
+	for (const subset of supportSubsets(env, state, tp, plan.shotCell)) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
 		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
@@ -217,7 +217,7 @@ function bestSummon(
 	}
 	let best: TurnStep | null = null
 	const readers: SharedReaders = []
-	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
+	for (const subset of [[], ...supportSubsets(env, state, tp - cost, plan.shotCell)]) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
 		const spent = cost + subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)

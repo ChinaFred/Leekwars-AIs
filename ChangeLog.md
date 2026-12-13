@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
 - 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
 - 2026-12-13 — Objets 201-300 : Lance solaire tirée en dernier (répulsion non simulée) ; soin de mes tirs sur moi (Foudroyeur amélioré, fusil quantique), contrecoup du Dopage, Lavage de cerveau.
 - 2026-12-13 — Inversion revient, jouée comme un saut sur la case de sa cible : seulement si elle l'achève à coup sûr (tirs à case seule de là) et que la case est sûre ; 0 tour changé sans porteur.
@@ -116,7 +117,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-01 — Équipe : la cible du chef n'est plus imposée au livre d'un suiveur ni d'un bulbe, code mort retiré (`focus`, `allyAid`) ; J5.1 rejoué : 3 tours de Poireautecteur changés (fiche 302).
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
-
 ## 2026-11
 
 - 2026-12-01 — Livre : le soin de soi n'est crédité que sur les PV manquants au tour réel ; J5.1 rejoué : Poireautecteur à 0 PT dans le danger 20 -> 7 tours, boucle de soin 25 -> 1 (fiche 130).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -12,6 +12,7 @@ import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
 import { type AimedBoost, aimedBoostOf, aimedPeak } from "./BeamAimedBoost.js"
+import { type CareAim, careAimOf } from "./BeamAimedCare.js"
 import { CombatBook } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
@@ -106,6 +107,11 @@ export interface SupportItem extends CareBase {
 	 * (`BeamVariants.supportSubsets`).
 	 */
 	readonly cleanses: boolean
+	/**
+	 * Soutien visé (`BeamAimedCare.ts`, Perfusion) : portée min > 0, lancé sur une case voisine dont la zone me couvre ; sa lecture sur moi est déjà
+	 * × `aim.factor`. Proposé seulement si une case convient depuis la case de lancer (`BeamVariants.supportSubsets`). Absent : sur ma case.
+	 */
+	readonly aim?: CareAim
 }
 
 /**
@@ -164,7 +170,7 @@ export interface Catalog {
 	/** Toutes mes puces (sans doublon) : l'indice sert aux tableaux de cooldowns. */
 	readonly chips: readonly Chip[]
 	readonly chipIndex: ReadonlyMap<Chip, number>
-	/** Boosts et soutiens sur moi : lancés sur ma case (`castsOnSelf`), effets qui m'atteignent seuls (`ItemReach.selfBits`). */
+	/** Boosts et soutiens sur moi : lancés sur ma case (`castsOnSelf` ; soutien visé : `SupportItem.aim`), effets qui m'atteignent seuls (`ItemReach.selfBits`). */
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
 	/** Mes puces de soin pur ou de boost lançables sur un allié (`AidItem`). */
@@ -268,19 +274,22 @@ export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean
 
 /**
  * Puce de soutien (seulement des soins, des gains de vie max, des boucliers, des renvois de dégâts, `ItemCare.isCareType`, et des antidotes, fiche 201) lancée sur moi,
- * sur ma case (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) et son antidote (`SupportItem.cleanses`) ; null
- * sans effet sur moi. Rempart (portée 2-7) : null ; une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur
+ * sur ma case (`castsOnSelf`), ou sur une case voisine dont la zone me couvre (soutien visé, `BeamAimedCare.careAimOf` : Perfusion, portée 2-6,
+ * cercle 2, lue × 0,6) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) et son antidote (`SupportItem.cleanses`) ; null
+ * sans effet sur moi. Rempart (portée 2-7, case seule) : null ; une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur
  * `filterTarget`), pas celui de cibles 22. Antidote (puce 110 : `ANTIDOTE` puis soin, cibles 30) : un soutien qui retire mes poisons et soigne.
  */
 function supportOf(chip: Chip, bits: number): SupportItem | null {
 	const features = featuresOf(chip)
-	if (features.length === 0 || !features.every((feature) => isCareType(feature.type) || feature.type === ANTIDOTE_ID) || !castsOnSelf(infoOf(chip))) return null
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type) || feature.type === ANTIDOTE_ID)) return null
+	const aim = castsOnSelf(infoOf(chip)) ? null : careAimOf(chip)
+	if (aim === null && !castsOnSelf(infoOf(chip))) return null
 	const cleanses = features.some((feature) => feature.type === ANTIDOTE_ID && featureReaches(feature, bits))
-	const care = careBaseOf(chip, bits)
+	const care = careBaseOf(chip, bits, aim?.factor ?? 1)
 	if (care === NO_CARE && !cleanses) return null
 	return {
 		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
-		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses
+		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses, ...(aim === null ? {} : { aim })
 	}
 }
 

@@ -264,7 +264,7 @@ au tour r où la puce est prête (tours simulés + recharge restante ; jamais un
   puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas. Un enchaînement fini (`finished` : aucun ennemi vivant, score final) ne garde qu'une copie par tour 1, la mieux classée (180) : une autre ne changerait pas le plan et prendrait la place d'un autre tour 1 (avant : des copies gagnantes remplissaient le faisceau).
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel. Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
-  puces, protections, boosts (case visée d'un boost visé : `boost.cells`, `mpBoost.cell` ; introuvable : pas lancé), case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
+  puces, protections (case visée d'un soutien visé : `protectionCells` ; moi dans sa zone, ni ennemi ni coffre, sinon `… zone of (x,y); <puce> cancelled`), boosts (case visée d'un boost visé : `boost.cells`, `mpBoost.cell` ; introuvable : pas lancé), case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
   (`chipAims`, null : sur la cible) ; avec une suite, `followUp` (cible B, puces et leurs cases visées, segments d'arme, dégâts prévus) ;
   `tpUsed` et `usefulDamage` totalisent les deux.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou si les alliés
@@ -330,7 +330,7 @@ Ordre des actions :
 1. boost de PM, s'il y en a un (visé : sur sa case, `useChipOnCell` ; échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ; avec un saut (fiche 144, `plan.leap`, faisceau ` leap:<puce>@<départ>><arrivée>`) : marche jusqu'à son départ, phase `leap` (`useChipOnCell`, échec : plan arrêté), puis l'approche ; avec Inversion (`plan.swap`, ` swap:<puce>@<C>><X>`), marche jusqu'à C ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes ; boost visé de PT d'abord, sur sa case visée : `canUseChipOnCell`, phase `boost` avec `cell`) ;
-4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ; puis l'**échange** : moi sur C, cible sur X, puce prête, `canUseChip` ; vérifié après (moi sur X, cible sur C), sinon `swap unavailable` ou `swap failed`, plan arrêté ; la suite part de X ;
+4. protections (soin, bouclier ; soutien visé : sur sa case, revérifiée), puis soin ou boost d'un allié retenu (`plan.allySupports`, `ally support`) ; puis l'**échange** : moi sur C, cible sur X, puce prête, `canUseChip` ; vérifié après (moi sur X, cible sur C), sinon `swap unavailable` ou `swap failed`, plan arrêté ; la suite part de X ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives (la réduction d'effets d'abord, fiche 152 ; sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
