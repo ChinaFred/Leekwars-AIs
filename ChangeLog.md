@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Inversion hors du livre d'attaque : son échange de places n'est pas simulé (case de tir, repli et danger faux) ; aucun poireau ne la porte, 0 tour changé attendu.
 - 2026-12-13 — Altération seule et Gant de boxe (poussée nulle sur sa cible) : combo à 0 dégât ; Sorcellerie si un poison ou une entrave la lit ; Affranchissement rend mes entraves ; non mesuré.
 - 2026-12-13 — Ennemis inertes : perte attendue × 0,5 au 3e tour où aucun ennemi n'agit, 0 au 4e (nul 55760475 : avance au tour 5). 250 combats : 6 tours changés sur 4 283.
 - 2026-12-13 — IA d'Opioleek (4e poireau de Kassbinette, poids de GrosPoivreau) : `Main/Opioleek_Book.ts`, et son récit de fin de tour (le pavot et le manque).
@@ -184,13 +185,12 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : la pénalité de fuite juge l'action lancée (soin, bouclier, soutien d'allié, invocation), plus un reste de bouclier ; change avec un bouclier actif.
 - 2026-11-30 — Livre : repli tir + soutien d'allié sous le nom de son groupe (une place au faisceau) ; tour 1 coupé avec un bulbe vivant gardé (plus d'exception) ; défauts latents.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
-- 2026-11-30 — Journal : coût de l'observation (`[Observe] ops`), du tour de bulbe (`[Bulb] … ops`) et reste non ventilé du faisceau (`rest`) ; aucun changement de décision.
+- 2026-11-29/30 — Journal : coût de l'observation, du bulbe, reste du faisceau (`rest`) ; messages d'équipe en vert foncé, récit par poireau ; zone et danger d'un allié dans son entrée.
 - 2026-11-29 — Bulbes : invoqués jusqu'à la limite du jeu (8 vivants, au lieu de 3) ; soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4), profil `BULB_WEIGHTS`.
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer un 2e ennemi avec les PT restants (même case, deux cibles au plus) ; un ennemi tué ne menace plus (case finale, repli, tours simulés).
-- 2026-11-29 — Journal : messages d'équipe en vert foncé (`team_message`), récit de fin de tour par poireau ; mémoire : zone et carte de danger d'un allié rangées dans son entrée.
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.

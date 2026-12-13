@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -87,6 +87,8 @@ export interface ShackleStep {
 /** Identifiants officiels (`constant/get-all`) de l'attraction (EFFECT_ATTRACT = 46) et de la poussée (EFFECT_PUSH = 51). */
 const ATTRACT_ID = 46
 const PUSH_ID = 51
+/** Échange de places (EFFECT_INVERT = 11, moteur `EffectPermutation`, `State.invertEntities`) : absent de l'objet `Effect` déclaré. */
+const INVERT_ID = 11
 
 /** Caractéristiques d'une entrave que relit le danger de la phase adverse (`BeamShackle.weakeningOf`) ; agilité et sagesse : rien. */
 const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic"])
@@ -237,8 +239,8 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
 export const MAX_BOOK_ITEMS = 31
 
 /**
- * Item du jeu vers `BookItem`, ou null (aucun dégât, entrave jouée ni vie max ôtée, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
- * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
+ * Item du jeu vers `BookItem`, ou null (aucun dégât, entrave jouée ni vie max ôtée, échange de places avec la cible, coût ou portée invalides, aucun
+ * lancer permis) : mêmes exclusions que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
  * (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
  * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
@@ -261,7 +263,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	let self = null as SelfBoost | null
 	const onMe: SelfStep[] = []
 	const shackles: ShackleStep[] = []
-	// Effet sur la cible qu'aucune branche ne lit (échange de places d'Inversion…) : une entrave seule n'est alors pas jouée (`binds`).
+	// Effet sur la cible qu'aucune branche ne lit : une entrave seule n'est alors pas jouée (`binds`).
 	let unread = false
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
@@ -283,6 +285,10 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		} else if (!onCaster && !(allied ? reachesAlly(feature, summoned) : reachesTarget(feature, summoned))) {
 			// Cibles de la feature (moteur `Attack.filterTarget`) : ni les ennemis, ni cette sorte de cible (invocation ou non) : rien sur elle.
 			continue
+		} else if (feature.type === INVERT_ID) {
+			// Échange de places avec la cible (Inversion) : je finirais sur sa case et elle sur la mienne, ce que le plan ne simule pas (tirs suivants,
+			// repli et danger de la case finale lus de ma case de tir) : hors du livre, même pour sa vulnérabilité.
+			return null
 		} else if (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type)) {
 			if (mean > 0) {
 				hits.push(mean); lows.push(Math.max(0, feature.minValue)); highs.push(feature.maxValue)
