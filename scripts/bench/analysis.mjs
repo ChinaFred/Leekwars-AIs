@@ -10,7 +10,7 @@
 const ENTRIES = {
 	Kassbi: ["Kassbi_Book"], Poireautecteur: ["Poireautecteur_Book"], GrosPoivreau: ["GrosPoivreau_Book"],
 	PsyKeDiLeek: ["Psykedeleek_Book"], AIcoleek: ["Alcoleek_Book"],
-	Poireaujectile: ["Poireaujectile_Book"]
+	Poireaujectile: ["Poireaujectile_Book"], Opioleek: ["Opioleek_Book"]
 }
 /** Noms de nos poireaux connus du banc (ceux d'`ENTRIES`). */
 export const KNOWN_LEEKS = Object.freeze(Object.keys(ENTRIES))
