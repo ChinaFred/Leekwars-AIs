@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -225,6 +225,11 @@ export interface BeamEnv {
 	readonly summoners?: ReadonlyMap<number, number>
 	/** Ennemis vivants hors de l'état (plafond de cibles, `CappedTargets.outside`) : tuer ceux de l'état ne gagne pas (`StateFacts.alive`). */
 	readonly outside?: number
+	/**
+	 * Tourelles d'équipe parmi les ennemis de l'état (identifiants, `Targets.isTurret`) : la mort d'une tourelle fait perdre son camp, la tuer
+	 * gagne le combat quels que soient les poireaux encore vivants (`BeamFacts.wins`). Absent : aucune.
+	 */
+	readonly turrets?: ReadonlySet<number>
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */

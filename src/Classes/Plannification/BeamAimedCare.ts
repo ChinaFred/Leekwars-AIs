@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type AreaOffset, areaFactor, areaOffsets, castsOnSelf, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import { laserKinds } from "../Context/LaserShot.js"
@@ -63,7 +63,7 @@ export interface CareWorld {
 
 /** Case retenue par (puce, case de lancer), par état ; coordonnées des ennemis vivants, par état ; cases lues, par monde. */
 const chosen = new WeakMap<SimState, Map<number, Cell | null>>()
-const enemyXY = new WeakMap<SimState, readonly number[]>()
+const enemyXY = new WeakMap<object, readonly number[]>()
 const cells = new WeakMap<CareWorld, Map<number, Cell | null>>()
 
 /**
@@ -81,13 +81,56 @@ export function aimedCareCell(world: CareWorld, state: SimState, chip: Chip, aim
 	return cell
 }
 
-function castFrom(world: CareWorld, state: SimState, aim: CareAim, from: Cell): Cell | null {
+/** Coordonnées (x, y, x, y…) des ennemis vivants de l'état, à leur case simulée ; lues une fois par état. */
+function enemyXYOf(state: Pick<SimState, "enemies">): readonly number[] {
 	let xy = enemyXY.get(state)
 	if (xy === undefined) {
 		const read: number[] = []
 		for (const enemy of state.enemies) if (enemy.life > 0) read.push(enemy.cell.x, enemy.cell.y)
 		enemyXY.set(state, xy = read)
 	}
+	return xy
+}
+
+const aidZones = new WeakMap<Chip, ReadonlySet<number> | null>()
+
+/** Écarts (dx × 256 + dy, centre exclu) de la zone d'une puce lancée sur la case d'un allié ; null sans zone. */
+export function aidZoneOf(chip: Chip): ReadonlySet<number> | null {
+	let zone = aidZones.get(chip)
+	if (zone === undefined) {
+		const offsets = areaOffsets(infoOf(chip).area)
+		aidZones.set(chip, zone = offsets.length === 0 ? null : new Set(offsets.map(([dx, dy]) => dx * 256 + dy)))
+	}
+	return zone
+}
+
+/**
+ * Le soin de zone `chip` lancé sur `cell` (la case d'un allié) couvre-t-il un ennemi vivant de l'état ? Combat 55786859 T8 : la Perfusion de
+ * Poireautecteur sur GrosPoivreau a rendu 165 PV à l'ennemi voisin (soin cibles 31 : tout ce que la zone couvre).
+ */
+export function aidHealsEnemy(state: Pick<SimState, "enemies">, chip: Chip, cell: Cell): boolean {
+	const zone = aidZoneOf(chip)
+	if (zone === null) return false
+	const xy = enemyXYOf(state)
+	for (let i = 0; i < xy.length; i += 2) if (zone.has((xy[i]! - cell.x) * 256 + xy[i + 1]! - cell.y)) return true
+	return false
+}
+
+/** Revérification avant le lancer d'un soin de zone sur l'allié `target` (entités à jour) : aucun ennemi vivant dans la zone. Refus, ou null. */
+export function aidRefusal(me: Me, chip: Chip, target: Entity): string | null {
+	const zone = aidZoneOf(chip)
+	if (zone === null) return null
+	const kindOf = laserKinds(me)
+	for (const offset of zone) {
+		const dx = Math.round(offset / 256)
+		const entity = Field.cellFromXY(target.cell.x + dx, target.cell.y + offset - dx * 256)?.entity ?? null
+		if (entity !== null && entity.life > 0 && kindOf(entity) === "enemy") return `enemy #${entity.id} in the zone of ${chip.name} on #${target.id}; heal cancelled`
+	}
+	return null
+}
+
+function castFrom(world: CareWorld, state: SimState, aim: CareAim, from: Cell): Cell | null {
+	const xy = enemyXYOf(state)
 	let byXY = cells.get(world)
 	if (byXY === undefined) cells.set(world, byXY = new Map())
 	const fx = from.x

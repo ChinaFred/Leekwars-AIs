@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -201,6 +201,8 @@ export interface StateFacts {
 	readonly relative: number
 	/** Ennemis vivants, ceux que le plafond de cibles laisse hors de l'état compris (`BeamEnv.outside`) : lu par la seule victoire (`wins`). */
 	readonly alive: number
+	/** Tourelles ennemies de l'état (`BeamEnv.turrets`) : en tuer une gagne (`wins`). Absent : aucune. */
+	readonly turrets?: ReadonlySet<number>
 	/** Identifiants des ennemis morts de l'état (PV <= 0) : leur part est retirée du danger des cases (`stateDanger`). */
 	readonly dead: readonly number[]
 	/** Invocations vivantes de chaque ennemi (identifiant → identifiants, les leurs comprises, `BeamEnv.summoners`) : elles meurent avec lui. */
@@ -264,6 +266,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	}
 	return {
 		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, summons: summons ?? NO_SUMMONS,
+		...(env.turrets === undefined ? {} : { turrets: env.turrets }),
 		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, living
 	}
 }
@@ -277,9 +280,12 @@ export function eatenOf(enemy: SimEnemy, damage: number): number {
 /**
  * Le tour gagne-t-il si `a` meurt (et `b`, cible de la suite) ? Seule règle de victoire du faisceau : aucun ennemi vivant de l'état ne
  * reste, hors des invocations des morts (`StateFacts.summons` : le moteur les tue avec leur invocateur, et le combat s'arrête dès qu'une
- * seule équipe vit). Une invocation d'un vivant, ou d'invocateur inconnu, reste.
+ * seule équipe vit). Une invocation d'un vivant, ou d'invocateur inconnu, reste. Tourelle d'équipe (`StateFacts.turrets`) : sa mort fait perdre
+ * son camp (encyclopédie « Tourelles » ; 55408667, 55408670 et 55408672 finis à sa mort, poireaux adverses vivants), la tuer gagne toujours.
  */
 export function wins(facts: StateFacts, a: SimEnemy, b?: SimEnemy): boolean {
+	const turrets = facts.turrets
+	if (turrets !== undefined && (turrets.has(a.enemy.id) || (b !== undefined && turrets.has(b.enemy.id)))) return true
 	const ofA = facts.summons.get(a.enemy.id)
 	if (b === undefined) return 1 + (ofA?.length ?? 0) === facts.alive
 	const ofB = facts.summons.get(b.enemy.id)

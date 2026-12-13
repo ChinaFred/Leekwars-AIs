@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type GuardFacts, posedShields } from "./AllyGuard.js"
 import { type CareBase, careAt } from "../Context/ItemCare.js"
 import type { Buff } from "./BookCatalog.js"
@@ -9,6 +9,7 @@ import type { SimState, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { careStatsOf } from "./BeamFacts.js"
 import { allyAidsOf } from "./BeamVariants.js"
+import { aidHealsEnemy } from "./BeamAimedCare.js"
 
 /**
  * Soutiens d'allié de chaque tour du faisceau (fiche 318) : soin, boost ou protection lancés sur un poireau allié ou un bulbe de mon camp, notés au
@@ -62,13 +63,24 @@ const NO_AIDS: readonly AllyAid[] = []
 /**
  * Soutiens d'allié du tour `k` depuis `state` (`allyAidsOf`) : puce prête dans l'état × cible lue à cet état (tour joué : `BeamEnv.aidTargets`, sinon
  * `allies` ; tour simulé : `SimState.aidTargets`) ; une protection, sur toute cible dont elle lit les faits : `BeamExpand` ne l'essaie qu'aux
- * cases où elle vaut quelque chose (`BeamGuard.guardValueOf`, fiche 320).
+ * cases où elle vaut quelque chose (`BeamGuard.guardValueOf`, fiche 320). Un soin de zone qui couvrirait un ennemi n'est pas proposé.
  */
 export function allyOptionsOf(env: BeamEnv, state: SimState, k: number): readonly AllyAid[] {
 	const targets = k === 0 ? env.aidTargets ?? env.allies : state.aidTargets
 	if (targets === undefined || targets.length === 0) return NO_AIDS
-	return allyAidsOf(env.catalog, targets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
+	const aids = allyAidsOf(env.catalog, targets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
 		() => true, targets.some((ally) => ally.guard !== undefined))
+	return withoutEnemyHeals(aids, state)
+}
+
+/** `aids` sans les soins de zone qui couvriraient un ennemi vivant de l'état depuis la case de l'allié (`aidHealsEnemy` : aucun soin rendu à l'ennemi). */
+export function withoutEnemyHeals(aids: readonly AllyAid[], state: Pick<SimState, "enemies">): readonly AllyAid[] {
+	for (const aid of aids) {
+		if (aid.kind === "heal" && aidHealsEnemy(state, aid.chip, aid.ally.cell)) {
+			return aids.filter((other) => other.kind !== "heal" || !aidHealsEnemy(state, other.chip, other.ally.cell))
+		}
+	}
+	return aids
 }
 
 /**

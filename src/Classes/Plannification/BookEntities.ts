@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { idOf } from "../Context/HitAttribution.js"
 import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
-import { livingTargets } from "../Context/Targets.js"
+import { isTurret, livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
 import type { AllyAid, AllyTarget, PendingPoison, SimEnemy } from "./BeamTypes.js"
@@ -50,6 +50,13 @@ export function summonersOf(enemies: readonly Entity[]): Map<number, number> {
 		if (summoner !== undefined && summoner !== null) summoners.set(enemy.id, summoner.id)
 	}
 	return summoners
+}
+
+/** Tourelles d'équipe parmi `enemies` (`BeamEnv.turrets`) ; null : aucune (duel, solo, tourelle hors de l'état). */
+export function turretsOf(enemies: readonly Entity[]): Set<number> | null {
+	let turrets: Set<number> | null = null
+	for (const enemy of enemies) if (isTurret(enemy)) (turrets ??= new Set()).add(enemy.id)
+	return turrets
 }
 
 /**
