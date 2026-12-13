@@ -221,6 +221,8 @@ export interface BeamEnv {
 	 * entité qui meurt (`Entity.die`), le faisceau aussi (`StateFacts.summons`). Sans entrée : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
+	/** Ennemis vivants hors de l'état (plafond de cibles, `CappedTargets.outside`) : tuer ceux de l'état ne gagne pas (`StateFacts.alive`). */
+	readonly outside?: number
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */

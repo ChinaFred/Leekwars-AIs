@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
 const sides = new Map<number, number>()
@@ -28,9 +28,13 @@ export function aliveEnemies(): Entity[] {
 	return Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
 }
 
-/** Invocation (bulbe) : classe officielle `Bulb` (arbre des classes, doc JavaScript_and_TypeScript : `enemy instanceof Bulb`). */
+/**
+ * Invocation : `Entity.summoned` (moteur `Entity.isSummon`), ou classe officielle `Bulb`. Une plante (piment, maïs, prototaxite : type
+ * `TYPE_PLANT` du moteur 2.50, enracinée) est une invocation sans être un `Bulb` : lue comme un poireau, elle passait pour une cible
+ * impossible à écarter et coupait le livre à 4 poireaux et un piment (tournoi d'IA, combat 55643847 : `enemies bound (5 > 4)`).
+ */
 export function isSummon(entity: Entity): boolean {
-	return typeof Bulb !== "undefined" && entity instanceof Bulb
+	return entity.summoned === true || (typeof Bulb !== "undefined" && entity instanceof Bulb)
 }
 
 /**

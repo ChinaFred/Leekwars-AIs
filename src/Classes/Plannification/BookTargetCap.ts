@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { isSummon, isTurret } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
@@ -17,18 +17,29 @@ import { TACTICAL_LIMITS } from "./TacticalTypes.js"
  * Fiche 322 : la tourelle d'équipe (`isTurret`) s'écarte aussi, après les invocations. Règle (encyclopédie « Tourelles » et « Équipe » ; moteur
  * `Team.isDead`) : tuer tous les poireaux adverses gagne, tourelle vivante ou non ; la victoire de l'état reste donc juste sans elle. Une
  * invocation de la tourelle ne meurt alors avec aucune cible gardée : elle reste une cible. Version 20 : 4 poireaux et leur tourelle (5 > 4).
+ * Plus de cibles impossibles à écarter que le plafond (équipe à 6, guerre à 8, battle royale, tournoi d'IA) : le livre garde les `limit`
+ * premières au rang `rankOf` (cible de l'ordre, puis distance), à rang égal la plus dangereuse sur ma case, poireaux d'abord ; les autres restent hors de l'état
+ * et `outside` les compte : la victoire de l'état (`BeamFacts.wins`) les attend, tuer les cibles gardées ne gagne pas. Avant : null, le
+ * livre ne jouait jamais à plus de 4 poireaux adverses.
  */
 export interface CappedTargets {
-	/** Cibles gardées, dans l'ordre reçu ; null : plus de cibles impossibles à écarter que le plafond (le livre ne peut pas jouer). */
+	/** Cibles gardées, dans l'ordre reçu ; null : plus de cibles impossibles à écarter que le plafond et aucun rang donné (`rankOf` absent). */
 	readonly kept: readonly Entity[] | null
 	/** Cibles écartées avec leur part du danger de ma case (journal) : invocations de la plus dangereuse à la moins dangereuse, puis la tourelle. */
 	readonly dropped: ReadonlyArray<{ readonly enemy: Entity; readonly danger: number }>
+	/** Ennemis écartés qui ne meurent avec aucune cible gardée (poireaux, invocations d'un écarté ou d'invocateur inconnu) : la victoire les attend. */
+	readonly outside?: number
 }
 
 const NONE: CappedTargets["dropped"] = []
 
-/** Cibles du livre sous le plafond `limit` ; `dangerOf` n'est lu qu'au-delà, pour les seules cibles écartées et les invocations écartables. */
-export function capTargets(targets: readonly Entity[], limit: number, dangerOf: (enemyId: number) => number): CappedTargets {
+/**
+ * Cibles du livre sous le plafond `limit` ; `dangerOf` n'est lu qu'au-delà, pour les seules cibles écartées et les invocations écartables.
+ * `rankOf` (plus petit : gardé d'abord) : rang des cibles impossibles à écarter quand elles dépassent le plafond.
+ */
+export function capTargets(
+	targets: readonly Entity[], limit: number, dangerOf: (enemyId: number) => number, rankOf?: (enemy: Entity) => number
+): CappedTargets {
 	if (targets.length <= limit) return { kept: targets, dropped: NONE }
 	const leeks = new Set<number>()
 	const turrets = new Set<number>()
@@ -47,7 +58,7 @@ export function capTargets(targets: readonly Entity[], limit: number, dangerOf: 
 	// Tourelle écartée (fiche 322) : les invocations des poireaux restent écartables, celles de la tourelle redeviennent obligatoires.
 	const ofLeeks = owned.filter((entry) => leeks.has(entry.owner)).map((entry) => entry.enemy)
 	const rest = targets.length - turrets.size
-	if (turrets.size === 0 || rest - ofLeeks.length > limit) return { kept: null, dropped: NONE }
+	if (turrets.size === 0 || rest - ofLeeks.length > limit) return rankOf === undefined ? { kept: null, dropped: NONE } : firstRanked(targets, limit, leeks, dangerOf, rankOf)
 	return withoutLeast(targets, ofLeeks, rest - limit, targets.filter((enemy) => turrets.has(enemy.id)), dangerOf)
 }
 
@@ -63,24 +74,49 @@ function withoutLeast(
 }
 
 /**
- * Ennemis de l'état du livre (`BookPlanner.planBeam`) : les cibles `eligible` sous le plafond, part du danger lue sur ma case de la carte du
- * tour ; ligne `[Book] targets beyond` si des cibles sont écartées. Null : ligne rouge `enemies bound`, le repli joue (plan conjoint, plan B).
+ * Plus de cibles impossibles à écarter que `limit` : les `limit` premières, poireaux avant invocations et tourelle, par `rankOf` croissant,
+ * puis danger sur moi décroissant, puis identifiant. `outside` : écartées qui ne meurent avec aucune gardée (ni tourelle).
  */
-export function bookStateTargets(eligible: Entity[], me: Entity, threat: ThreatMap): Entity[] | null {
+function firstRanked(
+	targets: readonly Entity[], limit: number, leeks: ReadonlySet<number>, dangerOf: (enemyId: number) => number, rankOf: (enemy: Entity) => number
+): CappedTargets {
+	const scored = targets.map((enemy) => ({ enemy, leek: leeks.has(enemy.id), danger: dangerOf(enemy.id), rank: rankOf(enemy) }))
+	scored.sort((a, b) => Number(b.leek) - Number(a.leek) || a.rank - b.rank || b.danger - a.danger || a.enemy.id - b.enemy.id)
+	const keptIds = new Set(scored.slice(0, limit).map((entry) => entry.enemy.id))
+	const dropped = scored.slice(limit).map((entry) => ({ enemy: entry.enemy, danger: entry.danger }))
+	let outside = 0
+	for (const { enemy } of dropped) {
+		if (isTurret(enemy)) continue
+		const summoner = isSummon(enemy) ? enemy.summoner : null
+		if (summoner === null || summoner === undefined || !keptIds.has(summoner.id)) outside++
+	}
+	return { kept: targets.filter((enemy) => keptIds.has(enemy.id)), dropped, outside }
+}
+
+/**
+ * Ennemis de l'état du livre (`BookPlanner.planBeam`) : les cibles `eligible` sous le plafond, part du danger lue sur ma case de la carte du
+ * tour ; ligne `[Book] targets beyond` si des cibles sont écartées ; `pinned` : cible de l'ordre, gardée d'abord ; `outside` : écartées que la
+ * victoire attend. Null (objet factice sans rang) : ligne rouge `enemies bound`, le repli joue (plan conjoint, plan B).
+ */
+export function bookStateTargets(eligible: Entity[], me: Entity, threat: ThreatMap, pinned?: number): { enemies: Entity[]; outside: number } | null {
 	const limit = TACTICAL_LIMITS.enemies
-	const capped = capTargets(eligible, limit, (id) => threat.breakdownAt(me.cell).find((part) => part.enemyId === id)?.damage ?? 0)
+	const capped = capTargets(
+		eligible, limit, (id) => threat.breakdownAt(me.cell).find((part) => part.enemyId === id)?.damage ?? 0,
+		(enemy) => enemy.id === pinned ? -1 : me.distance(enemy)
+	)
 	if (capped.kept === null) {
 		logSearchCut("livre", `enemies bound (${eligible.length} > ${limit})`, `${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
-	if (capped.dropped.length === 0) return eligible
+	if (capped.dropped.length === 0) return { enemies: eligible, outside: 0 }
 	log(() => cappedLine(capped, limit), LOG_CONTEXT.PLANNING)
-	return [...capped.kept]
+	return { enemies: [...capped.kept], outside: capped.outside ?? 0 }
 }
 
 /** Journal (`PLANNING`) : cibles gardées et cibles écartées avec leur part du danger de ma case. */
 export function cappedLine(capped: CappedTargets, limit: number): string {
 	const name = (enemy: Entity): string => `${enemy.name} #${enemy.id}`
 	return `[Book] targets beyond ${limit}: kept ${(capped.kept ?? []).map(name).join(", ")}; danger sources only: ` +
-		capped.dropped.map((entry) => `${name(entry.enemy)} ${entry.danger.toFixed(1)}`).join(", ")
+		capped.dropped.map((entry) => `${name(entry.enemy)} ${entry.danger.toFixed(1)}`).join(", ") +
+		((capped.outside ?? 0) > 0 ? `; ${capped.outside} outside the state (no win without them)` : "")
 }
