@@ -4607,5 +4607,55 @@
   "actor": "ChinaFred",
   "run_id": 49100251187,
   "head_commit": "415252a19c2d5f632285c5a0f9cc674e4efe38ae"
+ },
+ {
+  "id": "49186a7",
+  "number": 69,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797161411,
+  "published_at_iso": "2026-12-13T11:30:11Z",
+  "commit": "49186a7d1176eff7d0ea6e10aa7cb7b047737d4f",
+  "committed_at": 1797161281,
+  "subject": "feat(livre): Sabre luisant (amputation) et propagation du Covid (#133)",
+  "message": "feat(livre): Sabre luisant (amputation) et propagation du Covid (#133)\n\nVersion: Sait que le Sabre luisant désarme sa cible un tour, et que finir près d'un porteur du Covid transmet le poison.\nStratégie: cible amputée lue sans ses armes à la phase adverse suivante ; case finale à 2 cases ou moins d'un porteur du Covid chargée du poison reçu. Avant : ignorés. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/high-level-items.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49103901747,
+  "head_commit": "49186a7d1176eff7d0ea6e10aa7cb7b047737d4f"
+ },
+ {
+  "id": "49186a7",
+  "number": 69,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797161445,
+  "published_at_iso": "2026-12-13T11:30:45Z",
+  "commit": "49186a7d1176eff7d0ea6e10aa7cb7b047737d4f",
+  "committed_at": 1797161281,
+  "subject": "feat(livre): Sabre luisant (amputation) et propagation du Covid (#133)",
+  "message": "feat(livre): Sabre luisant (amputation) et propagation du Covid (#133)\n\nVersion: Sait que le Sabre luisant désarme sa cible un tour, et que finir près d'un porteur du Covid transmet le poison.\nStratégie: cible amputée lue sans ses armes à la phase adverse suivante ; case finale à 2 cases ou moins d'un porteur du Covid chargée du poison reçu. Avant : ignorés. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test, docs:check, compat --check ; tests/high-level-items.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49103901747,
+  "head_commit": "49186a7d1176eff7d0ea6e10aa7cb7b047737d4f"
  }
 ]
