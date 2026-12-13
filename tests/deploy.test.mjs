@@ -43,7 +43,7 @@ function leekWars(accounts) {
 	const state = {}
 	for (const [login, account] of Object.entries(accounts)) {
 		state[login] = { password: account.password ?? "pw", apiKey: account.apiKey, refuse: account.refuse ?? false,
-			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis }
+			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis, team: account.team }
 	}
 	const tokens = new Map()
 	const calls = []
@@ -65,7 +65,12 @@ function leekWars(accounts) {
 		if (!login) return reply(401, { error: "wrong_token" })
 		const account = state[login]
 		switch (`${init.method} ${endpoint}`) {
-			case "GET farmer/get-from-token": return reply(200, { farmer: { login, id: 1, leeks: account.leeks ?? {} } })
+			case "GET farmer/get-from-token": return reply(200, { farmer: { login, id: 1, leeks: account.leeks ?? {}, team: account.team ?? null } })
+			case "GET team/get/2480": return reply(200, { id: 2480, turret_ai: state.turretAi ? { path: state.turretAi } : null })
+			case "PUT team/set-turret-ai":
+				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
+				state.turretAi = body.ai_path
+				return reply(200, [])
 			case "GET ai/get-farmer-tree": return reply(200, { folders: [...account.folders], files: [...account.files.keys()].map((path) => ({ path })), bin: [], leek_ais: account.leekAis ?? {} })
 			case "POST leek/set-ai":
 				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
@@ -486,4 +491,29 @@ test("deploy: each account's leeks are assigned the AI of the assignment map, on
 	const refused = await push(repo, server, environ, { assignments: { Autre: "Entry/A.ts" } })
 	assert.equal(refused.code, 1)
 	assert.match(refused.output, /Assignation Autre : .* FAILED \(400\)/)
+})
+
+// Tourelle d'équipe : une par équipe, IA prise parmi les fichiers d'un membre (`Tourelle:<éleveur>` dans assignations.json).
+test("deploy: the team turret gets the AI wanted for its account, only when it differs; an account without a team is left alone", async () => {
+	const repo = repository({ "Main/T.ts": "turret" })
+	const server = leekWars({
+		Kassbi: { files: { "Main/T.ts": "turret" }, leeks: {} },
+		B: { files: { "Main/T.ts": "turret" }, leeks: {}, team: { id: 2480, name: "Poivreau" } },
+	})
+	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]) }
+	const assignments = { "Tourelle:Kassbi": "Main/T.ts", "Tourelle:B": "Main/T.ts" }
+	const first = await push(repo, server, environ, { assignments })
+	assert.equal(first.code, 0)
+	assert.equal(server.state.turretAi, "Main/T.ts")
+	assert.match(first.output, /Tourelle de Kassbi : compte sans équipe/)
+	assert.match(first.output, /Assignation tourelle \(équipe 2480\) : aucune IA -> Main\/T\.ts Done!/)
+	await push(repo, server, environ, { assignments })
+	assert.equal(server.calls.filter((call) => call.endpoint === "team/set-turret-ai").length, 1, "a turret already on the wanted AI is left alone")
+	// Deux comptes dans la même équipe, chacun avec son fichier : le premier pose le sien, le second le laisse (pas d'échange à chaque déploiement).
+	server.state.Kassbi.team = { id: 2480 }
+	server.state.turretAi = null
+	for (const account of [server.state.Kassbi, server.state.B]) account.files.set("Main/U.ts", "turret")
+	const shared = await push(repository({ "Main/T.ts": "turret", "Main/U.ts": "turret" }), server, environ, { assignments: { "Tourelle:Kassbi": "Main/T.ts", "Tourelle:B": "Main/U.ts" } })
+	assert.equal(server.state.turretAi, "Main/T.ts")
+	assert.match(shared.output, /garde Main\/T\.ts, déjà posée par un autre de nos comptes/)
 })

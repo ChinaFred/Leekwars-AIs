@@ -98,11 +98,13 @@ export function wantedAssignments(file = join(dirname(fileURLToPath(import.meta.
 /**
  * Assigne à chaque poireau du compte connecté l'IA de `assignations.json`, si elle diffère de l'IA en place et existe sur le site. Sert à
  * basculer tous les poireaux de tous les comptes d'un coup
- * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Retourne false si une assignation échoue.
+ * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Puis la tourelle de l'équipe du compte (`assignTurretAi`).
+ * Retourne false si une assignation échoue.
  */
 export async function assignAis(api, wanted, log) {
 	if (Object.keys(wanted).length === 0) return true
-	const leeks = Object.values((await api.getFarmerSelf())?.farmer?.leeks ?? {})
+	const farmer = (await api.getFarmerSelf())?.farmer
+	const leeks = Object.values(farmer?.leeks ?? {})
 	const tree = await api.getAiTree()
 	const paths = new Set((tree?.files ?? []).map((file) => file.path))
 	const current = tree?.leek_ais ?? {}
@@ -119,7 +121,41 @@ export async function assignAis(api, wanted, log) {
 		log(`Assignation ${leek.name} : ${current[leek.id] ?? "?"} -> ${path} ${result.ok ? "Done!" : `FAILED (${result.status})`}`)
 		if (!result.ok) ok = false
 	}
-	return ok
+	return await assignTurretAi(api, wanted, farmer, paths, log) && ok
+}
+
+/** Clé de `assignations.json` pour la tourelle de l'équipe d'un compte : `Tourelle:<nom de l'éleveur>` (aucun poireau ne porte de « : »). */
+export const turretKey = (farmerName) => `Tourelle:${farmerName}`
+
+/**
+ * Tourelle d'équipe (une par équipe, IA prise parmi les fichiers d'un membre) : donne à celle de l'équipe du compte connecté l'IA voulue pour
+ * `Tourelle:<éleveur>`, si elle diffère et existe sur le site. Compte sans équipe ou sans entrée : rien ; tourelle qui joue déjà l'IA de tourelle d'un autre
+ * de nos comptes (même équipe) : laissée. Retourne false si le site refuse.
+ */
+async function assignTurretAi(api, wanted, farmer, paths, log) {
+	const path = wanted[turretKey(farmer?.name ?? farmer?.login)]
+	if (typeof path !== "string") return true
+	const teamId = typeof farmer?.team === "object" ? farmer.team?.id : farmer?.team
+	if (typeof teamId !== "number") {
+		log(`Tourelle de ${farmer?.name ?? farmer?.login} : compte sans équipe, donc sans tourelle (${path} non assignée)`)
+		return true
+	}
+	const body = await api.getTeam(teamId)
+	const current = (body?.team ?? body)?.turret_ai?.path ?? null
+	if (current === path) return true
+	// Deux de nos comptes dans la même équipe : la tourelle garde l'IA de tourelle déjà posée par l'autre (sinon chaque déploiement l'échangerait).
+	const ours = Object.entries(wanted).some(([key, value]) => key.startsWith(turretKey("")) && value === current)
+	if (ours) {
+		log(`Tourelle de l'équipe ${teamId} : garde ${current}, déjà posée par un autre de nos comptes`)
+		return true
+	}
+	if (!paths.has(path)) {
+		log(`Assignation refusée : ${path} absent du site pour la tourelle`)
+		return false
+	}
+	const result = await api.setTurretAi(path)
+	log(`Assignation tourelle (équipe ${teamId}) : ${current ?? "aucune IA"} -> ${path} ${result.ok ? "Done!" : `FAILED (${result.status})`}`)
+	return result.ok
 }
 
 /** Déploie sur un compte connecté puis enregistre la publication et DEPLOYED.ts. Retourne true si le déploiement a réussi. */

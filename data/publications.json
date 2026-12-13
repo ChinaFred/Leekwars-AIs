@@ -4707,5 +4707,55 @@
   "actor": "ChinaFred",
   "run_id": 49125924904,
   "head_commit": "34b84c9fa954d02654f7ba35647ee508d3787b3b"
+ },
+ {
+  "id": "19bc91c",
+  "number": 71,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797182197,
+  "published_at_iso": "2026-12-13T17:16:37Z",
+  "commit": "19bc91c533eb1f1cfd5856881af854973bea4f7a",
+  "committed_at": 1797182057,
+  "subject": "feat(tourelle): IA des tourelles d'équipe et leur assignation (#135)",
+  "message": "feat(tourelle): IA des tourelles d'équipe et leur assignation (#135)\n\nVersion: Donne une IA aux tourelles d'équipe : elles soignent, protègent et motivent leurs alliés, puis tirent, avec leur propre récit.\nStratégie: aucun changement de comportement pour les poireaux. Tourelle : le livre joué sans arme ni PM avec ses puces (soin perso, soin et boost d'allié prioritaires, progrès nul) ; avant : aucune IA sur la tourelle de l'équipe.\nTests: npm run typecheck, npm test ; récit imposé par le fichier (`tells`) ; assignation `team/set-turret-ai` au déploiement ; rejeu de la tourelle du combat 55596087 (31 tours, aucune erreur).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6chQ6yZK39SZDB6mDQ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49139137744,
+  "head_commit": "19bc91c533eb1f1cfd5856881af854973bea4f7a"
+ },
+ {
+  "id": "19bc91c",
+  "number": 71,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797182230,
+  "published_at_iso": "2026-12-13T17:17:10Z",
+  "commit": "19bc91c533eb1f1cfd5856881af854973bea4f7a",
+  "committed_at": 1797182057,
+  "subject": "feat(tourelle): IA des tourelles d'équipe et leur assignation (#135)",
+  "message": "feat(tourelle): IA des tourelles d'équipe et leur assignation (#135)\n\nVersion: Donne une IA aux tourelles d'équipe : elles soignent, protègent et motivent leurs alliés, puis tirent, avec leur propre récit.\nStratégie: aucun changement de comportement pour les poireaux. Tourelle : le livre joué sans arme ni PM avec ses puces (soin perso, soin et boost d'allié prioritaires, progrès nul) ; avant : aucune IA sur la tourelle de l'équipe.\nTests: npm run typecheck, npm test ; récit imposé par le fichier (`tells`) ; assignation `team/set-turret-ai` au déploiement ; rejeu de la tourelle du combat 55596087 (31 tours, aucune erreur).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6chQ6yZK39SZDB6mDQ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49139137744,
+  "head_commit": "19bc91c533eb1f1cfd5856881af854973bea4f7a"
  }
 ]
