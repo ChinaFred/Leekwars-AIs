@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { PASSIVE_RISK_STEP } from "../Context/StagnationTracker.js"
 
 /**
@@ -72,4 +72,21 @@ export class StandoffTracker {
 
 	/** Facteur du poids du danger exposé : 1 hors duel, puis décroît de `PASSIVE_RISK_STEP` par tour de duel jusqu'à 0. */
 	get riskScale(): number { return this.active ? Math.max(0, 1 - PASSIVE_RISK_STEP * (this.beyond + 1)) : 1 }
+}
+
+/**
+ * Règle du danger offert par le duel (`duelRiskOf`) : false, STRICTE (livrée) ; true, PROPORTIONNELLE. Le duel échange du danger contre des dégâts :
+ * combats 55778590 (tour 26 : saut, 36,9 dégâts pour 618,6 de danger) et 55778659 (tour 21 : saut et invocation, 0 dégât pour 651,5), au risque × 0.
+ */
+export const DUEL_RISK_PROPORTIONAL: boolean = false
+
+/**
+ * Facteur du danger exposé jugé (et de son plafond `TurnOutcome.lossCap`) d'une étape en duel, de facteur `riskScale` (≠ 1), pour son
+ * exposition `exposed` et ses dégâts `damage` (`TurnOutcome.damage`) : une étape sans dégâts garde son danger entier (1). STRICTE : `riskScale`
+ * dès qu'elle inflige ; PROPORTIONNELLE : le danger retiré ne dépasse pas ses dégâts, exposé jugé max(`exposed` × `riskScale`, `exposed` − `damage`).
+ * `proportional` : la variante (tests), `DUEL_RISK_PROPORTIONAL` par défaut.
+ */
+export function duelRiskOf(riskScale: number, exposed: number, damage: number, proportional = DUEL_RISK_PROPORTIONAL): number {
+	if (damage <= 0) return 1
+	return !proportional || damage >= exposed ? riskScale : Math.max(riskScale, 1 - damage / exposed)
 }
