@@ -4301,5 +4301,55 @@
   "tickets": [
    125
   ]
+ },
+ {
+  "id": "7c38dfe",
+  "number": 64,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797127642,
+  "published_at_iso": "2026-12-13T02:07:22Z",
+  "commit": "7c38dfeeccc556bcb275a9d6fb7575b6f453112a",
+  "committed_at": 1797127424,
+  "subject": "feat(livre): Altération, Sorcellerie, Affranchissement, Gant de boxe (#126)",
+  "message": "feat(livre): Altération, Sorcellerie, Affranchissement, Gant de boxe (#126)\n\nVersion: Sait lancer Altération, Désintégration, Sorcellerie et le Gant de boxe, et compte les entraves que l'Affranchissement retire.\nStratégie: vie max ôtée seule et Gant (entrave de force) en candidats à 0 dégât ; boost de magie lancé si un de mes objets lit la magie ; Affranchissement crédité des PT, PM et stats rendus. Avant : jamais lancés ou gain de PT seul.\nTests: npm run typecheck, npm test, docs:check, compat --check ; nova-only, magic-boost, manumission, boxing-glove.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49054353282,
+  "head_commit": "7c38dfeeccc556bcb275a9d6fb7575b6f453112a"
+ },
+ {
+  "id": "7c38dfe",
+  "number": 64,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797127675,
+  "published_at_iso": "2026-12-13T02:07:55Z",
+  "commit": "7c38dfeeccc556bcb275a9d6fb7575b6f453112a",
+  "committed_at": 1797127424,
+  "subject": "feat(livre): Altération, Sorcellerie, Affranchissement, Gant de boxe (#126)",
+  "message": "feat(livre): Altération, Sorcellerie, Affranchissement, Gant de boxe (#126)\n\nVersion: Sait lancer Altération, Désintégration, Sorcellerie et le Gant de boxe, et compte les entraves que l'Affranchissement retire.\nStratégie: vie max ôtée seule et Gant (entrave de force) en candidats à 0 dégât ; boost de magie lancé si un de mes objets lit la magie ; Affranchissement crédité des PT, PM et stats rendus. Avant : jamais lancés ou gain de PT seul.\nTests: npm run typecheck, npm test, docs:check, compat --check ; nova-only, magic-boost, manumission, boxing-glove.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49054353282,
+  "head_commit": "7c38dfeeccc556bcb275a9d6fb7575b6f453112a"
  }
 ]
