@@ -33,7 +33,7 @@ Choisis le plus petit circuit qui couvre la demande.
 
 ## Règles du code
 
-- IA actives : `src/**/*.ts`. `src/_oldLeekScript/` est une archive : ne pas y toucher.
+- IA actives : `src/**/*.ts`.
 - Tout `.ts` commence par `// @version:5.8` (version du langage, ne pas la changer) puis `// file version: N` ;
   incrémente `N` dans chaque fichier modifié.
 - Nouveau fichier `.ts` sous `src/` : permis quand il clarifie la structure (une responsabilité par fichier). Le

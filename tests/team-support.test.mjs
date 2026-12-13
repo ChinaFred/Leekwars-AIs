@@ -12,7 +12,7 @@ const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { BULB_BEHAVIOR, BULB_SURVIVAL } = await import("../dist/Classes/Plannification/BookSummonValue.js")
-const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const subordinate = await import("../dist/Main/GrosPoivreau_Book.js")
 const { DAMAGE_SHARE, FULL_SERVICE } = await import("../dist/Classes/Context/AidShare.js")
 const { TURN_WEIGHTS } = await import("../dist/Classes/Plannification/BeamTypes.js")
 

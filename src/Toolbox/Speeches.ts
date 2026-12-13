@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -259,8 +259,6 @@ export const SPEECH_RIP = [
 	"Je t'ai renvoyé au paradis des poireaux sans tête!",
 	"Grille en enfer!"
 ]
-export const SPEECH_DESIGNATE_TARGET = ["Sus à ", "On défonce ", "Tous sur "]
-export const SPEECH_HELP = ["Help!", "S.O.S.", "Oufti, ça fait mal.", "Arg, je meurs."]
 
 const speechGroups = [
 	SPEECH_GREETINGS,
