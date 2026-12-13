@@ -176,3 +176,16 @@ test("Poireautecteur alone of ours with a leek of another farmer: no stranger le
 	assert.ok(b.life <= 0, `B killed: ${world.actions.join(",")}\n${team}`)
 	assert.equal(world.enemy.life, 300, "no shot wasted on the shielded enemy")
 })
+
+// Tourelles d'équipe : leur nom en combat est celui du jeu (« turret »), pas le nôtre. Le récit est imposé par le fichier d'IA
+// (`LeekProfile.tells`) : échoue si le récit revient au nom (elles diraient celui de Kassbi).
+test("each turret tells the story of its own AI file, whatever the entity's name", async () => {
+	const kassbiTurret = await import("../dist/Main/Tourelle_Kassbi.js")
+	const kassbinetteTurret = await import("../dist/Main/Tourelle_Kassbinette.js")
+	const speeches = await import("../dist/Toolbox/Speeches.js")
+	assert.deepEqual(play(kassbiTurret, 40, "turret").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbinetteTurret, 41, "turret").said, speeches.SPEECH_TOURELLE_KASSBINETTE_LIFE.slice(0, 2))
+	// Même sous le nom d'un de nos poireaux, et le curseur de chacune avance seul.
+	assert.deepEqual(play(kassbiTurret, 42, "Opioleek").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(2, 4))
+	assert.notDeepEqual(speeches.SPEECH_TOURELLE_KASSBI_LIFE, speeches.SPEECH_TOURELLE_KASSBINETTE_LIFE)
+})
