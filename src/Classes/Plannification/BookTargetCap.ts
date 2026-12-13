@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { isSummon, isTurret } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
@@ -17,6 +17,9 @@ import { TACTICAL_LIMITS } from "./TacticalTypes.js"
  * Fiche 322 : la tourelle d'équipe (`isTurret`) s'écarte aussi, après les invocations. Règle (encyclopédie « Tourelles » et « Équipe » ; moteur
  * `Team.isDead`) : tuer tous les poireaux adverses gagne, tourelle vivante ou non ; la victoire de l'état reste donc juste sans elle. Une
  * invocation de la tourelle ne meurt alors avec aucune cible gardée : elle reste une cible. Version 20 : 4 poireaux et leur tourelle (5 > 4).
+ * Tourelle à prix (13 décembre) : sa mort gagne le combat (`BeamFacts.wins`). À `limit` poireaux et leur tourelle, elle prend dans l'état la place
+ * du poireau le plus lointain quand elle est plus proche que lui (`rankOf`) ; ce poireau attend dehors (`outside`). Au-delà, elle se range avec les
+ * poireaux, au même rang.
  * Plus de cibles impossibles à écarter que le plafond (équipe à 6, guerre à 8, battle royale, tournoi d'IA) : le livre garde les `limit`
  * premières au rang `rankOf` (cible de l'ordre, puis distance), à rang égal la plus dangereuse sur ma case, poireaux d'abord ; les autres restent hors de l'état
  * et `outside` les compte : la victoire de l'état (`BeamFacts.wins`) les attend, tuer les cibles gardées ne gagne pas. Avant : null, le
@@ -58,7 +61,19 @@ export function capTargets(
 	// Tourelle écartée (fiche 322) : les invocations des poireaux restent écartables, celles de la tourelle redeviennent obligatoires.
 	const ofLeeks = owned.filter((entry) => leeks.has(entry.owner)).map((entry) => entry.enemy)
 	const rest = targets.length - turrets.size
-	if (turrets.size === 0 || rest - ofLeeks.length > limit) return rankOf === undefined ? { kept: null, dropped: NONE } : firstRanked(targets, limit, leeks, dangerOf, rankOf)
+	if (turrets.size === 0 || rest - ofLeeks.length > limit) {
+		return rankOf === undefined ? { kept: null, dropped: NONE } : firstRanked(targets, limit, new Set([...leeks, ...turrets]), dangerOf, rankOf)
+	}
+	// Tourelle à prix : plus proche que le poireau le plus lointain, elle prend sa place dans l'état (sa mort gagne, `BeamFacts.wins`).
+	if (rankOf !== undefined && leeks.size === limit) {
+		let farthest = -Infinity
+		let nearest = Infinity
+		for (const enemy of targets) {
+			if (leeks.has(enemy.id)) farthest = Math.max(farthest, rankOf(enemy))
+			else if (turrets.has(enemy.id)) nearest = Math.min(nearest, rankOf(enemy))
+		}
+		if (nearest < farthest) return firstRanked(targets, limit, new Set([...leeks, ...turrets]), dangerOf, rankOf)
+	}
 	return withoutLeast(targets, ofLeeks, rest - limit, targets.filter((enemy) => turrets.has(enemy.id)), dangerOf)
 }
 
@@ -74,7 +89,7 @@ function withoutLeast(
 }
 
 /**
- * Plus de cibles impossibles à écarter que `limit` : les `limit` premières, poireaux avant invocations et tourelle, par `rankOf` croissant,
+ * Plus de cibles impossibles à écarter que `limit` : les `limit` premières, poireaux et tourelle (`leeks`) avant invocations, par `rankOf` croissant,
  * puis danger sur moi décroissant, puis identifiant. `outside` : écartées qui ne meurent avec aucune gardée (ni tourelle).
  */
 function firstRanked(

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -8,7 +8,7 @@ import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 import { ExecutionBudget, EXECUTION_BUDGET_POLICY } from "./ExecutionBudget.js"
 import { track } from "../Context/StagnationTracker.js"
 import { aimRefusal } from "./BookAim.js"
-import { careAimOf, careRefusal } from "./BeamAimedCare.js"
+import { aidRefusal, careAimOf, careRefusal } from "./BeamAimedCare.js"
 import { summonResultName } from "../../Team/BulbSummoning.js"
 import { TacticalPlan, WeaponSegment, same, weaponSegmentsOf } from "./TacticalTypes.js"
 
@@ -229,7 +229,12 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		}
 	}
 	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
-	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")
+	// Soin de zone : revérifié sur le terrain, jamais lancé avec un ennemi dans sa zone (il le soignerait aussi, 55786859 T8).
+	for (const aid of plan.allySupports ?? []) {
+		const refusal = aid.kind === "heal" ? aidRefusal(me, aid.chip, aid.ally) : null
+		if (refusal !== null) interrupted(refusal)
+		else cast(aid.chip, aid.ally, "ally support")
+	}
 	if (!available()) return
 	// Inversion (`BookSwap.ts`) : lancée de la case de tir sur la cible ; je dois finir sur sa case et elle sur la mienne (cible statique : rien ne
 	// bouge ; dense : refus). Sinon le plan s'arrête : ses tirs et son déplacement final partent de sa case.

@@ -5,6 +5,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-12
 
 - 2026-12-13 — Duel : une étape sans dégâts paie son danger entier (avant : × 0 dès le 2e tour de duel, saut sans tir sur 651 de danger) ; banc : 38 tours changés sur 1 381.
+- 2026-12-13 — Petit budget d'opérations : après un tour où le livre s'arrête à son plafond sans plan, il est sauté et le plan B joue (Poireaujectile : 0 PT en 21 tours d'équipe).
+- 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
 - 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
 - 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
 - 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
@@ -120,7 +122,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
 ## 2026-11
-
 - 2026-12-01 — Livre : le soin de soi n'est crédité que sur les PV manquants au tour réel ; J5.1 rejoué : Poireautecteur à 0 PT dans le danger 20 -> 7 tours, boucle de soin 25 -> 1 (fiche 130).
 - 2026-12-01 — Livre : la zone de soutien de la marche ne garde que le soin d'un allié blessé (aide notée au tour 1) ; J5.1 rejoué : Poireautecteur « exposed » 63 tours sur 131, 0 après (fiche 130).
 - 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).
@@ -189,12 +190,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : repli tir + soutien d'allié sous le nom de son groupe (une place au faisceau) ; tour 1 coupé avec un bulbe vivant gardé (plus d'exception) ; défauts latents.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-29/30 — Journal : coût de l'observation, du bulbe, reste du faisceau (`rest`) ; messages d'équipe en vert foncé, récit par poireau ; zone et danger d'un allié dans son entrée.
-- 2026-11-29 — Bulbes : invoqués jusqu'à la limite du jeu (8 vivants, au lieu de 3) ; soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4), profil `BULB_WEIGHTS`.
-- 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
+- 2026-11-29 — Bulbes : jusqu'à 8 vivants (avant 3), soutien qui frappe quand il peut, profil `BULB_WEIGHTS` ; au livre l'invocation vaut une moyenne par tour × 3,1 tours, protéine sur 2 tours.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer un 2e ennemi avec les PT restants (même case, deux cibles au plus) ; un ennemi tué ne menace plus (case finale, repli, tours simulés).
 - 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
-- 2026-11-29 — Équipe : messages `Network` (poids, cible du chef, plan de chaque allié), boost d'allié ; profil : poids de plan par IA ; chacun soigne lui-même ou un allié ; repli : cibles du livre.
+- 2026-11-29 — Équipe : messages `Network` (poids, cible du chef, plans), boost d'allié ; profil : poids de plan par IA ; chacun soigne lui-même ou un allié ; repli : cibles du livre.

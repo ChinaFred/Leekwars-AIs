@@ -36,16 +36,17 @@ async function leekTurn(id, name, entry, round) {
 	return played.lines
 }
 
-test("fight 55408667, turn 3, four leeks and their turret: GrosPoivreau's book plays, the turret is only a danger source", async () => {
+test("fight 55408667, turn 3, four leeks and their turret: GrosPoivreau's book plays, the nearer turret keeps its place", async () => {
 	const lines = await leekTurn("55408667", "GrosPoivreau", "GrosPoivreau_Book", 3)
 	assert.ok(!lines.some((line) => line.includes("enemies bound")), "avant : enemies bound (5 > 4), plan B, 0 PT sur 14")
 	const capped = lines.filter((line) => line.startsWith("[Book] targets"))
 	assert.equal(capped.length, 1)
-	assert.match(capped[0], /^\[Book\] targets beyond 4: kept RAAAAAAAAAAAAAAA #5, Alaptsaptsa #6, PoireauDeVieLaine #7, EnderBot #9; danger sources only: turret #10 \d+\.\d$/)
+	// Tourelle à prix (13 décembre) : plus proche que le poireau le plus lointain (#6), elle garde sa place dans l'état, #6 attend dehors.
+	assert.match(capped[0], /^\[Book\] targets beyond 4: kept RAAAAAAAAAAAAAAA #5, PoireauDeVieLaine #7, EnderBot #9, turret #10; danger sources only: Alaptsaptsa #6 \d+\.\d; 1 outside the state \(no win without them\)$/)
 	assert.ok(lines.some((line) => line.startsWith("[Book] chosen")), "the book chooses a plan")
 	assert.ok(lines.includes("[Book] planning ops: 0, plan found"))
 	const shots = lines.filter((line) => /^\[Tactical\] phase before action \{"phase":"(weapon shot|offensive chip)"/.test(line))
 		.map((line) => JSON.parse(line.slice(line.indexOf("{"))).details.target)
 	assert.ok(shots.length > 0, "the plan strikes")
-	assert.ok(shots.every((target) => [5, 6, 7, 9].includes(target)), `shots on the leeks only: ${shots}`)
+	assert.ok(shots.every((target) => [5, 7, 9, 10].includes(target)), `shots on the kept targets only: ${shots}`)
 })

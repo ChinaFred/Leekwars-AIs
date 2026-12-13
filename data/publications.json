@@ -4757,5 +4757,55 @@
   "actor": "ChinaFred",
   "run_id": 49139137744,
   "head_commit": "19bc91c533eb1f1cfd5856881af854973bea4f7a"
+ },
+ {
+  "id": "f376267",
+  "number": 72,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797188834,
+  "published_at_iso": "2026-12-13T19:07:14Z",
+  "commit": "f376267f46f9bc9659ad3edf50a58cd9747b394e",
+  "committed_at": 1797188712,
+  "subject": "feat(equipe): tourelle adverse à prix, soin de zone sans ennemi (#137)",
+  "message": "feat(equipe): tourelle adverse à prix, soin de zone sans ennemi (#137)\n\nVersion: Met la tête de la tourelle adverse à prix (la tuer gagne le combat) et ne soigne plus l'ennemi avec un soin de zone lancé sur un allié.\nStratégie: en équipe, tuer la tourelle adverse vaut la victoire du faisceau (avant : une cible comme une autre) ; à 4 poireaux et leur tourelle, elle prend dans l'état la place du poireau le plus lointain quand elle est plus proche que lui (avant : toujours écartée). Soin de zone sur un allié : plus proposé ni lancé quand sa zone couvre un ennemi vivant (avant : 55786859 T8, Perfusion, 165 PV rendus à l'ennemi). Hors équipe : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; book-target-cap, rejeu 55408667 T3, ally-zone-heal-enemy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f1eG9m62mw6VQvbJW",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49150922049,
+  "head_commit": "f376267f46f9bc9659ad3edf50a58cd9747b394e"
+ },
+ {
+  "id": "f376267",
+  "number": 72,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797188878,
+  "published_at_iso": "2026-12-13T19:07:58Z",
+  "commit": "f376267f46f9bc9659ad3edf50a58cd9747b394e",
+  "committed_at": 1797188712,
+  "subject": "feat(equipe): tourelle adverse à prix, soin de zone sans ennemi (#137)",
+  "message": "feat(equipe): tourelle adverse à prix, soin de zone sans ennemi (#137)\n\nVersion: Met la tête de la tourelle adverse à prix (la tuer gagne le combat) et ne soigne plus l'ennemi avec un soin de zone lancé sur un allié.\nStratégie: en équipe, tuer la tourelle adverse vaut la victoire du faisceau (avant : une cible comme une autre) ; à 4 poireaux et leur tourelle, elle prend dans l'état la place du poireau le plus lointain quand elle est plus proche que lui (avant : toujours écartée). Soin de zone sur un allié : plus proposé ni lancé quand sa zone couvre un ennemi vivant (avant : 55786859 T8, Perfusion, 165 PV rendus à l'ennemi). Hors équipe : aucun changement de comportement.\nTests: npm run typecheck, npm test (suite complète) ; book-target-cap, rejeu 55408667 T3, ally-zone-heal-enemy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6f1eG9m62mw6VQvbJW",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49150922049,
+  "head_commit": "f376267f46f9bc9659ad3edf50a58cd9747b394e"
  }
 ]
