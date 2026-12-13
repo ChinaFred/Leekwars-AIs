@@ -71,3 +71,45 @@ test("the turret is dropped after the summons; a summon of a dropped turret stay
 	assert.equal(capTargets([owner, leek(2), leek(3), leek(4), tower, bulb(15, tower)], 4, () => 0).kept, null)
 	assert.deepEqual(ids(capTargets([owner, leek(2), leek(3), tower, bulb(15, tower), bulb(11, owner)], 4, () => 0).kept), [1, 2, 3, 10])
 })
+
+// Tournoi d'IA (décembre 2026) : à plus de 4 poireaux adverses (équipe à 6, guerre à 8, battle royale), `kept: null` rendait la main au repli
+// à chaque tour (55595443 rejoué : 17 tours coupés sur 26). Avec un rang (`bookStateTargets` : cible de l'ordre, puis distance), le livre garde
+// les 4 premiers poireaux ; les autres restent hors de l'état et `outside` les compte pour la victoire.
+test("more leeks than the cap: the first ranked leeks are kept, the others wait outside the state", () => {
+	const leeks = [1, 2, 3, 4, 5, 6].map(leek)
+	const distance = new Map([[1, 20], [2, 9], [3, 14], [4, 7], [5, 30], [6, 11]])
+	const capped = capTargets(leeks, 4, () => 0, (enemy) => distance.get(enemy.id))
+	assert.deepEqual(ids(capped.kept), [2, 3, 4, 6], "the four nearest, in the order received")
+	assert.deepEqual(capped.dropped.map((entry) => entry.enemy.id), [1, 5])
+	assert.equal(capped.outside, 2)
+	// La cible de l'ordre (rang -1) est gardée d'abord ; à rang égal, la plus dangereuse sur ma case.
+	const ordered = capTargets(leeks, 4, (id) => id === 5 ? 80 : 0, (enemy) => enemy.id === 1 ? -1 : enemy.id >= 5 ? 10 : distance.get(enemy.id))
+	assert.deepEqual(ids(ordered.kept), [1, 2, 4, 5])
+})
+
+test("beyond the cap with leeks left outside: summons and the turret go first, only those that die with no kept target count outside", () => {
+	const kept = leek(1)
+	const far = leek(5)
+	const targets = [kept, leek(2), leek(3), leek(4), far, bulb(11, kept), bulb(13, far), bulb(15, null), turret(10)]
+	const capped = capTargets(targets, 4, () => 0, (enemy) => enemy.id)
+	assert.deepEqual(ids(capped.kept), [1, 2, 3, 4])
+	// Écartés : le poireau 5, son bulbe 13 et le bulbe 15 d'invocateur inconnu attendent dehors ; le bulbe 11 meurt avec le poireau 1 gardé,
+	// la tourelle ne compte pas pour la victoire.
+	assert.equal(capped.outside, 3)
+})
+
+test("a plant (summoned, not a Bulb) is a summon; enemies outside the state keep the state from winning", async () => {
+	const { isSummon } = await import("../dist/Classes/Context/Targets.js")
+	// Piment, maïs, prototaxite (moteur 2.50, `TYPE_PLANT`) : `summoned` vrai sans être un `Bulb`. 55643847 : 4 poireaux et un piment, `5 > 4`.
+	assert.equal(isSummon({ id: 11, name: "chilli_pepper", summoned: true }), true)
+	assert.equal(isSummon({ id: 3, name: "leek", summoned: false }), false)
+	assert.equal(isSummon(bulb(7, null)), true)
+	const owner = leek(1)
+	const plant = { id: 11, name: "chilli_pepper", summoned: true, summoner: owner }
+	assert.deepEqual(ids(capTargets([owner, leek(2), leek(3), leek(4), plant], 4, () => 0).kept), [1, 2, 3, 4])
+	const { factsOf, wins } = await import("../dist/Classes/Plannification/BeamFacts.js")
+	const last = { enemy: { id: 1 }, life: 100 }
+	const state = { shields: [], enemies: [last], life: 100 }
+	assert.equal(wins(factsOf({ duel: null, me: { maxLife: 100 } }, state), last), true)
+	assert.equal(wins(factsOf({ duel: null, me: { maxLife: 100 }, outside: 2 }, state), last), false)
+})

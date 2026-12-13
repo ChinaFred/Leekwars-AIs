@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Plus de coupure « trop d'ennemis » : un piment adverse compte comme une invocation ; à plus de 4 poireaux adverses le livre garde les 4 plus proches. Rejeu : 17 tours coupés → 1.
 - 2026-12-13 — Inversion hors du livre d'attaque : son échange de places n'est pas simulé (case de tir, repli et danger faux) ; aucun poireau ne la porte, 0 tour changé attendu.
 - 2026-12-13 — Altération seule et Gant de boxe (poussée nulle sur sa cible) : combo à 0 dégât ; Sorcellerie si un poison ou une entrave la lit ; Affranchissement rend mes entraves ; non mesuré.
 - 2026-12-13 — Ennemis inertes : perte attendue × 0,5 au 3e tour où aucun ennemi n'agit, 0 au 4e (nul 55760475 : avance au tour 5). 250 combats : 6 tours changés sur 4 283.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : messages `Network` (CUSTOM) : poids de chaque poireau, cible du chef et plan de chaque allié à son profil ; bulbes : ordre du chef puis livre ; boost d'allié (`allyBoost`).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : chacun soigne lui-même ou un allié (option notée par le score). Invocations : `summon` reçoit l'IA du bulbe. Repli : cibles du livre ; l'ennemi simulé se soigne.
-- 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.

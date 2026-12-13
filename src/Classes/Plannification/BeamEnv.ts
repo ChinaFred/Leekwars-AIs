@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -215,6 +215,8 @@ export interface BeamEnv {
 	 * entité qui meurt (`Entity.die`), le faisceau aussi (`StateFacts.summons`). Sans entrée : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
+	/** Ennemis vivants hors de l'état (plafond de cibles, `CappedTargets.outside`) : tuer ceux de l'état ne gagne pas (`StateFacts.alive`). */
+	readonly outside?: number
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */

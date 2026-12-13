@@ -60,7 +60,8 @@ function world({ bulbLife = 90, leekLife = 300, asBulb = false } = {}) {
 	const reachable = computeReachableCells(me, me.mp, 1)
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) => [cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: 0, breakdown: [] }])),
 		{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: 2, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	return { me, profile: new LeekProfile(), context: { reachable, threat } }
+	// Bulbe factice (`summoned`, pas un `Bulb`) : une cible, comme un bulbe qui m'a touché ; `asBulb` : jamais touché, hors des cibles.
+	return { me, profile: new LeekProfile(), context: asBulb ? { reachable, threat } : { reachable, threat, hitMe: () => true } }
 }
 /** PV des deux ennemis à l'état du tour simulé suivant du meilleur enchaînement (après la phase adverse). */
 const livesAfter = (w, options) => {

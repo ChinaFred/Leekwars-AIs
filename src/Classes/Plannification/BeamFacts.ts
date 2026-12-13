@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -192,7 +192,7 @@ export interface StateFacts {
 	/** Somme des boucliers absolus et relatifs déjà actifs (sans plafond), dans l'ordre de `state.shields`. */
 	readonly absolute: number
 	readonly relative: number
-	/** Ennemis vivants. */
+	/** Ennemis vivants, ceux que le plafond de cibles laisse hors de l'état compris (`BeamEnv.outside`) : lu par la seule victoire (`wins`). */
 	readonly alive: number
 	/** Identifiants des ennemis morts de l'état (PV <= 0) : leur part est retirée du danger des cases (`stateDanger`). */
 	readonly dead: readonly number[]
@@ -215,7 +215,8 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	// Réduction d'effets ennemie prête à la phase de cet état (fiche 143) : mes boucliers y valent `debuff` en espérance.
 	if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
-	let alive = 0
+	// Ennemis hors de l'état (plafond de cibles) : vivants pour la seule règle de victoire (`wins`).
+	let alive = env.outside ?? 0
 	let dead: number[] | null = null
 	let summons: Map<number, number[]> | null = null
 	let regaining = false

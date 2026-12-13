@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { statEffectOf } from "../Context/StatEffects.js"
 import { isSummon } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
@@ -84,6 +84,8 @@ export function supportBulbsOf(living: readonly Entity[], eligible: readonly Ent
 export interface BookEnemies {
 	/** Ennemis de l'état : les cibles, puis les bulbes de soutien gardés sous le plafond (`bookStateTargets`). */
 	readonly enemies: Entity[]
+	/** Ennemis écartés par le plafond qui ne meurent avec aucune cible gardée (`CappedTargets.outside`) : la victoire de l'état les attend. */
+	readonly outside: number
 	/** Les mêmes sans les bulbes de soutien : PV des ennemis visés que lisent les valeurs de mes bulbes (`bulbLifeOf`, `friendsOf`). */
 	readonly foes: Entity[]
 	/** Bulbes de soutien gardés, par identifiant (`BeamEnv.supports`). */
@@ -95,7 +97,7 @@ export interface BookEnemies {
 }
 
 /** Ennemis de l'état du livre ; null : ligne rouge `enemies bound` (`bookStateTargets`), le repli joue. */
-export function bookEnemiesOf(living: readonly Entity[], eligible: Entity[], me: Entity, threat: ThreatMap): BookEnemies | null {
+export function bookEnemiesOf(living: readonly Entity[], eligible: Entity[], me: Entity, threat: ThreatMap, pinned?: number): BookEnemies | null {
 	const read = new Map<number, readonly Effect[]>()
 	const effectsOf = (enemy: Entity): readonly Effect[] => {
 		let effects = read.get(enemy.id)
@@ -103,8 +105,9 @@ export function bookEnemiesOf(living: readonly Entity[], eligible: Entity[], me:
 		return effects
 	}
 	const found = supportBulbsOf(living, eligible, effectsOf)
-	const enemies = bookStateTargets(found.length === 0 ? eligible : [...eligible, ...found.map((support) => support.bulb)], me, threat)
-	if (enemies === null) return null
+	const capped = bookStateTargets(found.length === 0 ? eligible : [...eligible, ...found.map((support) => support.bulb)], me, threat, pinned)
+	if (capped === null) return null
+	const { enemies, outside } = capped
 	const supports = new Map<number, SupportBulb>()
 	let boosted = false
 	for (const support of found) {
@@ -112,7 +115,7 @@ export function bookEnemiesOf(living: readonly Entity[], eligible: Entity[], me:
 		supports.set(support.bulb.id, support)
 		boosted ||= support.carriers.some((carrier) => carrier.boosts.length > 0)
 	}
-	return { enemies, foes: supports.size === 0 ? enemies : enemies.filter((enemy) => !supports.has(enemy.id)), supports, boosted, effectsOf }
+	return { enemies, outside, foes: supports.size === 0 ? enemies : enemies.filter((enemy) => !supports.has(enemy.id)), supports, boosted, effectsOf }
 }
 
 /** Le bulbe de soutien `bulb` a-t-il boosté un porteur ? Sa mort l'entrave (`deathMarksOf`). */
