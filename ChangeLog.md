@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Tourelle adverse à prix : la tuer compte comme la victoire (avant : une cible comme une autre) ; à 4 poireaux adverses elle reste visable si elle est plus proche que le plus lointain.
 - 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
 - 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
 - 2026-12-13 — Objets 201-300 : Lance solaire tirée en dernier (répulsion non simulée) ; soin de mes tirs sur moi (Foudroyeur amélioré, fusil quantique), contrecoup du Dopage, Lavage de cerveau.
@@ -187,8 +188,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : repli tir + soutien d'allié sous le nom de son groupe (une place au faisceau) ; tour 1 coupé avec un bulbe vivant gardé (plus d'exception) ; défauts latents.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-29/30 — Journal : coût de l'observation, du bulbe, reste du faisceau (`rest`) ; messages d'équipe en vert foncé, récit par poireau ; zone et danger d'un allié dans son entrée.
-- 2026-11-29 — Bulbes : invoqués jusqu'à la limite du jeu (8 vivants, au lieu de 3) ; soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4), profil `BULB_WEIGHTS`.
-- 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
+- 2026-11-29 — Bulbes : jusqu'à 8 vivants (avant 3), soutien qui frappe quand il peut, profil `BULB_WEIGHTS` ; au livre l'invocation vaut une moyenne par tour × 3,1 tours, protéine sur 2 tours.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer un 2e ennemi avec les PT restants (même case, deux cibles au plus) ; un ennemi tué ne menace plus (case finale, repli, tours simulés).

@@ -113,3 +113,46 @@ test("a plant (summoned, not a Bulb) is a summon; enemies outside the state keep
 	assert.equal(wins(factsOf({ duel: null, me: { maxLife: 100 } }, state), last), true)
 	assert.equal(wins(factsOf({ duel: null, me: { maxLife: 100 }, outside: 2 }, state), last), false)
 })
+
+// Tourelle à prix (13 décembre) : la mort d'une tourelle fait perdre son camp (encyclopédie « Tourelles » ; 55408667, 55408670 et 55408672
+// finis à sa mort avec des poireaux adverses vivants). La tuer gagne donc, et elle garde une place dans l'état quand elle est plus proche que
+// le poireau le plus lointain. Avant : victoire seulement sans autre vivant, tourelle toujours écartée à 4 poireaux.
+test("killing the enemy turret wins the fight, whoever else lives", async () => {
+	const { factsOf, wins } = await import("../dist/Classes/Plannification/BeamFacts.js")
+	const tower = { enemy: { id: 10 }, life: 300 }
+	const one = { enemy: { id: 1 }, life: 100 }
+	const two = { enemy: { id: 2 }, life: 100 }
+	const state = { shields: [], enemies: [one, two, tower], life: 100 }
+	const env = { duel: null, me: { maxLife: 100 }, outside: 1, turrets: new Set([10]) }
+	assert.equal(wins(factsOf(env, state), tower), true)
+	assert.equal(wins(factsOf(env, state), one, tower), true, "the follow-up target is the turret")
+	assert.equal(wins(factsOf(env, state), one), false)
+	assert.equal(wins(factsOf(env, state), one, two), false)
+	assert.equal(wins(factsOf({ ...env, turrets: undefined }, state), tower), false, "not read as a turret: a target like the others")
+	const { turretsOf } = await import("../dist/Classes/Plannification/BookEntities.js")
+	assert.deepEqual([...turretsOf([leek(1), turret(10)])], [10])
+	assert.equal(turretsOf([leek(1), leek(2)]), null)
+})
+
+test("four leeks and their turret: the turret takes the place of the farthest leek when it is nearer", () => {
+	const targets = [leek(5), leek(6), leek(7), turret(10), leek(9)]
+	const distance = new Map([[5, 4], [6, 6], [7, 8], [9, 15], [10, 11]])
+	const near = capTargets(targets, 4, () => 0, (enemy) => distance.get(enemy.id))
+	assert.deepEqual(ids(near.kept), [5, 6, 7, 10])
+	assert.deepEqual(near.dropped.map((entry) => entry.enemy.id), [9])
+	assert.equal(near.outside, 1, "the leek left out still has to die for a win without the turret")
+	// Tourelle plus loin que tous les poireaux : écartée comme avant (fiche 322), rien dehors.
+	distance.set(10, 16)
+	const far = capTargets(targets, 4, () => 0, (enemy) => distance.get(enemy.id))
+	assert.deepEqual(ids(far.kept), [5, 6, 7, 9])
+	assert.equal(far.outside ?? 0, 0)
+	// La cible de l'ordre (rang -1) n'est jamais celle qui cède sa place.
+	distance.set(10, 7)
+	const ordered = capTargets(targets, 4, () => 0, (enemy) => enemy.id === 9 ? -1 : distance.get(enemy.id))
+	assert.deepEqual(ids(ordered.kept), [5, 6, 10, 9])
+	// Cinq poireaux et leur tourelle : elle se range avec les poireaux, à la distance.
+	const five = [leek(1), leek(2), leek(3), leek(4), leek(5), turret(10)]
+	const crowded = capTargets(five, 4, () => 0, (enemy) => enemy.id === 10 ? 2.5 : enemy.id)
+	assert.deepEqual(ids(crowded.kept), [1, 2, 3, 10])
+	assert.equal(crowded.outside, 2)
+})

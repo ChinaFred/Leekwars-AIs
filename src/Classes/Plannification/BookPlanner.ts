@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 128
+// file version: 129
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -47,7 +47,7 @@ import { bookEnemiesOf } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import {
 	alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, bulbReadingOf, collateralOf, friendsOf, myHealingOf, myPoisonOf, needyAids, poisonedOf, siblingsOf,
-	summonersOf
+	summonersOf, turretsOf
 } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, logBeamInputs, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
@@ -103,6 +103,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const stateEnemies = bookEnemiesOf(living, eligible, me, threat, options.order?.target)
 	if (stateEnemies === null) return null
 	const { enemies, foes, supports, effectsOf } = stateEnemies
+	// Tourelle adverse à prix : la tuer gagne le combat (`BeamFacts.wins`), quels que soient les poireaux encore vivants.
+	const turrets = turretsOf(enemies)
 
 	const order = options.order
 	// Je suis un bulbe : ma perte attendue suit la fraction mesurée sur nos bulbes (fiche 179, `BULB_LOSS_FRACTION`) ; ma vie a un prix (plus bas).
@@ -529,7 +531,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
-		summoners: summonersOf(enemies), ...(stateEnemies.outside > 0 ? { outside: stateEnemies.outside } : {})
+		summoners: summonersOf(enemies), ...(stateEnemies.outside > 0 ? { outside: stateEnemies.outside } : {}),
+		...(turrets === null ? {} : { turrets })
 	}, end)
 	logBeamInputs(allyHealers, needy, heals, enemies, depth, nurses, eligible, living, supports, root, shieldReadings, shieldsAt)
 	const opsPrepared = budget.ops()
