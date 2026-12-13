@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Ennemis inertes : perte attendue × 0,5 au 3e tour où aucun ennemi n'agit, 0 au 4e (nul 55760475 : avance au tour 5). 250 combats : 6 tours changés sur 4 283.
 - 2026-12-13 — IA d'Opioleek (4e poireau de Kassbinette, poids de GrosPoivreau) : `Main/Opioleek_Book.ts`, et son récit de fin de tour (le pavot et le manque).
 - 2026-12-13 — Entraves seules (Tranquillisant, Ralentissement, Soporifique, Boulet, Fracture, Bazooka au plutonium) : combo à 0 dégât, noté par le danger relu de la cible ; non mesuré en combat.
 - 2026-12-13 — Renvoi de dégâts (Épine, Miroir, Ronce) : soutien sur moi, crédité % × (1 + agilité / 100) × perte attendue avant boucliers par phase couverte ; non mesuré en combat.
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %), plans d'alliés sous leur propre plafond (avant : carte coupée à 60 %) à `maxTP`/`maxMP` ; réserve d'exécution 1 % + 2 segments.
 - 2026-11-29 — Équipe : messages `Network` (CUSTOM) : poids de chaque poireau, cible du chef et plan de chaque allié à son profil ; bulbes : ordre du chef puis livre ; boost d'allié (`allyBoost`).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
-- 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
-- 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1). Repli : cibles du livre ; l'ennemi simulé se soigne à chaque phase ; éclaboussure de zone à la carte (× 0,8).
+- 2026-11-29 — Équipe : chacun soigne lui-même ou un allié (option notée par le score). Invocations : `summon` reçoit l'IA du bulbe. Repli : cibles du livre ; l'ennemi simulé se soigne.
 - 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.
