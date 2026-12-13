@@ -9,9 +9,10 @@ const alcoleek = await import("../dist/Main/Alcoleek_Book.js")
 const psykedeleek = await import("../dist/Main/Psykedeleek_Book.js")
 const grosPoivreau = await import("../dist/Main/GrosPoivreau_Book.js")
 const poireaujectile = await import("../dist/Main/Poireaujectile_Book.js")
+const opioleek = await import("../dist/Main/Opioleek_Book.js")
 const {
 	SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE, SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE,
-	SPEECH_POIREAUJECTILE_LIFE,
+	SPEECH_POIREAUJECTILE_LIFE, SPEECH_OPIOLEEK_LIFE,
 	lifeLinesOf
 } = await import("../dist/Toolbox/Speeches.js")
 const orders = await import("../dist/Team/TeamOrders.js")
@@ -84,6 +85,18 @@ test("Poireaujectile plays his turn and tells his own story, whichever AI file p
 	assert.ok(SPEECH_POIREAUJECTILE_LIFE.length >= 24, `${SPEECH_POIREAUJECTILE_LIFE.length} lignes`)
 	assert.equal(new Set(SPEECH_POIREAUJECTILE_LIFE).size, SPEECH_POIREAUJECTILE_LIFE.length)
 	for (const line of SPEECH_POIREAUJECTILE_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
+})
+
+// Opioleek (demande de l'éleveur, 13 décembre 2026) : son IA joue le tour et il dit son récit du pavot, sous son IA ou une autre.
+// Échoue si son nom retombe sur le récit de Kassbi.
+test("Opioleek plays his turn and tells his own story, whichever AI file plays him", () => {
+	const turn = play(opioleek, 16, "Opioleek")
+	assert.deepEqual(turn.actions, ["shoot", "shoot"])
+	assert.deepEqual(turn.said, SPEECH_OPIOLEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 17, "opioLeek").said, SPEECH_OPIOLEEK_LIFE.slice(0, 2))
+	assert.ok(SPEECH_OPIOLEEK_LIFE.length >= 24, `${SPEECH_OPIOLEEK_LIFE.length} lignes`)
+	assert.equal(new Set(SPEECH_OPIOLEEK_LIFE).size, SPEECH_OPIOLEEK_LIFE.length)
+	for (const line of SPEECH_OPIOLEEK_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
 })
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)

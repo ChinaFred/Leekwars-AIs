@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — IA d'Opioleek (4e poireau de Kassbinette, poids de GrosPoivreau) : `Main/Opioleek_Book.ts`, et son récit de fin de tour (le pavot et le manque).
 - 2026-12-13 — Renvoi de dégâts (Épine, Miroir, Ronce) : soutien sur moi, crédité % × (1 + agilité / 100) × perte attendue avant boucliers par phase couverte ; non mesuré en combat.
 - 2026-12-12 — Boost visé (200) : Convoitise lancée sur une zone d'au moins 2 ennemis (PT × cibles), Précipitation sur sa case visée. GrosPoivreau seul : 20 lancers en 116 combats, ops +0,46 %.
 - 2026-12-12 — Hooks `beforeFight()`/`afterFight()` retirés deux fois (v49-50, puis entrées légères v55-56) : `too_much_ops` au chargement, IA muette tout le combat (55755635).
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : messages `Network` (CUSTOM) : poids de chaque poireau, cible du chef et plan de chaque allié à son profil ; bulbes : ordre du chef puis livre ; boost d'allié (`allyBoost`).
 - 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (avant : aucun soin) ; au livre, option notée par le score, sans seuil (d'abord : urgence à 50 %).
-- 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1, 65 essais sur 65) ; cible si elle m'a touché tant qu'un poireau ennemi vit, ou armée à portée d'une perte non attribuée.
-- 2026-11-29 — Repli : cibles du livre. Livre : l'ennemi simulé se soigne à chaque phase. Puces de zone : éclaboussure à la carte (× 0,8). Faisceau : table par classe de case (étapes 9 405 → 2 076).
+- 2026-11-29 — Invocations : `summon` reçoit l'IA du bulbe (avant : -1). Repli : cibles du livre ; l'ennemi simulé se soigne à chaque phase ; éclaboussure de zone à la carte (× 0,8).
 - 2026-11-24/28 — V1 : TypeScript 5.8, Garden, carte de danger (distance, majorant), mémoire adverse, plan conjoint, replis, plan B, subalterne, piège du coffre, boosts au score, tag `leek-*`.
