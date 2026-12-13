@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { notePlannedDamage, type PlannedTurn } from "../Classes/Plannification/AllySupport.js"
 import { DEFAULT_PLAN_WEIGHTS, planWeights, type PlanWeights } from "../Classes/Plannification/BookObjective.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { teamChannel } from "./TeamChannel.js"
-import { isAllySummon, isOurs } from "./TeamRoles.js"
+import { isAllySummon, isKin } from "./TeamRoles.js"
 
 /**
  * PROFILS ANNONCÉS : chaque poireau (chef ou suiveur ; pas un bulbe, qui partage le module de son invocateur) envoie à chaque tour
@@ -13,7 +13,7 @@ import { isAllySummon, isOurs } from "./TeamRoles.js"
  * lecture `getMessages`, 100 plus 100 par message, à sa charge), et garde dans son module le dernier profil reçu de chaque poireau allié (par `id` d'auteur ; le jeu efface un message à la fin du
  * tour de son destinataire). Les poids reçus ne servent à aucun plan : le chef ne calcule plus le plan d'un poireau allié (fiches
  * 301 et 305), chacun cherche le sien avec ses poids ; ils restent gardés et journalisés (un nouveau chef, Kassbi mort, connaît déjà ceux
- * des autres). Seul (aucun autre poireau vivant de notre éleveur, `isOurs`) ou sans canal : ni envoi ni lecture.
+ * des autres). Seul (aucun autre poireau vivant des nôtres, `TeamRoles.isKin` : notre éleveur, ou notre second compte reconnu à ses messages) ou sans canal : ni envoi ni lecture.
  * Message : étiquette puis les 9 poids dans l'ordre des clés de `DEFAULT_PLAN_WEIGHTS`, puis (fiche 130) les dégâts prévus de la chaîne
  * retenue par mon livre ce tour, à plat : [dégâts, force] de chacun de ses tours simulés après le tour 1 (`TacticalPlan.later.planned`,
  * dégâts au dixième ; absents sans plan du livre). Lus à la réception (`notePlannedDamage`, pour ce tour), ils donnent la valeur d'un boost
@@ -82,9 +82,9 @@ export function announcedProfile(allyId: number): LeekProfile | null {
 	return announced.get(allyId)?.profile ?? null
 }
 
-/** Un autre poireau vivant de notre éleveur : sans lui, ni envoi ni lecture. */
+/** Un autre poireau vivant des nôtres : sans lui, ni envoi ni lecture. */
 function hasAllyLeek(me: Entity): boolean {
-	return Fight.getAllies().some((ally) => ally.id !== me.id && ally.life > 0 && !isAllySummon(ally) && isOurs(ally))
+	return Fight.getAllies().some((ally) => ally.id !== me.id && ally.life > 0 && !isAllySummon(ally) && isKin(ally))
 }
 
 /**

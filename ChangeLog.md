@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Un seul chef pour nos deux comptes : un allié d'un autre compte qui parle nos messages est des nôtres (en 6 contre 6, deux chefs et deux cibles à 13 tours sur 24) ; relève au plus haut niveau.
 - 2026-12-13 — Petit budget d'opérations : après un tour où le livre s'arrête à son plafond sans plan, il est sauté et le plan B joue (Poireaujectile : 0 PT en 21 tours d'équipe).
 - 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
 - 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
