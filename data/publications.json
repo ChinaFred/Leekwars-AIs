@@ -4557,5 +4557,55 @@
   "actor": "ChinaFred",
   "run_id": 49096581989,
   "head_commit": "c7a2d55a819b1ba7000d7b12b23cf9ba66f005c1"
+ },
+ {
+  "id": "415252a",
+  "number": 68,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797159044,
+  "published_at_iso": "2026-12-13T10:50:44Z",
+  "commit": "415252a19c2d5f632285c5a0f9cc674e4efe38ae",
+  "committed_at": 1797158917,
+  "subject": "feat(livre): objets de niveau 201 à 300 (vol de vie, Dopage, Lavage de cerveau) (#132)",
+  "message": "feat(livre): objets de niveau 201 à 300 (vol de vie, Dopage, Lavage de cerveau) (#132)\n\nVersion: Compte le soin du Foudroyeur amélioré et du fusil quantique, le contrecoup du Dopage, joue le Lavage de cerveau, et ne planifie plus rien après un tir de Lance solaire.\nStratégie: soin du lanceur crédité comme le vol de vie ; PV ôtés par le Dopage retranchés du boost d'allié ; entrave de sagesse lue sur le soin de la cible ; arme qui repousse tirée en dernier, sans suite. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test (1787), docs:check, compat --check ; tests/high-level-items.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49100251187,
+  "head_commit": "415252a19c2d5f632285c5a0f9cc674e4efe38ae"
+ },
+ {
+  "id": "415252a",
+  "number": 68,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797159077,
+  "published_at_iso": "2026-12-13T10:51:17Z",
+  "commit": "415252a19c2d5f632285c5a0f9cc674e4efe38ae",
+  "committed_at": 1797158917,
+  "subject": "feat(livre): objets de niveau 201 à 300 (vol de vie, Dopage, Lavage de cerveau) (#132)",
+  "message": "feat(livre): objets de niveau 201 à 300 (vol de vie, Dopage, Lavage de cerveau) (#132)\n\nVersion: Compte le soin du Foudroyeur amélioré et du fusil quantique, le contrecoup du Dopage, joue le Lavage de cerveau, et ne planifie plus rien après un tir de Lance solaire.\nStratégie: soin du lanceur crédité comme le vol de vie ; PV ôtés par le Dopage retranchés du boost d'allié ; entrave de sagesse lue sur le soin de la cible ; arme qui repousse tirée en dernier, sans suite. Aucun changement sans ces objets.\nTests: npm run typecheck, npm test (1787), docs:check, compat --check ; tests/high-level-items.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49100251187,
+  "head_commit": "415252a19c2d5f632285c5a0f9cc674e4efe38ae"
  }
 ]
