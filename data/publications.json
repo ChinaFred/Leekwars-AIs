@@ -4351,5 +4351,61 @@
   "actor": "ChinaFred",
   "run_id": 49054353282,
   "head_commit": "7c38dfeeccc556bcb275a9d6fb7575b6f453112a"
+ },
+ {
+  "id": "fd03f89",
+  "number": 64,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797128525,
+  "published_at_iso": "2026-12-13T02:22:05Z",
+  "commit": "fd03f89eba173b38a2cb10b617c1649dc6d39e72",
+  "committed_at": 1797128292,
+  "subject": "feat(profil): Alcoleek, selfHeal normal (#127)",
+  "message": "feat(profil): Alcoleek, selfHeal normal (#127)\n\nTicket #127 de Kass'leek HQ (« AIcoleek — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Alcoleek : selfHeal normal (1).\nStratégie: poids du profil de Alcoleek_Book.ts réglés par l'éleveur : selfHeal prioritaire 2 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49055782927,
+  "head_commit": "fd03f89eba173b38a2cb10b617c1649dc6d39e72",
+  "tickets": [
+   127
+  ]
+ },
+ {
+  "id": "fd03f89",
+  "number": 64,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797128556,
+  "published_at_iso": "2026-12-13T02:22:36Z",
+  "commit": "fd03f89eba173b38a2cb10b617c1649dc6d39e72",
+  "committed_at": 1797128292,
+  "subject": "feat(profil): Alcoleek, selfHeal normal (#127)",
+  "message": "feat(profil): Alcoleek, selfHeal normal (#127)\n\nTicket #127 de Kass'leek HQ (« AIcoleek — profil : selfHeal normal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Alcoleek : selfHeal normal (1).\nStratégie: poids du profil de Alcoleek_Book.ts réglés par l'éleveur : selfHeal prioritaire 2 -> normal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49055782927,
+  "head_commit": "fd03f89eba173b38a2cb10b617c1649dc6d39e72",
+  "tickets": [
+   127
+  ]
  }
 ]
