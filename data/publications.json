@@ -4657,5 +4657,55 @@
   "actor": "ChinaFred",
   "run_id": 49103901747,
   "head_commit": "49186a7d1176eff7d0ea6e10aa7cb7b047737d4f"
+ },
+ {
+  "id": "34b84c9",
+  "number": 70,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797174707,
+  "published_at_iso": "2026-12-13T15:11:47Z",
+  "commit": "34b84c9fa954d02654f7ba35647ee508d3787b3b",
+  "committed_at": 1797174589,
+  "subject": "feat(livre): soin de zone lancé sur une case voisine (Perfusion) (#134)",
+  "message": "feat(livre): soin de zone lancé sur une case voisine (Perfusion) (#134)\n\nVersion: Joue enfin la Perfusion pour se soigner : elle est lancée sur une case voisine dont la zone couvre le poireau.\nStratégie: un soin de portée minimale > 0 devient un soutien visé (Perfusion × 0,6 à 2 cases, zone sans ennemi) ; avant : jamais lancé sur soi. Banc 120 combats : 13 tours changés sur 552.\nTests: npm run typecheck, npm test (1796), docs:check, compat --check ; tests/aimed-care.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49125924904,
+  "head_commit": "34b84c9fa954d02654f7ba35647ee508d3787b3b"
+ },
+ {
+  "id": "34b84c9",
+  "number": 70,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797174741,
+  "published_at_iso": "2026-12-13T15:12:21Z",
+  "commit": "34b84c9fa954d02654f7ba35647ee508d3787b3b",
+  "committed_at": 1797174589,
+  "subject": "feat(livre): soin de zone lancé sur une case voisine (Perfusion) (#134)",
+  "message": "feat(livre): soin de zone lancé sur une case voisine (Perfusion) (#134)\n\nVersion: Joue enfin la Perfusion pour se soigner : elle est lancée sur une case voisine dont la zone couvre le poireau.\nStratégie: un soin de portée minimale > 0 devient un soutien visé (Perfusion × 0,6 à 2 cases, zone sans ennemi) ; avant : jamais lancé sur soi. Banc 120 combats : 13 tours changés sur 552.\nTests: npm run typecheck, npm test (1796), docs:check, compat --check ; tests/aimed-care.test.mjs.",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49125924904,
+  "head_commit": "34b84c9fa954d02654f7ba35647ee508d3787b3b"
  }
 ]
