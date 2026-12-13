@@ -112,7 +112,8 @@
 		{
 			"id": 11,
 			"nom": "EFFECT_INVERT",
-			"niveau": "ignore"
+			"niveau": "ignore",
+			"detail": "Échange de places jamais simulé (le plan me croirait resté sur ma case de tir) : Inversion, qui la porte sur l'ennemi, sort du livre d'attaque malgré sa vulnérabilité ; Rempotage n'atteint que les alliés et les invocations."
 		},
 		{
 			"id": 12,
@@ -234,8 +235,8 @@
 		{
 			"id": 26,
 			"nom": "EFFECT_VULNERABILITY",
-			"niveau": "joue",
-			"detail": "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) : jamais lancée.",
+			"niveau": "partiel",
+			"detail": "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) et Inversion échange nos places (non simulé) : jamais lancées.",
 			"voies": [
 				"attaque"
 			],
@@ -244,6 +245,11 @@
 					"type": "chip",
 					"id": 425,
 					"nom": "exasperation"
+				},
+				{
+					"type": "chip",
+					"id": 68,
+					"nom": "inversion"
 				}
 			]
 		},
@@ -512,6 +518,12 @@
 		}
 	],
 	"objetsExclus": [
+		{
+			"type": "chip",
+			"id": 68,
+			"nom": "inversion",
+			"raison": "Aucune voie de lancer : EFFECT_INVERT (ignoré), EFFECT_HEAL (non exploité sur cet objet), EFFECT_VULNERABILITY (non exploité sur cet objet)."
+		},
 		{
 			"type": "chip",
 			"id": 84,

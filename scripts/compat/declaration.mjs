@@ -21,6 +21,10 @@ export const DECLARATION = {
 		niveau: "partiel", sauf: ["explorer_rifle", "inversion"],
 		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié, sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
 	},
+	11: {
+		niveau: "ignore",
+		detail: "Échange de places jamais simulé (le plan me croirait resté sur ma case de tir) : Inversion, qui la porte sur l'ennemi, sort du livre d'attaque malgré sa vulnérabilité ; Rempotage n'atteint que les alliés et les invocations."
+	},
 	12: {
 		niveau: "partiel", sauf: ["maturation", "teleportation"],
 		detail: "Compté sur une puce de soutien (soins, boucliers, vie max seulement) ; ignoré sur le lanceur d'un saut (Téléportation) et à côté d'un boost de puissance (Maturation)."
@@ -51,8 +55,8 @@ export const DECLARATION = {
 	},
 	23: { niveau: "ignore", detail: "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
 	26: {
-		niveau: "joue", sauf: ["exasperation"],
-		detail: "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) : jamais lancée."
+		niveau: "partiel", sauf: ["exasperation", "inversion"],
+		detail: "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) et Inversion échange nos places (non simulé) : jamais lancées."
 	},
 	29: { niveau: "ignore", detail: "Lu seulement pour les boucliers d'un ennemi ; sur mon J-Laser, le bouclier volé n'est pas compté (sa vulnérabilité l'est)." },
 	30: {
