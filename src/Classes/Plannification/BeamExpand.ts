@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -21,6 +21,7 @@ import { followReaders } from "./BeamFollow.js"
 import { expandBasis, expandReaders } from "./BeamExpandReads.js"
 import { aimedCastFrom } from "./BeamAimedBoost.js"
 import { bindCombosOf } from "./BeamBind.js"
+import { swapSteps } from "./BookSwap.js"
 import type { AimedBoost } from "./BookCatalog.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
@@ -700,5 +701,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	if (env.trace !== undefined && k === 0 && freeing) env.trace.release = true
 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top
 	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark, freeing)
+	// Inversion (`BookSwap.ts`) : tour joué seulement, étapes versées au puits (aucune sans item d'échange au livre).
+	if (k === 0 && env.swapZone !== undefined) for (const step of swapSteps(env, state, prepared, alive, mask, zone, startNearest.distance)) sink.push(step)
 	return freeing
 }

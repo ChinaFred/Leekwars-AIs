@@ -59,6 +59,12 @@ export interface BeamEnv {
 	/** Sauts dont la zone et le danger du tour réel sont lus (fiche 144) : seuls ceux-là sont des variantes au tour 0. Absent : aucun. */
 	readonly rootLeaps?: ReadonlySet<Chip>
 	/**
+	 * Inversion (`BookSwap.ts`) : cases que j'atteins depuis la case de l'ennemi `enemy` avec mes PM (coût depuis elle), leur danger du tour réel
+	 * versé aux cases connues ; null : indisponibles (zone ou carte tronquée, danger inconnu). Tour joué seulement, mémoïsé par ennemi. Absent :
+	 * aucune puce d'échange au livre.
+	 */
+	swapZone?(enemy: Entity): Zone | null
+	/**
 	 * Danger de la case au tour simulé `k` (somme des ennemis vivants au tour réel, coffres compris) : carte du jeu au tour 0 ; ensuite
 	 * hypothèse de `BookEnemyModel` sur les ennemis de l'état `enemies` : un ennemi que l'état a déplacé menace par sa capacité depuis sa
 	 * case simulée (`followedDangerOf`, fiche 114), les autres par leur part de la case connue. Le faisceau en retire la part des ennemis

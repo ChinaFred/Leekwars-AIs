@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -88,7 +88,7 @@ export interface ShackleStep {
 const ATTRACT_ID = 46
 const PUSH_ID = 51
 /** Échange de places (EFFECT_INVERT = 11, moteur `EffectPermutation`, `State.invertEntities`) : absent de l'objet `Effect` déclaré. */
-const INVERT_ID = 11
+export const INVERT_ID = 11
 
 /** Caractéristiques d'une entrave que relit le danger de la phase adverse (`BeamShackle.weakeningOf`) ; agilité et sagesse : rien. */
 const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic"])
@@ -196,6 +196,12 @@ export interface BookItem {
 	 * soin. Absente : aucune.
 	 */
 	readonly nova?: number
+	/**
+	 * Échange de places avec la cible (Inversion, `INVERT_ID` ; moteur `State.invertEntities` : je prends sa case, elle la mienne, avant ses
+	 * autres effets) : jamais dans un combo ordinaire (`CombatBook.maskOf`) ; lu seulement comme un saut sur sa case, quand les tirs qui suivent
+	 * la tuent à coup sûr (`BookSwap.ts`). Absent : aucun.
+	 */
+	readonly swap?: true
 }
 
 /**
@@ -239,9 +245,9 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
 export const MAX_BOOK_ITEMS = 31
 
 /**
- * Item du jeu vers `BookItem`, ou null (aucun dégât, entrave jouée ni vie max ôtée, échange de places avec la cible, coût ou portée invalides, aucun
- * lancer permis) : mêmes exclusions que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
- * (pur ou d'un item mixte) à la magie (`ticks`).
+ * Item du jeu vers `BookItem`, ou null (aucun dégât, entrave jouée ni vie max ôtée, échange de places avec une invocation ou un allié, coût ou portée
+ * invalides, aucun lancer permis) : mêmes exclusions que `toCandidate` ; échange avec un poireau ennemi : `swap` (`BookSwap.ts`). Tous les dégâts
+ * sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
  * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
  * `allied` (fiche 128) : l'item lu contre une entité de MON camp (`reachesAlly`), pour mes coups de zone sur mes alliés.
@@ -265,6 +271,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	const shackles: ShackleStep[] = []
 	// Effet sur la cible qu'aucune branche ne lit : une entrave seule n'est alors pas jouée (`binds`).
 	let unread = false
+	let swap = false
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts, vulnérabilité et bouclier brut sur moi (`onMe`) ; bonus de force d'une arme (`self`).
@@ -286,9 +293,10 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 			// Cibles de la feature (moteur `Attack.filterTarget`) : ni les ennemis, ni cette sorte de cible (invocation ou non) : rien sur elle.
 			continue
 		} else if (feature.type === INVERT_ID) {
-			// Échange de places avec la cible (Inversion) : je finirais sur sa case et elle sur la mienne, ce que le plan ne simule pas (tirs suivants,
-			// repli et danger de la case finale lus de ma case de tir) : hors du livre, même pour sa vulnérabilité.
-			return null
+			// Échange de places avec la cible (Inversion) : seulement sur un poireau ennemi, joué comme un saut sur sa case quand la suite la tue
+			// (`BookSwap.ts`) ; sur une invocation ou un allié, hors du livre.
+			if (allied || summoned) return null
+			swap = true
 		} else if (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type)) {
 			if (mean > 0) {
 				hits.push(mean); lows.push(Math.max(0, feature.minValue)); highs.push(feature.maxValue)
@@ -355,7 +363,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe }),
 		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {}),
-		...(shackles.length === 0 ? {} : { shackles }), ...(kill ? { kill: true } : {}), ...(nova > 0 ? { nova } : {})
+		...(shackles.length === 0 ? {} : { shackles }), ...(kill ? { kill: true } : {}), ...(nova > 0 ? { nova } : {}), ...(swap ? { swap: true } : {})
 	}
 }
 

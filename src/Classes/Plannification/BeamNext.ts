@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 37
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -20,6 +20,7 @@ import { carries, finishedOf } from "./BeamKill.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
 import { LOSS_HIT_SHARE } from "../Context/EnemyProfile.js"
+import { swapMaskOf } from "./BookSwap.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -494,7 +495,9 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 		// Ligne de vue lue seulement si elle change les items utilisables (géométrie de la case, `expandTurn`).
 		const los = inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape) && env.lineOfSight(step.shotCell, target.cell)
 		const splash = readySplash === 0 || !inRange ? 0 : env.aim(step.shotCell, target.cell, distance, los, shape) & readySplash
-		query = { distance, los, shape, tp, mask: book.maskOf(ready) | splash, held: state.held }
+		// Échange de l'étape (`BookSwap.ts`) : relu avec lui et ses seuls items permis, comme sa lecture.
+		const mask = book.maskOf(ready)
+		query = { distance, los, shape, tp, mask: step.plan.swap === undefined ? mask | splash : swapMaskOf(book, mask), held: state.held }
 	}
 	return (delta) => {
 		env.budget.tick(1)

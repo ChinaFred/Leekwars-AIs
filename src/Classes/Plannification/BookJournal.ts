@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -44,10 +44,12 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 		const follow = step.follow === null ? "" : `>#${step.target?.enemy.id ?? "-"} puis ${namesOf(step.follow.combo)}>#${step.follow.target.enemy.id}`
 		// Saut (fiche 144) : ` leap:jump@<départ>><arrivée>` (cases du saut, avant l'approche de la case de tir).
 		const leap = step.plan.leap === undefined ? "" : ` leap:${step.plan.leap.item.chip.name}@${step.plan.leap.route.from.id}>${step.plan.leap.route.to.id}`
+		// Inversion (`BookSwap.ts`) : ` swap:inversion@<case de lancer>><case de la cible>` (je finis sur la 2e, mes tirs en partent).
+		const swap = step.plan.swap === undefined ? "" : ` swap:${step.plan.swap.chip.name}@${step.plan.swap.from.id}>${step.plan.swap.to.id}`
 		const release = step.plan.variant.release
 		const released = release === undefined ? "" : ` release:${release.item.chip.name}>#${release.enemyId} ${shieldText(release.before)}>${shieldText(release.after)}` +
 			(release.lost > 0 ? ` poison -${release.lost.toFixed(1)}` : "")
-		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${released}` +
+		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${swap}${released}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.aimed === undefined ? b.chip.name : `${b.chip.name}(+${b.gain})`).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${allyAidText(step, step.allyAid)}` : ""}` +

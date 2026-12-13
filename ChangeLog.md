@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Inversion revient, jouée comme un saut sur la case de sa cible : seulement si elle l'achève à coup sûr (tirs à case seule de là) et que la case est sûre ; 0 tour changé sans porteur.
 - 2026-12-13 — Plus de coupure « trop d'ennemis » : un piment adverse compte comme une invocation ; à plus de 4 poireaux adverses le livre garde les 4 plus proches. Rejeu : 17 tours coupés → 1.
 - 2026-12-13 — Inversion hors du livre d'attaque : son échange de places n'est pas simulé (case de tir, repli et danger faux) ; aucun poireau ne la porte, 0 tour changé attendu.
 - 2026-12-13 — Altération seule et Gant de boxe (poussée nulle sur sa cible) : combo à 0 dégât ; Sorcellerie si un poison ou une entrave la lit ; Affranchissement rend mes entraves ; non mesuré.
@@ -173,8 +174,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Observation : le soin attendu d'un ennemi est mémorisé (relu à chaque tour simulé du livre) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.
-- 2026-11-30 — Livre : la notation élaguée des tours simulés n'écrit plus `tpSpent` ni `boostsCast`, qu'aucun objectif ne lit ; mêmes plans, moins d'opérations (gain déduit).
-- 2026-11-30 — Livre : un livre de combat gardé par entité, sans dépendre de l'arme en main ; modèle de bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'opérations (gain déduit).
+- 2026-11-30 — Livre : notation élaguée sans `tpSpent` ni `boostsCast` (non lus) ; un livre par entité, hors arme en main ; bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'ops (gain déduit).
 - 2026-11-30 — Livre : le repli relit le danger de la boucle des candidats (voisines gardées), danger d'une case lu par son identifiant ; mêmes plans, moins d'opérations (non mesuré).
 - 2026-11-30 — Outils : retire les aides de mesure sans appelant (`Operations`, `debugBeginTurn`, `debugEndTurn`, `debugSet`, `debugMap`) ; aucun changement de comportement.
 - 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -105,7 +105,7 @@ export class CombatBook {
 	readonly maxTp: number
 	/** Clé d'invalidation des items et de `maxTp` : un livre construit avec une autre clé est périmé. */
 	readonly key: string
-	/** Plus grande portée max des items : au-delà, aucun combo. */
+	/** Plus grande portée max des items, hors échange de places (`swapBits`) : au-delà, aucun combo. */
 	readonly maxDistance: number
 	/** Unités de travail comptées (itérations élémentaires), pour mesurer le coût de construction : pas des opérations du jeu. */
 	work = 0
@@ -143,6 +143,11 @@ export class CombatBook {
 	readonly novas: boolean
 	/** Items sans mise à mort (`BookItem.kill`, fiche 145), bits : retirés des utilisables contre une cible invincible (`Shield.invincible`). */
 	readonly mortal: number
+	/**
+	 * Items d'échange de places (`BookItem.swap`, Inversion), bits : hors de tout masque par défaut (`maskOf`) et de `maxDistance` ; seul
+	 * `BookSwap.ts` les ajoute à sa lecture. 0 : aucun.
+	 */
+	readonly swapBits: number
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -178,9 +183,12 @@ export class CombatBook {
 		let maxDistance = 0
 		let weaponBits = 0
 		let splashBits = 0
+		let swapBits = 0
 		const groups = new Map<number, number[]>()
 		items.forEach((item, i) => {
-			maxDistance = Math.max(maxDistance, item.maxRange)
+			// Échange (Inversion) : seul, aucun dégât ; ses tirs suivants sont ceux des autres items, à la même distance (`BookSwap.ts`).
+			if (item.swap === true) swapBits |= 1 << i
+			else maxDistance = Math.max(maxDistance, item.maxRange)
 			if (item.isWeapon) weaponBits |= 1 << i
 			if (item.splash !== undefined) {
 				splashBits |= 1 << i
@@ -192,6 +200,7 @@ export class CombatBook {
 		this.maxDistance = maxDistance
 		this.weaponBits = weaponBits
 		this.splashBits = splashBits
+		this.swapBits = swapBits
 		this.splashGroups = [...groups].map(([of, levels]) => ({ of, levels }))
 		this.selfBoosted = items.some((item) => item.self !== undefined)
 		this.hurtsMe = items.some((item) => item.onMe !== undefined)
@@ -232,14 +241,17 @@ export class CombatBook {
 			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`) +
 			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`) +
 			(item.shackles === undefined ? "" : `E${item.shackles.map((step) => `${step.stat}:${step.min}:${step.max}:${step.scaled ? 1 : 0}:${step.turns}:${step.stacks ? 1 : 0}`).join("+")}`) +
-			(item.kill === true ? "K" : "") + (item.nova === undefined ? "" : `N${item.nova}`)
+			(item.kill === true ? "K" : "") + (item.nova === undefined ? "" : `N${item.nova}`) + (item.swap === true ? "X" : "")
 		].join(",")).join(";")
 	}
 
-	/** Masque des items disponibles : toutes les armes, et les puces pour lesquelles `ready` répond vrai (pas de cooldown), sans les items d'éclaboussure. */
+	/**
+	 * Masque des items disponibles : toutes les armes, et les puces pour lesquelles `ready` répond vrai (pas de cooldown), sans les items
+	 * d'éclaboussure ni d'échange de places (`swapBits`).
+	 */
 	maskOf(ready: (item: BookItem, index: number) => boolean): number {
 		let mask = this.weaponBits
-		this.items.forEach((item, i) => { if (!item.isWeapon && item.splash === undefined && ready(item, i)) mask |= 1 << i })
+		this.items.forEach((item, i) => { if (!item.isWeapon && item.splash === undefined && item.swap !== true && ready(item, i)) mask |= 1 << i })
 		return mask
 	}
 

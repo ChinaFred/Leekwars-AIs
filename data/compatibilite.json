@@ -112,8 +112,18 @@
 		{
 			"id": 11,
 			"nom": "EFFECT_INVERT",
-			"niveau": "ignore",
-			"detail": "Échange de places jamais simulé (le plan me croirait resté sur ma case de tir) : Inversion, qui la porte sur l'ennemi, sort du livre d'attaque malgré sa vulnérabilité ; Rempotage n'atteint que les alliés et les invocations."
+			"niveau": "partiel",
+			"detail": "Inversion lancée sur un ennemi seulement si elle l'achève à coup sûr ce tour (vulnérabilité comptée, tirs ponctuels depuis sa case) et que sa case est sûre ; jamais sur un allié, un coffre, une invocation ou une cible fixe (statique, dense) ; Rempotage n'atteint que les alliés et les invocations.",
+			"voies": [
+				"attaque"
+			],
+			"nonExploiteSur": [
+				{
+					"type": "chip",
+					"id": 157,
+					"nom": "repotting"
+				}
+			]
 		},
 		{
 			"id": 12,
@@ -236,7 +246,7 @@
 			"id": 26,
 			"nom": "EFFECT_VULNERABILITY",
 			"niveau": "partiel",
-			"detail": "Vulnérabilité posée comptée pour les coups suivants ; Exaspération a un coût nul (objet spécial) et Inversion échange nos places (non simulé) : jamais lancées.",
+			"detail": "Vulnérabilité posée comptée pour les coups suivants (Inversion : seulement pour achever sa cible, voir l'échange) ; Exaspération a un coût nul (objet spécial) : jamais lancée.",
 			"voies": [
 				"attaque"
 			],
@@ -245,11 +255,6 @@
 					"type": "chip",
 					"id": 425,
 					"nom": "exasperation"
-				},
-				{
-					"type": "chip",
-					"id": 68,
-					"nom": "inversion"
 				}
 			]
 		},
@@ -520,12 +525,6 @@
 	"objetsExclus": [
 		{
 			"type": "chip",
-			"id": 68,
-			"nom": "inversion",
-			"raison": "Aucune voie de lancer : EFFECT_INVERT (ignoré), EFFECT_HEAL (non exploité sur cet objet), EFFECT_VULNERABILITY (non exploité sur cet objet)."
-		},
-		{
-			"type": "chip",
 			"id": 84,
 			"nom": "resurrection",
 			"raison": "Aucune voie de lancer : EFFECT_RESURRECT (ignoré)."
@@ -534,7 +533,7 @@
 			"type": "chip",
 			"id": 157,
 			"nom": "repotting",
-			"raison": "Aucune voie de lancer : EFFECT_INVERT (ignoré), EFFECT_DAMAGE (non exploité sur cet objet)."
+			"raison": "Aucune voie de lancer : EFFECT_INVERT (non exploité sur cet objet), EFFECT_DAMAGE (non exploité sur cet objet)."
 		},
 		{
 			"type": "chip",

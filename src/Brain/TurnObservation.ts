@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -407,6 +407,34 @@ export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
 			return threat === null ? null : { reachable, threat }
 		} catch (error) {
 			reportError("src/Brain/TurnObservation.ts", "leapZoneFor", error)
+			return null
+		}
+	}
+}
+
+/**
+ * Zone que j'atteins depuis la case de l'ennemi `enemy` avec mes PM (Inversion, `BookSwap.ts` : je prends sa case) et sa carte de danger pour le
+ * livre (`TacticalContext.swapZone`). Lecture seule, à la demande (une cible que le livre tue à coup sûr) ; la carte réutilise les entrées ennemies
+ * du tour (`threatMapFor`). Null : zone ou carte tronquée, carte coupée d'avance (non construite, fiche 166), opérations au-delà du plafond de
+ * recherche, ou erreur journalisée : le livre n'échange pas avec lui.
+ */
+export function swapZoneFor(me: Me): NonNullable<TacticalContext["swapZone"]> {
+	return (enemy) => {
+		try {
+			if (!hasSearchRoom()) return null
+			const reachable = computeReachableCells({ id: me.id, cell: enemy.cell }, me.mp, Fight.turn)
+			if (reachable.truncated) {
+				logSearchCut("inversion", `cells bound (${reachable.size}+ from #${enemy.id}, zone truncated)`, `${cutOperations()} repli=livre sans inversion`)
+				return null
+			}
+			if (cutAtFirstNewCell(reachable, enemyMemory.getThreatMap())) {
+				logSearchCut("inversion", "operations ceiling", `${cutOperations()} repli=livre sans inversion, carte élargie non construite`)
+				return null
+			}
+			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
+			return threat === null ? null : { reachable, threat }
+		} catch (error) {
+			reportError("src/Brain/TurnObservation.ts", "swapZoneFor", error)
 			return null
 		}
 	}
