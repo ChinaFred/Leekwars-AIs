@@ -330,7 +330,7 @@ Ordre des actions :
 1. boost de PM, s'il y en a un (visé : sur sa case, `useChipOnCell` ; échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ; avec un saut (fiche 144, `plan.leap`, faisceau ` leap:<puce>@<départ>><arrivée>`) : marche jusqu'à son départ, phase `leap` (`useChipOnCell`, échec : plan arrêté), puis l'approche ; avec Inversion (`plan.swap`, ` swap:<puce>@<C>><X>`), marche jusqu'à C ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes ; boost visé de PT d'abord, sur sa case visée : `canUseChipOnCell`, phase `boost` avec `cell`) ;
-4. protections (soin, bouclier ; soutien visé : sur sa case, revérifiée), puis soin ou boost d'un allié retenu (`plan.allySupports`, `ally support`) ; puis l'**échange** : moi sur C, cible sur X, puce prête, `canUseChip` ; vérifié après (moi sur X, cible sur C), sinon `swap unavailable` ou `swap failed`, plan arrêté ; la suite part de X ;
+4. protections (soin, bouclier ; soutien visé : sur sa case, revérifiée), puis soin ou boost d'un allié retenu (`plan.allySupports`, `ally support` ; soin de zone revérifié) ; puis l'**échange** : moi sur C, cible sur X, puce prête, `canUseChip` ; vérifié après (moi sur X, cible sur C), sinon `swap unavailable` ou `swap failed`, plan arrêté ; la suite part de X ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives (la réduction d'effets d'abord, fiche 152 ; sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;

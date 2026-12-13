@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-13 — Tourelle adverse à prix : la tuer compte comme la victoire (avant : une cible comme une autre) ; à 4 poireaux adverses elle reste visable si elle est plus proche que le plus lointain.
+- 2026-12-13 — Tourelle adverse à prix : la tuer vaut la victoire, visable à 4 poireaux si plus proche que le plus lointain ; soin de zone d'allié jamais lancé avec un ennemi dans sa zone.
 - 2026-12-13 — IA des tourelles d'équipe (`Main/Tourelle_Kassbi.ts`, `Tourelle_Kassbinette.ts`) : le livre sans arme ni PM, alliés d'abord ; récits imposés ; le déploiement l'assigne à la tourelle.
 - 2026-12-13 — Perfusion et Transmutation jouables sur moi : lancées sur une case voisine dont la zone me couvre (Perfusion à 2, × 0,6), sans ennemi dedans ; banc : 13 tours changés sur 552.
 - 2026-12-13 — Sabre luisant : la cible amputée ne tire que ses puces à la phase suivante ; Covid : finir à ≤ 2 cases d'un porteur compte le poison reçu (1er tick au danger, suite à venir).
