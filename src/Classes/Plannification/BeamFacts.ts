@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
 import type { CareStats } from "../Context/ItemCare.js"
 import type { Combo } from "./CombatBook.js"
-import type { Shield } from "./BookDamage.js"
+import { type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { type Released, releasedShield } from "./BeamRelease.js"
@@ -77,6 +77,24 @@ export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): numb
 	for (const buff of state.buffs) if (buff.stat === "agility") agility += buff.value
 	for (const buff of variant.buffs) if (buff.stat === "agility") agility += buff.value
 	return agility
+}
+
+/**
+ * Statistiques de mes lancers du tour : force, magie (Sorcellerie), critique (agilité), PV et sagesse, boosts actifs et lancés CE tour compris
+ * (`wisdomOf`) : zone sur mes amis et sur les autres ennemis, effets sur moi (`BeamStep`).
+ */
+export function castStatsOf(env: BeamEnv, state: SimState, variant: Variant): Stats {
+	const base = env.catalog.base
+	let strength = base.strength, magic = base.magic, agility = base.agility, wisdom = base.wisdom
+	for (const buffs of [state.buffs, variant.buffs]) {
+		for (const buff of buffs) {
+			if (buff.stat === "strength") strength += buff.value
+			else if (buff.stat === "magic") magic += buff.value
+			else if (buff.stat === "agility") agility += buff.value
+			else if (buff.stat === "wisdom") wisdom += buff.value
+		}
+	}
+	return { strength, magic, critical: criticalChanceOf(agility), life: state.life, wisdom }
 }
 
 /** Statistiques de soin par état simulé puis par variante (`careStatsOf`) ; un état n'appartient qu'à une recherche, donc à un livre. */

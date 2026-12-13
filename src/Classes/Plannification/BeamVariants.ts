@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -96,11 +96,37 @@ export const NO_BOOST: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
 	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) return undefined
 	let best: BoostItem | undefined
+	let bestGain = 0
 	for (const boost of env.catalog.boosts) {
 		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
-		if (best === undefined || boost.gain > best.gain || (boost.gain === best.gain && boost.cost < best.cost)) best = boost
+		// Affranchissement : ses PT et ceux de mes entraves qu'il retire (`freedOf`).
+		const gain = boost.frees === true && stat === "tp" ? boost.gain + freedOf(state).tp : boost.gain
+		if (best === undefined || gain > bestGain || (gain === bestGain && boost.cost < best.cost)) { best = boost; bestGain = gain }
 	}
 	return best
+}
+
+/** Ce qu'un retrait de mes entraves (`BoostItem.frees`) me rend ce tour : PT, PM, et un bonus opposé à chacune pour les lectures du tour. */
+interface Freed { readonly tp: number; readonly mp: number; readonly buffs: readonly Buff[] }
+const NOT_FREED: Freed = { tp: 0, mp: 0, buffs: [] }
+
+/**
+ * Entraves réductibles que je porte à l'état (`Buff` négatif sans `locked` : lues sur moi, posées par les ennemis aux phases simulées) : retirées avant les autres
+ * effets de la puce (moteur `EffectRemoveShackles`, `Entity.removeShackles`), elles rendent leurs PT et PM et leurs caractéristiques au tour ;
+ * l'état suivant ne les porte plus (`BeamNext.nextState`).
+ */
+export function freedOf(state: SimState): Freed {
+	let tp = 0
+	let mp = 0
+	let buffs: Buff[] | null = null
+	for (const buff of state.buffs) {
+		if (buff.locked === true || !(buff.value < 0) || !(buff.turns > 0)) continue
+		if (buff.stat === "tp") tp -= buff.value
+		else if (buff.stat === "mp") mp -= buff.value
+		if (buffs === null) buffs = []
+		buffs.push({ stat: buff.stat, value: -buff.value, turns: buff.turns })
+	}
+	return buffs === null ? NOT_FREED : { tp, mp, buffs }
 }
 
 /** Le soutien lit-il la résistance (boucliers non bruts, moteur `EffectAbsoluteShield`, `EffectRelativeShield`) ou la sagesse (soin, vie max) ? */
@@ -127,29 +153,35 @@ function amplifies(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom")
 }
 
 /**
- * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM, résistance et sagesse
+ * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM, magie, résistance et sagesse
  * si un de mes objets les lit : `amplifies`), sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
  * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain. Saut prêt (fiche 144) : chaque variante sans boost de
  * PM, aussi avec lui (`Variant.leap`).
  */
+const STATS = ["tp", "strength", "agility", "mp", "resistance", "wisdom"] as const
+const STATS_MAGIC = [...STATS, "magic"] as const
 export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant[] {
 	const none: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: state.tp, mpGain: 0 }
-	const ready = (["tp", "strength", "agility", "mp", "resistance", "wisdom"] as const)
+	// Magie (Sorcellerie) : seulement si un objet du livre la lit (`Catalog.magicBoosted`) ; sinon la liste reste la même.
+	const ready = (env.catalog.magicBoosted === true ? STATS_MAGIC : STATS)
 		.map((stat) => (stat !== "resistance" && stat !== "wisdom") || amplifies(env, state, stat) ? bestReadyBoost(env, state, stat) : undefined)
 		.filter((boost): boost is BoostItem => boost !== undefined && !(boost.stat === "mp" && k === 0 && boost.gain > env.rootMpGain))
 	const variants: Variant[] = [none]
+	// Retrait de mes entraves (Affranchissement, `freedOf`) : lu seulement si un de mes boosts les retire. Tour 0 : ses PM au plus le gain de la zone lue.
+	const freed = env.catalog.freeing === true ? freedOf(state) : NOT_FREED
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const boosts = ready.filter((_, i) => (bits & (1 << i)) !== 0)
 		if (new Set(boosts.map((boost) => boost.chip)).size !== boosts.length) continue
+		const frees = freed !== NOT_FREED && boosts.some((boost) => boost.frees === true)
 		const tpBoost = boosts.find((boost) => boost.stat === "tp")
-		const tpGain = tpBoost?.gain ?? 0
+		const tpGain = (tpBoost?.gain ?? 0) + (frees ? freed.tp : 0)
 		const cost = boosts.reduce((sum, boost) => sum + boost.cost, 0)
 		if ((tpBoost?.cost ?? 0) > state.tp || cost > state.tp + tpGain) continue
-		variants.push({
-			boosts, cost, tpGain, tp: state.tp - cost + tpGain, mpGain: boosts.find((boost) => boost.stat === "mp")?.gain ?? 0,
-			buffs: boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
-		})
+		const mpBoost = boosts.find((boost) => boost.stat === "mp")?.gain ?? 0
+		const mpFreed = frees && (k !== 0 || mpBoost + freed.mp <= env.rootMpGain) ? freed.mp : 0
+		const buffs = boosts.map((boost): Buff => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
+		variants.push({ boosts, cost, tpGain, tp: state.tp - cost + tpGain, mpGain: mpBoost + mpFreed, buffs: frees ? [...buffs, ...freed.buffs] : buffs })
 	}
 	aimedVariants(env, state, k, variants)
 	// Saut prêt (fiche 144) : chaque variante sans boost de PM, le saut en plus (son coût, ses effets sur moi) ; il est lancé pendant le
@@ -267,7 +299,7 @@ export function prepareVariants(
 		let agility = catalog.base.agility
 		const boosts: Boost[] = []
 		for (const buff of [...state.buffs, ...variant.buffs]) {
-			if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+			if (buff.stat === "strength" || buff.stat === "magic") boosts.push({ stat: buff.stat, value: buff.value, turns: Math.max(1, buff.turns) })
 			else if (buff.stat === "agility") agility += buff.value
 		}
 		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique. Sagesse : soin que

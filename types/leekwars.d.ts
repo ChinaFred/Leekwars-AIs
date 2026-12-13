@@ -423,6 +423,13 @@ declare const Effect: {
 	 */
 	readonly VULNERABILITY?: number
 	readonly ABSOLUTE_VULNERABILITY?: number
+	/** `EFFECT_RAW_BUFF_MAGIC` = 39 (`constant/get-all`, moteur `EffectRawBuffMagic`). Optionnel : lu avec l'identifiant officiel en repli. */
+	readonly RAW_BUFF_MAGIC?: number
+	/** `EFFECT_REMOVE_SHACKLES` = 49 (`constant/get-all`, moteur `EffectRemoveShackles`). Optionnel : lu avec l'identifiant officiel en repli. */
+	readonly REMOVE_SHACKLES?: number
+	/** `EFFECT_ATTRACT` = 46, `EFFECT_PUSH` = 51 (`constant/get-all`, moteur `Attack.applyOnCell`). Optionnels : identifiants officiels en repli. */
+	readonly ATTRACT?: number
+	readonly PUSH?: number
 	/** `Effect.RAW_BUFF_POWER` (52 : `leekwars.d.ts` du client, moteur `Effect.java`). Optionnel : absent des objets factices des tests. */
 	readonly RAW_BUFF_POWER?: number
 	/** `Effect.LIFE_DAMAGE` (28 : `leekwars.d.ts` du client, moteur `Effect.java`, `EffectLifeDamage`). Optionnel : absent des objets factices. */

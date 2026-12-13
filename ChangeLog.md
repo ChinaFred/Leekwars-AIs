@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Altération seule et Gant de boxe (poussée nulle sur sa cible) : combo à 0 dégât ; Sorcellerie si un poison ou une entrave la lit ; Affranchissement rend mes entraves ; non mesuré.
 - 2026-12-13 — Entraves seules (Tranquillisant, Ralentissement, Soporifique, Boulet, Fracture, Bazooka au plutonium) : combo à 0 dégât, noté par le danger relu de la cible ; non mesuré en combat.
 - 2026-12-13 — Renvoi de dégâts (Épine, Miroir, Ronce) : soutien sur moi, crédité % × (1 + agilité / 100) × perte attendue avant boucliers par phase couverte ; non mesuré en combat.
 - 2026-12-12 — Boost visé (200) : Convoitise lancée sur une zone d'au moins 2 ennemis (PT × cibles), Précipitation sur sa case visée. GrosPoivreau seul : 20 lancers en 116 combats, ops +0,46 %.
@@ -142,11 +143,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu à PT réduits (209, 121) ; carte de danger : boost de PM prêt, cases connues reprises (même danger).
 - 2026-11-30 — Livre : un bouclier relancé pendant son effet remplace celui de la même puce, sauf cumulable ; enchaînements et table exacts au-delà de 13 items (31 : repli).
-- 2026-11-30 — Livre : mon bouclier arrête chaque coup des plans ennemis (mitrailleuse, pistolet : un casque protège bien plus) ; la létalité garde la borne sûre.
+- 2026-11-30 — Livre : mon bouclier arrête chaque coup ennemi (un casque contre la mitrailleuse), jamais consommé, à chaque tour simulé qu'il dure ; carte : arme + puces de l'ennemi sur tous ses PT.
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
 - 2026-11-30 — Livre : cible empoisonnée jouée tant que ses ticks ne l'ont pas tuée, poison posé lu ; soin ennemi tenu dans ses PT (211) ; un mort ne bouche plus chemin ni vue (210).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
-- 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un gros PM ennemi ne force plus le repli ; carte : ennemis = vivants, armés ou non, puce prête au prochain tour (recharge ≤ 1) comptée.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).

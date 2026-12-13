@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
-	chipUsesOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
+	chipUsesOf, infoOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 import { type EffectStat, isShackleType, statEffectOf } from "../Context/StatEffects.js"
 import { killType, novaDamageType } from "../Context/RareEffects.js"
@@ -83,6 +83,10 @@ export interface ShackleStep {
 	readonly turns: number
 	readonly stacks: boolean
 }
+
+/** Identifiants officiels (`constant/get-all`) de l'attraction (EFFECT_ATTRACT = 46) et de la poussée (EFFECT_PUSH = 51). */
+const ATTRACT_ID = 46
+const PUSH_ID = 51
 
 /** Caractéristiques d'une entrave que relit le danger de la phase adverse (`BeamShackle.weakeningOf`) ; agilité et sagesse : rien. */
 const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic"])
@@ -233,7 +237,7 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
 export const MAX_BOOK_ITEMS = 31
 
 /**
- * Item du jeu vers `BookItem`, ou null (aucun dégât ni entrave jouée, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
+ * Item du jeu vers `BookItem`, ou null (aucun dégât, entrave jouée ni vie max ôtée, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
  * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
  * (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
@@ -257,7 +261,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	let self = null as SelfBoost | null
 	const onMe: SelfStep[] = []
 	const shackles: ShackleStep[] = []
-	// Effet sur la cible qu'aucune branche ne lit (poussée du Gant de boxe…) : une entrave seule n'est alors pas jouée (`binds`).
+	// Effet sur la cible qu'aucune branche ne lit (échange de places d'Inversion…) : une entrave seule n'est alors pas jouée (`binds`).
 	let unread = false
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
@@ -286,6 +290,9 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				// Seul `EffectDamage` lit le nombre de cibles (`multipliedTargets`).
 				multiplied.push(feature.type === Effect.DAMAGE && Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) !== 0)
 			}
+		} else if ((feature.type === (Effect.PUSH ?? PUSH_ID) || feature.type === (Effect.ATTRACT ?? ATTRACT_ID)) && areaOffsets(infoOf(item).area).length === 0) {
+			// Poussée, attraction (Gant de boxe, Grappin) d'un item sans zone autour : le livre le lance sur la case de sa cible (`useChip`), vers
+			// laquelle le moteur la déplace (`Map.getPushLastAvailableCell`, `getAttractLastAvailableCell` : sur sa propre case, rien ne bouge).
 		} else if (feature.type === killType()) {
 			// Mise à mort (fiche 145) : tous les PV de la cible, quels que soient ses boucliers.
 			kill = true
@@ -329,8 +336,9 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	if (poison) hits.push(...poisonHits)
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
 	// Un item qui ne fait que poser une vulnérabilité (j_laser) vaut par les coups qui la suivent ; une entrave seule (Tranquillisant), par le
-	// danger relu de la phase adverse (`BeamBind.ts`), si elle ôte une caractéristique que ce danger lit et rien d'autre sur la cible.
-	const binds = !unread && shackles.some((step) => BOUND_STATS.has(step.stat))
+	// danger relu de la phase adverse (`BeamBind.ts`), si elle ôte une caractéristique que ce danger lit et rien d'autre sur la cible ; une vie
+	// max ôtée seule (Altération, Désintégration), par le soin adverse qu'elle plafonne (`BeamNext.nextState`), même voie.
+	const binds = !unread && (nova > 0 || shackles.some((step) => BOUND_STATS.has(step.stat)))
 	if ((hits.length === 0 && poses.length === 0 && !kill && !binds) || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {

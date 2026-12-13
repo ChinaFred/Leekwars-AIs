@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -134,8 +134,8 @@ export class CombatBook {
 	readonly inertLeek: number
 	readonly inertSummon: number
 	/**
-	 * Items d'entrave seule (`BookItem.shackles` sans dégâts, vulnérabilité ni mise à mort), contre un poireau, contre une invocation, bits :
-	 * inertes pour la table, lancés par leur propre candidat (`BeamBind.ts`). 0 : aucun (rien de plus n'est lu).
+	 * Items d'entrave seule ou de vie max ôtée seule (`BookItem.shackles`, `nova`, sans dégâts, vulnérabilité ni mise à mort), contre un poireau,
+	 * contre une invocation, bits : inertes pour la table, lancés par leur propre candidat (`BeamBind.ts`). 0 : aucun (rien de plus n'est lu).
 	 */
 	readonly bindLeek: number
 	readonly bindSummon: number
@@ -166,8 +166,8 @@ export class CombatBook {
 		this.shackling = all.reduce((bits, item, i) => item.shackles !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
 		this.inertLeek = inert(items)
 		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
-		const binding = (list: readonly BookItem[]): number => list.reduce((bits, item, i) => item.shackles !== undefined && item.splash === undefined &&
-			item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
+		const binding = (list: readonly BookItem[]): number => list.reduce((bits, item, i) => (item.shackles !== undefined || item.nova !== undefined) &&
+			item.splash === undefined && item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
 		this.bindLeek = binding(items)
 		this.bindSummon = this.summonItems === undefined ? this.bindLeek : binding(this.summonItems)
 		// Fiche 145 : contre une cible invincible, seuls les items qui la tuent (`BookItem.kill`) agissent.

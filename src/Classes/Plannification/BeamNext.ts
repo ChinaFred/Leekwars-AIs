@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -260,8 +260,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Bonus de force posés sur moi par mes tirs d'arme du tour (`firedBuffs`) : décomptés comme les boosts. Un bonus non cumulable remplace
 	// celui de la même arme encore actif.
 	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
-	const carried = fired.length === 0 ? state.buffs
+	const kept = fired.length === 0 ? state.buffs
 		: state.buffs.filter((buff) => buff.item === undefined || catalog.book.items[buff.item]!.self!.stacks || !fired.some((f) => f.item === buff.item))
+	// Affranchissement lancé ce tour (`BoostItem.frees`) : mes entraves réductibles sont retirées (`BeamVariants.freedOf`).
+	const carried = catalog.freeing === true && step.boosts.some((boost) => boost.frees === true) ? kept.filter((buff) => !(buff.value < 0) || buff.locked === true) : kept
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants. `active` :
 	// bonus que les lectures de mon tour comptaient (actifs et lancés), `posed` : posés pendant (tirs d'arme) ou après (bulbes) ; tous
 	// avec leurs tours restants à partir du tour suivant (`beyondDamage`).
@@ -462,7 +464,7 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 	let agility = catalog.base.agility
 	const boosts: Boost[] = []
 	for (const buff of [...state.buffs, ...variant.buffs]) {
-		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		if (buff.stat === "strength" || buff.stat === "magic") boosts.push({ stat: buff.stat, value: buff.value, turns: Math.max(1, buff.turns) })
 		else if (buff.stat === "agility") agility += buff.value
 	}
 	const spent = step.supports.reduce((sum, support) => sum + support.cost, 0) + (step.allyAid?.cost ?? 0) + (step.summon?.chip.cost ?? 0)

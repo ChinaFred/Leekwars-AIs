@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -12,7 +12,7 @@ import { addTicks } from "../Context/ShotPlan.js"
 import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, castStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
 	nearestAlive, openingShareOf, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins,
 	wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
@@ -43,13 +43,8 @@ function hurtOf(env: BeamEnv, p: Plan, life: number, absolute: number, relative:
 		for (const index of combo.items) if (items[index]!.isWeapon) { casts.push(index); hurts ||= items[index]!.onMe !== undefined }
 	}
 	if (!hurts) return null
-	let force = env.catalog.base.strength
-	let agility = env.catalog.base.agility
-	for (const buff of [...p.state.buffs, ...p.variant.buffs]) {
-		if (buff.stat === "strength") force += buff.value
-		else if (buff.stat === "agility") agility += buff.value
-	}
-	return selfHurtOf(items, casts, { strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility) }, life, { absolute, relative })
+	const { strength, magic, critical } = castStatsOf(env, p.state, p.variant)
+	return selfHurtOf(items, casts, { strength, magic, critical }, life, { absolute, relative })
 }
 
 /** Le combo a-t-il un item qui agit sur moi (`BookItem.onMe`) ? Faux sans un tel item au livre (`CombatBook.hurtsMe`). */
@@ -128,16 +123,8 @@ function friendlyOf(env: BeamEnv, p: Plan): { readonly hurt: number; readonly lo
 	}
 	if (fires(p.combo)) shots.push(shotOf(p.target!, p.combo))
 	if (follow !== undefined && fires(follow.combo)) shots.push(shotOf(follow.target, follow.combo))
-	let force = env.catalog.base.strength
-	let agility = env.catalog.base.agility
-	for (const buff of [...p.state.buffs, ...p.variant.buffs]) {
-		if (buff.stat === "strength") force += buff.value
-		else if (buff.stat === "agility") agility += buff.value
-	}
 	// Sagesse du tour : mes alliés soignés sur la ligne d'un b_laser (fiche 142) perdent d'autant moins.
-	const lost = fire.lossOf(shots, bodies, {
-		strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life, wisdom: wisdomOf(env, p.state, p.variant)
-	})
+	const lost = fire.lossOf(shots, bodies, castStatsOf(env, p.state, p.variant))
 	return lost.hurt > 0 ? lost : null
 }
 
@@ -177,12 +164,6 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 	}
 	if (main) shotOf(target, p.combo)
 	if (follow !== undefined && castsAny(follow.combo, zone.bits)) shotOf(follow.target, follow.combo)
-	let force = env.catalog.base.strength
-	let agility = env.catalog.base.agility
-	for (const buff of [...p.state.buffs, ...p.variant.buffs]) {
-		if (buff.stat === "strength") force += buff.value
-		else if (buff.stat === "agility") agility += buff.value
-	}
 	let stats: Stats | null = null
 	let damage = 0
 	let hurts: number[] | null = null
@@ -190,7 +171,7 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 		if (!(enemy.life > 0) || enemy === target || enemy === follow?.target) return
 		// Assez près d'une case visée pour être dans une zone : sinon ni boucliers ni lecture.
 		if (!shots.some((shot) => shot.centers.some((center) => Math.abs(center.x - enemy.cell.x) + Math.abs(center.y - enemy.cell.y) <= zone.radius))) return
-		stats ??= { strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life, wisdom: wisdomOf(env, p.state, p.variant) }
+		stats ??= castStatsOf(env, p.state, p.variant)
 		const shield = targetOf(env, p.state, enemy, p.k)
 		let taken = 0
 		for (const shot of shots) taken += zone.hurtOn(shot, enemy.cell, enemy.enemy.summoned === true, shield, stats)

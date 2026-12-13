@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -242,7 +242,7 @@ function bestShotOn(env: BeamEnv, state: SimState, enemy: SimEnemy, mask: number
 	let wisdom = catalog.base.wisdom
 	const boosts: Boost[] = []
 	for (const buff of state.buffs) {
-		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		if (buff.stat === "strength" || buff.stat === "magic") boosts.push({ stat: buff.stat, value: buff.value, turns: Math.max(1, buff.turns) })
 		else if (buff.stat === "agility") agility += buff.value
 		else if (buff.stat === "wisdom") wisdom += buff.value
 	}

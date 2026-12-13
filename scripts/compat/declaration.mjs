@@ -34,8 +34,8 @@ export const DECLARATION = {
 		detail: "Entrave relue au danger de la phase adverse (PT de la cible réduits, × magie) : sur un objet de dégâts (katana) avec ses tirs ; seule (Tranquillisant, Soporifique, Bazooka au plutonium), lancée sur un ennemi quand ce crédit bat un tir."
 	},
 	19: {
-		niveau: "partiel", sauf: ["boxing_glove"],
-		detail: "Entrave relue au danger de la phase adverse (force de la cible réduite, × magie) : sur un objet de dégâts (destructeur) ; seule (Fracture), lancée quand ce crédit bat un tir ; Gant de boxe : sa poussée n'est pas modélisée, jamais lancé."
+		niveau: "joue",
+		detail: "Entrave relue au danger de la phase adverse (force de la cible réduite, × magie) : sur un objet de dégâts (destructeur) ; seule (Fracture, Gant de boxe lancé sur la case de sa cible), lancée quand ce crédit bat un tir."
 	},
 	20: {
 		niveau: "joue",
@@ -56,8 +56,8 @@ export const DECLARATION = {
 	},
 	29: { niveau: "ignore", detail: "Lu seulement pour les boucliers d'un ennemi ; sur mon J-Laser, le bouclier volé n'est pas compté (sa vulnérabilité l'est)." },
 	30: {
-		niveau: "partiel", sauf: ["alteration", "desintegration"],
-		detail: "Vie max ôtée comptée seulement sur un objet qui fait aussi des dégâts ; une puce qui n'ôte que de la vie max n'est jamais lancée."
+		niveau: "joue",
+		detail: "Vie max ôtée (au plus les PV manquants, × science) qui plafonne le soin adverse simulé : avec les dégâts de l'objet ; seule (Altération, Désintégration), lancée sur un ennemi quand ce crédit bat un tir."
 	},
 	31: {
 		niveau: "joue",
@@ -67,15 +67,23 @@ export const DECLARATION = {
 		niveau: "joue",
 		detail: "PT bruts comptés sur moi ; multipliés par les cibles et posés sur le lanceur (Convoitise) : lancés de la case de tir sur la case visée de plus grand gain (entités ciblées de sa zone, jamais moi) ; le score juge, et seuls sont construits ceux qui rendent plus que leur coût sur la durée (Convoitise : 2 cibles au moins, borne de coût)."
 	},
-	39: { niveau: "ignore", detail: "Aucun boost de magie n'est lancé ; ma magie est lue au tour réel seulement." },
+	39: {
+		niveau: "partiel",
+		detail: "Magie lancée sur moi (Sorcellerie, Prisme) seulement si un objet que je porte la lit (poison, entrave) : poison et entraves du tour relus à magie boostée ; sans un tel objet, jamais lancée pour elle."
+	},
 	40: { niveau: "ignore", detail: "Aucun boost de science n'est lancé ; ma science est lue au tour réel seulement." },
 	45: {
 		niveau: "partiel", sauf: ["transmutation"],
 		detail: "Compté sur une puce de soutien lançable sur moi (portée minimale 0, Mutation) ; vie max seule sur un allié : jamais lancée."
 	},
-	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; la mienne n'est pas jouée." },
+	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; mon Grappin, lancé sur la case de sa cible, ne déplace rien et son entrave d'agilité n'est pas relue : jamais lancé contre un ennemi." },
 	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Écrasement) n'est pas lancée." },
 	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Lavage de cerveau) n'est pas lancée." },
+	49: {
+		niveau: "joue",
+		detail: "Sur moi (Affranchissement) : mes entraves non irréductibles retirées avant ses PT, PT, PM et caractéristiques rendus au tour et aux tours suivants ; sur un allié, seuls ses PT sont comptés."
+	},
+	51: { niveau: "ignore", detail: "Poussée jamais simulée : le Gant de boxe est lancé sur la case de sa cible, où le moteur ne déplace rien ; il vaut par son entrave de force." },
 	52: { niveau: "ignore", detail: "Jamais lancée comme boost ; ma puissance n'est pas lue par le livre, seule celle de l'ennemi l'est (carte de danger)." },
 	57: { niveau: "ignore", detail: "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté." },
 	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },

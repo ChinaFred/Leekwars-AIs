@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type Combo, type CombatBook, EMPTY_COMBO } from "./CombatBook.js"
 
 /**
@@ -7,7 +7,9 @@ import { type Combo, type CombatBook, EMPTY_COMBO } from "./CombatBook.js"
  * propose jamais. Elle devient un combo à 0 dégât sur sa cible, candidat de la case comme un tir (`expandTurn`), noté par son étape : le crédit
  * est celui de toute entrave (fiche 143, `BeamShackle.phaseEnemiesOf` : la part de la cible dans le danger des phases qu'elle couvre relue à
  * PT, PM, force, magie réduits ; moteur `EffectShackle*` : round(valeur × (1 + max(0, magie) / 100) × critique)). Le score tranche contre les
- * tirs : à magie faible, l'entrave ôte peu et un tir utile l'emporte.
+ * tirs : à magie faible, l'entrave ôte peu et un tir utile l'emporte. Vie max ôtée seule (Altération, Désintégration : `BookItem.nova`) : même
+ * candidat, noté par le soin adverse qu'elle plafonne (`BeamNext.nextState` : au plus les PV manquants de la cible, moteur `EffectNovaDamage`) ;
+ * rien contre une cible à PV pleins ou qui ne se soigne pas.
  */
 
 const NONE: readonly Combo[] = []
@@ -32,7 +34,8 @@ export function bindCombosOf(book: CombatBook, summoned: boolean, usable: number
 	items.forEach((item, i) => {
 		if ((bits & (1 << i)) === 0) return
 		const equip = item.isWeapon && i !== held ? 1 : 0
-		const stacks = item.shackles!.some((step) => step.stacks)
+		// Vie max ôtée : instantanée, chaque lancer s'ajoute.
+		const stacks = item.nova !== undefined || item.shackles!.some((step) => step.stacks)
 		const casts = Math.min(item.uses, stacks ? Math.floor((budget - equip) / item.cost) : 1)
 		if (casts < 1 || equip + item.cost > budget) return
 		list.push({

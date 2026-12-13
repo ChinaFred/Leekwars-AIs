@@ -3,8 +3,8 @@
 // voies par lesquelles le planificateur peut le lancer sont celles où il apparaît :
 //
 //   attaque     livre de combat (`bookFor`, `BookItem.bookItemOf`) : dégâts, poison, mise à mort, vulnérabilité, entraves (seules aussi,
-//               `BeamBind.ts`), vie max ôtée…
-//   boost       boost lancé sur moi (`catalogFor().boosts`) : force, PT, PM, agilité, résistance, sagesse ; boost visé, PT ou PM × cibles de
+//               `BeamBind.ts`), vie max ôtée (seule aussi)…
+//   boost       boost lancé sur moi (`catalogFor().boosts`) : force, PT, PM, agilité, résistance, sagesse, magie (`magicBoosts`) ; boost visé, PT ou PM × cibles de
 //               la zone d'une case visée, posé sur moi (`catalogFor().aimed`, Convoitise, Précipitation)
 //   soutien     soin, vie max, bouclier ou renvoi de dégâts lancé sur moi (`catalogFor().supports`)
 //   aide        soin, boost ou protection lancé sur un allié (`catalogFor().aids`)
@@ -74,10 +74,10 @@ export async function loadSonde(effectNames) {
 		const releases = isChip ? releaseItemsOf(catalog) : []
 		const summon = isChip && isSummonChip(ref)
 		const active = (entry) => entry.ref === ref && entry.splash === undefined && (entry.hits.length > 0 || (entry.poses?.length ?? 0) > 0 || entry.kill === true ||
-			(entry.shackles?.length ?? 0) > 0)
+			(entry.shackles?.length ?? 0) > 0 || entry.nova !== undefined)
 		const found = new Set()
 		if (book.items.some(active) || (book.summonItems ?? []).some(active)) found.add("attaque")
-		if (catalog.boosts.length > 0 || catalog.aimed.length > 0) found.add("boost")
+		if (catalog.boosts.length > 0 || catalog.aimed.length > 0 || (catalog.magicBoosts?.length ?? 0) > 0) found.add("boost")
 		if (catalog.supports.length > 0) found.add("soutien")
 		if (catalog.aids.length > 0) found.add("aide")
 		if (catalog.leaps.length > 0) found.add("saut")
@@ -87,7 +87,7 @@ export async function loadSonde(effectNames) {
 		return {
 			voies,
 			empreinte: fingerprint({
-				voies, book: book.items, summonItems: book.summonItems ?? null, boosts: catalog.boosts, supports: catalog.supports, aids: catalog.aids,
+				voies, book: book.items, summonItems: book.summonItems ?? null, boosts: catalog.boosts, magicBoosts: catalog.magicBoosts ?? [], supports: catalog.supports, aids: catalog.aids,
 				leaps: catalog.leaps, releases, aimed: catalog.aimed.map(({ pairs, ...aimed }) => ({ ...aimed, pairs: pairs === null ? null : [...pairs] }))
 			})
 		}
