@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 70
+// file version: 71
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -25,6 +25,7 @@ import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, openJournalTurn, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
+import { BASE_ORDER_FACTOR, baseAggressor } from "../Team/BaseDefense.js"
 import { playBaseGuard } from "../Team/BaseGuard.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
@@ -166,8 +167,11 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			const lossRateOf = (id: number): number => enemyMemory.lossFraction(id, leeks)
 			const threat = context.threat
 			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell, lossRateOf)
-			const order = leading || leaderId === null ? undefined
-				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, playedProfile, dangerOf)) ?? undefined
+			// Défense de la base (`Team/BaseDefense.ts`) : sous un ordre `defend`, le chef suit lui aussi son ordre (son tableau), au facteur de la base.
+			const defending = standing?.defend === true
+			const order = leaderId === null || (leading && !defending) ? undefined
+				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, playedProfile, dangerOf, [], undefined,
+					defending ? BASE_ORDER_FACTOR : 0)) ?? undefined
 			return planWithBook(me, context, playedProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
 				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id), lossRateOf,
@@ -208,7 +212,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// aucun allié : chaque bulbe cherche le sien à son tour (`Team/BulbTurn.ts`).
 		if (leading) {
 			guarded(FILE, "publishOrders", () => {
-				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan), context.threat, assaultOrdered(me))
+				const { orders, source } = issueOrders(me, plan?.target ?? null, plannedLoss(me, plan), context.threat, assaultOrdered(me), baseAggressor())
 				publishOrders(orders, source)
 			})
 		}

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
@@ -218,15 +218,16 @@ export function designatedOf(me: Me, leaderId: number): { readonly focus: Entity
  * (`BookOptions.order` : l'action vaut `profile.orderFactor` fois son poids au tour joué ; soin, boost ou protection, la marche de ce tour vise
  * la seule zone d'où sa puce atteint l'allié) ; undefined sans ordre ou sans objectif qui vaille. `dangerOf` : danger d'une case sur ma carte du
  * tour (protection, fiche 146). `others` : autres ennemis que mon tir peut viser (bulbe, fiche 324 ; poireau suiveur : aucun, la cible désignée seule).
- * `reach` : ma zone atteignable du tour (bulbe, fiche 327 ; poireau suiveur : aucune, tir à la meilleure distance).
+ * `reach` : ma zone atteignable du tour (bulbe, fiche 327 ; poireau suiveur : aucune, tir à la meilleure distance). `minFactor` : facteur plancher
+ * de l'ordre (défense de la base, `BaseDefense.BASE_ORDER_FACTOR`).
  */
 export function followerOrder(
 	me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile, dangerOf?: (cell: Cell) => GuardDanger | null,
-	others: readonly Entity[] = [], reach?: ReachableCells | null
+	others: readonly Entity[] = [], reach?: ReachableCells | null, minFactor = 0
 ): BookOptions["order"] {
 	const objective = designated === null ? null
 		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf, others, reach)
 	log(() => `[Team] objective #${me.id}: ${designated === null ? "none (no order)" : objective === null ? "none (no value)" : objectiveText(objective)}`,
 		LOG_CONTEXT.STRATEGY, { essential: true })
-	return objective === null ? undefined : { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: profile.orderFactor }
+	return objective === null ? undefined : { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: Math.max(profile.orderFactor, minFactor) }
 }

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Défense de la base : l'ennemi qui approche ou frappe notre tourelle devient la cible du chef, tir × 2,5 pour tous, gardé dans les cibles du livre (4 défaites d'équipe par la tourelle).
 - 2026-12-13 — Posture d'assaut : en net surnombre (2 fois plus de poireaux, 2 de plus au moins), le chef l'ordonne et chacun joue sa défense un cran plus bas ; ligne `[Team] stance`.
 - 2026-12-13 — Garde de la base : un suiveur au livre sauté faute d'opérations marche vers une case sûre indiquée par le chef ou vers la base, la soigne, tire sans avancer (avant : plan B aveugle).
 - 2026-12-13 — Un seul chef pour nos deux comptes : l'allié d'un autre compte qui parle nos messages est des nôtres (6 contre 6 : deux chefs, deux cibles 13 tours sur 24) ; relève : plus haut niveau.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer un 2e ennemi avec les PT restants (même case, deux cibles au plus) ; un ennemi tué ne menace plus (case finale, repli, tours simulés).
-- 2026-11-29 — Poireautecteur (`Poireautecteur_Book.ts`, 3e poireau, joue comme le subalterne) : soin perso et allié pesés 2 (Kassbi 0,5) ; récit propre (`LeekProfile.lifeStory`).

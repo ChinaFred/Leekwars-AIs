@@ -135,3 +135,31 @@ test("assault stance: ordered only when clearly outnumbering; defense one level 
 	assert.deepEqual(orders.encodeOrders(sent), ["kassbi-orders-1", 3, 0, 9, 0, 0, 6, 1])
 	assert.deepEqual(orders.decodeOrders(orders.encodeOrders(sent)), sent)
 })
+
+// Défense de la base (13 décembre 2026). 22 combats d'équipe : les 4 défaites sont notre tourelle tuée en 1 à 3 tours, nos poireaux à 15-21
+// cases ; 55791284 : son agresseur, cible du chef aux tours 1 et 2, est abandonné en s'éloignant de nos poireaux.
+test("base defense: the enemy leek nearest to our turret is the aggressor within 10 cells, or at any distance once the turret is hit", async () => {
+	const defense = await import("../dist/Team/BaseDefense.js")
+	const at = (id, x, extra = {}) => ({ id, name: `e${id}`, life: 500, cell: { id: x, x, y: 0 }, ...extra })
+	const turret = at(6, 0)
+	const far = at(9, 14), farther = at(8, 20), bulb = at(12, 2, { summoned: true }), dead = at(13, 1, { life: 0 })
+	assert.equal(defense.aggressorOf(turret, [farther, far, bulb, dead], false), null, "à 14 cases, tourelle intacte : aucune alerte")
+	assert.equal(defense.aggressorOf(turret, [farther, far, bulb, dead], true), far, "tourelle touchée : le poireau le plus proche d'elle")
+	assert.equal(defense.aggressorOf(turret, [farther, far], false, 16), far, "ligne passée : à 14 cases de la base, nos poireaux à 16 au plus près")
+	assert.equal(defense.aggressorOf(turret, [farther, far], false, 14), null, "ligne tenue")
+	const near = at(10, 10), tied = at(7, 10)
+	assert.equal(defense.aggressorOf(turret, [far, near, tied], false), tied, "à 10 cases : alerte ; à égalité le plus petit id")
+	// L'ordre du chef : l'agresseur passe devant la cible de son plan, avec le drapeau `defend`.
+	const fight = { ...globalThis.Fight }
+	try {
+		const leader = at(0, 15)
+		Object.assign(globalThis.Fight, { me: leader, turn: 4, getAllies: () => [turret], getAliveEnemies: () => [far, near], getEnemies: () => [far, near] })
+		const plain = orders.issueOrders(leader, far)
+		assert.deepEqual([plain.orders.focus, plain.orders.defend, plain.source], [far.id, undefined, "leader plan"])
+		const defended = orders.issueOrders(leader, far, 0, null, false, near)
+		assert.deepEqual([defended.orders.focus, defended.orders.defend, defended.source], [near.id, true, "base defense"])
+		assert.deepEqual(orders.encodeOrders({ turn: 4, leader: 0, focus: 10, assault: true, defend: true }), ["kassbi-orders-1", 4, 0, 10, 0, 0, -1, 3])
+		assert.deepEqual(orders.decodeOrders(["kassbi-orders-1", 4, 0, 10, 0, 0, -1, 3]), { turn: 4, leader: 0, focus: 10, assault: true, defend: true })
+		assert.deepEqual(orders.decodeOrders(["kassbi-orders-1", 4, 0, 10, 0, 0, 6, 2]), { turn: 4, leader: 0, focus: 10, guard: 6, defend: true })
+	} finally { Object.assign(globalThis.Fight, fight) }
+})
