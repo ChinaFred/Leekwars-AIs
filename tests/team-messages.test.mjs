@@ -6,7 +6,7 @@ installGlobals()
 const channel = await import("../dist/Team/TeamChannel.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
-const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const subordinate = await import("../dist/Main/GrosPoivreau_Book.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { LOG_CONTEXT, log, TEAM_MESSAGE_COLOR_RGB } = await import("../dist/Toolbox/Logger.js")
 

@@ -3,18 +3,18 @@
 
 /**
  * IA de `Main/` qu'un poireau a pu jouer, d'après son nom (nom du poireau sur le site, différent du fichier pour PsyKeDiLeek et AIcoleek),
- * puis l'IA du subalterne (ces trois-là, et un nom inconnu), puis `Kassbi_Book` : la première qui existe dans le build est rejouée (un
+ * puis `Kassbi_Book` (seule pour un nom inconnu ; l'IA du subalterne `Kassbi_Subordinate` est supprimée depuis le 13 décembre 2026) : la première qui existe dans le build est rejouée (un
  * commit ancien n'a pas l'IA propre du poireau). GrosPoivreau joue `GrosPoivreau_Book` (ligne « Profil » de la version 32) ; les deux autres, déduits
  * du nom. Une IA mal devinée ne redonne pas le journal : ses tours sont exclus par l'auto-validation.
  */
 const ENTRIES = {
-	Kassbi: ["Kassbi_Book"], Poireautecteur: ["Poireautecteur_Book"], GrosPoivreau: ["GrosPoivreau_Book", "Kassbi_Subordinate"],
-	PsyKeDiLeek: ["Psykedeleek_Book", "Kassbi_Subordinate"], AIcoleek: ["Alcoleek_Book", "Kassbi_Subordinate"],
-	Poireaujectile: ["Poireaujectile_Book", "Kassbi_Subordinate"]
+	Kassbi: ["Kassbi_Book"], Poireautecteur: ["Poireautecteur_Book"], GrosPoivreau: ["GrosPoivreau_Book"],
+	PsyKeDiLeek: ["Psykedeleek_Book"], AIcoleek: ["Alcoleek_Book"],
+	Poireaujectile: ["Poireaujectile_Book"]
 }
 /** Noms de nos poireaux connus du banc (ceux d'`ENTRIES`). */
 export const KNOWN_LEEKS = Object.freeze(Object.keys(ENTRIES))
-export const entriesOf = (name) => [...new Set([...(ENTRIES[name] ?? ["Kassbi_Subordinate"]), "Kassbi_Book"])]
+export const entriesOf = (name) => [...new Set([...(ENTRIES[name] ?? []), "Kassbi_Book"])]
 
 /**
  * Commit qui a joué le combat : ligne `Version : <commit> — …` du tour 1, ou `Version : <numéro> (<commit>) — …` depuis la numérotation des

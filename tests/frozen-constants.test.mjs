@@ -7,7 +7,7 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 
 installGlobals()
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
-const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const subordinate = await import("../dist/Main/GrosPoivreau_Book.js")
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
 const { BULB_SURVIVAL, DECOY_SHARE, FIGHT_ONGOING, SUMMON_HORIZON, summonValue } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
