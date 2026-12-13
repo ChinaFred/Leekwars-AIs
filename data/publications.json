@@ -4907,5 +4907,55 @@
   "actor": "ChinaFred",
   "run_id": 49153518978,
   "head_commit": "d345d5015b066c7120837f449a0322c94e14c226"
+ },
+ {
+  "id": "dea6557",
+  "number": 75,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797192666,
+  "published_at_iso": "2026-12-13T20:11:06Z",
+  "commit": "dea65570717711cb23f71e6afaa0003daa311a0e",
+  "committed_at": 1797192512,
+  "subject": "feat(equipe): un seul chef pour nos deux comptes (#140)",
+  "message": "feat(equipe): un seul chef pour nos deux comptes (#140)\n\nVersion: En équipe, nos deux comptes suivent le même chef et visent la même cible au lieu d'avoir chacun la leur.\nStratégie: un poireau allié d'un autre éleveur dont un message porte notre étiquette est des nôtres (élection du chef, ordres, annonces) ; avant : un chef par compte (Kassbi et GrosPoivreau), deux cibles différentes à 13 tours sur 24 des combats d'équipe 55786360, 55786859 et 55788771, 71 % des dégâts sur la cible principale contre 88 % en combat d'éleveur à un compte. Relève du chef : plus haut niveau puis plus petit id (avant : plus petit id). Tourelle et allié d'un autre éleveur : aucun changement de comportement. Une lecture de messages de plus par tour.\nTests: npm run typecheck, npm test (suite complète) ; tests/team-bulbs.test.mjs (kin), tests/team-messages.test.mjs. Non vérifié en combat réel.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49157673014,
+  "head_commit": "dea65570717711cb23f71e6afaa0003daa311a0e"
+ },
+ {
+  "id": "dea6557",
+  "number": 75,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797192699,
+  "published_at_iso": "2026-12-13T20:11:39Z",
+  "commit": "dea65570717711cb23f71e6afaa0003daa311a0e",
+  "committed_at": 1797192512,
+  "subject": "feat(equipe): un seul chef pour nos deux comptes (#140)",
+  "message": "feat(equipe): un seul chef pour nos deux comptes (#140)\n\nVersion: En équipe, nos deux comptes suivent le même chef et visent la même cible au lieu d'avoir chacun la leur.\nStratégie: un poireau allié d'un autre éleveur dont un message porte notre étiquette est des nôtres (élection du chef, ordres, annonces) ; avant : un chef par compte (Kassbi et GrosPoivreau), deux cibles différentes à 13 tours sur 24 des combats d'équipe 55786360, 55786859 et 55788771, 71 % des dégâts sur la cible principale contre 88 % en combat d'éleveur à un compte. Relève du chef : plus haut niveau puis plus petit id (avant : plus petit id). Tourelle et allié d'un autre éleveur : aucun changement de comportement. Une lecture de messages de plus par tour.\nTests: npm run typecheck, npm test (suite complète) ; tests/team-bulbs.test.mjs (kin), tests/team-messages.test.mjs. Non vérifié en combat réel.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dXrQ7cQA2v9o6jysr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49157673014,
+  "head_commit": "dea65570717711cb23f71e6afaa0003daa311a0e"
  }
 ]
