@@ -4245,5 +4245,61 @@
   "actor": "ChinaFred",
   "run_id": 49053870428,
   "head_commit": "6a4adbf721520184544aebfffca9796699dd1671"
+ },
+ {
+  "id": "44370cc",
+  "number": 63,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797127490,
+  "published_at_iso": "2026-12-13T02:04:50Z",
+  "commit": "44370cc9f2c37c051eb7083936262bf401660d42",
+  "committed_at": 1797127278,
+  "subject": "feat(profil): Psykedeleek, attack secondaire, kill prioritaire (#125)",
+  "message": "feat(profil): Psykedeleek, attack secondaire, kill prioritaire (#125)\n\nTicket #125 de Kass'leek HQ (« PsyKeDiLeek — profil : attack secondaire, kill prioritaire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : attack secondaire (0,7), kill prioritaire (2).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : attack appoint 0,4 -> secondaire 0,7 ; kill normal 0,5 -> prioritaire 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49054251000,
+  "head_commit": "44370cc9f2c37c051eb7083936262bf401660d42",
+  "tickets": [
+   125
+  ]
+ },
+ {
+  "id": "44370cc",
+  "number": 63,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797127521,
+  "published_at_iso": "2026-12-13T02:05:21Z",
+  "commit": "44370cc9f2c37c051eb7083936262bf401660d42",
+  "committed_at": 1797127278,
+  "subject": "feat(profil): Psykedeleek, attack secondaire, kill prioritaire (#125)",
+  "message": "feat(profil): Psykedeleek, attack secondaire, kill prioritaire (#125)\n\nTicket #125 de Kass'leek HQ (« PsyKeDiLeek — profil : attack secondaire, kill prioritaire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : attack secondaire (0,7), kill prioritaire (2).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : attack appoint 0,4 -> secondaire 0,7 ; kill normal 0,5 -> prioritaire 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49054251000,
+  "head_commit": "44370cc9f2c37c051eb7083936262bf401660d42",
+  "tickets": [
+   125
+  ]
  }
 ]
