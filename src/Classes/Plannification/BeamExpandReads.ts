@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
@@ -8,7 +8,7 @@ import { type AllyAid, type ClassRead, type FollowUp, type Group, type Plan, typ
 	missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type StateFacts, blowOf, castsAny, critHealOf, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, signatureOf, stealOf, targetOf, unhealedOf, wins
+	type StateFacts, blowOf, castsAny, eatenOf, factsOf, fallenWith, maxLifeOf, nearestAlive, ownHealOf, signatureOf, stealOf, targetOf, unhealedOf, wins
 } from "./BeamFacts.js"
 import { walkOf } from "./BeamWalk.js"
 import { NOT_SURE, killBaseOf, killOdds, missedWeight, stepOddsOf, sureInWorld, sureKill } from "./BeamKill.js"
@@ -147,7 +147,7 @@ export function expandReaders(
 		const weight = !facts.living ? 1 : odds === null ? target.alive ?? 1 : missedWeight(target, odds.chance)
 		const damage = hit * weight
 		const kills = blow.before >= target.life && odds === null
-		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
+		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + ownHealOf(env, combo, pv.stats.critical))
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
 		// Crédit d'équipe (fiche 185, comme `stepOf`) : la cible et ses invocations, tuées à coup sûr ou dans le monde tué.
 		const spared = env.team === undefined || ending || (!sure && odds === null) ? 0 : sparedOf(env, state.enemies, k, fallenWith(facts, target))

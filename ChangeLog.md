@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-13 — Objets 201-300 : Lance solaire tirée en dernier (répulsion non simulée) ; soin de mes tirs sur moi (Foudroyeur amélioré, fusil quantique), contrecoup du Dopage, Lavage de cerveau.
 - 2026-12-13 — Inversion revient, jouée comme un saut sur la case de sa cible : seulement si elle l'achève à coup sûr (tirs à case seule de là) et que la case est sûre ; 0 tour changé sans porteur.
 - 2026-12-13 — Plus de coupure « trop d'ennemis » : un piment adverse compte comme une invocation ; à plus de 4 poireaux adverses le livre garde les 4 plus proches. Rejeu : 17 tours coupés → 1.
 - 2026-12-13 — Inversion hors du livre d'attaque : son échange de places n'est pas simulé (case de tir, repli et danger faux) ; aucun poireau ne la porte, 0 tour changé attendu.
@@ -177,8 +178,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : notation élaguée sans `tpSpent` ni `boostsCast` (non lus) ; un livre par entité, hors arme en main ; bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'ops (gain déduit).
 - 2026-11-30 — Livre : le repli relit le danger de la boucle des candidats (voisines gardées), danger d'une case lu par son identifiant ; mêmes plans, moins d'opérations (non mesuré).
 - 2026-11-30 — Outils : retire les aides de mesure sans appelant (`Operations`, `debugBeginTurn`, `debugEndTurn`, `debugSet`, `debugMap`) ; aucun changement de comportement.
-- 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).
-- 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.
+- 2026-11-30 — Repli (plan B) : progression arrêtée dès que ma case et ma zone ont leur distance (même case, moins d'ops, non mesuré) ; tir sur les dégâts nets du bouclier, plus de salve absorbée.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
 - 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.

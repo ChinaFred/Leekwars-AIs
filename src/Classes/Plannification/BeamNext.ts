@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -15,7 +15,7 @@ import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
 import { aidTargetsAfter } from "./BeamAllyAids.js"
 import { phaseSteals } from "./BeamSteal.js"
-import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf, wisdomKeepOf } from "./BeamShackle.js"
 import { carries, finishedOf } from "./BeamKill.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
@@ -322,6 +322,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const gains = phaseGains(env, state.enemies, lives, maxes, step.plan.k)
 	// Vol de vie de ses coups sur moi (fiche 218, `phaseSteals`) : sa perte attendue sur moi × sagesse / 1000, et le soin de ses critiques.
 	const stolen = env.steals === undefined ? null : phaseSteals(env, state, step, lives, during)
+	const wise = catalog.book.wisdomBinding
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son paquet de soin et son vol de vie, plafonnés ensemble à ses PV manquants, et sa vitalité (vie
@@ -329,9 +330,12 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		// regagnés sont gardés à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le
 		// soin de ses bulbes vivants s'il est encore blessé (`phaseGains`, fiche 142).
 		const gain = gains?.[i] ?? null
-		const vitality = gain?.vitality ?? 0
+		// Entrave de sagesse de la phase (Lavage de cerveau, `wisdomKeepOf`) : son soin, sa vitalité et son vol de vie en baissent.
+		const keep = !wise || phase === null || (gain === null && stolen === null) ? null : wisdomKeepOf(during[i]!.shackled, enemy.enemy.wisdom)
+		const vitality = keep === null ? gain?.vitality ?? 0 : (gain?.vitality ?? 0) * keep.heal
 		const max = maxes[i]! + vitality
-		const life = hurt > 0 ? Math.min(max, hurt + vitality + (gain?.heal ?? 0) + (stolen?.[i] ?? 0)) : 0
+		const life = !(hurt > 0) ? 0 : keep === null ? Math.min(max, hurt + vitality + (gain?.heal ?? 0) + (stolen?.[i] ?? 0))
+			: Math.min(max, hurt + vitality + (gain?.heal ?? 0) * keep.heal + (stolen?.[i] ?? 0) * keep.steal)
 		const maxLife = vitality > 0 ? max : novas[i]
 		const ready = gain?.ready ?? enemy.ready
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }

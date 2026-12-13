@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -89,9 +89,17 @@ const ATTRACT_ID = 46
 const PUSH_ID = 51
 /** Échange de places (EFFECT_INVERT = 11, moteur `EffectPermutation`, `State.invertEntities`) : absent de l'objet `Effect` déclaré. */
 export const INVERT_ID = 11
+/** Répulsion (EFFECT_REPEL = 53, moteur `Attack.applyOnCell` : chaque entité de la zone sauf le lanceur repoussée de `value1` cases loin de lui). */
+const REPEL_ID = 53
+/** Soin brut (EFFECT_RAW_HEAL = 57) et vol de vie (EFFECT_STEAL_LIFE = 61, moteur `EffectStealLife` : la valeur totale de l'effet précédent). */
+const RAW_HEAL_ID = 57
+const STEAL_LIFE_ID = 61
 
-/** Caractéristiques d'une entrave que relit le danger de la phase adverse (`BeamShackle.weakeningOf`) ; agilité et sagesse : rien. */
-const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic"])
+/**
+ * Caractéristiques d'une entrave que relit le faisceau : PM, PT, force, magie au danger de la phase adverse (`BeamShackle.weakeningOf`) ; sagesse
+ * au soin et au vol de vie simulés de la cible (`BeamShackle.wisdomKeepOf`) ; agilité : rien.
+ */
+const BOUND_STATS: ReadonlySet<EffectStat> = new Set<EffectStat>(["mp", "tp", "strength", "magic", "wisdom"])
 
 /** Vulnérabilité posée sur la cible (bouclier négatif) : relative (%), absolue (points). */
 export interface Posed { readonly relative: number; readonly absolute: number }
@@ -202,6 +210,18 @@ export interface BookItem {
 	 * la tuent à coup sûr (`BookSwap.ts`). Absent : aucun.
 	 */
 	readonly swap?: true
+	/**
+	 * Arme qui repousse sa cible (`REPEL`, Lance solaire : 4 cases loin de moi, 5 sur critique ; moteur `Attack.applyOnCell`, `Map.getRepelLastAvailableCell`) :
+	 * le déplacement n'est pas simulé, donc rien ne la suit dans le tour (`CombatBook` : 2e arme d'un combo à deux armes ; `BeamFollow` : aucune
+	 * suite après elle). Une puce qui repousse n'est pas au livre (`bookItemOf` null : les armes sont tirées après les puces). Absent : aucune.
+	 */
+	readonly repels?: true
+	/**
+	 * Soin moyen que chaque lancer me rend (features « sur le lanceur ») : soin brut (`RAW_HEAL`, Foudroyeur amélioré : 100) et vol de vie (`STEAL_LIFE`,
+	 * fusil quantique : la vie max ôtée par l'effet qui le précède, `nova`, au plus les PV manquants de la cible, ici non plafonnée) ; sans critique.
+	 * Crédité comme mon vol de vie (`BeamFacts.ownHealOf`), plafonné à mes PV manquants. Absent : aucun.
+	 */
+	readonly selfHeal?: number
 }
 
 /**
@@ -272,7 +292,13 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	// Effet sur la cible qu'aucune branche ne lit : une entrave seule n'est alors pas jouée (`binds`).
 	let unread = false
 	let swap = false
+	let repels = false
+	let selfHeal = 0
+	// Vie max ôtée par la feature précédente (`STEAL_LIFE` en rend la valeur au lanceur) ; 0 si la précédente est d'une autre sorte.
+	let lastNova = 0
 	for (const feature of item.features ?? []) {
+		const novaBefore = lastNova
+		lastNova = 0
 		const mean = (feature.minValue + feature.maxValue) / 2
 		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts, vulnérabilité et bouclier brut sur moi (`onMe`) ; bonus de force d'une arme (`self`).
 		const onCaster = Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_ON_CASTER) !== 0
@@ -287,6 +313,9 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				value: guard !== STEP_HIT ? -mean : mean, high: guard !== STEP_HIT ? -feature.maxValue : feature.maxValue, stacks: featureStacks(feature),
 				turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
 			})
+		} else if (onCaster && (feature.type === (Effect.RAW_HEAL ?? RAW_HEAL_ID) || feature.type === (Effect.STEAL_LIFE ?? STEAL_LIFE_ID))) {
+			// Soin rendu au lanceur (moteur : facteur de zone 1, une fois par lancer) : soin brut fixe, ou vol de la vie max ôtée juste avant.
+			selfHeal += feature.type === (Effect.STEAL_LIFE ?? STEAL_LIFE_ID) ? novaBefore : Math.max(0, mean)
 		} else if (onCaster && !(!isChip && isStrengthBoostType(feature.type))) {
 			continue
 		} else if (!onCaster && !(allied ? reachesAlly(feature, summoned) : reachesTarget(feature, summoned))) {
@@ -307,12 +336,19 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		} else if ((feature.type === (Effect.PUSH ?? PUSH_ID) || feature.type === (Effect.ATTRACT ?? ATTRACT_ID)) && areaOffsets(infoOf(item).area).length === 0) {
 			// Poussée, attraction (Gant de boxe, Grappin) d'un item sans zone autour : le livre le lance sur la case de sa cible (`useChip`), vers
 			// laquelle le moteur la déplace (`Map.getPushLastAvailableCell`, `getAttractLastAvailableCell` : sur sa propre case, rien ne bouge).
+		} else if (feature.type === (Effect.REPEL ?? REPEL_ID)) {
+			// Répulsion : non simulée ; une arme ne la tire qu'en dernier (`repels`), une puce n'est pas au livre (tirée avant les armes).
+			if (isChip) return null
+			repels = true
 		} else if (feature.type === killType()) {
 			// Mise à mort (fiche 145) : tous les PV de la cible, quels que soient ses boucliers.
 			kill = true
 		} else if (feature.type === novaDamageType()) {
 			// Vie max retirée (fiche 145) : × science du lanceur, ni force ni bouclier.
-			if (mean > 0) nova += mean * (1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100)
+			if (mean > 0) {
+				lastNova = mean * (1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100)
+				nova += lastNova
+			}
 		} else if (vulnerability !== STEP_HIT) {
 			if (mean > 0) {
 				poses.push({ kind: vulnerability, value: mean, low: Math.max(0, feature.minValue), stacks: featureStacks(feature),
@@ -363,7 +399,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe }),
 		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {}),
-		...(shackles.length === 0 ? {} : { shackles }), ...(kill ? { kill: true } : {}), ...(nova > 0 ? { nova } : {}), ...(swap ? { swap: true } : {})
+		...(shackles.length === 0 ? {} : { shackles }), ...(kill ? { kill: true } : {}), ...(nova > 0 ? { nova } : {}), ...(swap ? { swap: true } : {}),
+		...(repels && !isChip ? { repels: true } : {}), ...(selfHeal > 0 ? { selfHeal } : {})
 	}
 }
 

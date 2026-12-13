@@ -54,6 +54,10 @@ export const DECLARATION = {
 		detail: "Sagesse (× science) lancée sur moi quand la simulation la juge utile ; Collier (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancé."
 	},
 	23: { niveau: "ignore", detail: "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
+	25: {
+		niveau: "joue",
+		detail: "Contrecoup du Dopage (cibles alliées, jamais moi) : PV ôtés à l'allié boosté, au lancer puis à chacun de ses 3 tours (× science), retranchés du gain de son boost ; rien s'il peut en mourir."
+	},
 	26: {
 		niveau: "partiel", sauf: ["exasperation"],
 		detail: "Vulnérabilité posée comptée pour les coups suivants (Inversion : seulement pour achever sa cible, voir l'échange) ; Exaspération a un coût nul (objet spécial) : jamais lancée."
@@ -82,17 +86,25 @@ export const DECLARATION = {
 	},
 	46: { niveau: "ignore", detail: "Attraction lue seulement chez l'ennemi (Grappin adverse) ; mon Grappin, lancé sur la case de sa cible, ne déplace rien et son entrave d'agilité n'est pas relue : jamais lancé contre un ennemi." },
 	47: { niveau: "ignore", detail: "Entrave d'agilité : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Écrasement) n'est pas lancée." },
-	48: { niveau: "ignore", detail: "Entrave de sagesse : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Lavage de cerveau) n'est pas lancée." },
+	48: {
+		niveau: "joue",
+		detail: "Entrave de sagesse (× magie) relue au soin, à la vitalité et au vol de vie simulés de sa cible aux phases qu'elle couvre : seule (Lavage de cerveau), lancée sur un ennemi quand ce crédit bat un tir ; rien contre un ennemi qui ne se soigne ni ne vole."
+	},
 	49: {
 		niveau: "joue",
 		detail: "Sur moi (Affranchissement) : mes entraves non irréductibles retirées avant ses PT, PT, PM et caractéristiques rendus au tour et aux tours suivants ; sur un allié, seuls ses PT sont comptés."
 	},
 	51: { niveau: "ignore", detail: "Poussée jamais simulée : le Gant de boxe est lancé sur la case de sa cible, où le moteur ne déplace rien ; il vaut par son entrave de force." },
 	52: { niveau: "ignore", detail: "Jamais lancée comme boost ; ma puissance n'est pas lue par le livre, seule celle de l'ennemi l'est (carte de danger)." },
-	57: { niveau: "ignore", detail: "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté." },
+	53: {
+		niveau: "partiel",
+		detail: "Répulsion jamais simulée : l'arme qui la porte (Lance solaire) est tirée pour ses dégâts, en dernier (2e arme d'un combo, aucune suite après elle) ; la cible repoussée périme le plan, le déplacement final est alors annulé."
+	},
+	57: { niveau: "joue", detail: "Soin brut du Foudroyeur amélioré (sur son lanceur) : 100 PV par tir crédités comme mon vol de vie, plafonnés à mes PV manquants." },
 	58: { niveau: "ignore", detail: "Passif lu seulement chez l'ennemi (soin sur critique) ; sur mon arme, non compté." },
 	59: { niveau: "ignore", detail: "État lu seulement chez l'ennemi (fin d'invincibilité) ; je ne pose jamais d'état." },
-	60: { niveau: "ignore", detail: "Géré par la libération, mais le seul objet qui le porte (Exaspération) a un coût nul : jamais lancé." }
+	60: { niveau: "ignore", detail: "Géré par la libération, mais le seul objet qui le porte (Exaspération) a un coût nul : jamais lancé." },
+	61: { niveau: "joue", detail: "Vol de vie du fusil quantique : la vie max qu'il ôte à sa cible (× science) me revient, créditée comme mon vol de vie, plafonnée à mes PV manquants." }
 }
 
 export const NOTES = [

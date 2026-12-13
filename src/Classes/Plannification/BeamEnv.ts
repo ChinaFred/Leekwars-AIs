@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -123,9 +123,11 @@ export interface BeamEnv {
 	readonly zoneSum?: ZoneSum
 	/**
 	 * Soin moyen que me rend chacun de mes coups critiques (fiche 145, `CRITICAL_TO_HEAL` passif de mes armes, `RareEffects.criticalHealOf`) :
-	 * `critHealOf`. Absent : aucune arme à ce passif.
+	 * `ownHealOf`. Absent : aucune arme à ce passif.
 	 */
 	readonly criticalHeal?: number
+	/** Un item du livre me soigne à chaque lancer (`CombatBook.selfHealing`, `BookItem.selfHeal`) : `ownHealOf` le lit. Absent : aucun. */
+	readonly selfHealing?: true
 	/**
 	 * Boucliers de l'ennemi `enemy` à mon tour simulé `k` (fiche 118, `BookEnemyModel.shieldAt` : effets lus qui tombent, puces de bouclier
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes

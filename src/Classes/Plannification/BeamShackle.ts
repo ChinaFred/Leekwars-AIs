@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
 import { MODIFIER_IRREDUCTIBLE, castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
@@ -39,6 +39,21 @@ export function weakeningOf(marks: readonly ShackleMark[] | undefined): Weakenin
 		else if (mark.stat === "magic") magic += mark.value
 	}
 	return { mp: Math.round(mp), tp: Math.round(tp), strength, magic }
+}
+
+/**
+ * Part du soin et du vol de vie d'un ennemi de sagesse `wisdom` qui reste sous des entraves de sagesse (`marks`, Lavage de cerveau) pendant la
+ * phase : soin × (1 + sagesse / 100) (moteur `EffectHeal`, `EffectVitality`), vol de vie × sagesse / 1000 (`EffectDamage`). Null sans entrave de
+ * sagesse ou sans sagesse lisible. Approché : un soin brut de l'ennemi (sans sagesse) est réduit comme les autres.
+ */
+export function wisdomKeepOf(marks: readonly ShackleMark[] | undefined, wisdom: number): { readonly heal: number; readonly steal: number } | null {
+	if (marks === undefined) return null
+	let cut = 0
+	for (const mark of marks) if (mark.stat === "wisdom") cut += mark.value
+	if (!(cut > 0) || !Number.isFinite(wisdom)) return null
+	const base = Math.max(0, wisdom)
+	const left = Math.max(0, base - cut)
+	return { heal: (1 + left / 100) / (1 + base / 100), steal: base > 0 ? left / base : 1 }
 }
 
 /** Les entraves changent-elles une lecture du danger ? */

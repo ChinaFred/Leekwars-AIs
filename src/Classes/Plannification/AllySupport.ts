@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
@@ -195,8 +195,9 @@ export function allyBoostGain(
 	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false,
 	served: AidServed = FULL_SERVICE, later = 0, weighted = false
 ): number {
-	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
+	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY, hurt = 0
 	for (const boost of boosts) {
+		if (boost.hurt !== undefined) hurt += boost.hurt
 		if (boost.stat === "strength") strength += boost.gain
 		else if (boost.stat === "tp") tp += boost.gain
 		else if (boost.stat === "agility") agility += boost.gain
@@ -247,5 +248,8 @@ export function allyBoostGain(
 		if (contact < 0) contact = contactTurn(ally)
 		if (t + later >= contact) value += weight * BULB_BEHAVIOR.boost * shotGain
 	}
-	return value
+	// Contrecoup (Dopage, `BoostItem.hurt`) : PV de l'allié ôtés, retranchés au pair ; rien s'il peut en mourir (vie max à défaut de PV lisibles).
+	if (hurt === 0) return value
+	const life = Number.isFinite(ally.life) ? ally.life : ally.maxLife
+	return life > hurt ? value - hurt : 0
 }

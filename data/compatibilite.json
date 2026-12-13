@@ -240,7 +240,11 @@
 		{
 			"id": 25,
 			"nom": "EFFECT_AFTEREFFECT",
-			"niveau": "ignore"
+			"niveau": "joue",
+			"detail": "Contrecoup du Dopage (cibles alliées, jamais moi) : PV ôtés à l'allié boosté, au lancer puis à chacun de ses 3 tours (× science), retranchés du gain de son boost ; rien s'il peut en mourir.",
+			"voies": [
+				"aide"
+			]
 		},
 		{
 			"id": 26,
@@ -424,8 +428,11 @@
 		{
 			"id": 48,
 			"nom": "EFFECT_SHACKLE_WISDOM",
-			"niveau": "ignore",
-			"detail": "Entrave de sagesse : rien n'est relu au score ; aucun objet de dégâts ne la porte, une puce qui ne pose qu'elle (Lavage de cerveau) n'est pas lancée."
+			"niveau": "joue",
+			"detail": "Entrave de sagesse (× magie) relue au soin, à la vitalité et au vol de vie simulés de sa cible aux phases qu'elle couvre : seule (Lavage de cerveau), lancée sur un ennemi quand ce crédit bat un tir ; rien contre un ennemi qui ne se soigne ni ne vole.",
+			"voies": [
+				"attaque"
+			]
 		},
 		{
 			"id": 49,
@@ -458,7 +465,11 @@
 		{
 			"id": 53,
 			"nom": "EFFECT_REPEL",
-			"niveau": "ignore"
+			"niveau": "partiel",
+			"detail": "Répulsion jamais simulée : l'arme qui la porte (Lance solaire) est tirée pour ses dégâts, en dernier (2e arme d'un combo, aucune suite après elle) ; la cible repoussée périme le plan, le déplacement final est alors annulé.",
+			"voies": [
+				"attaque"
+			]
 		},
 		{
 			"id": 54,
@@ -483,8 +494,11 @@
 		{
 			"id": 57,
 			"nom": "EFFECT_RAW_HEAL",
-			"niveau": "ignore",
-			"detail": "Soin brut compté sur une puce de soin ; le seul objet qui le porte (Foudroyeur amélioré) soigne son lanceur : non compté."
+			"niveau": "joue",
+			"detail": "Soin brut du Foudroyeur amélioré (sur son lanceur) : 100 PV par tir crédités comme mon vol de vie, plafonnés à mes PV manquants.",
+			"voies": [
+				"attaque"
+			]
 		},
 		{
 			"id": 58,
@@ -508,7 +522,11 @@
 		{
 			"id": 61,
 			"nom": "EFFECT_STEAL_LIFE",
-			"niveau": "ignore"
+			"niveau": "joue",
+			"detail": "Vol de vie du fusil quantique : la vie max qu'il ôte à sa cible (× science) me revient, créditée comme mon vol de vie, plafonnée à mes PV manquants.",
+			"voies": [
+				"attaque"
+			]
 		},
 		{
 			"id": 63,
@@ -546,12 +564,6 @@
 			"id": 169,
 			"nom": "crushing",
 			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_AGILITY (ignoré)."
-		},
-		{
-			"type": "chip",
-			"id": 170,
-			"nom": "brainwashing",
-			"raison": "Aucune voie de lancer : EFFECT_SHACKLE_WISDOM (ignoré)."
 		},
 		{
 			"type": "chip",

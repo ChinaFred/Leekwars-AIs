@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { BookItem } from "./BookItem.js"
@@ -12,7 +12,7 @@ import { addTicks } from "../Context/ShotPlan.js"
 import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, missedLoss } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, castStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, castStatsOf, boundExposure, castsAny, chanceOf, countsOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf, ownHealOf,
 	nearestAlive, openingShareOf, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins,
 	wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
@@ -360,10 +360,10 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 	let steal = 0
 	if (blow !== null) {
 		const wisdom = wisdomOf(env, state, variant)
-		// Soin de mes coups critiques (fiche 145, `critHealOf`) : à la chance de critique du tour, comme la lecture de la table.
+		// Soin de mes coups critiques (fiche 145) à la chance de critique du tour, comme la lecture de la table, et de mes lancers (`ownHealOf`).
 		const critical = env.criticalHeal === undefined ? 0 : criticalChanceOf(agilityOf(env, state, variant))
 		steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
-			critHealOf(env, p.combo, critical) + critHealOf(env, follow?.combo, critical)
+			ownHealOf(env, p.combo, critical) + ownHealOf(env, follow?.combo, critical)
 	}
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`), à
 	// leur base (`killBaseOf`, fiche 193 : un poireau ennemi qui n'est pas le dernier vaut la base mesurée, les autres ces dégâts).
