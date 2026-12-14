@@ -8,7 +8,7 @@ import test from "node:test"
 import { LeekWarsApi, ReadOnlyViolation } from "../scripts/deploy/api.mjs"
 import { buildContent, isReleaseFile } from "../scripts/deploy/release.mjs"
 import { deploymentOrigin, loadPublications, mergePublications, nextVersionNumber, parseTickets, recordPublication, serializePublications } from "../scripts/deploy/publications.mjs"
-import { getLocalAis } from "../scripts/deploy/sources.mjs"
+import { compileSource, getLocalAis, remotePathOf } from "../scripts/deploy/sources.mjs"
 import { extraAccounts, parseArguments, pushUnattended } from "../scripts/deploy/push.mjs"
 
 // Déploiement Node (`scripts/deploy/`, portage de `Garden.py push`) contre une API Leek Wars simulée : mêmes appels, mêmes règles
@@ -381,6 +381,30 @@ test("deploy: DEPLOYED.ts cites the origin on its own comment line, without chan
 	assert.match(buildContent(state, "Master", "", { now: 0, origin: { origin: "local" } }), /^\/\/ Origine : lancement local$/m)
 })
 
+// 14 décembre 2026 : le serveur traduit le TypeScript à chaque chargement à froid (~150 fichiers) ; avec un hook d'avant-combat, cette
+// traduction tombe sous l'horloge de 5 s et l'IA est éteinte pour tout le combat (55826501, 55826700). Les bibliothèques partent donc
+// déjà traduites ; les entrées, les IA de test, `Hook/` et le fichier de version gardent leur `.ts` (HQ, tickets, assignations).
+test("deploy: library folders are sent compiled to JavaScript, entries and test AIs stay TypeScript", async () => {
+	const book = 'import { play } from "../Brain/turn.js"\nconst weight: number = 1\nexport function turn(): void { play(weight) }\n'
+	const lib = '// @version:5.8\nimport type { Shape } from "../Classes/shape.js"\nexport function play(weight: number): Shape | null { return weight > 0 ? null : null }\n'
+	const repo = repository({ "Main/Kassbi_Book.ts": book, "Brain/turn.ts": lib, "Classes/shape.ts": "export interface Shape { readonly x: number }\n", "Tests/Test_A.ts": book, "Hook/hooks.ts": "export const a: number = 1\n" })
+	const local = getLocalAis(repo.src, () => {})
+	const byPath = new Map(local.files.map((file) => [remotePathOf(file), file.content]))
+	assert.deepEqual([...byPath.keys()], ["Brain/turn.js", "Classes/shape.js", "Hook/hooks.ts", "Main/Kassbi_Book.ts", "Tests/Test_A.ts"])
+	assert.equal(byPath.get("Main/Kassbi_Book.ts"), book, "entry untouched")
+	const js = byPath.get("Brain/turn.js")
+	assert.match(js, /^\/\/ @version:5\.8\n/, "header comment kept")
+	assert.doesNotMatch(js, /: number|import type|Shape/, "types erased")
+	assert.match(js, /export function play\(weight\) \{/)
+	assert.deepEqual(getLocalAis(repo.src, () => {}, { compile: false }).files.map(remotePathOf).filter((path) => path.endsWith(".js")), [])
+	assert.throws(() => compileSource("export function (", "Brain/bad.ts"), /Brain\/bad\.ts/)
+
+	const server = leekWars({ Kassbi: {} })
+	assert.equal((await push(repo, server, LOGIN)).code, 0)
+	assert.equal(server.state.Kassbi.files.get("Brain/turn.js"), js)
+	assert.equal(server.state.Kassbi.files.has("Brain/turn.ts"), false)
+})
+
 test("deploy: the local src/DEPLOYED.ts is not a source; a new account gets the real version file first, an existing one exactly once", async () => {
 	const LOCAL = "// @version:5.8\nexport const DEPLOYED_VERSION = \"locale (non déployée)\"\n"
 	const files = { "DEPLOYED.ts": LOCAL, "Brain/turn.ts": 'import { DEPLOYED_VERSION } from "../DEPLOYED.js"\n' }
@@ -393,7 +417,7 @@ test("deploy: the local src/DEPLOYED.ts is not a source; a new account gets the 
 	assert.equal((await push(repo, server, LOGIN)).code, 0)
 	const writes = server.writes().filter((call) => ["ai/create", "ai/write"].includes(call.endpoint))
 	const releaseWrites = writes.filter((call) => (call.body.path ?? call.body.name) === "DEPLOYED.ts")
-	assert.ok(writes.indexOf(releaseWrites[0]) < writes.findIndex((call) => call.endpoint === "ai/create" && call.body.name === "turn.ts"), "created before its importer")
+	assert.ok(writes.indexOf(releaseWrites[0]) < writes.findIndex((call) => call.endpoint === "ai/create" && call.body.name === "turn.js"), "created before its importer")
 	for (const call of releaseWrites.filter((call) => call.endpoint === "ai/write")) {
 		assert.doesNotMatch(call.body.code, /locale/)
 		assert.match(call.body.code, /DEPLOYED_VERSION = "1 \([0-9a-f]{7}\) — Le livre tire plus souvent"/)

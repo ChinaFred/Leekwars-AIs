@@ -25,7 +25,7 @@ export async function readRemoteTree(api) {
  */
 export async function planDeployment(api, rootFolder, { log = console.log, failIfMissing = false } = {}) {
 	const local = getLocalAis(rootFolder, log)
-	if (!local.files.length) throw new Error(`No .leek or .ts files found under ${rootFolder}`)
+	if (!local.files.length) throw new Error(`No .leek or .ts sources found under ${rootFolder}`)
 	const files = local.files.map((file) => [normalizeAiPath(remotePathOf(file)), file])
 	const filePaths = new Set(files.map(([path]) => path))
 	if (filePaths.size !== files.length) throw new Error("Multiple local source files map to the same remote AI path.")
