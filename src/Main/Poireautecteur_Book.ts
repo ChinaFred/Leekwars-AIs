@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -7,7 +7,8 @@ import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIE
 import { guarded } from "../Toolbox/Debug.js"
 import { logRole } from "../Team/TeamRoles.js"
 
-// Hooks du jeu désactivés le 14 décembre 2026 (`Hook/hooks.ts` dit pourquoi et comment les réactiver) : aucun réexport.
+// Hooks du jeu : le moteur ne les trouve que sur l'entrée du poireau (`Hook/hooks.ts`).
+export { afterFight, beforeFight } from "../Hook/hooks.js"
 
 /**
  * IA de Poireautecteur, 3e poireau d'équipe. Suiveur (le chef est élu par son nom : Kassbi), il joue le livre de Kassbi
