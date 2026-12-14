@@ -5271,5 +5271,55 @@
   "actor": "ChinaFred",
   "run_id": 49259906811,
   "head_commit": "8be7d933c620ecae2ef14ac7b6307f9e049926ab"
+ },
+ {
+  "id": "2568f9c",
+  "number": 79,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797249862,
+  "published_at_iso": "2026-12-14T12:04:22Z",
+  "commit": "2568f9c743f13019340d8aa7850cea00649d0b60",
+  "committed_at": 1797249739,
+  "subject": "feat(hooks): essai minimal, registres Before et After (#147)",
+  "message": "feat(hooks): essai minimal, registres Before et After (#147)\n\nPourquoi : l'éleveur demande un essai minimal des hooks du jeu dans un\nfichier à part, `src/Hook/hooks.ts`. Le moteur ne cherche un hook que\nsur l'entrée assignée au poireau (global ou exports du module) : les\nsept `Main/<Nom>_Book.ts` réexportent donc les deux fonctions.\n\nVersion: Essai des hooks du jeu : chaque poireau note « Ok » dans son registre Before avant le combat et « ok » dans After à la fin.\nStratégie: aucun changement de comportement en combat. Risque connu : le moteur charge chaque IA avant le combat dès qu'un fichier nomme un hook (5 coupures sur 57 combats le 12 déc.).\nTests: npm run typecheck ; npm test (no-fight-hooks adapté : seuls Hook/hooks.ts et les entrées nomment un hook).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49281606127,
+  "head_commit": "2568f9c743f13019340d8aa7850cea00649d0b60"
+ },
+ {
+  "id": "2568f9c",
+  "number": 79,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797249897,
+  "published_at_iso": "2026-12-14T12:04:57Z",
+  "commit": "2568f9c743f13019340d8aa7850cea00649d0b60",
+  "committed_at": 1797249739,
+  "subject": "feat(hooks): essai minimal, registres Before et After (#147)",
+  "message": "feat(hooks): essai minimal, registres Before et After (#147)\n\nPourquoi : l'éleveur demande un essai minimal des hooks du jeu dans un\nfichier à part, `src/Hook/hooks.ts`. Le moteur ne cherche un hook que\nsur l'entrée assignée au poireau (global ou exports du module) : les\nsept `Main/<Nom>_Book.ts` réexportent donc les deux fonctions.\n\nVersion: Essai des hooks du jeu : chaque poireau note « Ok » dans son registre Before avant le combat et « ok » dans After à la fin.\nStratégie: aucun changement de comportement en combat. Risque connu : le moteur charge chaque IA avant le combat dès qu'un fichier nomme un hook (5 coupures sur 57 combats le 12 déc.).\nTests: npm run typecheck ; npm test (no-fight-hooks adapté : seuls Hook/hooks.ts et les entrées nomment un hook).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49281606127,
+  "head_commit": "2568f9c743f13019340d8aa7850cea00649d0b60"
  }
 ]
