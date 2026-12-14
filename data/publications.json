@@ -5571,5 +5571,55 @@
   "actor": "ChinaFred",
   "run_id": 49345145111,
   "head_commit": "d9e3778a0c70cc076000edd8ac63bf9395c716ac"
+ },
+ {
+  "id": "d3a7d62",
+  "number": 85,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797269083,
+  "published_at_iso": "2026-12-14T17:24:43Z",
+  "commit": "d3a7d6234e8e9c0d8645efe33184cbc66c2bf2ad",
+  "committed_at": 1797268951,
+  "subject": "feat(melee): battle royale et chasse aux coffres, le livre inchangé (#154)",
+  "message": "feat(melee): battle royale et chasse aux coffres, le livre inchangé (#154)\n\nPourquoi : chasse aux coffres 55791324 (GrosPoivreau) : 7 joueurs tués, puis 20 tours sans un PT à 18 cases des coffres (coffre = piège, zone fermée à 7 cases), personne ne gagne ; 55804462 et 55830833 : mort aux tours 2 et 8 sans toucher un coffre. Battle royale 55843451 : danger sommé de 19 adversaires (4 340 pour 1 258 PV), carte de danger coupée au tour 1, 4 434 dégâts (4e) et aucun tué.\nVersion: En chasse aux coffres le poireau vise les coffres et plus les joueurs ; en battle royale il ne compte que ceux qui le visent et cherche le coup de grâce.\nStratégie: Fight.type 6 : cibles = coffres vivants, joueurs = sources de danger seulement ; danger du coffre par ses puces (rocher 2 à 6 cases, éboulement 5 à 7, x force) au lieu de max(1000, 3 x PV) à 7 cases ; ni zone de marche fermée, ni piège, ni refus de laser ou de zone sur un coffre. Fight.type 3 et 6, à plus de 4 poireaux adverses : ennemis (danger, cibles, mémoire) = ceux dont je suis une des 2 cibles les plus proches, sinon le plus proche ; battle royale : plus la proie (35 % de vie au plus, à 10 cases au plus), kill au moins prioritaire (GrosPoivreau : 1 -> 2). Autres types de combat : aucun changement de comportement. Rejeu : 55791324 tours 1 à 3 et 45, éboulement sur les coffres au lieu de tirs sur les joueurs puis d'attente ; 55843451 tour 1, danger 909 au lieu de 4 340.\nTests: npm run typecheck, npm test (tests/melee-mode.test.mjs ajouté), rejeu scripts/bench/rejeu-tour.mjs des combats 55791324 et 55843451.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49346869923,
+  "head_commit": "d3a7d6234e8e9c0d8645efe33184cbc66c2bf2ad"
+ },
+ {
+  "id": "d3a7d62",
+  "number": 85,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797269121,
+  "published_at_iso": "2026-12-14T17:25:21Z",
+  "commit": "d3a7d6234e8e9c0d8645efe33184cbc66c2bf2ad",
+  "committed_at": 1797268951,
+  "subject": "feat(melee): battle royale et chasse aux coffres, le livre inchangé (#154)",
+  "message": "feat(melee): battle royale et chasse aux coffres, le livre inchangé (#154)\n\nPourquoi : chasse aux coffres 55791324 (GrosPoivreau) : 7 joueurs tués, puis 20 tours sans un PT à 18 cases des coffres (coffre = piège, zone fermée à 7 cases), personne ne gagne ; 55804462 et 55830833 : mort aux tours 2 et 8 sans toucher un coffre. Battle royale 55843451 : danger sommé de 19 adversaires (4 340 pour 1 258 PV), carte de danger coupée au tour 1, 4 434 dégâts (4e) et aucun tué.\nVersion: En chasse aux coffres le poireau vise les coffres et plus les joueurs ; en battle royale il ne compte que ceux qui le visent et cherche le coup de grâce.\nStratégie: Fight.type 6 : cibles = coffres vivants, joueurs = sources de danger seulement ; danger du coffre par ses puces (rocher 2 à 6 cases, éboulement 5 à 7, x force) au lieu de max(1000, 3 x PV) à 7 cases ; ni zone de marche fermée, ni piège, ni refus de laser ou de zone sur un coffre. Fight.type 3 et 6, à plus de 4 poireaux adverses : ennemis (danger, cibles, mémoire) = ceux dont je suis une des 2 cibles les plus proches, sinon le plus proche ; battle royale : plus la proie (35 % de vie au plus, à 10 cases au plus), kill au moins prioritaire (GrosPoivreau : 1 -> 2). Autres types de combat : aucun changement de comportement. Rejeu : 55791324 tours 1 à 3 et 45, éboulement sur les coffres au lieu de tirs sur les joueurs puis d'attente ; 55843451 tour 1, danger 909 au lieu de 4 340.\nTests: npm run typecheck, npm test (tests/melee-mode.test.mjs ajouté), rejeu scripts/bench/rejeu-tour.mjs des combats 55791324 et 55843451.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49346869923,
+  "head_commit": "d3a7d6234e8e9c0d8645efe33184cbc66c2bf2ad"
  }
 ]
