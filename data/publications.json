@@ -5471,5 +5471,55 @@
   "actor": "ChinaFred",
   "run_id": 49305011002,
   "head_commit": "670384c6a0022a9ce90b502694eb73cc856a6af1"
+ },
+ {
+  "id": "5d5ac86",
+  "number": 83,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797260593,
+  "published_at_iso": "2026-12-14T15:03:13Z",
+  "commit": "5d5ac86e4557f6cd8ae3c582e1c11236386e77c5",
+  "committed_at": 1797260419,
+  "subject": "feat(hooks): hooks du jeu rallumés sur des bibliothèques compilées (#152)",
+  "message": "feat(hooks): hooks du jeu rallumés sur des bibliothèques compilées (#152)\n\nLes deux hooks reprennent leur nom et chaque entrée Main/<Nom>_Book.ts\nles réexporte de nouveau. Ils coupaient l'IA parce que le serveur\ntraduisait le TypeScript à froid sous l'horloge de 5 s du chargement\nd'avant-combat ; les bibliothèques partent maintenant en JavaScript.\n\nVersion: Rallume les hooks d'avant et d'après combat (registres Before et After), sur des bibliothèques envoyées en JavaScript compilé.\nStratégie: aucun changement de comportement en combat ; registres « Before » = « Ok » et « After » = « ok », lignes [Hook] au journal.\nTests: npm run typecheck et npm test passent ; moteur officiel en local sur la sortie exacte du déploiement : préchargement du hook 0,6 s (7 s avant), lignes [Hook] écrites, les deux IA jouent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 131,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49315976917,
+  "head_commit": "5d5ac86e4557f6cd8ae3c582e1c11236386e77c5"
+ },
+ {
+  "id": "5d5ac86",
+  "number": 83,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797260680,
+  "published_at_iso": "2026-12-14T15:04:40Z",
+  "commit": "5d5ac86e4557f6cd8ae3c582e1c11236386e77c5",
+  "committed_at": 1797260419,
+  "subject": "feat(hooks): hooks du jeu rallumés sur des bibliothèques compilées (#152)",
+  "message": "feat(hooks): hooks du jeu rallumés sur des bibliothèques compilées (#152)\n\nLes deux hooks reprennent leur nom et chaque entrée Main/<Nom>_Book.ts\nles réexporte de nouveau. Ils coupaient l'IA parce que le serveur\ntraduisait le TypeScript à froid sous l'horloge de 5 s du chargement\nd'avant-combat ; les bibliothèques partent maintenant en JavaScript.\n\nVersion: Rallume les hooks d'avant et d'après combat (registres Before et After), sur des bibliothèques envoyées en JavaScript compilé.\nStratégie: aucun changement de comportement en combat ; registres « Before » = « Ok » et « After » = « ok », lignes [Hook] au journal.\nTests: npm run typecheck et npm test passent ; moteur officiel en local sur la sortie exacte du déploiement : préchargement du hook 0,6 s (7 s avant), lignes [Hook] écrites, les deux IA jouent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 132,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49315976917,
+  "head_commit": "5d5ac86e4557f6cd8ae3c582e1c11236386e77c5"
  }
 ]
