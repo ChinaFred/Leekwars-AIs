@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 74
+// file version: 75
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -13,6 +13,7 @@ import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { fightProfile } from "../Classes/ImposedProfile.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
 import { meleeProfile } from "../Classes/MeleeMode.js"
+import { situationProfile } from "../Classes/SituationProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { leadScale } from "../Classes/Plannification/BookLead.js"
 import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
@@ -96,7 +97,9 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		// Mode colosse (`ColossusMode.ts`) : chasseur du colosse, mon profil joue sans défense, survie au plus téméraire, progrès fonceur.
 		const huntersProfile = guarded(FILE, "colossusProfile", () => colossusProfile(imposedProfile, me)) ?? imposedProfile
 		// Mêlées générales (`MeleeMode.ts`) : en battle royale, le coup de grâce paie (poids `kill` au moins prioritaire).
-		const leekProfile = guarded(FILE, "meleeProfile", () => meleeProfile(huntersProfile, me)) ?? huntersProfile
+		const modeProfile = guarded(FILE, "meleeProfile", () => meleeProfile(huntersProfile, me)) ?? huntersProfile
+		// Profil par situation (`SituationProfile.ts`) : écarts que l'IA déclare pour ce type de combat (`LeekProfile.when`) ; aucun : profil inchangé.
+		const leekProfile = guarded(FILE, "situationProfile", () => situationProfile(modeProfile, me)) ?? modeProfile
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.

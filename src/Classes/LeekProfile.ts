@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 import { LEADER_GUARD, ORDER } from "./Plannification/WeightLevels.js"
+import type { Situation } from "./SituationProfile.js"
 
 /**
  * Profil d'une IA : tout ce qui la configure, en une déclaration (`new LeekProfile({ attack: 1, defense: 1, ... })`).
@@ -21,6 +22,8 @@ import { LEADER_GUARD, ORDER } from "./Plannification/WeightLevels.js"
  *   (`TEAM_MESSAGE`, `[Team] message from …`) sont affichés par défaut : `.showTeamMessages(false)` les coupe.
  * - `leaderGuardFactor` (`LEADER_GUARD`, `WeightLevels.ts`) : facteur de la valeur d'une protection (bouclier, vie max) lancée sur le chef élu
  *   (fiche 146) ; 1 par défaut : le chef vaut un allié comme un autre.
+ * - Les ÉCARTS PAR SITUATION (`when`, `SituationProfile.ts`) : poids propres au solo, au combat d'éleveur, d'équipe, au colosse, à la battle
+ *   royale, à sa finale et à la chasse aux coffres ; un poids non déclaré garde sa valeur. Aucun par défaut.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
  * - Le récit dit en fin de tour (`storyOf`, `TurnSpeech.tellLeekLife`) : choisi par le NOM du poireau qui joue le profil
  *   (`lifeLinesOf`), pas par le fichier d'IA ; sauf récit imposé (`tells`) : une tourelle, dont le nom en combat n'est pas le nôtre.
@@ -42,6 +45,10 @@ export class LeekProfile {
 	private storyLeek = ""
 	/** Récit imposé par le fichier d'IA (`tells`) : dit quel que soit le nom de l'entité ; null : récit du nom. */
 	private ownLines: readonly string[] | null = null
+	/** Profil dont celui-ci dit le récit (`tellsLike` : copie d'une situation) ; null : le sien. */
+	private storySource: LeekProfile | null = null
+	/** Écarts de poids déclarés par situation (`when`) ; lus par `SituationProfile.situationProfile`. */
+	public readonly situations = new Map<Situation, Partial<PlanWeights>>()
 
 	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
 		this.weights = planWeights(weights)
@@ -62,7 +69,23 @@ export class LeekProfile {
 		copy.allowHiding = this.allowHiding
 		copy.orderFactor = this.orderFactor
 		copy.leaderGuardFactor = this.leaderGuardFactor
+		for (const [situation, declared] of this.situations) copy.situations.set(situation, declared)
 		return copy
+	}
+
+	/**
+	 * Déclare les poids de ce profil dans la situation `situation` (`SITUATION`, `SituationProfile.ts`) : seuls les poids nommés changent, les
+	 * autres gardent leur valeur ; une seconde déclaration de la même situation complète la première. Ils l'emportent sur la règle du mode.
+	 */
+	when(situation: Situation, weights: Partial<PlanWeights>): this {
+		this.situations.set(situation, { ...(this.situations.get(situation) ?? {}), ...weights })
+		return this
+	}
+
+	/** Ce profil dit le récit de `source`, avec son curseur (copie jouée dans une situation : le récit ne repart pas de zéro). */
+	tellsLike(source: LeekProfile): this {
+		this.storySource = source === this ? null : source
+		return this
 	}
 
 	/** Ce profil protège le chef élu plus que les autres alliés : sa protection vaut `factor` fois (`LEADER_GUARD.favori`). */
@@ -100,6 +123,7 @@ export class LeekProfile {
 
 	/** Récit du poireau `leekName` (`lifeLinesOf`), ou le récit imposé (`tells`) ; son curseur persiste d'un tour à l'autre, il repart de zéro si le nom change. */
 	storyOf(leekName: string): LeekStory {
+		if (this.storySource !== null) return this.storySource.storyOf(leekName)
 		if (this.story === null || (this.ownLines === null && this.storyLeek !== leekName)) {
 			this.story = new LeekStory(this.ownLines ?? lifeLinesOf(leekName))
 			this.storyLeek = leekName

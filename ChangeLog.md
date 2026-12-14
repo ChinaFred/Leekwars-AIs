@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-14 — Profil par situation : une IA peut déclarer des poids propres au solo, à l'éleveur, à l'équipe, au colosse, à la battle royale, à sa finale, à la chasse (aucun déclaré : jeu inchangé).
 - 2026-12-14 — Chasse aux coffres : les coffres sont les cibles, les joueurs un danger ; battle royale : seuls comptent ceux qui me visent, coup de grâce prioritaire.
 - 2026-12-14 — Mode colosse : chasseur, le poireau frappe dès le tour 1 au lieu de fuir (défense indifférente, progrès fonceur) et ne soutient que les nôtres (55826129 : 0 dégât en 7 tours).
 - 2026-12-13 — Garde de la base : les PT restants lancent les boosts prêts (Motivation) sur le chef, un allié à portée ou soi (0 PT dépensé en garde en version 77).
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : repli tir + soutien d'allié sous le nom de son groupe (une place au faisceau) ; tour 1 coupé avec un bulbe vivant gardé (plus d'exception) ; défauts latents.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-29/30 — Journal : coût de l'observation, du bulbe, reste du faisceau (`rest`) ; messages d'équipe en vert foncé, récit par poireau ; zone et danger d'un allié dans son entrée.
-- 2026-11-29 — Bulbes : jusqu'à 8 vivants (avant 3), soutien qui frappe quand il peut, profil `BULB_WEIGHTS` ; au livre l'invocation vaut une moyenne par tour × 3,1 tours, protéine sur 2 tours.
