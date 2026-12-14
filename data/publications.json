@@ -5107,5 +5107,63 @@
   "actor": "ChinaFred",
   "run_id": 49168456578,
   "head_commit": "8875fc81e4e0ed5421c38ce670e388bb0e77b936"
+ },
+ {
+  "id": "5ef9ab4",
+  "number": 78,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797240977,
+  "published_at_iso": "2026-12-14T09:36:17Z",
+  "commit": "5ef9ab4972d1a6bc407a81eb6403480560f69d88",
+  "committed_at": 1797240718,
+  "subject": "feat(profil): Psykedeleek, attack principal (#144)",
+  "message": "feat(profil): Psykedeleek, attack principal (#144)\n\nTicket #144 de Kass'leek HQ (« PsyKeDiLeek — profil : defense leger, attack principal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : attack principal (1).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : attack secondaire 0,7 -> principal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49255482281,
+  "head_commit": "5ef9ab4972d1a6bc407a81eb6403480560f69d88",
+  "tickets": [
+   128,
+   144
+  ]
+ },
+ {
+  "id": "5ef9ab4",
+  "number": 78,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797241010,
+  "published_at_iso": "2026-12-14T09:36:50Z",
+  "commit": "5ef9ab4972d1a6bc407a81eb6403480560f69d88",
+  "committed_at": 1797240718,
+  "subject": "feat(profil): Psykedeleek, attack principal (#144)",
+  "message": "feat(profil): Psykedeleek, attack principal (#144)\n\nTicket #144 de Kass'leek HQ (« PsyKeDiLeek — profil : defense leger, attack principal »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : attack principal (1).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : attack secondaire 0,7 -> principal 1.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49255482281,
+  "head_commit": "5ef9ab4972d1a6bc407a81eb6403480560f69d88",
+  "tickets": [
+   128,
+   144
+  ]
  }
 ]
