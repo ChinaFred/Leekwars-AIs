@@ -71,7 +71,7 @@ Lignes écrites pendant l'observation :
 Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tour :
 
 - `=== KASSBI BOOK TURN START ===` et `END` (contexte `system`), puis, au tour 1, `Version : <numéro> (<commit>) — <ligne Version:, sinon sujet>` : `DEPLOYED_VERSION` de `src/DEPLOYED.ts`, réécrite par `npm run deploy` (`locale (non déployée)` hors déploiement). Numéro `46`, ou `46.1` pour un build (profils, répliques : `TUNING_FILES`) ; avant le 3/12/2026 : `<commit> — …`.
-- Puis, au tour 1, `Profil <IA> : attack offensif, kill normal, …` (`system`, `ProfileText.ts`) : nom de l'IA (`aiName`, `.ts` retiré), chaque poids par son niveau nommé (`WeightLevels.ts`), sinon son nombre, puis `orderFactor` et `leaderGuardFactor` hors de leur défaut.
+- Puis, au tour 1, `Profil <IA> : attack offensif, kill normal, …` (`system`, `ProfileText.ts`) : nom de l'IA (`aiName`, `.ts` retiré), chaque poids par son niveau nommé (`WeightLevels.ts`), sinon son nombre, puis `orderFactor` et `leaderGuardFactor` hors de leur défaut. Tournoi d'IA : avant elle, `[Profile] imposed leek: role <rôle> (…)` (`ImposedProfile.ts`), et la ligne donne les poids du rôle.
 - `[Book] ...` et `[Tactical] ...` (contexte `planning`) : voir les parties 2 et 3.
 - `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>` (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour, toute dernière ligne du tour du poireau. Plus de ligne `RAM:`
