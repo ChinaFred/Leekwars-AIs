@@ -1,15 +1,19 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
- * Essai minimal des hooks du jeu (demande de l'éleveur, 14 déc. 2026) : chaque hook écrit un registre du poireau, et des lignes de
- * mise au point (`Debug.log` direct : aucun import, le fichier doit rester léger) qui situent une coupure. Le moteur ne cherche un hook
- * que sur l'entrée assignée au poireau (son global ou ses exports) : chaque `Main/<Nom>_Book.ts` réexporte donc ces deux fonctions. Tant
- * qu'un fichier du compte nomme un hook, le moteur charge chaque IA avant le combat (risque connu de `too_much_ops`, `docs/strategies.md`).
- * Retour arrière : supprimer ce fichier et les réexports, déployer avec « supprimer ».
+ * Hooks du jeu, DÉSACTIVÉS le 14 décembre 2026 (décision de l'éleveur : garder le code, ne pas le supprimer). Le moteur cherche le nom
+ * exact d'un hook dans TOUS les fichiers du compte, commentaires compris, et charge alors chaque IA avant le combat : un simple
+ * commentaire ne désactive rien. Les deux fonctions portent donc un autre nom (suffixe `Off`), aucune entrée ne les réexporte, et ce
+ * fichier n'écrit nulle part le nom exact d'un hook (`tests/no-fight-hooks.test.mjs`).
  *
- * Lecture d'une coupure : sans ligne `[Hook] module loaded`, l'IA a été coupée pendant son chargement ; avec elle mais sans
- * `[Hook] beforeFight start`, entre le chargement et l'appel du hook ; `start` sans `end`, dans le hook.
+ * Pourquoi : essai du 14 décembre, 6 combats, 2 perdus sans jouer (55826501 AIcoleek, 55826700 Kassbi). Journal de 55826700 : erreurs
+ * 101 puis 113 (`too_much_ops`) avant le tour 1, aucune ligne `[Hook]`, 0 opération : l'IA est coupée pendant son chargement d'avant-combat,
+ * avant la première ligne de ce fichier. Cause à l'étude.
+ *
+ * Pour réactiver : retirer le suffixe `Off` des deux fonctions, remettre l'appel `trace("module loaded")` en fin de fichier, et faire
+ * réexporter les deux fonctions par chaque `Main/<Nom>_Book.ts` (le moteur ne cherche un hook que sur l'entrée assignée au poireau).
+ * Lecture d'une coupure : sans ligne `[Hook] module loaded`, l'IA a été coupée pendant son chargement ; `start` sans `end`, dans le hook.
  */
 
 /** Ligne de mise au point avec les opérations consommées ; ne lève jamais (objets absents des tests). */
@@ -22,19 +26,16 @@ function trace(step: string): void {
 	}
 }
 
-// Évaluée en dernier parmi les imports de l'entrée : cette ligne dit que tout le livre est chargé.
-trace("module loaded")
-
-/** Avant le tour 1 : registre « Before » = « Ok ». */
-export function beforeFight(): void {
-	trace("beforeFight start")
+/** Hook d'avant-combat, désactivé par son nom : registre « Before » = « Ok ». */
+export function beforeFightOff(): void {
+	trace("before start")
 	Registers.set("Before", "Ok")
-	trace("beforeFight end")
+	trace("before end")
 }
 
-/** Après le combat : registre « After » = « ok ». */
-export function afterFight(): void {
-	trace("afterFight start")
+/** Hook d'après-combat, désactivé par son nom : registre « After » = « ok ». */
+export function afterFightOff(): void {
+	trace("after start")
 	Registers.set("After", "ok")
-	trace("afterFight end")
+	trace("after end")
 }
