@@ -5421,5 +5421,55 @@
   "actor": "ChinaFred",
   "run_id": 49293641433,
   "head_commit": "7e2bbd948b1efde00acfec674d1d2a3587eb7b61"
+ },
+ {
+  "id": "670384c",
+  "number": 82,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797257396,
+  "published_at_iso": "2026-12-14T14:09:56Z",
+  "commit": "670384c6a0022a9ce90b502694eb73cc856a6af1",
+  "committed_at": 1797257271,
+  "subject": "fix(hooks): hooks du jeu désactivés, code gardé sous un autre nom (#150)",
+  "message": "fix(hooks): hooks du jeu désactivés, code gardé sous un autre nom (#150)\n\nPourquoi : essai minimal du 14 déc., 6 combats, 2 perdus sans jouer\n(55826501 AIcoleek en finale de tournoi, 55826700 Kassbi). Journal de\n55826700 : erreurs 101 puis 113 avant le tour 1, aucune ligne [Hook],\n0 opération : l'IA est coupée pendant son chargement d'avant-combat.\nDécision de l'éleveur : désactiver sans supprimer. Le moteur cherche le\nnom exact d'un hook dans tous les fichiers, commentaires compris : les\nfonctions sont renommées (suffixe Off) et les réexports retirés.\n\nVersion: Désactive les hooks d'avant et d'après combat, qui coupaient l'IA au chargement ; leur code est gardé pour un prochain essai.\nStratégie: aucun changement de comportement en combat ; plus de chargement d'avant-combat (2 combats sur 6 perdus sans jouer avec lui).\nTests: npm run typecheck ; npm test (no-fight-hooks : aucun fichier ne nomme un hook, code gardé sous un autre nom).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49305011002,
+  "head_commit": "670384c6a0022a9ce90b502694eb73cc856a6af1"
+ },
+ {
+  "id": "670384c",
+  "number": 82,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797257432,
+  "published_at_iso": "2026-12-14T14:10:32Z",
+  "commit": "670384c6a0022a9ce90b502694eb73cc856a6af1",
+  "committed_at": 1797257271,
+  "subject": "fix(hooks): hooks du jeu désactivés, code gardé sous un autre nom (#150)",
+  "message": "fix(hooks): hooks du jeu désactivés, code gardé sous un autre nom (#150)\n\nPourquoi : essai minimal du 14 déc., 6 combats, 2 perdus sans jouer\n(55826501 AIcoleek en finale de tournoi, 55826700 Kassbi). Journal de\n55826700 : erreurs 101 puis 113 avant le tour 1, aucune ligne [Hook],\n0 opération : l'IA est coupée pendant son chargement d'avant-combat.\nDécision de l'éleveur : désactiver sans supprimer. Le moteur cherche le\nnom exact d'un hook dans tous les fichiers, commentaires compris : les\nfonctions sont renommées (suffixe Off) et les réexports retirés.\n\nVersion: Désactive les hooks d'avant et d'après combat, qui coupaient l'IA au chargement ; leur code est gardé pour un prochain essai.\nStratégie: aucun changement de comportement en combat ; plus de chargement d'avant-combat (2 combats sur 6 perdus sans jouer avec lui).\nTests: npm run typecheck ; npm test (no-fight-hooks : aucun fichier ne nomme un hook, code gardé sous un autre nom).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 8,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49305011002,
+  "head_commit": "670384c6a0022a9ce90b502694eb73cc856a6af1"
  }
 ]
