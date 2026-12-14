@@ -35,11 +35,12 @@ test("seuls le fichier des hooks et les entrées des poireaux nomment un hook du
 	}
 })
 
-test("essai minimal : les hooks n'écrivent qu'un registre, et chaque entrée de poireau les réexporte", () => {
+test("essai minimal : les hooks écrivent un registre et des lignes de mise au point, sans import, et chaque entrée les réexporte", () => {
 	const hooks = readFileSync(join(SRC, "Hook/hooks.ts"), "utf8")
 	assert.ok(!/^import /m.test(hooks), "Hook/hooks.ts ne doit rien importer")
-	assert.match(hooks, /export function beforeFight\(\): void \{\n\tRegisters\.set\("Before", "Ok"\)\n\}/)
-	assert.match(hooks, /export function afterFight\(\): void \{\n\tRegisters\.set\("After", "ok"\)\n\}/)
+	assert.match(hooks, /export function beforeFight\(\): void \{\n\ttrace\("beforeFight start"\)\n\tRegisters\.set\("Before", "Ok"\)\n\ttrace\("beforeFight end"\)\n\}/)
+	assert.match(hooks, /export function afterFight\(\): void \{\n\ttrace\("afterFight start"\)\n\tRegisters\.set\("After", "ok"\)\n\ttrace\("afterFight end"\)\n\}/)
+	assert.match(hooks, /^trace\("module loaded"\)$/m)
 	const books = readdirSync(join(SRC, "Main")).filter((name) => name.endsWith("_Book.ts"))
 	assert.ok(books.length >= 7)
 	for (const name of books) {
