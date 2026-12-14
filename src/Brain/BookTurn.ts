@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 71
+// file version: 72
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -10,6 +10,7 @@ import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, rec
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
+import { fightProfile } from "../Classes/ImposedProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { leadScale } from "../Classes/Plannification/BookLead.js"
 import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
@@ -76,7 +77,7 @@ function operations(): number {
  * (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304 et 305) : chaque bulbe (`Team/BulbTurn.ts`) et
  * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
-export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
+export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	// Journal entier : un tour de bulbe arrêté avant sa fin a pu laisser son journal réduit ouvert (après `too_much_ops`, le moteur
 	// neutralise l'IA et tous ses bulbes jusqu'à la fin du combat, fiche 313 : cette remise ne joue alors plus).
 	setBulbTurnLogging(false)
@@ -88,6 +89,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// avec son IA, se partagent son quota.
 		openJournalTurn(Fight.turn, fightMaxTurns(), members.filter((member) => member.ours && !member.summon).length)
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
+		// Profil du combat (`ImposedProfile.ts`) : après l'ouverture du journal ; celui de l'IA, ou en tournoi d'IA celui que la règle tire du poireau imposé.
+		const leekProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me)) ?? entryProfile
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.

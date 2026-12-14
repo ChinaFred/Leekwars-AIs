@@ -224,6 +224,13 @@ interface FightApi {
 	 * le lit après `Fight.computeWinner`) ; −2 en chasse au coffre réussie. Optionnel : absent des mocks.
 	 */
 	readonly winner?: number
+	/**
+	 * Contexte du combat (pont `objects.js` du moteur : `get context()` → `getFightContext` ; `State.java` : test 0, défi 1, potager 2, tournoi 3,
+	 * tournoi d'IA 4, battle royale 5 ; lu « 2 » au potager par l'éleveur le 14 décembre 2026). Constantes : `Fight.Context.*`
+	 * (`FIGHT_CONTEXT_*`). Optionnels : absents des mocks. Lu par `Classes/ImposedProfile.ts`.
+	 */
+	readonly context?: number
+	readonly Context?: { readonly TEST?: number; readonly CHALLENGE?: number; readonly GARDEN?: number; readonly TOURNAMENT?: number; readonly AI_TOURNAMENT?: number; readonly BATTLE_ROYALE?: number }
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
