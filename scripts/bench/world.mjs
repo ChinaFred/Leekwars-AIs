@@ -396,6 +396,8 @@ export function installWorld(replay, onLog, meter = null) {
 		get me() { return me },
 		get turn() { return state().round },
 		SUMMON_LIMIT: 8,
+		// Type du combat rejoué (`fight.type` du rapport : 7 colosse), lu par `Classes/ColossusMode.ts`.
+		get type() { return replay.type },
 		getAllies: () => listed((entity) => entity.team === self().team),
 		getEnemies: () => listed((entity) => entity.team !== self().team),
 		getAliveEnemies: () => listed((entity) => entity.team !== self().team && entity.alive),

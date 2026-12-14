@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-14 — Mode colosse : chasseur, le poireau frappe dès le tour 1 au lieu de fuir (défense indifférente, progrès fonceur) et ne soutient que les nôtres (55826129 : 0 dégât en 7 tours).
 - 2026-12-13 — Garde de la base : les PT restants lancent les boosts prêts (Motivation) sur le chef, un allié à portée ou soi (0 PT dépensé en garde en version 77).
 - 2026-12-13 — Défense de la base : l'ennemi qui approche ou frappe notre tourelle devient la cible du chef, tir × 2,5 pour tous, gardé dans les cibles du livre (4 défaites d'équipe par la tourelle).
 - 2026-12-13 — Posture d'assaut : en net surnombre (2 fois plus de poireaux, 2 de plus au moins), le chef l'ordonne et chacun joue sa défense un cran plus bas ; ligne `[Team] stance`.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29/30 — Journal : coût de l'observation, du bulbe, reste du faisceau (`rest`) ; messages d'équipe en vert foncé, récit par poireau ; zone et danger d'un allié dans son entrée.
 - 2026-11-29 — Bulbes : jusqu'à 8 vivants (avant 3), soutien qui frappe quand il peut, profil `BULB_WEIGHTS` ; au livre l'invocation vaut une moyenne par tour × 3,1 tours, protéine sur 2 tours.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
-- 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.

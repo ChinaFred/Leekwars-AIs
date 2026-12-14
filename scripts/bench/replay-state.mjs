@@ -352,7 +352,7 @@ export function applyAction(state, action, tables) {
 /** Rejeu d'un combat : la grille, l'état courant et la position dans `data.actions`. */
 export function createReplay(fight, tables) {
 	const grid = buildGrid(fight.data.map)
-	return { grid, tables, actions: fight.data.actions, state: initialState(fight.data, grid, tables), index: 0 }
+	return { grid, tables, type: fight.type, actions: fight.data.actions, state: initialState(fight.data, grid, tables), index: 0 }
 }
 
 /** Applique l'action courante et ses conséquences (tout ce qui suit jusqu'à la prochaine action propre). Renvoie les actions appliquées. */
