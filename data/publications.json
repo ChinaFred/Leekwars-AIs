@@ -5321,5 +5321,55 @@
   "actor": "ChinaFred",
   "run_id": 49281606127,
   "head_commit": "2568f9c743f13019340d8aa7850cea00649d0b60"
+ },
+ {
+  "id": "ab48523",
+  "number": 80,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797253513,
+  "published_at_iso": "2026-12-14T13:05:13Z",
+  "commit": "ab48523df67dd0bf52da14c7b194c1327253ab29",
+  "committed_at": 1797253367,
+  "subject": "feat(profil): tournoi d'IA, profil calculé d'après le poireau imposé",
+  "message": "feat(profil): tournoi d'IA, profil calculé d'après le poireau imposé\n\nPourquoi : en tournoi d'IA le poireau est imposé et tous jouaient le\nprofil de l'IA inscrite, soigneur compris (semaine 50 : le soigneur\nadverse soignait 4 fois plus que le nôtre dans les défaites). Décision\nde l'éleveur (14 déc.) : une règle part du profil de l'IA et le règle\nd'après les caractéristiques et les puces ; les gros frappeurs frappent.\n\nVersion: En tournoi d'IA, chaque poireau imposé reçoit un profil selon ses caractéristiques et ses puces : frappeur, soigneur ou renfort.\nStratégie: tournoi d'IA seulement (Fight.context 4). Avant : profil de l'IA pour tous. Après : soigneur (puce de soin d'allié, sagesse ≥ max(force, magie)) allyHeal ≥ 2, selfHeal ≥ 1, attack ≤ 1 ; renfort (puce de boost d'allié, science ≥ max(force, magie)) allyBoost ≥ 1,5, attack ≤ 1 ; frappeur allyHeal et allyBoost ≤ 0,5. Ligne [Profile] imposed leek au tour 1. Autres combats : aucun changement.\nTests: npm run typecheck ; npm test (imposed-profile.test.mjs).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49292458136,
+  "head_commit": "ab48523df67dd0bf52da14c7b194c1327253ab29"
+ },
+ {
+  "id": "ab48523",
+  "number": 80,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797253548,
+  "published_at_iso": "2026-12-14T13:05:48Z",
+  "commit": "ab48523df67dd0bf52da14c7b194c1327253ab29",
+  "committed_at": 1797253367,
+  "subject": "feat(profil): tournoi d'IA, profil calculé d'après le poireau imposé",
+  "message": "feat(profil): tournoi d'IA, profil calculé d'après le poireau imposé\n\nPourquoi : en tournoi d'IA le poireau est imposé et tous jouaient le\nprofil de l'IA inscrite, soigneur compris (semaine 50 : le soigneur\nadverse soignait 4 fois plus que le nôtre dans les défaites). Décision\nde l'éleveur (14 déc.) : une règle part du profil de l'IA et le règle\nd'après les caractéristiques et les puces ; les gros frappeurs frappent.\n\nVersion: En tournoi d'IA, chaque poireau imposé reçoit un profil selon ses caractéristiques et ses puces : frappeur, soigneur ou renfort.\nStratégie: tournoi d'IA seulement (Fight.context 4). Avant : profil de l'IA pour tous. Après : soigneur (puce de soin d'allié, sagesse ≥ max(force, magie)) allyHeal ≥ 2, selfHeal ≥ 1, attack ≤ 1 ; renfort (puce de boost d'allié, science ≥ max(force, magie)) allyBoost ≥ 1,5, attack ≤ 1 ; frappeur allyHeal et allyBoost ≤ 0,5. Ligne [Profile] imposed leek au tour 1. Autres combats : aucun changement.\nTests: npm run typecheck ; npm test (imposed-profile.test.mjs).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49292458136,
+  "head_commit": "ab48523df67dd0bf52da14c7b194c1327253ab29"
  }
 ]
