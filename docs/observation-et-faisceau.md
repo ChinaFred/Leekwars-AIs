@@ -101,7 +101,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
   `[Book] later aids`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
-- Hooks `beforeFight()` et `afterFight()` (essai minimal du 14 décembre, `Hook/hooks.ts`) : registres `Before` et `After` ; lignes `[Hook] module loaded`, `[Hook] beforeFight start|end`, `[Hook] afterFight start|end` avec `(ops consommées/max)`, par `Debug.log` direct. Sans `module loaded` : IA coupée à son chargement (55826501, AIcoleek : erreur avant le tour 1, 0 opération).
+- Hooks `beforeFight()` et `afterFight()` : désactivés le 14 décembre (`Hook/hooks.ts`, code gardé sous un autre nom) ; aucune ligne `[Hook]`. Signature de la coupure qu'ils causaient (55826700) : journal réduit aux erreurs 101 puis 113 avant le tour 1, action 1002 en tête du combat, 0 opération.
 
 Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`scripts/fights/summary.mjs`).
 
