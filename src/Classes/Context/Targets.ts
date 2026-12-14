@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 7
+// file version: 8
+import { isBattleRoyale, isChestHunt, isFreeForAll, meleeFoes, type MeleeBody } from "./FightMode.js"
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
 const sides = new Map<number, number>()
@@ -23,9 +24,50 @@ export function isChest(entity: Entity): boolean {
 	return typeof Chest !== "undefined" && entity instanceof Chest
 }
 
-/** Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. */
+/** Mes ennemis du moment en mêlée générale (`FightMode.meleeFoes`), lus une fois par tour et par entité qui joue ; null : tous. */
+let meleeKey = ""
+let meleeIds: Set<number> | null = null
+
+function meleeBodyOf(entity: Entity, summoned: boolean): MeleeBody {
+	const cell = entity.cell
+	const body = { id: entity.id, x: cell.x, y: cell.y, life: entity.life, maxLife: entity.maxLife }
+	return summoned ? { ...body, summoner: entity.summoner?.id ?? null } : body
+}
+
+/**
+ * Ennemis du jeu que la mêlée générale retient ce tour (battle royale, chasse aux coffres : `FightMode.ts`) : ceux qui me visent sans doute,
+ * et en battle royale une proie à portée. Les autres ont mieux à faire : ni danger, ni cible, ni mémoire, jusqu'au tour où la règle les
+ * retient. Décidé au premier appel du tour sur les cases de ce moment (mes pas du tour n'y changent rien), une ligne `[Melee]` au journal.
+ */
+function meleeEnemies(all: Entity[]): Entity[] {
+	const me = Fight.me
+	const key = `${Fight.turn}:${me.id}`
+	if (key !== meleeKey) {
+		meleeKey = key
+		meleeIds = meleeFoes(meleeBodyOf(me, false), all.filter((enemy) => !isTurret(enemy)).map((enemy) => meleeBodyOf(enemy, isSummon(enemy))), isBattleRoyale())
+		const kept = meleeIds
+		if (kept !== null && meleeLine !== null) {
+			meleeLine(`[Melee] ${isChestHunt() ? "chest hunt" : "battle royale"}: ${kept.size} of ${all.length} enemies count this turn (` +
+				`${all.filter((enemy) => kept.has(enemy.id)).map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}); the others have nearer targets`)
+		}
+	}
+	const kept = meleeIds
+	return kept === null ? all : all.filter((enemy) => kept.has(enemy.id))
+}
+
+/** Journal de la ligne `[Melee]`, posé par l'observation du tour (`TurnObservation.ts`) : ce module n'importe pas le journal. */
+let meleeLine: ((line: string) => void) | null = null
+export function setMeleeJournal(write: ((line: string) => void) | null): void {
+	meleeLine = write
+}
+
+/**
+ * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. En mêlée générale (`FightMode.ts`), ceux du moment
+ * seulement (`meleeEnemies`).
+ */
 export function aliveEnemies(): Entity[] {
-	return Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
+	const all = Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
+	return isFreeForAll() ? meleeEnemies(all) : all
 }
 
 /**
@@ -60,9 +102,15 @@ export function targetEnemies(enemies: readonly Entity[], hitMe: (enemyId: numbe
  * (vivants hors coffres) sert au danger, aux positions et au contrôle `ThreatMap.enemyCount` ; `targets` (`targetEnemies`) aux
  * tirs, au progrès et à la victoire.
  * `hitMe` absent : aucun dégât attribué (combats 55082497, 55082504, 55082494 : 623 dégâts du repli sur des bulbes inoffensifs).
+ * Chasse aux coffres (`FightMode.isChestHunt`) : les cibles sont les coffres vivants, dont l'ouverture gagne pour tous les vivants ; les
+ * autres joueurs (`living`) restent des sources de danger, jamais visées (combat 55791324 : 7 joueurs tués, puis 20 tours sans rien faire).
  */
 export function livingTargets(hitMe: (enemyId: number) => boolean = () => false): { living: Entity[]; targets: Entity[] } {
 	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+	if (isChestHunt()) {
+		const chests = aliveChests().filter((chest) => chest.life > 0)
+		if (chests.length > 0) return { living, targets: chests }
+	}
 	return { living, targets: targetEnemies(living, hitMe) }
 }
 
@@ -77,7 +125,7 @@ export function aliveChests(): Entity[] {
 /** Ennemi le plus proche hors coffres ; null s'il n'en reste aucun. */
 export function nearestEnemy(): Entity | null {
 	const nearest = Fight.getNearestEnemy()
-	if (nearest === null || !isChest(nearest)) {
+	if (nearest === null || (!isChest(nearest) && !isFreeForAll())) {
 		return nearest
 	}
 	const me = Fight.me

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { track } from "../Classes/Context/StagnationTracker.js"
+import { isChestHunt } from "../Classes/Context/FightMode.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
 import { reportError } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -77,7 +78,8 @@ function fire(me: Me, chest: Entity, shot: ChestShot): boolean {
  */
 export function springChestTrap(me: Me): boolean {
 	try {
-		if (me.life <= 0) {
+		// Chasse aux coffres (`FightMode.ts`) : le coffre est la cible du livre, pas un piège à tendre.
+		if (me.life <= 0 || isChestHunt()) {
 			return false
 		}
 		const chest = contestedChest(me)
