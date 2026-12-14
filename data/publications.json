@@ -5165,5 +5165,61 @@
    128,
    144
   ]
+ },
+ {
+  "id": "3491164",
+  "number": 78,
+  "build": 2,
+  "account": "Kassbi",
+  "published_at": 1797241315,
+  "published_at_iso": "2026-12-14T09:41:55Z",
+  "commit": "3491164c426da8511c1ab6920676394c2f309f79",
+  "committed_at": 1797241092,
+  "subject": "feat(profil): Poireaujectile, 2 poids changés (#145)",
+  "message": "feat(profil): Poireaujectile, 2 poids changés (#145)\n\nTicket #145 de Kass'leek HQ (« Poireaujectile — profil : allyBoost normal, allyHeal accessoire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireaujectile : allyBoost normal (1), allyHeal accessoire (0,5).\nStratégie: poids du profil de Poireaujectile_Book.ts réglés par l'éleveur : allyBoost indifferent 0 -> normal 1 ; allyHeal indifferent 0 -> accessoire 0,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49256530578,
+  "head_commit": "3491164c426da8511c1ab6920676394c2f309f79",
+  "tickets": [
+   145
+  ]
+ },
+ {
+  "id": "3491164",
+  "number": 78,
+  "build": 2,
+  "account": "Kassbinette",
+  "published_at": 1797241348,
+  "published_at_iso": "2026-12-14T09:42:28Z",
+  "commit": "3491164c426da8511c1ab6920676394c2f309f79",
+  "committed_at": 1797241092,
+  "subject": "feat(profil): Poireaujectile, 2 poids changés (#145)",
+  "message": "feat(profil): Poireaujectile, 2 poids changés (#145)\n\nTicket #145 de Kass'leek HQ (« Poireaujectile — profil : allyBoost normal, allyHeal accessoire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireaujectile : allyBoost normal (1), allyHeal accessoire (0,5).\nStratégie: poids du profil de Poireaujectile_Book.ts réglés par l'éleveur : allyBoost indifferent 0 -> normal 1 ; allyHeal indifferent 0 -> accessoire 0,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 49256530578,
+  "head_commit": "3491164c426da8511c1ab6920676394c2f309f79",
+  "tickets": [
+   145
+  ]
  }
 ]
