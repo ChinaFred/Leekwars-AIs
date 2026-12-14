@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -13,13 +13,13 @@ import { logRole } from "../Team/TeamRoles.js"
  * soigneur (ci-dessous). Son récit de fin de tour (la mangeaille et la fête) ne dépend pas de ce fichier mais du nom du poireau
  * qui le joue (`lifeLinesOf`, `Toolbox/Speeches.ts`).
  */
-/** Poids de soigneur : soin perso et allié prioritaires (2 ; Kassbi : accessoires, 0,5), le reste comme Kassbi (sens : `WeightLevels.ts`). */
+/** Poids de soigneur : soin d'allié prioritaire (2 ; Kassbi : accessoire, 0,5), soin perso normal (1 ; prioritaire jusqu'au 14 déc. 2026 : un solo sur trois finissait en nul, soin préféré au tir), le reste comme Kassbi (sens : `WeightLevels.ts`). */
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.normal,
 	defense: DEFENSE.normal,
 	shield: SHIELD.inclus,
-	selfHeal: SELF_HEAL.prioritaire,
+	selfHeal: SELF_HEAL.normal,
 	allyHeal: ALLY_HEAL.prioritaire,
 	allyBoost: ALLY_BOOST.accessoire,
 	progress: PROGRESS.presse,

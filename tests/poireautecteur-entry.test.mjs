@@ -119,7 +119,8 @@ function giveHeal(world) {
 	}
 }
 
-// Poireautecteur soigneur, par ses seuls poids (selfHeal = allyHeal = 2 ; Kassbi : 0,5). 10 PT : deux tirs (2 x 4 PT, 22,5 de
+// Poireautecteur soigneur, par ses seuls poids (allyHeal 2, selfHeal 1 depuis le 14 décembre 2026, avant 2 : 30 + 22,5 = 52,5 > 45, il se
+// soigne encore ici ; Kassbi : 0,5). 10 PT : deux tirs (2 x 4 PT, 22,5 de
 // dégâts moyens chacun) ou le soin (3 PT, 30 PV ; 200 PV manquants : crédit non plafonné) + un tir. Kassbi : 2 tirs = 45 >
 // 0,5 x 30 + 22,5 = 37,5, il tire deux fois ; Poireautecteur : 2 x 30 + 22,5 = 82,5 > 45, il soigne puis tire (bascule à un poids
 // de soin > 22,5 / 30 = 0,75). Pas de Kassbi parmi les alliés : chacun est chef (plus petit id) et planifie lui-même.
@@ -145,6 +146,15 @@ test("Poireautecteur heals himself or a wounded allied leek where Kassbi, same w
 			assert.deepEqual(world.actions, [...step, ...expected], `${name}, ${entry === kassbi ? "Kassbi" : "Poireautecteur"}`)
 		}
 	}
+})
+
+// 14 décembre 2026 : en solo, un combat sur trois finissait en nul depuis la v53 (soin de soi à 2 points le PV, préféré au tir). Le soin de soi
+// passe à normal (1), le soin d'allié reste prioritaire (2) : poids lus dans la source de l'entrée.
+test("Poireautecteur profile: selfHeal normal, allyHeal prioritaire", async () => {
+	const { readFile } = await import("node:fs/promises")
+	const source = await readFile(new URL("../src/Main/Poireautecteur_Book.ts", import.meta.url), "utf8")
+	assert.match(source, /selfHeal: SELF_HEAL\.normal,/)
+	assert.match(source, /allyHeal: ALLY_HEAL\.prioritaire,/)
 })
 
 // Fiche 301, test E (sonde `v4-election.mjs`). Poireautecteur seul des nôtres, avec un poireau d'un autre éleveur d'`id` inférieur (#0).
