@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -16,7 +16,7 @@ import { logRole } from "../Team/TeamRoles.js"
  * tour (`TeamRoles.ts` : Kassbi s'il est là, sinon le plus petit identifiant).
  */
 const leekProfile = new LeekProfile({
-	attack: ATTACK.secondaire,
+	attack: ATTACK.principal,
 	kill: KILL.prioritaire,
 	defense: DEFENSE.leger,
 	shield: SHIELD.inclus,
