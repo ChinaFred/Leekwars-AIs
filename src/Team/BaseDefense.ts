@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 1
+// file version: 2
+import { pendingPoisonOf } from "../Classes/Context/PoisonOn.js"
 import { aliveEnemies, isSummon, isTurret } from "../Classes/Context/Targets.js"
 
 /**
@@ -15,6 +16,12 @@ import { aliveEnemies, isSummon, isTurret } from "../Classes/Context/Targets.js"
  * sur lui vaut `BASE_ORDER_FACTOR` fois son poids au tour joué (au moins) et il reste dans l'état du livre quel que soit le plafond de cibles.
  * Rien n'est imposé : le score juge toujours. Non modélisé : la mort de notre tourelle dans le score du faisceau, le retour à la base de poireaux
  * qui ont un tir sous la main. Non mesuré en combat.
+ *
+ * EMPOISONNEUR (14 décembre 2026). 16 combats d'équipe du jour : les 5 défaites sont encore notre tourelle tuée, dans 3 d'entre elles surtout
+ * par le poison (55867579 : 1 829 PV de poison en 5 tours, aucun coup direct ; 55867305 ; 55867307). L'ennemi le plus proche d'elle n'est alors
+ * pas celui qui la tue : l'empoisonneur tire de loin (Venin : 10 cases). Un poison tombe avec son lanceur (moteur `Entity.die`) : le tuer la
+ * sauve. Règle : l'ennemi vivant (poireau ou invocation, pas une tourelle) dont le poison posé sur notre tourelle lui ôtera le plus de PV
+ * (`poisonerOf` : valeur × tours restants, à égalité le plus petit `id`) est l'agresseur, devant le plus proche. Non mesuré en combat.
  */
 export const BASE_ALERT_RANGE = 10
 /** Facteur du poids du tir sur l'agresseur de la base (`ORDER.discipline`). */
@@ -53,7 +60,24 @@ export function aggressorOf(turret: Entity, enemies: readonly Entity[], hit: boo
 	return best !== null && (hit || bestDistance <= BASE_ALERT_RANGE || bestDistance < line) ? best : null
 }
 
-/** Fin du tour du chef : l'agresseur de notre base (`aggressorOf`), puis mémorise les PV de la tourelle ; null sans tourelle ni agresseur. */
+/** Empoisonneur de `turret` parmi `enemies` (vivants, tourelle exclue) : celui dont le poison posé sur elle pèse le plus ; null : aucun. */
+export function poisonerOf(turret: Entity, enemies: readonly Entity[]): Entity | null {
+	const pending = pendingPoisonOf(turret)
+	if (pending.size === 0) return null
+	let best: Entity | null = null
+	let bestPoison = 0
+	for (const enemy of enemies) {
+		if (!(enemy.life > 0) || isTurret(enemy)) continue
+		const poison = pending.get(enemy.id) ?? 0
+		if (poison > bestPoison || (poison > 0 && poison === bestPoison && best !== null && enemy.id < best.id)) {
+			best = enemy
+			bestPoison = poison
+		}
+	}
+	return best
+}
+
+/** Fin du tour du chef : l'agresseur de notre base (son empoisonneur, `poisonerOf`, sinon `aggressorOf`), puis mémorise les PV de la tourelle ; null sans tourelle ni agresseur. */
 export function baseAggressor(): Entity | null {
 	const turret = alliedTurret()
 	if (turret === null) {
@@ -67,5 +91,6 @@ export function baseAggressor(): Entity | null {
 	for (const ally of [Fight.me, ...Fight.getAllies()]) {
 		if (ally.life > 0 && !isSummon(ally) && !isTurret(ally)) line = Math.min(line, distance(ally.cell, turret.cell))
 	}
-	return aggressorOf(turret, aliveEnemies(), hit, Number.isFinite(line) ? line : Number.NEGATIVE_INFINITY)
+	const enemies = aliveEnemies()
+	return poisonerOf(turret, enemies) ?? aggressorOf(turret, enemies, hit, Number.isFinite(line) ? line : Number.NEGATIVE_INFINITY)
 }

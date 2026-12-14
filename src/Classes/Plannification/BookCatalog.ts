@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -123,6 +123,8 @@ export interface SupportItem extends CareBase {
 export interface AidReach {
 	readonly heal: number; readonly care: CareBase; readonly boosts: readonly BoostItem[]; readonly guard: CareBase
 	readonly relaunch: { readonly stacks: boolean; readonly locked: boolean }
+	/** La puce retire les poisons de cet allié (effet `ANTIDOTE` qui l'atteint, avec seulement des soins : Antidote, puce 110). Absent : non. */
+	readonly cleanses?: true
 }
 
 /**
@@ -296,16 +298,21 @@ function supportOf(chip: Chip, bits: number): SupportItem | null {
 /** Ce que `chip` apporte à un allié poireau et à un allié invocation (`AidItem`) ; null si elle n'aide aucun des deux. */
 function aidOf(chip: Chip, science: number): AidItem | null {
 	const reach = (summoned: boolean): AidReach => {
-		const care = pureCareOf(chip, allyBits(summoned))
-		const heal = healAt(care, 0, 0)
 		const bits = allyBits(summoned)
+		// Antidote sur un allié (14 décembre 2026) : un effet `ANTIDOTE` qui l'atteint et rien d'autre que des soins ; son soin est lu avec lui.
+		const features = featuresOf(chip)
+		const cleanses = features.some((feature) => feature.type === ANTIDOTE_ID && featureReaches(feature, bits)) &&
+			features.every((feature) => isHealType(feature.type) || feature.type === ANTIDOTE_ID)
+		const care = cleanses ? careBaseOf(chip, bits) : pureCareOf(chip, bits)
+		const heal = healAt(care, 0, 0)
 		return {
-			heal, care, boosts: heal > 0 ? [] : boostItemsOf(chip, science, bits), guard: heal > 0 ? NO_CARE : guardCareOf(chip, bits), relaunch: relaunchOf(chip, bits)
+			heal, care, boosts: heal > 0 || cleanses ? [] : boostItemsOf(chip, science, bits), guard: heal > 0 || cleanses ? NO_CARE : guardCareOf(chip, bits),
+			relaunch: relaunchOf(chip, bits), ...(cleanses ? { cleanses: true as const } : {})
 		}
 	}
 	const leek = reach(false)
 	const summon = reach(true)
-	const helps = (aid: AidReach): boolean => aid.heal > 0 || aid.boosts.length > 0 || aid.guard !== NO_CARE
+	const helps = (aid: AidReach): boolean => aid.heal > 0 || aid.boosts.length > 0 || aid.guard !== NO_CARE || aid.cleanses === true
 	return helps(leek) || helps(summon) ? { chip, cost: chip.cost, leek, summon } : null
 }
 

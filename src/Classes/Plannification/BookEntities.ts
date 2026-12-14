@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { idOf } from "../Context/HitAttribution.js"
 import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { isTurret, livingTargets } from "../Context/Targets.js"
+import { poisonLossOf } from "../Context/PoisonOn.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
 import type { AllyAid, AllyTarget, PendingPoison, SimEnemy } from "./BeamTypes.js"
@@ -305,6 +306,9 @@ export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendB
 	}
 }
 
+/** Poids plancher du soin et de l'antidote lancés sur notre tourelle empoisonnée (`AllyTarget.careFloor`) : celui d'un PV de soin normal. */
+export const BASE_CARE_WEIGHT = 1
+
 /**
  * Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1 ; avec ce qu'une protection
  * lit de chacun (`guardFactsOf`) si une de mes puces protège un poireau allié (fiche 146) ; `leader` : le chef élu et le facteur de sa protection
@@ -315,11 +319,19 @@ export function alliesOf(
 	leader?: { readonly id: number; readonly factor: number }
 ): AllyTarget[] {
 	const guards = catalog !== undefined && objective !== undefined && catalog.aids.some((aid) => aid.leek.guard !== NO_CARE)
-	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0).map((ally) => ({
-		entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0,
+	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0).map((ally) => {
+		// Poison posé sur lui (14 décembre 2026) : ce qu'un antidote lui épargne. Notre tourelle empoisonnée : soin et antidote au poids plancher
+		// `BASE_CARE_WEIGHT`, même pour un profil qui ne soigne pas ses alliés (sa mort perd le combat).
+		const base = isTurret(ally)
+		const poison = healing || base ? poisonLossOf(ally) : 0
+		const floored = base && poison > 0
+		return {
+		entity: ally, cell: ally.cell, missing: healing || floored ? Math.max(0, ally.maxLife - ally.life) : 0,
+		...(poison > 0 ? { poison } : {}), ...(floored ? { careFloor: BASE_CARE_WEIGHT } : {}),
 		...(guards ? { guard: guardFactsOf(ally, me, objective!, enemies) } : {}),
 		...(guards && leader !== undefined && leader.id === ally.id && leader.factor !== 1 ? { guardFactor: leader.factor } : {})
-	}))
+		}
+	})
 }
 
 /**
@@ -383,11 +395,13 @@ export function guardFactsOf(
 export function needyAids(
 	me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"], lossOf?: (allyId: number) => number
 ): AllyAid[] {
-	if (allies.length === 0 || (weights.allyHeal <= 0 && weights.allyBoost <= 0)) return []
+	// Notre tourelle empoisonnée (`AllyTarget.careFloor`) : sa zone de soin existe quel que soit mon poids `allyHeal`.
+	const floored = allies.some((ally) => ally.careFloor !== undefined)
+	if (allies.length === 0 || (weights.allyHeal <= 0 && weights.allyBoost <= 0 && !floored)) return []
 	const targets = lossOf === undefined || weights.allyHeal <= 0 ? allies : allies.map((ally) => {
 		const loss = isAllySummon(ally.entity) ? 0 : lossOf(ally.entity.id)
 		return loss > 0 ? { ...ally, missing: ally.missing + loss } : ally
 	})
 	return allyAidsOf(catalog, targets, { bulb: isAllySummon(me) }, () => true,
-		(_ally, kind) => (kind === "heal" ? weights.allyHeal : weights.allyBoost) > 0)
+		(ally, kind) => (kind === "heal" ? weights.allyHeal : weights.allyBoost) > 0 || (kind === "heal" && ally.careFloor !== undefined))
 }

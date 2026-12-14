@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
+import { aidCareOf, careFloorCredit } from "./BeamAllyAids.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { targetOf, unhealedOf } from "./BeamFacts.js"
 import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
@@ -294,9 +295,10 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fired: readon
 	for (const zone of zones) {
 		let best = 0
 		for (const aid of zone.aids) {
-			best = Math.max(best, aid.kind === "heal"
-				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, healAt(aid.care, wisdom, agility)) })
-				: objective.score({ ...NOTHING, allyBoost: aid.boost }))
+			if (aid.kind === "heal") {
+				const care = aidCareOf(aid, Math.min(aid.ally.missing, healAt(aid.care, wisdom, agility)))
+				best = Math.max(best, objective.score({ ...NOTHING, allyHeal: care }) + careFloorCredit(objective, aid.ally, care))
+			} else best = Math.max(best, objective.score({ ...NOTHING, allyBoost: aid.boost }))
 		}
 		values.push(best)
 	}
