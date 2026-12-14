@@ -230,6 +230,13 @@ interface FightApi {
 	 * (`FIGHT_CONTEXT_*`). Optionnels : absents des mocks. Lu par `Classes/ImposedProfile.ts`.
 	 */
 	readonly context?: number
+	/**
+	 * Type du combat (pont `objects.js` du moteur : `get type()` → `getFightType` ; `State.java` : solo 0, éleveur 1, équipe 2, battle royale 3,
+	 * guerre 5, chasse aux coffres 6, colosse 7). Constantes : `Fight.Type.*` (`FIGHT_TYPE_*`). Optionnels : absents des mocks. Lu par
+	 * `Classes/ColossusMode.ts`.
+	 */
+	readonly type?: number
+	readonly Type?: { readonly SOLO?: number; readonly FARMER?: number; readonly TEAM?: number; readonly BATTLE_ROYALE?: number; readonly BOSS?: number; readonly WAR?: number; readonly CHEST_HUNT?: number; readonly COLOSSUS?: number }
 	readonly Context?: { readonly TEST?: number; readonly CHALLENGE?: number; readonly GARDEN?: number; readonly TOURNAMENT?: number; readonly AI_TOURNAMENT?: number; readonly BATTLE_ROYALE?: number }
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]

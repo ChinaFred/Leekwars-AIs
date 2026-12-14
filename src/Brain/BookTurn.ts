@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 72
+// file version: 73
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -11,6 +11,7 @@ import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { fightProfile } from "../Classes/ImposedProfile.js"
+import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { leadScale } from "../Classes/Plannification/BookLead.js"
 import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
@@ -33,7 +34,7 @@ import { leaderLossLeft, plannedLoss } from "../Team/LeaderLoss.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
 import { boardOrders, issueOrders, publishOrders, publishRoute, receiveOrders, type TeamOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
-import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
+import { electLeader, isAllySummon, isKin, teamMembers } from "../Team/TeamRoles.js"
 import { assaultOrdered, stanceProfile } from "../Team/TeamStance.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
@@ -90,7 +91,9 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		openJournalTurn(Fight.turn, fightMaxTurns(), members.filter((member) => member.ours && !member.summon).length)
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
 		// Profil du combat (`ImposedProfile.ts`) : après l'ouverture du journal ; celui de l'IA, ou en tournoi d'IA celui que la règle tire du poireau imposé.
-		const leekProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me)) ?? entryProfile
+		const imposedProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me)) ?? entryProfile
+		// Mode colosse (`ColossusMode.ts`) : chasseur du colosse, mon profil joue sans défense, survie au plus téméraire, progrès fonceur.
+		const leekProfile = guarded(FILE, "colossusProfile", () => colossusProfile(imposedProfile, me)) ?? imposedProfile
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.
@@ -179,7 +182,8 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
 				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id), lossRateOf,
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self), stealOf: (enemy) => enemyMemory.stealOf(enemy),
-				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
+				// Mode colosse : les poireaux d'un autre éleveur ne sont ni soutenus ni comptés comme mes soigneurs (`ColossusMode.ts`).
+				allies: colossusAllies(me, allies, isKin), leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
 				bulbProfile, ...(order === undefined ? {} : { order }),
 				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité.
 				// Ennemis inertes (`EnemyIdle.ts`) : ce prix fond encore (× 0,5 au 3e tour inerte, 0 au 4e), avec ou sans allié.
