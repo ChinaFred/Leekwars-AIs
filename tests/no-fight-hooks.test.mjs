@@ -1,14 +1,12 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
 
-// Hooks du jeu (`beforeFight`, `afterFight`) retirés depuis les versions 49 et 50. Cause lue dans le moteur officiel et reproduite en
-// local : dès que le nom d'un hook apparaît dans l'entrée OU dans n'importe quel fichier du compte (`sourceMentionsIdentifier`, même
-// en commentaire), le moteur charge toute l'IA DANS le hook, sous l'horloge de 5 s et sans opérations pour payer ce chargement ;
-// l'IA est alors coupée (`too_much_ops`) ou neutralisée pour tout le combat. Aucun fichier déployé ne doit donc nommer un hook, et un
-// fichier retiré du dépôt doit aussi être supprimé du site (déploiement avec la case « supprimer »).
+// Hooks du jeu (`beforeFight`, `afterFight`). Dès que le nom d'un hook apparaît dans l'entrée OU dans n'importe quel fichier du compte
+// (`sourceMentionsIdentifier`, même en commentaire), le moteur charge toute l'IA avant le combat, sous l'horloge de 5 s. Seuls le
+// fichier des hooks et les entrées peuvent donc les nommer, et un fichier retiré du dépôt doit aussi être supprimé du site.
 const SRC = fileURLToPath(new URL("../src/", import.meta.url))
 
 function sources(dir) {
@@ -21,26 +19,36 @@ function sources(dir) {
 
 // Second retrait (version 57) : le hook des entrées légères `Entry/<Nom>.ts` (versions 55 et 56) a encore coupé une IA pour tout un
 // combat (55755635, Poireautecteur : codes 101 puis 113 dès le chargement, aucun tour joué).
-// Essai minimal du 14 décembre 2026 (demande de l'éleveur, versions 79 à 82) : `Hook/hooks.ts` et un réexport par entrée. 6 combats,
-// 2 perdus sans jouer (55826501 AIcoleek, 55826700 Kassbi : erreurs 101 puis 113 avant le tour 1, aucune ligne `[Hook]`, 0 opération).
-// Décision de l'éleveur : désactiver sans supprimer. Le code reste dans `Hook/hooks.ts` sous un autre nom (suffixe `Off`) ; un commentaire
-// qui nommerait un hook suffirait à relancer le chargement d'avant-combat de toutes les IA du compte.
+// Essai minimal du 14 décembre 2026 (versions 79 à 82) : 6 combats, 2 perdus sans jouer (55826501, 55826700). Cause mesurée sur le
+// moteur officiel : la traduction du TypeScript par le serveur, à froid, sous l'horloge de 5 s du chargement d'avant-combat.
+// Rallumés depuis que le déploiement envoie les bibliothèques en JavaScript compilé : `Hook/hooks.ts` définit les deux hooks et les
+// entrées `Main/<Nom>_Book.ts` les réexportent, car le moteur ne cherche un hook que sur l'entrée. Nulle part ailleurs.
+const ALLOWED = /^(Hook\/hooks|Main\/[A-Za-z]+_Book)\.ts$/
 const HOOK = /\b(beforeFight|afterFight)\b/
 
-test("aucun fichier déployé ne nomme un hook du jeu, commentaires compris", () => {
+test("seuls le fichier des hooks et les entrées des poireaux nomment un hook du jeu", () => {
 	const files = sources(SRC)
 	assert.ok(files.length >= 100)
 	for (const path of files) {
+		if (ALLOWED.test(relative(SRC, path).replaceAll("\\", "/"))) continue
 		assert.ok(!HOOK.test(readFileSync(path, "utf8")), `${path} ne doit nommer ni beforeFight ni afterFight`)
 	}
 })
 
-test("hooks désactivés : le code est gardé sous un autre nom, sans import, et aucune entrée ne le réexporte", () => {
+test("hooks : un registre et des lignes de mise au point chacun, sans import, réexportés par chaque entrée", () => {
 	const hooks = readFileSync(join(SRC, "Hook/hooks.ts"), "utf8")
 	assert.ok(!/^import /m.test(hooks), "Hook/hooks.ts ne doit rien importer")
-	assert.match(hooks, /export function beforeFightOff\(\): void \{/)
-	assert.match(hooks, /export function afterFightOff\(\): void \{/)
-	for (const name of readdirSync(join(SRC, "Main"))) {
-		assert.ok(!readFileSync(join(SRC, "Main", name), "utf8").includes("Hook/hooks.js"), `${name} ne doit plus importer les hooks`)
+	assert.match(hooks, /export function beforeFight\(\): void \{\n\ttrace\("before start"\)\n\tRegisters\.set\("Before", "Ok"\)\n\ttrace\("before end"\)\n\}/)
+	assert.match(hooks, /export function afterFight\(\): void \{\n\ttrace\("after start"\)\n\tRegisters\.set\("After", "ok"\)\n\ttrace\("after end"\)\n\}/)
+	assert.match(hooks, /^trace\("module loaded"\)$/m)
+	const books = readdirSync(join(SRC, "Main")).filter((name) => name.endsWith("_Book.ts"))
+	assert.ok(books.length >= 7)
+	for (const name of books) {
+		assert.ok(readFileSync(join(SRC, "Main", name), "utf8").includes('export { afterFight, beforeFight } from "../Hook/hooks.js"'), `${name} doit réexporter les hooks`)
 	}
+})
+
+test("hooks actifs : les bibliothèques partent compilées, jamais en TypeScript", async () => {
+	const { COMPILED_FOLDERS } = await import("../scripts/deploy/sources.mjs")
+	for (const folder of ["Brain", "Classes", "Team", "Toolbox"]) assert.ok(COMPILED_FOLDERS.has(folder), `${folder} doit partir en JavaScript`)
 })

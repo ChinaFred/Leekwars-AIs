@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 
-// Hooks du jeu désactivés le 14 décembre 2026 (`Hook/hooks.ts` dit pourquoi et comment les réactiver) : aucun réexport.
+// Hooks du jeu : le moteur ne les trouve que sur l'entrée du poireau (`Hook/hooks.ts`).
+export { afterFight, beforeFight } from "../Hook/hooks.js"
 
 /**
  * Profil de Kassbi : les POIDS avec lesquels le livre choisit ses plans (`PlanWeights`, `BookObjective.ts`). Plus un poids est
