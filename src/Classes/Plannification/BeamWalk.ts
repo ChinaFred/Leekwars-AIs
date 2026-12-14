@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
+import { isSummon, isTurret } from "../Context/Targets.js"
 import { aidCareOf, careFloorCredit } from "./BeamAllyAids.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { targetOf, unhealedOf } from "./BeamFacts.js"
@@ -72,6 +73,8 @@ interface WalkMemo {
 	readonly states: WeakMap<SimState, Walk | null>
 }
 const walkMemos = new WeakMap<BeamEnv, WalkMemo>()
+/** Marche de repli (`walkOf`) : même mémoire sur une grille où les poireaux alliés ne bouchent pas. */
+const looseMemos = new WeakMap<BeamEnv, WalkMemo>()
 
 /** Issue sans rien : la valeur d'une zone est le score de la seule action qu'elle ouvre (`zoneValues`). */
 const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
@@ -325,6 +328,34 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 			healed: new Map(), order: undefined, shots: null, states: new WeakMap()
 		})
 	}
+	const known = memo.states.get(state)
+	if (known !== undefined) return known
+	const walk = walkIn(memo, env, state, k)
+	// ENFERMÉ PAR LES MIENS (14 décembre 2026, colosse 55865992 : GrosPoivreau dans un coin fermé par des alliés, 15 PT et 6 PM gardés deux
+	// tours à 28 cases du colosse, danger 0, `progress` fonceur) : aucune zone n'a de route depuis ma case, le progrès de toute case vaut 0.
+	// Marche de repli : les poireaux alliés ne bouchent plus (ils auront bougé), le progrès mène vers la sortie. Un bulbe garde sa marche et
+	// bouche toujours : la sortie du chef parmi ses bulbes a ses règles (`Team/ChiefExit.ts`, fiche 328).
+	if (!isSummon(env.me) && (walk === null || walk.starts.every((start) => start === null))) {
+		let loose = looseMemos.get(env)
+		if (loose === undefined) {
+			const mobile = new Set<number>()
+			for (const ally of Fight.getAllies()) if (ally.id !== env.me.id && ally.life > 0 && !isTurret(ally) && !isSummon(ally)) mobile.add(ally.id)
+			looseMemos.set(env, loose = {
+				grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget, (entity) => mobile.has(entity.id)), root: memo.root, fire: new Map(),
+				supports: null, support: new Map(), healed: new Map(), order: undefined, shots: null, states: new WeakMap()
+			})
+		}
+		const through = walkIn(loose, env, state, k)
+		if (through !== null && through.starts.some((start) => start !== null)) {
+			memo.states.set(state, through)
+			return through
+		}
+	}
+	return walk
+}
+
+/** Marche de l'état sur la grille de `memo` (`walkOf`), mémoïsée dans `memo.states`. */
+function walkIn(memo: WalkMemo, env: BeamEnv, state: SimState, k: number): Walk | null {
 	const known = memo.states.get(state)
 	if (known !== undefined) return known
 	const grid = memo.grid
