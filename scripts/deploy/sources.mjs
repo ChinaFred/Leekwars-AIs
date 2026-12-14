@@ -20,7 +20,8 @@ export const SUPPORTED_EXTENSIONS = new Set([".leek", ".ts"])
 export const ARCHIVED_SOURCE_FOLDER = "_oldLeekScript"
 export const RELEASE_FILE = "DEPLOYED.ts"
 /** Dossiers de premier niveau dont les `.ts` sont envoyés compilés en `.js` (les bibliothèques : tout le poids de l'IA). */
-export const COMPILED_FOLDERS = new Set(["Brain", "Classes", "Team", "Toolbox"])
+// La liste vit dans `compilation.json` : HQ la lit dans le commit qu'il déploie lui-même, pour compiler les mêmes dossiers.
+export const COMPILED_FOLDERS = new Set(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "compilation.json"), "utf8")).dossiers)
 
 let compilerOptions = null
 /** Options de `tsconfig.json` du dépôt (cible, modules), lues une fois : le JavaScript envoyé suit celui des tests (`dist/`). */

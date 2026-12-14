@@ -13,7 +13,7 @@ Ne le propose pas de toi-même après un changement de code et ne le déduis pas
 supplémentaires ; suppression distante seulement si la case « supprimer » est cochée), puis tag `leek-AAAAMMJJ-HHMM` posé par le workflow sur le commit déployé (seulement si le
 déploiement réussit), puis enregistrement de la publication dans `data/publications.json` sur la branche
 par défaut. Les tags `leek-*` sont l'historique des déploiements.
-Les dossiers de bibliothèque (`Brain/`, `Classes/`, `Team/`, `Toolbox/`) sont envoyés compilés en JavaScript (`.js`) ; les entrées (`Main/`, `Tests/`, `Hook/`) et `DEPLOYED.ts` restent en TypeScript. Un `.ts` resté sur le site à côté de son `.js` est sans effet, la case « supprimer » le retire.
+Les dossiers de bibliothèque (`Brain/`, `Classes/`, `Team/`, `Toolbox/`) sont envoyés compilés en JavaScript (`.js`), liste dans `scripts/deploy/compilation.json` (lue aussi par le déploiement direct de HQ) ; les entrées (`Main/`, `Tests/`, `Hook/`) et `DEPLOYED.ts` restent en TypeScript. Un `.ts` resté sur le site à côté de son `.js` est sans effet, la case « supprimer » le retire.
 
 Après les fichiers, le déploiement assigne à chaque poireau de chaque compte l'IA de `scripts/deploy/assignations.json` (nom du poireau ->
 chemin), seulement si elle diffère de l'IA en place. Changer l'IA jouée par un poireau (ou revenir en arrière) = modifier ce fichier, fusionner,
