@@ -1,11 +1,14 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { logRole } from "../Team/TeamRoles.js"
+
+// Essai des hooks du jeu : le moteur ne les trouve que sur l'entrée du poireau (`Hook/hooks.ts`).
+export { afterFight, beforeFight } from "../Hook/hooks.js"
 
 /**
  * IA d'Opioleek, quatrième poireau du compte Kassbinette (né le 13 décembre 2026, niveau 1 : Pistolet, capital en force). Il joue le livre
