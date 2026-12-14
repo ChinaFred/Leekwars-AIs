@@ -78,7 +78,7 @@ après) et une ligne `Tests:` ; le hook `commit-msg` le vérifie (modèle : [.gi
 
 Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement manuel sur la branche par défaut, ou tag
 `leek-*` poussé) lance les tests puis `npm run deploy` (`scripts/deploy/push.mjs` : compte principal puis comptes de `LEEKWARS_ACCOUNTS`,
-`DEPLOYED.ts` à la racine des IA du site) et pose le tag `leek-*` du déploiement ; secrets et options en tête de
+`DEPLOYED.ts` à la racine des IA du site ; `Brain/`, `Classes/`, `Team/` et `Toolbox/` partent compilés en `.js` (`COMPILED_FOLDERS` de `sources.mjs`), car le serveur transpile le TypeScript sous l'horloge du combat ; entrées `Main/`, `Tests/`, `Hook/` en `.ts`) et pose le tag `leek-*` du déploiement ; secrets et options en tête de
 `.github/workflows/deploy-leek.yml`.
 
 Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
