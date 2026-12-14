@@ -5221,5 +5221,55 @@
   "tickets": [
    145
   ]
+ },
+ {
+  "id": "8be7d93",
+  "number": 78,
+  "build": 3,
+  "account": "Kassbi",
+  "published_at": 1797242430,
+  "published_at_iso": "2026-12-14T10:00:30Z",
+  "commit": "8be7d933c620ecae2ef14ac7b6307f9e049926ab",
+  "committed_at": 1797242307,
+  "subject": "feat(profil): Poireautecteur, selfHeal normal (#146)",
+  "message": "feat(profil): Poireautecteur, selfHeal normal (#146)\n\nDemandé par l'éleveur après le bilan hebdo du 14 décembre 2026 : en solo, un combat sur trois finit en nul depuis la v53 (16 V, 4 D, 10 N),\nle soin de soi étant préféré au tir.\nVersion: Profil de Poireautecteur : selfHeal normal (1), pour finir l'adversaire au lieu de se soigner.\nStratégie: poids du profil de Poireautecteur_Book.ts : selfHeal prioritaire 2 -> normal 1 ; allyHeal reste prioritaire 2, rien d'autre ne change.\nTests: npm run typecheck et npm test passent ; tests/poireautecteur-entry.test.mjs fige les deux poids.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dpTY7iB2ZWpSTRZ1o\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49259906811,
+  "head_commit": "8be7d933c620ecae2ef14ac7b6307f9e049926ab"
+ },
+ {
+  "id": "8be7d93",
+  "number": 78,
+  "build": 3,
+  "account": "Kassbinette",
+  "published_at": 1797242463,
+  "published_at_iso": "2026-12-14T10:01:03Z",
+  "commit": "8be7d933c620ecae2ef14ac7b6307f9e049926ab",
+  "committed_at": 1797242307,
+  "subject": "feat(profil): Poireautecteur, selfHeal normal (#146)",
+  "message": "feat(profil): Poireautecteur, selfHeal normal (#146)\n\nDemandé par l'éleveur après le bilan hebdo du 14 décembre 2026 : en solo, un combat sur trois finit en nul depuis la v53 (16 V, 4 D, 10 N),\nle soin de soi étant préféré au tir.\nVersion: Profil de Poireautecteur : selfHeal normal (1), pour finir l'adversaire au lieu de se soigner.\nStratégie: poids du profil de Poireautecteur_Book.ts : selfHeal prioritaire 2 -> normal 1 ; allyHeal reste prioritaire 2, rien d'autre ne change.\nTests: npm run typecheck et npm test passent ; tests/poireautecteur-entry.test.mjs fige les deux poids.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dpTY7iB2ZWpSTRZ1o\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49259906811,
+  "head_commit": "8be7d933c620ecae2ef14ac7b6307f9e049926ab"
  }
 ]
