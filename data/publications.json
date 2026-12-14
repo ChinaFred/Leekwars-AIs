@@ -5521,5 +5521,55 @@
   "actor": "ChinaFred",
   "run_id": 49315976917,
   "head_commit": "5d5ac86e4557f6cd8ae3c582e1c11236386e77c5"
+ },
+ {
+  "id": "d9e3778",
+  "number": 84,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797268629,
+  "published_at_iso": "2026-12-14T17:17:09Z",
+  "commit": "d9e3778a0c70cc076000edd8ac63bf9395c716ac",
+  "committed_at": 1797268463,
+  "subject": "feat(colosse): mode chasseur en combat de colosse, le livre inchangé (#153)",
+  "message": "feat(colosse): mode chasseur en combat de colosse, le livre inchangé (#153)\n\nPourquoi : combat de colosse 55826129 (GrosPoivreau, v79) : danger 2 722 sur toutes les cases pour 1 258 PV, fuite dans un coin au tour 1 (un plan à 341 dégâts écarté), 4 tours sans un PT, mort au tour 7 sans un dégât. Le colosse (stats x3, +1 tous les 5 tours) grossit : attendre joue contre nous.\nVersion: En combat de colosse, le poireau frappe dès le tour 1 au lieu de se cacher et ne soutient que nos poireaux.\nStratégie: Fight.type 7, camp des chasseurs seulement : defense -> indifferent (GrosPoivreau : 1 -> 0), survival au plus temeraire (1 -> 0,5), progress au moins fonceur (2 -> 3) ; les alliés d'un autre éleveur ne sont plus soignés, boostés ni comptés comme soigneurs par le livre (19 alliés : 9 M d'opérations au tour 1). Hors colosse et quand je suis le colosse : aucun changement de comportement. Rejeu du tour 1 de 55826129 : stéroïde + iceberg, 341 dégâts, au lieu de saut + Régénération + fuite.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs ajouté), rejeu scripts/bench/rejeu-tour.mjs du combat 55826129.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49345145111,
+  "head_commit": "d9e3778a0c70cc076000edd8ac63bf9395c716ac"
+ },
+ {
+  "id": "d9e3778",
+  "number": 84,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797268665,
+  "published_at_iso": "2026-12-14T17:17:45Z",
+  "commit": "d9e3778a0c70cc076000edd8ac63bf9395c716ac",
+  "committed_at": 1797268463,
+  "subject": "feat(colosse): mode chasseur en combat de colosse, le livre inchangé (#153)",
+  "message": "feat(colosse): mode chasseur en combat de colosse, le livre inchangé (#153)\n\nPourquoi : combat de colosse 55826129 (GrosPoivreau, v79) : danger 2 722 sur toutes les cases pour 1 258 PV, fuite dans un coin au tour 1 (un plan à 341 dégâts écarté), 4 tours sans un PT, mort au tour 7 sans un dégât. Le colosse (stats x3, +1 tous les 5 tours) grossit : attendre joue contre nous.\nVersion: En combat de colosse, le poireau frappe dès le tour 1 au lieu de se cacher et ne soutient que nos poireaux.\nStratégie: Fight.type 7, camp des chasseurs seulement : defense -> indifferent (GrosPoivreau : 1 -> 0), survival au plus temeraire (1 -> 0,5), progress au moins fonceur (2 -> 3) ; les alliés d'un autre éleveur ne sont plus soignés, boostés ni comptés comme soigneurs par le livre (19 alliés : 9 M d'opérations au tour 1). Hors colosse et quand je suis le colosse : aucun changement de comportement. Rejeu du tour 1 de 55826129 : stéroïde + iceberg, 341 dégâts, au lieu de saut + Régénération + fuite.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs ajouté), rejeu scripts/bench/rejeu-tour.mjs du combat 55826129.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49345145111,
+  "head_commit": "d9e3778a0c70cc076000edd8ac63bf9395c716ac"
  }
 ]
