@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { type GuardFacts, posedShields } from "./AllyGuard.js"
 import { type CareBase, careAt } from "../Context/ItemCare.js"
 import type { Buff } from "./BookCatalog.js"
@@ -7,6 +7,7 @@ import type { SimBulb } from "./BookSummon.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { SimState, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
+import type { BookObjective } from "./BookObjective.js"
 import { careStatsOf } from "./BeamFacts.js"
 import { allyAidsOf } from "./BeamVariants.js"
 import { aidHealsEnemy } from "./BeamAimedCare.js"
@@ -39,6 +40,13 @@ export interface AllyTarget {
 	readonly turn?: number
 	/** Caractéristiques que mes boosts de l'enchaînement lui donnent encore (fiche 318), tours restants : un boost de la même ne vaut rien. */
 	readonly boosted?: ReadonlyArray<{ readonly stat: Buff["stat"]; readonly turns: number }>
+	/** PV que le poison posé sur lui lui ôtera encore (`PoisonOn.poisonLossOf`), ce qu'un antidote lui épargne. Absent : aucun poison lu. */
+	readonly poison?: number
+	/**
+	 * Poids plancher du soin et de l'antidote lancés sur lui : notre tourelle empoisonnée (`BookEntities.BASE_CARE_WEIGHT`), dont la mort perd le
+	 * combat ; ce que le poids `allyHeal` de mon profil ne paie pas de ce plancher est compté tel quel (`careFloorCredit`). Absent : aucun.
+	 */
+	readonly careFloor?: number
 }
 
 /**
@@ -56,6 +64,23 @@ export interface AllyAid {
 	readonly care: CareBase
 	readonly boost: number
 	readonly guard?: { readonly stacks: boolean; readonly locked: boolean }
+	/** Soin qui retire aussi le poison de l'allié (Antidote) : il lui épargne `AllyTarget.poison` en plus des PV rendus. Absent : non. */
+	readonly cleanses?: true
+}
+
+/** PV qu'un soin d'allié lui vaut : `healed` PV rendus (déjà plafonnés à ses PV manquants) plus le poison qu'un antidote lui retire. */
+export function aidCareOf(aid: AllyAid, healed: number): number {
+	return healed + (aid.cleanses === true ? aid.ally.poison ?? 0 : 0)
+}
+
+/**
+ * Part du plancher de soin de `ally` (`AllyTarget.careFloor`) que le poids `allyHeal` de l'objectif ne paie pas, pour `amount` PV : comptée telle
+ * quelle au score (`TurnOutcome.allyGuard`). 0 sans plancher.
+ */
+export function careFloorCredit(objective: BookObjective, ally: AllyTarget, amount: number): number {
+	if (ally.careFloor === undefined || !(amount > 0)) return 0
+	const price = objective.score({ damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0, allyHeal: 1 })
+	return amount * Math.max(0, ally.careFloor - price)
 }
 
 const NO_AIDS: readonly AllyAid[] = []
@@ -109,7 +134,9 @@ export function aidTargetsAfter(env: BeamEnv, state: SimState, step: TurnStep, b
 			})
 			continue
 		}
-		const healed = mine !== null && mine.kind === "heal" ? step.outcome.allyHeal ?? 0 : 0
+		// PV rendus : le crédit du soin sans le poison qu'un antidote retire ; lui parti, plus de poison ni de plancher (`careFloor`).
+		const cleansed = mine !== null && mine.cleanses === true
+		const healed = mine !== null && mine.kind === "heal" ? Math.max(0, (step.outcome.allyHeal ?? 0) - (cleansed ? ally.poison ?? 0 : 0)) : 0
 		let guard = ally.guard
 		if (guard !== undefined) {
 			let { shields } = guard
@@ -121,8 +148,10 @@ export function aidTargetsAfter(env: BeamEnv, state: SimState, step: TurnStep, b
 			}
 			guard = { ...guard, life, shields: shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0) }
 		}
+		const { poison: _poison, careFloor: _careFloor, ...clean } = ally
 		next.push({
-			...ally, missing: Math.max(0, ally.missing - healed), turn, ...(boosted === undefined ? {} : { boosted }), ...(guard === undefined ? {} : { guard })
+			...(cleansed ? clean : ally), missing: Math.max(0, ally.missing - healed), turn, ...(boosted === undefined ? {} : { boosted }),
+			...(guard === undefined ? {} : { guard })
 		})
 	}
 	return next

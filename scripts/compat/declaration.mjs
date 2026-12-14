@@ -19,7 +19,7 @@ export const DECLARATION = {
 	},
 	2: {
 		niveau: "partiel", sauf: ["explorer_rifle", "inversion"],
-		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié (sur moi : ma case, ou une case voisine dont la zone me couvre sans couvrir d'ennemi, Perfusion × 0,6), sur l'antidote lancé sur moi, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
+		detail: "Compté sur une puce de soin pur (soins, boucliers, vie max seulement) lancée sur moi ou un allié (sur moi : ma case, ou une case voisine dont la zone me couvre sans couvrir d'ennemi, Perfusion × 0,6), sur l'antidote lancé sur moi ou un allié empoisonné, et comme soin rendu à la cible d'une arme de dégâts ; mêlé à un autre effet (Inversion) ou sur une arme sans dégâts : jamais lancé pour soigner."
 	},
 	11: {
 		niveau: "partiel", sauf: ["repotting"],
@@ -53,7 +53,7 @@ export const DECLARATION = {
 		niveau: "partiel",
 		detail: "Sagesse (× science) lancée sur moi quand la simulation la juge utile ; Collier (cibles 22) n'atteint qu'une invocation alliée, où elle vaut 0 : jamais lancé."
 	},
-	23: { niveau: "ignore", detail: "Non vu par la sonde (aucun poison posé) : en combat, l'antidote est lancé sur moi quand un poison posé y est, crédité du poison évité ; jamais sur un allié. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
+	23: { niveau: "partiel", detail: "Lancé seulement quand un poison est posé, crédité du poison évité : sur moi, ou sur un poireau allié empoisonné au poids de mon soin d'allié (notre tourelle : au poids 1 au moins) ; jamais sur une invocation. Lu aussi chez l'ennemi (chance qu'il retire mes poisons)." },
 	25: {
 		niveau: "joue",
 		detail: "Contrecoup du Dopage (cibles alliées, jamais moi) : PV ôtés à l'allié boosté, au lancer puis à chacun de ses 3 tours (× science), retranchés du gain de son boost ; rien s'il peut en mourir."

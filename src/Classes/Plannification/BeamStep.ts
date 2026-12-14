@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
+import { aidCareOf, careFloorCredit } from "./BeamAllyAids.js"
 import type { BookItem } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
 import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
@@ -341,7 +342,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		const aid = p.allyAid
 		if (aid.kind === "heal") {
 			// Sagesse et critique du tour comme pour mon soin.
-			allyHeal = Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant)))
+			allyHeal = aidCareOf(aid, Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant))))
+			// Notre tourelle empoisonnée : plancher du poids de son soin (`AllyTarget.careFloor`), la part non payée par `allyHeal` comptée telle quelle.
+			allyGuard = careFloorCredit(env.objective, aid.ally, allyHeal)
 		} else if (aid.kind === "boost") allyBoost = aid.boost
 		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; chaque phase au
 		// danger de son tour, ma case finale lue (fiche 320, `BeamGuard.ts`).

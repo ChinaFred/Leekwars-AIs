@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -60,8 +60,12 @@ export function allyAidsOf(
 	for (const aid of catalog.aids) {
 		if (!ready(aid.chip)) continue
 		for (const ally of allies) {
-			const { heal, care } = reachOf(aid, ally)
-			if (heal > 0 && ally.missing > 0 && permitted(ally, "heal")) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "heal", heal, care, boost: 0 })
+			const { heal, care, cleanses } = reachOf(aid, ally)
+			// Antidote (14 décembre 2026) : un allié empoisonné le reçoit même à PV pleins, il lui épargne son poison (`AllyTarget.poison`).
+			const cleansed = cleanses === true && (ally.poison ?? 0) > 0
+			if (((heal > 0 && ally.missing > 0) || cleansed) && permitted(ally, "heal")) {
+				aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "heal", heal, care, boost: 0, ...(cleansed ? { cleanses: true as const } : {}) })
+			}
 		}
 	}
 	for (const aid of catalog.aids) {
