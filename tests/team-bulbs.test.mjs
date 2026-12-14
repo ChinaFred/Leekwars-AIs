@@ -26,6 +26,20 @@ test("leader: Kassbi first, then lowest id; the dead and bulbs never lead", () =
 	assert.equal(roles.electLeader([member(5, "Kassbi", { alive: false }), member(9, "Bulb", { summon: true })]), null)
 })
 
+// Décision de l'éleveur (14 décembre 2026) : le chef est le premier à jouer parmi nos poireaux à plus de 7 cœurs ; avant : Kassbi par son
+// nom (5 cœurs), puis le niveau. En équipe, GrosPoivreau (22 cœurs) ou AIcoleek (20) portent la carte et les ordres.
+test("leader: first to play among ours with more than 7 cores; none: Kassbi by name, as before", () => {
+	const strong = (id, name, cores, turnOrder, extra = {}) => ({ ...member(id, name), cores, turnOrder, ...extra })
+	const kassbi = strong(5, "Kassbi", 5, 1)
+	assert.equal(roles.electLeader([kassbi, strong(7, "GrosPoivreau", 22, 4), strong(8, "AIcoleek", 20, 2)]), 8, "first to play among the strong")
+	assert.equal(roles.electLeader([kassbi, strong(7, "GrosPoivreau", 22, 4), strong(8, "AIcoleek", 20, 2, { alive: false })]), 7, "succession")
+	assert.equal(roles.electLeader([kassbi, strong(7, "Poireautecteur", 7, 2)]), 5, "7 cores is not more than 7")
+	assert.equal(roles.electLeader([kassbi, strong(7, "Huit", 8, 9)]), 7, "8 cores leads, even playing last")
+	assert.equal(roles.electLeader([strong(7, "A", 20, null), strong(8, "B", 22, null)]), 8, "no readable order: most cores")
+	assert.equal(roles.electLeader([kassbi, { ...strong(7, "Stranger", 22, 1), ours: false }]), 5, "a stranger never leads")
+	assert.equal(roles.LEADER_MIN_CORES, 8)
+})
+
 // Fiche 301, test E (règle seule). Avant : sans Kassbi vivant, le plus petit `id` de TOUS les poireaux alliés était chef, même celui
 // d'un autre éleveur, dont l'IA n'envoie rien ; nos poireaux le suivaient (cible la plus proche de lui).
 test("leader: elected among the leeks of our farmer only; alone among strangers, a leek leads itself", () => {
