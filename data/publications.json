@@ -5671,5 +5671,55 @@
   "actor": "ChinaFred",
   "run_id": 49371379748,
   "head_commit": "aed74585cc3933a892d05bd18ab2bd6bfc8044c5"
+ },
+ {
+  "id": "a3967ba",
+  "number": 87,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797289054,
+  "published_at_iso": "2026-12-14T22:57:34Z",
+  "commit": "a3967ba8e4d3d2aca7a23633941b48b2ca970396",
+  "committed_at": 1797288916,
+  "subject": "feat(equipe): tourelle empoisonnée, empoisonneur ciblé, Antidote d'allié (#157)",
+  "message": "feat(equipe): tourelle empoisonnée, empoisonneur ciblé, Antidote d'allié (#157)\n\nVersion: Tourelle empoisonnée : son empoisonneur devient la cible de toute l'équipe, et l'Antidote se lance sur un allié empoisonné.\nStratégie: l'agresseur de la base est d'abord l'ennemi vivant dont le poison posé sur notre tourelle pèse le plus (valeur × tours), avant le plus proche (avant : le plus proche seul, à 10 cases). Antidote lançable sur un poireau allié empoisonné, crédité du poison à venir au poids allyHeal (avant : sur soi seulement) ; sur notre tourelle empoisonnée, soin et Antidote au poids 1 au moins. 3 des 5 défaites d'équipe du 14 décembre : tourelle tuée au poison (55867579).\nTests: tests/turret-poison.test.mjs (3 tests, échouent sans le changement) ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bJs17iJRJuP6dZ6jj\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49413863982,
+  "head_commit": "a3967ba8e4d3d2aca7a23633941b48b2ca970396"
+ },
+ {
+  "id": "a3967ba",
+  "number": 87,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797289091,
+  "published_at_iso": "2026-12-14T22:58:11Z",
+  "commit": "a3967ba8e4d3d2aca7a23633941b48b2ca970396",
+  "committed_at": 1797288916,
+  "subject": "feat(equipe): tourelle empoisonnée, empoisonneur ciblé, Antidote d'allié (#157)",
+  "message": "feat(equipe): tourelle empoisonnée, empoisonneur ciblé, Antidote d'allié (#157)\n\nVersion: Tourelle empoisonnée : son empoisonneur devient la cible de toute l'équipe, et l'Antidote se lance sur un allié empoisonné.\nStratégie: l'agresseur de la base est d'abord l'ennemi vivant dont le poison posé sur notre tourelle pèse le plus (valeur × tours), avant le plus proche (avant : le plus proche seul, à 10 cases). Antidote lançable sur un poireau allié empoisonné, crédité du poison à venir au poids allyHeal (avant : sur soi seulement) ; sur notre tourelle empoisonnée, soin et Antidote au poids 1 au moins. 3 des 5 défaites d'équipe du 14 décembre : tourelle tuée au poison (55867579).\nTests: tests/turret-poison.test.mjs (3 tests, échouent sans le changement) ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bJs17iJRJuP6dZ6jj\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49413863982,
+  "head_commit": "a3967ba8e4d3d2aca7a23633941b48b2ca970396"
  }
 ]
