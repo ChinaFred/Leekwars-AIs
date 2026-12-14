@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LaserHits, LaserKind, laserHits, laserLine } from "./LaserLine.js"
+import { isChestHunt } from "./FightMode.js"
 import { isChest } from "./Targets.js"
 
 /**
@@ -9,9 +10,11 @@ import { isChest } from "./Targets.js"
  */
 export function laserKinds(me: Me): (entity: Entity) => LaserKind {
 	let enemies: Set<number> | null = null
+	const hunt = isChestHunt()
 	return (entity) => {
 		if (entity.id === me.id) return "self"
-		if (isChest(entity)) return "chest"
+		// Chasse aux coffres (`FightMode.ts`) : le coffre est la cible, une ligne ou une zone qui le touche n'est plus refusée.
+		if (isChest(entity)) return hunt ? "enemy" : "chest"
 		enemies ??= new Set(Fight.getAliveEnemies().map((enemy) => enemy.id))
 		return enemies.has(entity.id) ? "enemy" : "ally"
 	}
