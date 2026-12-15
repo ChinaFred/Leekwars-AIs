@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -26,7 +26,8 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.fort,
-	defense: DEFENSE.normal,
+	// Décision de l'éleveur du 15 décembre 2026 : un PV perdu vaut un demi-point de dégât (rejeu de 49 combats : 52 % de tours sans tir -> 47 %, sans tour mortel de plus).
+	defense: DEFENSE.leger,
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.normal,
 	allyHeal: ALLY_HEAL.accessoire,
