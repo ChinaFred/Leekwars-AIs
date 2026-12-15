@@ -6171,5 +6171,55 @@
   "actor": "ChinaFred",
   "run_id": 49629974293,
   "head_commit": "0d968ceae7af413ab5e8f3b059ade36a55ed5a27"
+ },
+ {
+  "id": "29fb0a6",
+  "number": 96,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797370744,
+  "published_at_iso": "2026-12-15T21:39:04Z",
+  "commit": "29fb0a64c7d88e611d242f6d77cf65e1eaf4243d",
+  "committed_at": 1797370617,
+  "subject": "feat(profil): Kassbi pèse son danger au poids léger (#167)",
+  "message": "feat(profil): Kassbi pèse son danger au poids léger (#167)\n\nVersion: Kassbi accepte plus souvent de s'exposer pour frapper : un PV qu'il risque de perdre compte moitié moins.\nStratégie: poids defense de Kassbi normal (1) -> léger (0,5), hors modes spéciaux déjà déclarés. Rejeu de ses 49 combats du 15 décembre au soir (20 solos, 20 éleveur, 9 équipe, 728 tours) : tours sans tir 52 % -> 47 %, dégâts prévus par tour 161 -> 171, danger exposé par tour 353 -> 419, tours mortels choisis 33 -> 33. Le rejeu compare des choix, pas des issues.\nTests: npm run typecheck, npm test (tests/kassbi-defense-level.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bFmDGaXrFLL4kU1Wm\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49653495826,
+  "head_commit": "29fb0a64c7d88e611d242f6d77cf65e1eaf4243d"
+ },
+ {
+  "id": "29fb0a6",
+  "number": 96,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797370779,
+  "published_at_iso": "2026-12-15T21:39:39Z",
+  "commit": "29fb0a64c7d88e611d242f6d77cf65e1eaf4243d",
+  "committed_at": 1797370617,
+  "subject": "feat(profil): Kassbi pèse son danger au poids léger (#167)",
+  "message": "feat(profil): Kassbi pèse son danger au poids léger (#167)\n\nVersion: Kassbi accepte plus souvent de s'exposer pour frapper : un PV qu'il risque de perdre compte moitié moins.\nStratégie: poids defense de Kassbi normal (1) -> léger (0,5), hors modes spéciaux déjà déclarés. Rejeu de ses 49 combats du 15 décembre au soir (20 solos, 20 éleveur, 9 équipe, 728 tours) : tours sans tir 52 % -> 47 %, dégâts prévus par tour 161 -> 171, danger exposé par tour 353 -> 419, tours mortels choisis 33 -> 33. Le rejeu compare des choix, pas des issues.\nTests: npm run typecheck, npm test (tests/kassbi-defense-level.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bFmDGaXrFLL4kU1Wm\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49653495826,
+  "head_commit": "29fb0a64c7d88e611d242f6d77cf65e1eaf4243d"
  }
 ]
