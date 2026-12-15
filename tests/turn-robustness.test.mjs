@@ -26,7 +26,7 @@ test("a failing greeting or leek-life say (me.say) is reported and the turn stil
 	assert.ok(lines.some((text) => text.includes("=== KASSBI BOOK TURN END ===")))
 })
 
-test("end of turn: one leek-life say per unspent TP, at most 2 says a turn, resuming at the next line", async () => {
+test("end of turn: a single leek-life say even with 2 unspent TP, resuming at the next line", async () => {
 	const { SPEECH_LEEK_LIFE } = await import("../dist/Toolbox/Speeches.js")
 	const play = (turnNumber) => {
 		const said = []
@@ -37,16 +37,15 @@ test("end of turn: one leek-life say per unspent TP, at most 2 says a turn, resu
 	const index = (message) => SPEECH_LEEK_LIFE.indexOf(message)
 
 	play(9) // consomme la salutation du premier tour
-	// 2 PT non utilisés (10 - 2 tirs de 4) : 2 lignes du récit.
+	// 2 PT non utilisés (10 - 2 tirs de 4) : une seule ligne du récit quand même.
 	const first = play(10)
 	assert.equal(first.tp, 2)
-	assert.equal(first.said.length, 2)
-	assert.ok(first.said.every((message) => index(message) >= 0))
+	assert.equal(first.said.length, 1)
+	assert.ok(index(first.said[0]) >= 0)
 
 	const second = play(11)
-	assert.equal(second.said.length, 2)
-	assert.equal(index(second.said[0]), (index(first.said[1]) + 1) % SPEECH_LEEK_LIFE.length)
-	assert.equal(index(second.said[1]), (index(second.said[0]) + 1) % SPEECH_LEEK_LIFE.length)
+	assert.equal(second.said.length, 1)
+	assert.equal(index(second.said[0]), (index(first.said[0]) + 1) % SPEECH_LEEK_LIFE.length)
 })
 
 test("an error in the stagnation update is reported and the action history of the turn is still opened and closed", () => {

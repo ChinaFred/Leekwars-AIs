@@ -10,7 +10,7 @@ const { LeekStory, SPEECH_LEEK_LIFE } = await import("../dist/Toolbox/Speeches.j
 
 const makeMe = (tp) => ({ tp, said: [], say(message) { this.said.push(message) } })
 
-test("greets once, then tells the leek life with the unused TP within 2 says per turn", () => {
+test("greets once, then tells one line of the leek life per turn with an unused TP", () => {
 	const story = new LeekStory(SPEECH_LEEK_LIFE)
 	startTurnSpeech()
 	// Sans PT, `say` échoue : la salutation est reportée, pas perdue.
@@ -20,14 +20,14 @@ test("greets once, then tells the leek life with the unused TP within 2 says per
 	const first = makeMe(5)
 	assert.equal(greetOnce(first), true)
 	tellLeekLife(first, story)
-	assert.equal(first.said.length, 2, "greeting + 1 line (2 says max)")
+	assert.equal(first.said.length, 2, "greeting + 1 line")
 
 	startTurnSpeech()
 	const second = makeMe(5)
 	assert.equal(greetOnce(second), false)
 	tellLeekLife(second, story)
-	assert.equal(second.said.length, 2)
-	assert.deepEqual([first.said[1], ...second.said], SPEECH_LEEK_LIFE.slice(0, 3))
+	assert.equal(second.said.length, 1, "one line of the story per turn, even with TP left")
+	assert.deepEqual([first.said[1], ...second.said], SPEECH_LEEK_LIFE.slice(0, 2))
 
 	startTurnSpeech()
 	const noTp = makeMe(0)
