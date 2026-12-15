@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { profileText } from "../Classes/ProfileText.js"
 import { reportError } from "../Toolbox/Debug.js"
@@ -99,6 +99,19 @@ export function noteFightProfile(profile: LeekProfile): void {
 	}
 }
 
+/** Registres de l'essai des hooks du 14 décembre 2026, sans usage : effacés au premier combat qui les trouve (demande de l'éleveur). */
+export const TRIAL_REGISTERS: readonly string[] = ["Before", "After"]
+
+/** Efface les registres d'essai encore présents. Ne lève jamais. */
+function dropTrialRegisters(): void {
+	try {
+		if (typeof Registers === "undefined") return
+		for (const key of TRIAL_REGISTERS) if (Registers.get(key) !== null) Registers.delete(key)
+	} catch (error) {
+		reportError(FILE, "dropTrialRegisters", error)
+	}
+}
+
 const RESULT_WORDS: Record<FightResult, string> = { V: "victoire", D: "defaite", N: "nul" }
 
 /**
@@ -110,6 +123,7 @@ export function closeFight(): void {
 		if (typeof Fight === "undefined") return
 		// Journal entier : le dernier tour joué a pu être celui d'un de mes bulbes, qui laisse son journal réduit ouvert (`BookTurn.ts`).
 		setBulbTurnLogging(false)
+		dropTrialRegisters()
 		const me = Fight.me
 		const result = fightResult(Fight.winner, me.side)
 		const kind = kindNow()
