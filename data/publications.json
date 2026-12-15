@@ -5721,5 +5721,55 @@
   "actor": "ChinaFred",
   "run_id": 49413863982,
   "head_commit": "a3967ba8e4d3d2aca7a23633941b48b2ca970396"
+ },
+ {
+  "id": "b62bff6",
+  "number": 88,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797293008,
+  "published_at_iso": "2026-12-15T00:03:28Z",
+  "commit": "b62bff6ec4a90d21c0dbbff37a4a9971fde5d348",
+  "committed_at": 1797292869,
+  "subject": "fix(marche): enfermé par ses alliés, le poireau marche vers la sortie (#158)",
+  "message": "fix(marche): enfermé par ses alliés, le poireau marche vers la sortie (#158)\n\nVersion: Un poireau enfermé par ses alliés marche vers la sortie au lieu de rester sur place.\nStratégie: quand aucune zone de tir ou de soutien n'a de route depuis ma case (colosse 55865992 : GrosPoivreau dans un coin fermé par des alliés, 0 PM joué sur 6 aux tours 3 et 4, à 28 cases du colosse), la marche du progrès est refaite en traversant les poireaux alliés (ni tourelle ni bulbe) ; au rejeu, 4 PM joués au tour 3 et 1 au tour 4. Aucun changement quand une route existe, ni pour un bulbe.\nTests: npm run typecheck, npm test (tests/walled-in-walk.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bJs17iJRJuP6dZ6jj\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49425056159,
+  "head_commit": "b62bff6ec4a90d21c0dbbff37a4a9971fde5d348"
+ },
+ {
+  "id": "b62bff6",
+  "number": 88,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797293044,
+  "published_at_iso": "2026-12-15T00:04:04Z",
+  "commit": "b62bff6ec4a90d21c0dbbff37a4a9971fde5d348",
+  "committed_at": 1797292869,
+  "subject": "fix(marche): enfermé par ses alliés, le poireau marche vers la sortie (#158)",
+  "message": "fix(marche): enfermé par ses alliés, le poireau marche vers la sortie (#158)\n\nVersion: Un poireau enfermé par ses alliés marche vers la sortie au lieu de rester sur place.\nStratégie: quand aucune zone de tir ou de soutien n'a de route depuis ma case (colosse 55865992 : GrosPoivreau dans un coin fermé par des alliés, 0 PM joué sur 6 aux tours 3 et 4, à 28 cases du colosse), la marche du progrès est refaite en traversant les poireaux alliés (ni tourelle ni bulbe) ; au rejeu, 4 PM joués au tour 3 et 1 au tour 4. Aucun changement quand une route existe, ni pour un bulbe.\nTests: npm run typecheck, npm test (tests/walled-in-walk.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bJs17iJRJuP6dZ6jj\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49425056159,
+  "head_commit": "b62bff6ec4a90d21c0dbbff37a4a9971fde5d348"
  }
 ]
