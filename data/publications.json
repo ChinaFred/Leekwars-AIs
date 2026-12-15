@@ -5971,5 +5971,55 @@
   "actor": "ChinaFred",
   "run_id": 49538162528,
   "head_commit": "01e17fea4d14a00491228d71c02444fb4739e90d"
+ },
+ {
+  "id": "89078a3",
+  "number": 93,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797343307,
+  "published_at_iso": "2026-12-15T14:01:47Z",
+  "commit": "89078a32c7d4427ff5830a3c4ec07ba5b8c7a529",
+  "committed_at": 1797343183,
+  "subject": "feat(memoire): adversaires, nos résultats et bilan de fin de combat (#163)",
+  "message": "feat(memoire): adversaires, nos résultats et bilan de fin de combat (#163)\n\nDemande de l'éleveur : se servir des hooks et des registres pour\napprendre d'un combat au suivant. Observation seulement : aucune\ndécision de jeu ne lit encore ces mémoires.\n\nVersion: Chaque poireau retient ses adversaires et ses résultats par genre de combat, et écrit un bilan en fin de combat.\nStratégie: aucun changement de comportement en combat. Registre « foes » : type de chaque adversaire lu au tour 1 (magie ≥ 150 M, sinon sagesse ≥ 200 S, sinon résistance ≥ 200 T, sinon F) et victoires, défaites, nuls contre lui ; l'ancien registre « mages » y est repris. Registre « results » : v.d.n par genre de combat (type et contexte) et par profil joué. Lignes [Foes] et [Results] au tour 1, [Bilan] dans afterFight.\nTests: npm run typecheck et npm test passent (tests/foe-memory.test.mjs réécrit, 14 tests) ; moteur officiel en local sur la sortie du déploiement : lignes écrites, environ 12 000 opérations au tour 1 et 1 500 dans afterFight, les deux IA jouent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49557317051,
+  "head_commit": "89078a32c7d4427ff5830a3c4ec07ba5b8c7a529"
+ },
+ {
+  "id": "89078a3",
+  "number": 93,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797343343,
+  "published_at_iso": "2026-12-15T14:02:23Z",
+  "commit": "89078a32c7d4427ff5830a3c4ec07ba5b8c7a529",
+  "committed_at": 1797343183,
+  "subject": "feat(memoire): adversaires, nos résultats et bilan de fin de combat (#163)",
+  "message": "feat(memoire): adversaires, nos résultats et bilan de fin de combat (#163)\n\nDemande de l'éleveur : se servir des hooks et des registres pour\napprendre d'un combat au suivant. Observation seulement : aucune\ndécision de jeu ne lit encore ces mémoires.\n\nVersion: Chaque poireau retient ses adversaires et ses résultats par genre de combat, et écrit un bilan en fin de combat.\nStratégie: aucun changement de comportement en combat. Registre « foes » : type de chaque adversaire lu au tour 1 (magie ≥ 150 M, sinon sagesse ≥ 200 S, sinon résistance ≥ 200 T, sinon F) et victoires, défaites, nuls contre lui ; l'ancien registre « mages » y est repris. Registre « results » : v.d.n par genre de combat (type et contexte) et par profil joué. Lignes [Foes] et [Results] au tour 1, [Bilan] dans afterFight.\nTests: npm run typecheck et npm test passent (tests/foe-memory.test.mjs réécrit, 14 tests) ; moteur officiel en local sur la sortie du déploiement : lignes écrites, environ 12 000 opérations au tour 1 et 1 500 dans afterFight, les deux IA jouent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49557317051,
+  "head_commit": "89078a32c7d4427ff5830a3c4ec07ba5b8c7a529"
  }
 ]
