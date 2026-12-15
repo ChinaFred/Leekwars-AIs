@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
+import { SITUATION } from "../Classes/SituationProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 
@@ -21,6 +22,7 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
  * d'équipe reçus par un poireau suiveur (`[Team] message from …`) : affichés par défaut, `.showTeamMessages(false)` les coupe.
  * Tout le reste du tour est dans `Brain/BookTurn.ts`.
  */
+// Chasse aux coffres (décision de l'éleveur du 15 décembre 2026) : tout survivant gagne le butin ; la survie d'abord, sans autre règle.
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.fort,
@@ -31,7 +33,7 @@ const leekProfile = new LeekProfile({
 	allyBoost: ALLY_BOOST.indifferent,
 	progress: PROGRESS.presse,
 	survival: SURVIVAL.important
-})
+}).when(SITUATION.chasse, { survival: SURVIVAL.vital })
 
 /**
  * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`), soutien qui frappe

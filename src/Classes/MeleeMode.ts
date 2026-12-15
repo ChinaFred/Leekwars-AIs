@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { isBattleRoyale, isChestHunt } from "./Context/FightMode.js"
 import type { LeekProfile } from "./LeekProfile.js"
@@ -14,7 +14,8 @@ import { KILL } from "./Plannification/WeightLevels.js"
  * différente à chaque tour ; le moteur donne +10 de puissance (+ la moitié de celle de la victime) à qui porte le coup de grâce
  * (`State.onEntityDie`), et le dernier vivant prend tout. Poids `kill` au moins prioritaire : finir un poireau vaut plus que l'entamer.
  *
- * Chasse aux coffres (`Fight.type` 6) : profil inchangé, les coffres sont les cibles (`livingTargets`).
+ * Chasse aux coffres (`Fight.type` 6) : aucune règle de poids ici, les coffres sont les cibles (`livingTargets`), tous les joueurs des dangers ;
+ * chaque IA y déclare sa survie (`LeekProfile.when(SITUATION.chasse, …)` dans `Main/` : `survival` vital).
  * Ligne `[Melee] … mode: …` (essentielle) au premier tour joué. Non mesuré en combat.
  */
 export function battleRoyaleWeights(base: PlanWeights): PlanWeights {

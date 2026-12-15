@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { isBattleRoyale, isChestHunt, isFreeForAll, meleeFoes, type MeleeBody } from "./FightMode.js"
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
@@ -35,8 +35,7 @@ function meleeBodyOf(entity: Entity, summoned: boolean): MeleeBody {
 }
 
 /**
- * Ennemis du jeu que la mêlée générale retient ce tour (battle royale, chasse aux coffres : `FightMode.ts`) : ceux qui me visent sans doute,
- * et en battle royale une proie à portée. Les autres ont mieux à faire : ni danger, ni cible, ni mémoire, jusqu'au tour où la règle les
+ * Ennemis du jeu que la battle royale retient ce tour (`FightMode.ts`) : ceux qui me visent sans doute, et une proie à portée. Les autres ont mieux à faire : ni danger, ni cible, ni mémoire, jusqu'au tour où la règle les
  * retient. Décidé au premier appel du tour sur les cases de ce moment (mes pas du tour n'y changent rien), une ligne `[Melee]` au journal.
  */
 function meleeEnemies(all: Entity[]): Entity[] {
@@ -47,7 +46,7 @@ function meleeEnemies(all: Entity[]): Entity[] {
 		meleeIds = meleeFoes(meleeBodyOf(me, false), all.filter((enemy) => !isTurret(enemy)).map((enemy) => meleeBodyOf(enemy, isSummon(enemy))), isBattleRoyale())
 		const kept = meleeIds
 		if (kept !== null && meleeLine !== null) {
-			meleeLine(`[Melee] ${isChestHunt() ? "chest hunt" : "battle royale"}: ${kept.size} of ${all.length} enemies count this turn (` +
+			meleeLine(`[Melee] battle royale: ${kept.size} of ${all.length} enemies count this turn (` +
 				`${all.filter((enemy) => kept.has(enemy.id)).map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}); the others have nearer targets`)
 		}
 	}
@@ -62,12 +61,13 @@ export function setMeleeJournal(write: ((line: string) => void) | null): void {
 }
 
 /**
- * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. En mêlée générale (`FightMode.ts`), ceux du moment
- * seulement (`meleeEnemies`).
+ * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. En battle royale (`FightMode.ts`), ceux du moment
+ * seulement (`meleeEnemies`). Chasse aux coffres : tous les joueurs comptent dans le danger (décision de l'éleveur du 15 décembre 2026 : pas
+ * d'heuristique, les poids du livre tranchent ; combat 55900313 : 1 joueur retenu sur 19 au tour 1, mort au tour 4 sous 5 joueurs).
  */
 export function aliveEnemies(): Entity[] {
 	const all = Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
-	return isFreeForAll() ? meleeEnemies(all) : all
+	return isBattleRoyale() ? meleeEnemies(all) : all
 }
 
 /**
