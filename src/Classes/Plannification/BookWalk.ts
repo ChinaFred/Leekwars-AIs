@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 
 /** Sans budget (grille hors du livre) : aucune garde. */
@@ -25,7 +25,9 @@ export class WalkGrid {
 
 	constructor(
 		private readonly selfId: number, private readonly closed: ((x: number, y: number) => boolean) | null = null,
-		readonly budget: { guard(): void } = NO_GUARD
+		readonly budget: { guard(): void } = NO_GUARD,
+		/** Entités dont la case reste praticable (marche de repli de `BeamWalk.walkOf` : alliés mobiles, qui auront bougé) ; null : aucune. */
+		private readonly through: ((entity: Entity) => boolean) | null = null
 	) {}
 
 	/** Case de la carte aux coordonnées, ou null hors carte. */
@@ -41,7 +43,8 @@ export class WalkGrid {
 				const entity = cell.entity
 				this.xs[id] = x
 				this.ys[id] = y
-				this.open[id] = !cell.obstacle && (entity === null || entity.id === this.selfId) && (this.closed === null || !this.closed(x, y))
+				this.open[id] = !cell.obstacle && (entity === null || entity.id === this.selfId || (this.through !== null && this.through(entity))) &&
+					(this.closed === null || !this.closed(x, y))
 			}
 		}
 		return cell
