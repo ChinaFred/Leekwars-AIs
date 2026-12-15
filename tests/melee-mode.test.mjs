@@ -136,14 +136,39 @@ test("chest hunt: the living chests are the targets, the other players are dange
 	try {
 		const { living, targets } = livingTargets()
 		assert.deepEqual(targets.map((target) => target.id), [30])
-		assert.deepEqual(living.map((enemy) => enemy.id), [1, 2], "players of the moment, never a chest")
+		// Décision de l'éleveur (15 décembre 2026) : pas d'heuristique en chasse, tous les joueurs comptent dans le danger (combat 55900313 : 1 joueur
+		// retenu sur 19 au tour 1, mort au tour 4 sous 5 joueurs) ; les poids du livre tranchent.
+		assert.deepEqual(living.map((enemy) => enemy.id), [1, 2, 3, 4, 5, 6], "every player, never a chest")
 	} finally { undo() }
 	// Hors chasse (un coffre en solo) : le coffre n'est jamais une cible.
 	undo = fight(0, me, enemies)
 	try { assert.equal(livingTargets().targets.some((target) => target instanceof FakeChest), false) } finally { undo() }
 	// Dernier coffre ouvert : le combat est fini pour le moteur ; la règle ordinaire reprend sans erreur.
 	undo = fight(6, me, [...crowd(), chest(31, 9, 8, { life: 0 })])
-	try { assert.deepEqual(livingTargets().targets.map((target) => target.id), [1, 2]) } finally { undo() }
+	try { assert.deepEqual(livingTargets().targets.map((target) => target.id), [1, 2, 3, 4, 5, 6]) } finally { undo() }
+})
+
+test("chest hunt: every leek book declares survival vital for the hunt, and nothing else", async () => {
+	const { readFileSync, readdirSync } = await import("node:fs")
+	const books = readdirSync(new URL("../src/Main/", import.meta.url)).filter((name) => name.endsWith("_Book.ts"))
+	assert.equal(books.length >= 7, true)
+	for (const book of books) {
+		const source = readFileSync(new URL(`../src/Main/${book}`, import.meta.url), "utf8")
+		assert.match(source, /\.when\(SITUATION\.chasse, \{ survival: SURVIVAL\.vital \}\)/, book)
+	}
+	const { situationProfile, resetSituationProfiles } = await import("../dist/Classes/SituationProfile.js")
+	const base = new LeekProfile({ attack: ATTACK.offensif, defense: DEFENSE.normal, survival: SURVIVAL.important }).when("chasse", { survival: SURVIVAL.vital })
+	const me = entity(0, 0, 0)
+	let undo = fight(6, me, [])
+	try {
+		resetSituationProfiles()
+		const played = situationProfile(base, me)
+		assert.equal(played.weights.survival, SURVIVAL.vital)
+		assert.equal(played.weights.defense, DEFENSE.normal)
+		assert.equal(played.weights.attack, ATTACK.offensif)
+	} finally { undo(); resetSituationProfiles() }
+	undo = fight(0, me, [])
+	try { assert.equal(situationProfile(base, me).weights.survival, SURVIVAL.important) } finally { undo(); resetSituationProfiles() }
 })
 
 test("chest hunt: the chest danger is the reach of its chips, not a closed zone", () => {

@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
+import { SITUATION } from "../Classes/SituationProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -17,6 +18,7 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
  * qui le joue (`lifeLinesOf`, `Toolbox/Speeches.ts`).
  */
 /** Poids de soigneur : soin d'allié prioritaire (2 ; Kassbi : accessoire, 0,5), soin perso normal (1 ; prioritaire jusqu'au 14 déc. 2026 : un solo sur trois finissait en nul, soin préféré au tir), le reste comme Kassbi (sens : `WeightLevels.ts`). */
+// Chasse aux coffres (décision de l'éleveur du 15 décembre 2026) : tout survivant gagne le butin ; la survie d'abord, sans autre règle.
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.normal,
@@ -27,7 +29,7 @@ const leekProfile = new LeekProfile({
 	allyBoost: ALLY_BOOST.accessoire,
 	progress: PROGRESS.presse,
 	survival: SURVIVAL.important
-})
+}).when(SITUATION.chasse, { survival: SURVIVAL.vital })
 
 /**
  * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`), soutien qui frappe

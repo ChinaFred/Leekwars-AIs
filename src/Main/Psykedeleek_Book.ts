@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
+import { SITUATION } from "../Classes/SituationProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -18,6 +19,7 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
  * chef (`favorLeaderGuard`, `LEADER_GUARD`) ; ses boosts d'allié valent le gain de dégâts estimé de l'allié (`AllySupport.ts`). En équipe, le chef est élu à chaque
  * tour (`TeamRoles.ts` : Kassbi s'il est là, sinon le plus petit identifiant).
  */
+// Chasse aux coffres (décision de l'éleveur du 15 décembre 2026) : tout survivant gagne le butin ; la survie d'abord, sans autre règle.
 const leekProfile = new LeekProfile({
 	attack: ATTACK.principal,
 	kill: KILL.prioritaire,
@@ -28,7 +30,7 @@ const leekProfile = new LeekProfile({
 	allyBoost: ALLY_BOOST.prioritaire,
 	progress: PROGRESS.normal,
 	survival: SURVIVAL.important
-}).favorLeaderGuard()
+}).when(SITUATION.chasse, { survival: SURVIVAL.vital }).favorLeaderGuard()
 
 /** Profil de ses bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`). */
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
