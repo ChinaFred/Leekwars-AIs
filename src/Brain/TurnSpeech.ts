@@ -1,10 +1,12 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { getRandomMessage, type LeekStory, SPEECH } from "../Toolbox/Speeches.js"
 
 /** Le jeu n'affiche que 2 `say` par tour : au-delà, chacun coûte 1 PT pour rien. */
 const MAX_SAYS_PER_TURN = 2
+/** Récit : une seule phrase par tour (demande de l'éleveur), la salutation ne compte pas. */
+const MAX_LIFE_LINES_PER_TURN = 1
 let saysThisTurn = 0
 let greeted = false
 
@@ -30,9 +32,9 @@ export function greetOnce(me: Me): boolean {
 	return true
 }
 
-/** Fin de tour : un `say` du récit du poireau (`story`, celui de son profil) par PT non utilisé, dans la limite des `say` restants du tour. */
+/** Fin de tour : une seule phrase du récit du poireau (`story`, celui de son profil), s'il reste 1 PT non utilisé et un `say` dans la limite du tour. */
 export function tellLeekLife(me: Me, story: LeekStory): void {
-	const count = Math.min(me.tp, MAX_SAYS_PER_TURN - saysThisTurn)
+	const count = Math.min(me.tp, MAX_LIFE_LINES_PER_TURN, MAX_SAYS_PER_TURN - saysThisTurn)
 	for (const line of story.take(Math.max(0, count))) {
 		log(() => `[Speech] Leek life: "${line}"`, LOG_CONTEXT.SPEECH)
 		say(me, line)

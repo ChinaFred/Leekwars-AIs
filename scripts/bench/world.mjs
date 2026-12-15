@@ -459,6 +459,9 @@ export function installWorld(replay, onLog, meter = null) {
 			spent = me === undefined ? null : { tp: me.usedTp, mp: me.usedMp }
 			world.scratch = null
 		}
+		// Paroles de fin de tour que le build ne dit plus (une phrase de récit par tour, deux dans les combats d'avant) : sans effet tactique,
+		// consommées sans divergence.
+		while (world.diverged === null && replay.actions[replay.index]?.[0] === 203) step(replay)
 		if (world.diverged === null && [10, 12, 13, 16, 203].includes(replay.actions[replay.index]?.[0])) world.diverged = "fin de tour"
 		const played = { calls: world.calls, diverged: world.diverged, actions: world.done, spent }
 		if (realEnd !== undefined) {

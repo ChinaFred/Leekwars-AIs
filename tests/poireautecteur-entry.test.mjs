@@ -33,29 +33,29 @@ test("Poireautecteur tells his own story, in order across turns, and Kassbi keep
 	assert.ok(SPEECH_GREETINGS.includes(first.said[0]))
 	assert.equal(first.said[1], SPEECH_POIREAUTECTEUR_LIFE[0])
 
-	assert.deepEqual(play(poireautecteur, 2, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 3))
+	assert.deepEqual(play(poireautecteur, 2, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 2))
 	// Kassbi commence son propre récit : les tours de Poireautecteur n'ont pas avancé son curseur.
-	assert.deepEqual(play(kassbi, 3, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 3, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 1))
 	// Et le tour de Kassbi n'a pas avancé celui de Poireautecteur.
-	assert.deepEqual(play(poireautecteur, 4, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(3, 5))
+	assert.deepEqual(play(poireautecteur, 4, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(2, 3))
 })
 
 // Combat test 55085719 : le poireau Kassbi jouait l'IA `Poireautecteur_Book` et disait le récit de Poireautecteur. Le récit suit
 // le NOM du poireau, quel que soit le fichier d'IA qui le joue (échoue si le récit revient au fichier).
 test("the story follows the leek's name, whichever AI file plays it", () => {
-	assert.deepEqual(play(poireautecteur, 5, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
-	assert.deepEqual(play(kassbi, 6, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(0, 2))
+	assert.deepEqual(play(poireautecteur, 5, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbi, 6, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(0, 1))
 	// Un nom inconnu (subalterne) dit le récit de Kassbi.
-	assert.deepEqual(play(kassbi, 7, "Subalterne").said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 7, "Subalterne").said, SPEECH_LEEK_LIFE.slice(0, 1))
 })
 
 // Récits d'Alcoleek, de Psykedeleek et de GrosPoivreau (demande de l'éleveur) : chacun dit le sien, sous son IA ou une autre, quelle que
 // soit la casse du nom ; un nom qui est aussi une propriété héritée d'un objet (`constructor`) reste un nom inconnu.
 test("Alcoleek, Psykedeleek and GrosPoivreau tell their own stories, whatever the case of their name", () => {
-	assert.deepEqual(play(alcoleek, 8, "Alcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 2))
-	assert.deepEqual(play(psykedeleek, 9, "Psykedeleek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 2))
-	assert.deepEqual(play(grosPoivreau, 10, "GrosPoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 2))
-	assert.deepEqual(play(kassbi, 11, "Grospoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 2))
+	assert.deepEqual(play(alcoleek, 8, "Alcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 1))
+	assert.deepEqual(play(psykedeleek, 9, "Psykedeleek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 1))
+	assert.deepEqual(play(grosPoivreau, 10, "GrosPoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbi, 11, "Grospoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 1))
 	assert.equal(lifeLinesOf("ALCOLEEK"), SPEECH_ALCOLEEK_LIFE)
 	assert.equal(lifeLinesOf("constructor"), SPEECH_LEEK_LIFE)
 	// Longueur libre (tickets « répliques » de HQ) : au moins 24 lignes, toutes distinctes et non vides.
@@ -71,8 +71,8 @@ test("Alcoleek, Psykedeleek and GrosPoivreau tell their own stories, whatever th
 test("the real site names AIcoleek and PsyKeDiLeek tell their own stories", () => {
 	assert.equal(lifeLinesOf("AIcoleek"), SPEECH_ALCOLEEK_LIFE)
 	assert.equal(lifeLinesOf("PsyKeDiLeek"), SPEECH_PSYKEDELEEK_LIFE)
-	assert.deepEqual(play(alcoleek, 12, "AIcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 2))
-	assert.deepEqual(play(psykedeleek, 13, "PsyKeDiLeek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(alcoleek, 12, "AIcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 1))
+	assert.deepEqual(play(psykedeleek, 13, "PsyKeDiLeek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 1))
 })
 
 // Poireaujectile (demande de l'éleveur, 11 décembre 2026) : son IA joue le tour et il dit son récit de tireur, sous son IA ou une autre.
@@ -80,8 +80,8 @@ test("the real site names AIcoleek and PsyKeDiLeek tell their own stories", () =
 test("Poireaujectile plays his turn and tells his own story, whichever AI file plays him", () => {
 	const turn = play(poireaujectile, 14, "Poireaujectile")
 	assert.deepEqual(turn.actions, ["shoot", "shoot"])
-	assert.deepEqual(turn.said, SPEECH_POIREAUJECTILE_LIFE.slice(0, 2))
-	assert.deepEqual(play(kassbi, 15, "poireauJectile").said, SPEECH_POIREAUJECTILE_LIFE.slice(0, 2))
+	assert.deepEqual(turn.said, SPEECH_POIREAUJECTILE_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbi, 15, "poireauJectile").said, SPEECH_POIREAUJECTILE_LIFE.slice(0, 1))
 	assert.ok(SPEECH_POIREAUJECTILE_LIFE.length >= 24, `${SPEECH_POIREAUJECTILE_LIFE.length} lignes`)
 	assert.equal(new Set(SPEECH_POIREAUJECTILE_LIFE).size, SPEECH_POIREAUJECTILE_LIFE.length)
 	for (const line of SPEECH_POIREAUJECTILE_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
@@ -92,8 +92,8 @@ test("Poireaujectile plays his turn and tells his own story, whichever AI file p
 test("Opioleek plays his turn and tells his own story, whichever AI file plays him", () => {
 	const turn = play(opioleek, 16, "Opioleek")
 	assert.deepEqual(turn.actions, ["shoot", "shoot"])
-	assert.deepEqual(turn.said, SPEECH_OPIOLEEK_LIFE.slice(0, 2))
-	assert.deepEqual(play(kassbi, 17, "opioLeek").said, SPEECH_OPIOLEEK_LIFE.slice(0, 2))
+	assert.deepEqual(turn.said, SPEECH_OPIOLEEK_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbi, 17, "opioLeek").said, SPEECH_OPIOLEEK_LIFE.slice(0, 1))
 	assert.ok(SPEECH_OPIOLEEK_LIFE.length >= 24, `${SPEECH_OPIOLEEK_LIFE.length} lignes`)
 	assert.equal(new Set(SPEECH_OPIOLEEK_LIFE).size, SPEECH_OPIOLEEK_LIFE.length)
 	for (const line of SPEECH_OPIOLEEK_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
@@ -193,9 +193,9 @@ test("each turret tells the story of its own AI file, whatever the entity's name
 	const kassbiTurret = await import("../dist/Main/Tourelle_Kassbi.js")
 	const kassbinetteTurret = await import("../dist/Main/Tourelle_Kassbinette.js")
 	const speeches = await import("../dist/Toolbox/Speeches.js")
-	assert.deepEqual(play(kassbiTurret, 40, "turret").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(0, 2))
-	assert.deepEqual(play(kassbinetteTurret, 41, "turret").said, speeches.SPEECH_TOURELLE_KASSBINETTE_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbiTurret, 40, "turret").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbinetteTurret, 41, "turret").said, speeches.SPEECH_TOURELLE_KASSBINETTE_LIFE.slice(0, 1))
 	// Même sous le nom d'un de nos poireaux, et le curseur de chacune avance seul.
-	assert.deepEqual(play(kassbiTurret, 42, "Opioleek").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(2, 4))
+	assert.deepEqual(play(kassbiTurret, 42, "Opioleek").said, speeches.SPEECH_TOURELLE_KASSBI_LIFE.slice(1, 2))
 	assert.notDeepEqual(speeches.SPEECH_TOURELLE_KASSBI_LIFE, speeches.SPEECH_TOURELLE_KASSBINETTE_LIFE)
 })
