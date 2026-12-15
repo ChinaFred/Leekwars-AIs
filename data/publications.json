@@ -6071,5 +6071,55 @@
   "actor": "ChinaFred",
   "run_id": 49611634821,
   "head_commit": "43f07992bd373923d249fa2de5421a65f5bceb8c"
+ },
+ {
+  "id": "f5c5084",
+  "number": 95,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797363329,
+  "published_at_iso": "2026-12-15T19:35:29Z",
+  "commit": "f5c5084bf3b70590fb8b15984b3d1cda992c2839",
+  "committed_at": 1797363181,
+  "subject": "feat(melee): battle royale par les poids du livre, moments du combat (#165)",
+  "message": "feat(melee): battle royale par les poids du livre, moments du combat (#165)\n\nPourquoi : demande de l'éleveur (15 déc.) : pas d'heuristique en battle royale non plus, le livre et ses poids, qui peuvent évoluer en cours de bataille quel que soit le mode. Combat 55902310 (v91) : 2 ennemis retenus sur 16 par le filtre au tour 2, plan à danger 1 316 choisi, tué au tour 3 par un poireau non retenu. Combat 55867892 (v86) : mort au tour 8.\nVersion: En battle royale, le poireau compte tous les joueurs et joue des poids déclarés dans son livre : il frappe fort tant qu'il est en forme et redevient prudent une fois blessé.\nStratégie: retire le filtre des ennemis (`meleeFoes`, proie) et la règle `kill` >= prioritaire (`MeleeMode.ts` supprimé) : en battle royale tous les joueurs vivants sont cibles et sources de danger. Les 7 livres déclarent `.when(battleRoyale, { kill prioritaire (2), defense leger (1 -> 0,5), survival temeraire (1 -> 0,5) })` puis `.when([battleRoyale, blesse], { defense normal, survival important, selfHeal normal })`. Nouvelles situations relues à chaque tour dans tous les modes sauf tournoi d'IA : `surnombre`, `inferiorite` (poireaux vivants des deux camps, hors mêlées et colosse), `blesse` (vie <= 50 %) ; `when` accepte une liste de situations toutes réunies. Aucun écart déclaré sur ces moments hors battle royale : jeu inchangé ailleurs. Rejeu hors ligne de 4 battle royales (50 tours) : 4 tours de plus avec tir, dégâts prévus 12 315 -> 14 154 ; non mesuré en combat réel, coût en opérations de la carte de danger à 19 joueurs non modélisé (55843451, v83, tous comptés : 42 à 76 % du budget, carte tronquée au tour 1).\nTests: npm run typecheck, npm test (suite complète) ; tests/melee-mode.test.mjs et tests/situation-profile.test.mjs réécrits (tous les joueurs comptés, déclarations des 7 livres, poids qui changent blessé puis soigné, moments, déclaration réunie).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49628572072,
+  "head_commit": "f5c5084bf3b70590fb8b15984b3d1cda992c2839"
+ },
+ {
+  "id": "f5c5084",
+  "number": 95,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797363368,
+  "published_at_iso": "2026-12-15T19:36:08Z",
+  "commit": "f5c5084bf3b70590fb8b15984b3d1cda992c2839",
+  "committed_at": 1797363181,
+  "subject": "feat(melee): battle royale par les poids du livre, moments du combat (#165)",
+  "message": "feat(melee): battle royale par les poids du livre, moments du combat (#165)\n\nPourquoi : demande de l'éleveur (15 déc.) : pas d'heuristique en battle royale non plus, le livre et ses poids, qui peuvent évoluer en cours de bataille quel que soit le mode. Combat 55902310 (v91) : 2 ennemis retenus sur 16 par le filtre au tour 2, plan à danger 1 316 choisi, tué au tour 3 par un poireau non retenu. Combat 55867892 (v86) : mort au tour 8.\nVersion: En battle royale, le poireau compte tous les joueurs et joue des poids déclarés dans son livre : il frappe fort tant qu'il est en forme et redevient prudent une fois blessé.\nStratégie: retire le filtre des ennemis (`meleeFoes`, proie) et la règle `kill` >= prioritaire (`MeleeMode.ts` supprimé) : en battle royale tous les joueurs vivants sont cibles et sources de danger. Les 7 livres déclarent `.when(battleRoyale, { kill prioritaire (2), defense leger (1 -> 0,5), survival temeraire (1 -> 0,5) })` puis `.when([battleRoyale, blesse], { defense normal, survival important, selfHeal normal })`. Nouvelles situations relues à chaque tour dans tous les modes sauf tournoi d'IA : `surnombre`, `inferiorite` (poireaux vivants des deux camps, hors mêlées et colosse), `blesse` (vie <= 50 %) ; `when` accepte une liste de situations toutes réunies. Aucun écart déclaré sur ces moments hors battle royale : jeu inchangé ailleurs. Rejeu hors ligne de 4 battle royales (50 tours) : 4 tours de plus avec tir, dégâts prévus 12 315 -> 14 154 ; non mesuré en combat réel, coût en opérations de la carte de danger à 19 joueurs non modélisé (55843451, v83, tous comptés : 42 à 76 % du budget, carte tronquée au tour 1).\nTests: npm run typecheck, npm test (suite complète) ; tests/melee-mode.test.mjs et tests/situation-profile.test.mjs réécrits (tous les joueurs comptés, déclarations des 7 livres, poids qui changent blessé puis soigné, moments, déclaration réunie).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49628572072,
+  "head_commit": "f5c5084bf3b70590fb8b15984b3d1cda992c2839"
  }
 ]
