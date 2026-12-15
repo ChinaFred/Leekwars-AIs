@@ -6021,5 +6021,55 @@
   "actor": "ChinaFred",
   "run_id": 49557317051,
   "head_commit": "89078a32c7d4427ff5830a3c4ec07ba5b8c7a529"
+ },
+ {
+  "id": "43f0799",
+  "number": 94,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797358389,
+  "published_at_iso": "2026-12-15T18:13:09Z",
+  "commit": "43f07992bd373923d249fa2de5421a65f5bceb8c",
+  "committed_at": 1797358240,
+  "subject": "perf(livre): réserve du raffinement quand les opérations manquent (#164)",
+  "message": "perf(livre): réserve du raffinement quand les opérations manquent (#164)\n\nVersion: À court d'opérations, le livre garde de quoi finir son tour : boosts, boucliers, soins et bulbes joués au lieu d'un tour vide.\nStratégie: tour joué, la lecture des candidats s'arrête quand il reste moins de 9 % du maximum d'opérations avant la coupure du livre (READ_RESERVE, ligne « read reserve ») ; ce qui est lu est raffiné (repli, soutien, invocation) au lieu d'être gardé nu. Aucun changement quand le budget suffit. Rejeu sous plafond modélisé de 31 combats du tournoi d'IA en équipe (poireaux imposés à 5 cœurs, 459 tours) : tours sans lancer 115 -> 61, lancers 644 -> 829, PT par tour 6,5 -> 8,6, tours avec tir prévu 219 -> 212, livre coupé avant la fin du niveau 1 284 -> 181. Non mesuré en combat réel.\nTests: npm run typecheck ; npm test (toute la suite, puis doc-budget seul après condensation d'une ligne) ; tests/book-read-reserve.test.mjs.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49611634821,
+  "head_commit": "43f07992bd373923d249fa2de5421a65f5bceb8c"
+ },
+ {
+  "id": "43f0799",
+  "number": 94,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797358426,
+  "published_at_iso": "2026-12-15T18:13:46Z",
+  "commit": "43f07992bd373923d249fa2de5421a65f5bceb8c",
+  "committed_at": 1797358240,
+  "subject": "perf(livre): réserve du raffinement quand les opérations manquent (#164)",
+  "message": "perf(livre): réserve du raffinement quand les opérations manquent (#164)\n\nVersion: À court d'opérations, le livre garde de quoi finir son tour : boosts, boucliers, soins et bulbes joués au lieu d'un tour vide.\nStratégie: tour joué, la lecture des candidats s'arrête quand il reste moins de 9 % du maximum d'opérations avant la coupure du livre (READ_RESERVE, ligne « read reserve ») ; ce qui est lu est raffiné (repli, soutien, invocation) au lieu d'être gardé nu. Aucun changement quand le budget suffit. Rejeu sous plafond modélisé de 31 combats du tournoi d'IA en équipe (poireaux imposés à 5 cœurs, 459 tours) : tours sans lancer 115 -> 61, lancers 644 -> 829, PT par tour 6,5 -> 8,6, tours avec tir prévu 219 -> 212, livre coupé avant la fin du niveau 1 284 -> 181. Non mesuré en combat réel.\nTests: npm run typecheck ; npm test (toute la suite, puis doc-budget seul après condensation d'une ligne) ; tests/book-read-reserve.test.mjs.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49611634821,
+  "head_commit": "43f07992bd373923d249fa2de5421a65f5bceb8c"
  }
 ]
