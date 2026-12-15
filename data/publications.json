@@ -5921,5 +5921,55 @@
   "actor": "ChinaFred",
   "run_id": 49533440127,
   "head_commit": "f2c41c9736023047a62af2ce4e5eb417b004bf29"
+ },
+ {
+  "id": "01e17fe",
+  "number": 92,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797337199,
+  "published_at_iso": "2026-12-15T12:19:59Z",
+  "commit": "01e17fea4d14a00491228d71c02444fb4739e90d",
+  "committed_at": 1797337075,
+  "subject": "feat(bulbes): nomme chaque bulbe invoqué, au ton du poireau ou de l'équipe (#162)",
+  "message": "feat(bulbes): nomme chaque bulbe invoqué, au ton du poireau ou de l'équipe (#162)\n\nPourquoi : aucun nom n'était passé à l'invocation, tous les bulbes portaient le nom de leur modèle.\nVersion: Les bulbes ont un nom : chaque invocation prend le suivant d'une liste au ton du poireau (de l'équipe en combat d'équipe).\nStratégie: aucun changement de comportement (nom passé au moteur, 16 à 18 noms par liste, toute la liste avant de reboucler, nom d'un allié vivant sauté).\nTests: npm run typecheck, npm test ; tests/bulb-names.test.mjs, tests/team-bulbs.test.mjs (nom passé au moteur et écrit au journal).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dtpiRos214sFJ2KoV\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49538162528,
+  "head_commit": "01e17fea4d14a00491228d71c02444fb4739e90d"
+ },
+ {
+  "id": "01e17fe",
+  "number": 92,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797337234,
+  "published_at_iso": "2026-12-15T12:20:34Z",
+  "commit": "01e17fea4d14a00491228d71c02444fb4739e90d",
+  "committed_at": 1797337075,
+  "subject": "feat(bulbes): nomme chaque bulbe invoqué, au ton du poireau ou de l'équipe (#162)",
+  "message": "feat(bulbes): nomme chaque bulbe invoqué, au ton du poireau ou de l'équipe (#162)\n\nPourquoi : aucun nom n'était passé à l'invocation, tous les bulbes portaient le nom de leur modèle.\nVersion: Les bulbes ont un nom : chaque invocation prend le suivant d'une liste au ton du poireau (de l'équipe en combat d'équipe).\nStratégie: aucun changement de comportement (nom passé au moteur, 16 à 18 noms par liste, toute la liste avant de reboucler, nom d'un allié vivant sauté).\nTests: npm run typecheck, npm test ; tests/bulb-names.test.mjs, tests/team-bulbs.test.mjs (nom passé au moteur et écrit au journal).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dtpiRos214sFJ2KoV\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49538162528,
+  "head_commit": "01e17fea4d14a00491228d71c02444fb4739e90d"
  }
 ]
