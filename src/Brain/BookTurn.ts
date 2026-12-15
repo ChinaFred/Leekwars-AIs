@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 76
+// file version: 77
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -14,7 +14,6 @@ import { fightProfile } from "../Classes/ImposedProfile.js"
 import { noteFightProfile } from "./FightRecord.js"
 import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
-import { meleeProfile } from "../Classes/MeleeMode.js"
 import { situationProfile } from "../Classes/SituationProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { leadScale } from "../Classes/Plannification/BookLead.js"
@@ -98,10 +97,8 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		const imposedProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me)) ?? entryProfile
 		// Mode colosse (`ColossusMode.ts`) : chasseur du colosse, mon profil joue sans défense, survie au plus téméraire, progrès fonceur.
 		const huntersProfile = guarded(FILE, "colossusProfile", () => colossusProfile(imposedProfile, me)) ?? imposedProfile
-		// Mêlées générales (`MeleeMode.ts`) : en battle royale, le coup de grâce paie (poids `kill` au moins prioritaire).
-		const modeProfile = guarded(FILE, "meleeProfile", () => meleeProfile(huntersProfile, me)) ?? huntersProfile
-		// Profil par situation (`SituationProfile.ts`) : écarts que l'IA déclare pour ce type de combat (`LeekProfile.when`) ; aucun : profil inchangé.
-		const leekProfile = guarded(FILE, "situationProfile", () => situationProfile(modeProfile, me)) ?? modeProfile
+		// Profil par situation (`SituationProfile.ts`) : écarts que l'IA déclare pour la situation du tour (`LeekProfile.when` : type de combat et moment) ; aucun : profil inchangé.
+		const leekProfile = guarded(FILE, "situationProfile", () => situationProfile(huntersProfile, me)) ?? huntersProfile
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.

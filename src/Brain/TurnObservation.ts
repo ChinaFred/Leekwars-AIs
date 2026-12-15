@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
-import { aliveChests, aliveEnemies, setMeleeJournal, targetEnemies } from "../Classes/Context/Targets.js"
+import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
@@ -50,8 +50,6 @@ function lazyList(read: () => Entity[]): EntityList {
 
 const enemyList = (): EntityList => lazyList(aliveEnemies)
 
-// Mêlée générale (`FightMode.ts`) : la ligne `[Melee]` des ennemis retenus ce tour passe par le journal de l'IA.
-setMeleeJournal((line) => log(line, LOG_CONTEXT.STRATEGY))
 
 /** Alliés tels que listés par le jeu (moi compris, morts compris) : chaque étape filtre ce dont elle a besoin. */
 const allyList = (): EntityList => lazyList(() => Fight.getAllies())

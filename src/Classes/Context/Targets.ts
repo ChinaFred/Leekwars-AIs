@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 9
-import { isBattleRoyale, isChestHunt, isFreeForAll, meleeFoes, type MeleeBody } from "./FightMode.js"
+// file version: 10
+import { isChestHunt } from "./FightMode.js"
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
 const sides = new Map<number, number>()
@@ -24,50 +24,14 @@ export function isChest(entity: Entity): boolean {
 	return typeof Chest !== "undefined" && entity instanceof Chest
 }
 
-/** Mes ennemis du moment en mêlée générale (`FightMode.meleeFoes`), lus une fois par tour et par entité qui joue ; null : tous. */
-let meleeKey = ""
-let meleeIds: Set<number> | null = null
-
-function meleeBodyOf(entity: Entity, summoned: boolean): MeleeBody {
-	const cell = entity.cell
-	const body = { id: entity.id, x: cell.x, y: cell.y, life: entity.life, maxLife: entity.maxLife }
-	return summoned ? { ...body, summoner: entity.summoner?.id ?? null } : body
-}
-
 /**
- * Ennemis du jeu que la battle royale retient ce tour (`FightMode.ts`) : ceux qui me visent sans doute, et une proie à portée. Les autres ont mieux à faire : ni danger, ni cible, ni mémoire, jusqu'au tour où la règle les
- * retient. Décidé au premier appel du tour sur les cases de ce moment (mes pas du tour n'y changent rien), une ligne `[Melee]` au journal.
- */
-function meleeEnemies(all: Entity[]): Entity[] {
-	const me = Fight.me
-	const key = `${Fight.turn}:${me.id}`
-	if (key !== meleeKey) {
-		meleeKey = key
-		meleeIds = meleeFoes(meleeBodyOf(me, false), all.filter((enemy) => !isTurret(enemy)).map((enemy) => meleeBodyOf(enemy, isSummon(enemy))), isBattleRoyale())
-		const kept = meleeIds
-		if (kept !== null && meleeLine !== null) {
-			meleeLine(`[Melee] battle royale: ${kept.size} of ${all.length} enemies count this turn (` +
-				`${all.filter((enemy) => kept.has(enemy.id)).map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}); the others have nearer targets`)
-		}
-	}
-	const kept = meleeIds
-	return kept === null ? all : all.filter((enemy) => kept.has(enemy.id))
-}
-
-/** Journal de la ligne `[Melee]`, posé par l'observation du tour (`TurnObservation.ts`) : ce module n'importe pas le journal. */
-let meleeLine: ((line: string) => void) | null = null
-export function setMeleeJournal(write: ((line: string) => void) | null): void {
-	meleeLine = write
-}
-
-/**
- * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. En battle royale (`FightMode.ts`), ceux du moment
- * seulement (`meleeEnemies`). Chasse aux coffres : tous les joueurs comptent dans le danger (décision de l'éleveur du 15 décembre 2026 : pas
- * d'heuristique, les poids du livre tranchent ; combat 55900313 : 1 joueur retenu sur 19 au tour 1, mort au tour 4 sous 5 joueurs).
+ * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. Battle royale et chasse aux coffres (`FightMode.ts`) :
+ * tous les joueurs, sans tri (décision de l'éleveur du 15 décembre 2026 : pas d'heuristique, les poids du livre tranchent, déclarés par
+ * situation dans `Main/` ; combat 55900313 : 1 joueur retenu sur 19 au tour 1, mort au tour 4 sous 5 joueurs ; battle royale 55902310 : 2
+ * retenus sur 16 au tour 2, tué au tour 3 par un poireau non retenu).
  */
 export function aliveEnemies(): Entity[] {
-	const all = Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
-	return isBattleRoyale() ? meleeEnemies(all) : all
+	return Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
 }
 
 /**
@@ -125,7 +89,7 @@ export function aliveChests(): Entity[] {
 /** Ennemi le plus proche hors coffres ; null s'il n'en reste aucun. */
 export function nearestEnemy(): Entity | null {
 	const nearest = Fight.getNearestEnemy()
-	if (nearest === null || (!isChest(nearest) && !isFreeForAll())) {
+	if (nearest === null || !isChest(nearest)) {
 		return nearest
 	}
 	const me = Fight.me

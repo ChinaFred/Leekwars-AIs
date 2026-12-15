@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
-import { isBattleRoyale, isChestHunt, MELEE_DUEL } from "./Context/FightMode.js"
-import { isSummon, isTurret } from "./Context/Targets.js"
+import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
+import { isChest, isSummon, isTurret } from "./Context/Targets.js"
 import { isAiTournament } from "./ImposedProfile.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
@@ -17,14 +17,22 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  * - `solo` (0), `eleveur` (1), `equipe` (2) ;
  * - `colosse` (7) : chasseur du colosse seulement (`ColossusMode.huntsColossus`) ; quand je suis le colosse, aucune situation ;
  * - `battleRoyale` (3), `chasse` (6) ;
- * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants (le livre y tient tous les adversaires pour ennemis,
- *   `FightMode.meleeFoes`) ; ses écarts s'ajoutent à ceux de `battleRoyale`.
- * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`), guerre, type absent : aucune situation, profil inchangé.
+ * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants ; ses écarts s'ajoutent à ceux de `battleRoyale`.
+ * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation, profil inchangé.
  *
- * Ordre : profil de l'IA, puis la règle du mode (`ColossusMode.ts`, `MeleeMode.ts`), puis les écarts déclarés, qui l'emportent sur elle (un
- * poireau peut ainsi régler lui-même sa défense de chasseur ou son poids `kill` de battle royale) ; la posture d'assaut (`Team/TeamStance.ts`)
- * s'applique ensuite. Les bulbes gardent leur profil. Sans écart déclaré pour la situation : le profil reçu est rendu tel quel, sans ligne de
- * journal. Sinon, ligne `[Profile] situation <nom>: <poids> <avant> -> <après>, …` (essentielle) à chaque changement de situation.
+ * MOMENTS du combat (décision de l'éleveur du 15 décembre 2026 : les poids peuvent évoluer en cours de bataille, quel que soit le mode), relus
+ * à chaque tour et ajoutés après le type du combat, guerre et type inconnu compris :
+ * - `surnombre` / `inferiorite` : plus (moins) de poireaux vivants dans mon camp, moi compris, qu'en face (invocations et tourelles à part) ;
+ *   jamais en mêlée générale (chacun y est seul dans son camp) ni contre le colosse ;
+ * - `blesse` : il me reste au plus `WOUNDED` de ma vie maximale.
+ * Une déclaration peut réunir plusieurs situations (`when([SITUATION.battleRoyale, SITUATION.blesse], …)`) : elle ne vaut que si toutes
+ * tiennent, et passe après les déclarations d'une seule situation.
+ * Les écarts s'appliquent dans cet ordre, le dernier l'emporte : type, `finale`, `surnombre` ou `inferiorite`, `blesse`.
+ *
+ * Ordre : profil de l'IA, puis la règle du mode colosse (`ColossusMode.ts`), puis les écarts déclarés, qui l'emportent sur elle ; la posture
+ * d'assaut (`Team/TeamStance.ts`) s'applique ensuite. Battle royale et chasse aux coffres n'ont aucune règle à part : tout y passe par ces
+ * écarts. Les bulbes gardent leur profil. Sans écart déclaré pour la situation : le profil reçu est rendu tel quel. Ligne
+ * `[Profile] situation <noms>: <poids> <avant> -> <après>, …` (essentielle) à chaque changement de situation déclarée.
  */
 export const SITUATION = {
 	solo: "solo",
@@ -33,7 +41,10 @@ export const SITUATION = {
 	colosse: "colosse",
 	battleRoyale: "battleRoyale",
 	chasse: "chasse",
-	finale: "finale"
+	finale: "finale",
+	surnombre: "surnombre",
+	inferiorite: "inferiorite",
+	blesse: "blesse"
 } as const
 
 export type Situation = typeof SITUATION[keyof typeof SITUATION]
@@ -43,16 +54,18 @@ const SOLO = 0
 const FARMER = 1
 const TEAM = 2
 
-/** Poireaux adverses vivants (ni invocation, ni tourelle). */
+/** Situation `blesse` : part de ma vie maximale, au plus. */
+export const WOUNDED = 0.5
+
+const leek = (entity: Entity): boolean => entity.life > 0 && !isSummon(entity) && !isTurret(entity)
+
+/** Poireaux adverses vivants (ni invocation, ni tourelle, ni coffre : `Targets.isChest`). */
 function livingFoes(): number {
-	return Fight.getEnemies().filter((enemy) => enemy.life > 0 && !isSummon(enemy) && !isTurret(enemy)).length
+	return Fight.getEnemies().filter((enemy) => leek(enemy) && !isChest(enemy)).length
 }
 
-/** Situations de `me` ce tour, de la plus générale à la plus précise (les écarts de la dernière l'emportent) ; vide : aucune. */
-export function situationsOf(me: Entity): Situation[] {
-	if (typeof Fight === "undefined" || isAiTournament()) return []
-	const type = Fight.type
-	if (typeof type !== "number") return []
+/** Situations du type de combat ; vide : guerre, type inconnu, ou colosse quand je suis le colosse. */
+function modeSituations(me: Entity, type: number): Situation[] {
 	if (isColossusFight()) return huntsColossus(me) ? [SITUATION.colosse] : []
 	if (isBattleRoyale()) return livingFoes() <= MELEE_DUEL ? [SITUATION.battleRoyale, SITUATION.finale] : [SITUATION.battleRoyale]
 	if (isChestHunt()) return [SITUATION.chasse]
@@ -62,13 +75,43 @@ export function situationsOf(me: Entity): Situation[] {
 	return []
 }
 
-/** Écarts déclarés par `profile` pour ces situations, fusionnés dans l'ordre ; null : aucun. */
+/** Moments du combat ce tour (nombres des deux camps, ma vie), dans l'ordre d'application. */
+function moments(me: Entity): Situation[] {
+	const found: Situation[] = []
+	if (!isFreeForAll() && !isColossusFight()) {
+		const foes = livingFoes()
+		const mine = Fight.getAllies().filter((ally) => ally.id !== me.id && leek(ally)).length + 1
+		if (foes > 0 && mine > foes) found.push(SITUATION.surnombre)
+		else if (mine < foes) found.push(SITUATION.inferiorite)
+	}
+	if (me.life <= WOUNDED * me.maxLife) found.push(SITUATION.blesse)
+	return found
+}
+
+/** Situations de `me` ce tour : type du combat puis moments, de la plus générale à la plus précise (les écarts de la dernière l'emportent). */
+export function situationsOf(me: Entity): Situation[] {
+	if (typeof Fight === "undefined" || isAiTournament()) return []
+	const type = Fight.type
+	if (typeof type !== "number") return []
+	return [...modeSituations(me, type), ...moments(me)]
+}
+
+/**
+ * Déclarations de `profile` qui valent dans ces situations, dans l'ordre d'application : d'abord celles d'une seule situation (ordre de
+ * `situations`), puis celles de plusieurs situations toutes réunies (ordre des déclarations).
+ */
+export function declaredKeys(profile: LeekProfile, situations: readonly Situation[]): string[] {
+	const keys: string[] = situations.filter((situation) => profile.situations.has(situation))
+	for (const key of profile.situations.keys()) {
+		if (key.includes("+") && key.split("+").every((part) => (situations as readonly string[]).includes(part))) keys.push(key)
+	}
+	return keys
+}
+
+/** Écarts déclarés par `profile` pour ces situations, fusionnés dans l'ordre de `declaredKeys` ; null : aucun. */
 export function declaredWeights(profile: LeekProfile, situations: readonly Situation[]): Partial<PlanWeights> | null {
 	let merged: Partial<PlanWeights> | null = null
-	for (const situation of situations) {
-		const declared = profile.situations.get(situation)
-		if (declared !== undefined) merged = { ...(merged ?? {}), ...declared }
-	}
+	for (const key of declaredKeys(profile, situations)) merged = { ...(merged ?? {}), ...profile.situations.get(key) }
 	return merged
 }
 
@@ -89,7 +132,7 @@ export function resetSituationProfiles(): void {
 export function situationProfile(profile: LeekProfile, me: Entity): LeekProfile {
 	const situations = situationsOf(me)
 	const declared = declaredWeights(profile, situations)
-	const key = declared === null ? "" : situations.filter((situation) => profile.situations.has(situation)).join("+")
+	const key = declared === null ? "" : declaredKeys(profile, situations).join(", ")
 	if ((told.get(me.id) ?? "") !== key) {
 		told.set(me.id, key)
 		if (declared === null) {
