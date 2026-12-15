@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-15 — Bulbes nommés : chaque invocation prend le nom suivant d'une liste au ton du poireau (de l'équipe en combat d'équipe), toute la liste avant de reboucler.
 - 2026-12-15 — Chasse aux coffres : tous les joueurs comptent dans le danger et chaque poireau y joue la survie vitale (55900313 : mort au tour 4 dans la mêlée).
 - 2026-12-14 — Enfermé par ses alliés (colosse 55865992 : 2 tours sans bouger à 28 cases), le poireau marche vers la sortie : la route du progrès traverse les alliés mobiles.
 - 2026-12-14 — Tourelle empoisonnée : son empoisonneur devient la cible du chef, et l'Antidote se lance sur un allié empoisonné (sur la tourelle au poids 1 au moins) ; 3 défaites d'équipe au poison.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
 - 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.
-- 2026-11-30 — Livre : au tour joué, l'étape qui tue le dernier ennemi avec la marge passe devant toute autre (soin, invocation, attente) ; recherche arrêtée au niveau 1 ; marqueur `won` au journal.
-- 2026-11-30 — Livre : la pénalité de fuite juge l'action lancée (soin, bouclier, soutien d'allié, invocation), plus un reste de bouclier ; change avec un bouclier actif.
+- 2026-11-30 — Livre : l'étape qui tue le dernier ennemi passe devant toute autre (marqueur `won`) ; la pénalité de fuite juge l'action lancée, plus un reste de bouclier.

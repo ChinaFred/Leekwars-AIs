@@ -6,6 +6,7 @@ installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
 const bookSummon = await import("../dist/Classes/Plannification/BookSummon.js")
 const summoning = await import("../dist/Team/BulbSummoning.js")
+const bulbNames = await import("../dist/Team/BulbNames.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
@@ -196,9 +197,9 @@ test("simulated bulb turn: its own weights pick protein on me, pebble, bandage +
 
 // Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction
 // d'IA du bulbe, -1 (combats 55082099 à 55082504 : 65 invocations sur 65 à -1, Kassbi n'a jamais eu de bulbe).
-const engineSummon = (world, code = 1) => (chip, cell, callback) => {
+const engineSummon = (world, code = 1) => (chip, cell, callback, name) => {
 	if (typeof callback !== "function") return -1
-	if (code > 0) { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; world.bulbAI = callback }
+	if (code > 0) { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; world.bulbAI = callback; world.bulbName = name }
 	return code
 }
 const summonWorld = (options = {}) => {
@@ -234,6 +235,9 @@ test("enemy out of reach, no shot possible, summon chip ready: the book plan sum
 	assert.ok(!world.actions.includes("shoot"))
 	assert.equal(world.actions.at(-1), `summon:${plan.summon.cell.x},${plan.summon.cell.y}`, "the planned cell")
 	assert.ok(lines.some((line) => line.startsWith(`[Tactical] summon: puny_bulb on (${plan.summon.cell.x},${plan.summon.cell.y}) -> 1 SUCCESS`)), lines.join("\n"))
+	// Le bulbe est nommé (`Team/BulbNames.ts`) : un nom de la liste de Kassbi, passé au moteur et écrit au journal.
+	assert.ok(bulbNames.BULB_NAMES_KASSBI.includes(world.bulbName), String(world.bulbName))
+	assert.ok(lines.some((line) => line.startsWith("[Tactical] summon:") && line.endsWith(`, name "${world.bulbName}"`)), lines.join("\n"))
 	// L'IA passée au moteur est `playBulbTurn` avec le profil des bulbes de `Main/Kassbi_Book.ts` (soutien : défense et survie à 0).
 	const ai = world.bulbAI
 	assert.equal(typeof ai, "function")

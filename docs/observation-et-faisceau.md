@@ -343,7 +343,7 @@ Ordre des actions :
 9. invocation (`plan.summon`), en dernier : le bulbe joue après tout mon tour quel que soit le moment de l'invocation (moteur
    `Order.addSummon`), et ne bouche ainsi ni ma ligne de vue ni mon chemin. Revérifiée (puce prête, PT, case relue libre,
    `canUseChipOnCell` depuis ma case), refus journalisé `execution: summon refused: …` ; sinon `me.summon(chip, cell,
-   () => playBulbTurn(profil des bulbes))` et `[Tactical] summon: <puce> on (x,y) -> <code> <nom>`.
+   () => playBulbTurn(profil des bulbes), nom)` (`Team/BulbNames.ts`) et `[Tactical] summon: <puce> on (x,y) -> <code> <nom>, …, name "<nom du bulbe>"`.
 
 Garde-fous :
 

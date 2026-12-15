@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -10,6 +10,7 @@ import { track } from "../Context/StagnationTracker.js"
 import { aimRefusal } from "./BookAim.js"
 import { aidRefusal, careAimOf, careRefusal } from "./BeamAimedCare.js"
 import { summonResultName } from "../../Team/BulbSummoning.js"
+import { nextBulbName } from "../../Team/BulbNames.js"
 import { TacticalPlan, WeaponSegment, same, weaponSegmentsOf } from "./TacticalTypes.js"
 
 function interrupted(reason: string): void {
@@ -353,7 +354,7 @@ function finalMove(me: Me, plan: TacticalPlan, available: () => boolean, current
  * Invocation, DERNIÈRE action : le bulbe joue juste après tout mon tour quel que soit le moment de l'invocation (moteur
  * `Order.addSummon`) ; en dernier, il ne bouche ni ma ligne de vue ni mon chemin. Revérifiée sur l'état réel (fonction `summon`,
  * puce prête, PT, case libre relue, portée et vue depuis ma case actuelle par `canUseChipOnCell`) ; un refus est journalisé sans
- * autre action ; le code du moteur est journalisé (`[Tactical] summon`).
+ * autre action ; le code du moteur est journalisé (`[Tactical] summon`). Le bulbe reçoit un nom (`Team/BulbNames.ts`).
  */
 function summonLast(me: Me, summon: NonNullable<TacticalPlan["summon"]>, bulbAI: (() => void) | null, available: () => boolean): void {
 	const { chip, cell } = summon
@@ -369,6 +370,7 @@ function summonLast(me: Me, summon: NonNullable<TacticalPlan["summon"]>, bulbAI:
 	if (refusal !== null) { interrupted(`summon refused: ${refusal}; ${chip.name} on ${at} cancelled`); return }
 	phase(me, "summon", () => ({ chip: chip.name, cell: { x: cell.x, y: cell.y }, tpCost: chip.cost }))
 	if (!available()) return
-	const result = track(me, chip, null, () => me.summon(chip, now!, bulbAI!))
-	log(() => `[Tactical] summon: ${chip.name} on ${at} -> ${result} ${summonResultName(result)}, tp left ${me.tp}`, LOG_CONTEXT.PLANNING)
+	const name = nextBulbName(me)
+	const result = track(me, chip, null, () => me.summon(chip, now!, bulbAI!, name))
+	log(() => `[Tactical] summon: ${chip.name} on ${at} -> ${result} ${summonResultName(result)}, tp left ${me.tp}, name "${name}"`, LOG_CONTEXT.PLANNING)
 }
