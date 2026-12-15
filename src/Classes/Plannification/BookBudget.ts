@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { bookSearchCap, timeGuardBookCap } from "./ExecutionBudget.js"
 
 /**
@@ -10,6 +10,14 @@ export const BOOK_SEARCH_FRACTION = 0.95
 
 /** Même part pendant un duel (AGGRESSIVE, voir `BookStandoff.ts`). 0,70 → 0,95, comme hors duel. Politique, non mesurée. */
 export const BOOK_DUEL_SEARCH_FRACTION = 0.95
+
+/**
+ * Réserve du raffinement du tour joué, en part du total d'opérations (15 décembre 2026, tournoi d'IA en équipe). La lecture des candidats du
+ * tour joué (`BeamExpand.expandTurn`) s'arrête d'elle-même quand il reste moins que cette part avant la coupure du livre (`readRoom`) : le
+ * raffinement (repli, soutien, invocation) de ce qui est lu se fait alors, au lieu d'une coupure qui ne garde que des candidats nus.
+ * Mesuré sur 31 combats de la manche Équipe (poireaux imposés à 5 cœurs, rejeu sous plafond modélisé, 459 tours) : voir `docs/observation-et-faisceau.md`.
+ */
+export const READ_RESERVE = 0.09
 
 export class BookCut extends Error {}
 
@@ -45,6 +53,8 @@ export class BookBudget {
 	 * Infinity hors jeu ou maximum invalide. `guard` les compare au compteur à chaque unité de travail.
 	 */
 	private readonly limit: number
+	/** Opérations gardées au raffinement du tour joué (`READ_RESERVE` × maximum ; 0 hors jeu). */
+	private readonly reserve: number
 
 	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION) {
 		this.limited = workLimit !== Infinity
@@ -56,6 +66,12 @@ export class BookBudget {
 		this.capOps = Math.min(globalCap, guardCap)
 		this.timeGuarded = guardCap < globalCap
 		this.limit = valid ? Math.min(this.capOps, this.start + maximum * fraction) : Infinity
+		this.reserve = valid ? maximum * READ_RESERVE : 0
+	}
+
+	/** La lecture des candidats du tour joué peut-elle continuer sans entamer la réserve du raffinement (`READ_RESERVE`) ? Toujours hors jeu. */
+	readRoom(): boolean {
+		return this.limit - this.clock.operations >= this.reserve
 	}
 
 	/**

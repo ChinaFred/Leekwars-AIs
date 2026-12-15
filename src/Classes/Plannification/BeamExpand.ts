@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 42
+// file version: 43
+import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -241,6 +242,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		for (let cellIdx = 0; cellIdx < zone.cells.length; cellIdx++) {
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
+			// Réserve du raffinement (tour joué, `BookBudget.READ_RESERVE`) : la lecture s'arrête ici, les cases non lues gardent leur danger
+			// (relu par le repli) et ce qui est lu est raffiné comme un niveau complet.
+			if (played && cellIdx > 0 && !budget.readRoom()) {
+				for (let rest = cellIdx; rest < zone.cells.length; rest++) dangers[rest] = stateDanger(env, facts, zone.cells[rest]!.cell, k)
+				logSearchCut("livre", "read reserve", `cases=${cellIdx}/${zone.cells.length}`)
+				break
+			}
 			const cell = entry.cell
 			cx = cell.x
 			cy = cell.y
