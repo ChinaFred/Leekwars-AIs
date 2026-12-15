@@ -9,7 +9,6 @@ import { installGlobals } from "./helpers/turn-world.mjs"
 installGlobals()
 const { SITUATION, situationsOf, situationProfile, resetSituationProfiles } = await import("../dist/Classes/SituationProfile.js")
 const { colossusProfile, resetColossusMode } = await import("../dist/Classes/ColossusMode.js")
-const { meleeProfile, resetMeleeMode } = await import("../dist/Classes/MeleeMode.js")
 const { DEFENSE, KILL, SELF_HEAL, PROGRESS } = levels
 
 const leek = (id, extra = {}) => ({ id, name: `e${id}`, life: 1000, maxLife: 1000, summoned: false, ...extra })
@@ -24,10 +23,10 @@ function fight(type, enemies, allies = [], context = 2) {
 	Fight.Context = { GARDEN: 2, AI_TOURNAMENT: 4 }
 	Fight.getEnemies = () => enemies
 	Fight.getAllies = () => [me, ...allies]
-	resetSituationProfiles(); resetColossusMode(); resetMeleeMode()
+	resetSituationProfiles(); resetColossusMode()
 	return () => {
 		Object.assign(Fight, saved)
-		resetSituationProfiles(); resetColossusMode(); resetMeleeMode()
+		resetSituationProfiles(); resetColossusMode()
 	}
 }
 const foes = (count) => Array.from({ length: count }, (_, index) => leek(100 + index))
@@ -99,7 +98,7 @@ test("finale : ses écarts s'ajoutent à ceux de la battle royale et l'emportent
 	} finally { undo() }
 })
 
-test("l'écart déclaré l'emporte sur la règle du mode (colosse, battle royale)", () => {
+test("l'écart déclaré l'emporte sur la règle du mode colosse ; la battle royale n'a plus de règle à part", () => {
 	const profile = new LeekProfile({ defense: DEFENSE.normal, kill: KILL.normal })
 		.when(SITUATION.colosse, { defense: DEFENSE.leger })
 		.when(SITUATION.battleRoyale, { kill: KILL.fort })
@@ -113,8 +112,58 @@ test("l'écart déclaré l'emporte sur la règle du mode (colosse, battle royale
 	} finally { undo() }
 	undo = fight(3, foes(8))
 	try {
-		const royale = meleeProfile(profile, me)
-		assert.equal(royale.weights.kill, KILL.prioritaire)
-		assert.equal(situationProfile(royale, me).weights.kill, KILL.fort)
+		assert.equal(situationProfile(profile, me).weights.kill, KILL.fort)
+	} finally { undo() }
+})
+
+// Décision de l'éleveur (15 décembre 2026) : les poids peuvent évoluer en cours de bataille, quel que soit le mode.
+test("moments : surnombre, infériorité et blessé s'ajoutent au type du combat, relus à chaque tour", () => {
+	let undo = fight(1, foes(4), [leek(2), leek(3), leek(4)])
+	try { assert.deepEqual(situationsOf(me), ["eleveur"]) } finally { undo() }
+	undo = fight(1, [...foes(3), leek(200, { life: 0 }), leek(201, { summoned: true })], [leek(2), leek(3), leek(4), leek(5, { summoned: true })])
+	try { assert.deepEqual(situationsOf(me), ["eleveur", "surnombre"]) } finally { undo() }
+	undo = fight(2, foes(4), [leek(2), leek(3, { life: 0 })])
+	try { assert.deepEqual(situationsOf(me), ["equipe", "inferiorite"]) } finally { undo() }
+	// Guerre (aucune situation de type) : les moments valent quand même.
+	undo = fight(5, foes(2))
+	try { assert.deepEqual(situationsOf(me), ["inferiorite"]) } finally { undo() }
+	const hurt = leek(1, { life: 500 })
+	undo = fight(0, foes(1))
+	try {
+		assert.deepEqual(situationsOf(hurt), ["solo", "blesse"])
+		assert.deepEqual(situationsOf(leek(1, { life: 501 })), ["solo"])
+	} finally { undo() }
+	// Mêlées générales et colosse : pas de compte des camps (chacun est seul, ou tous contre un) ; blessé vaut partout.
+	undo = fight(3, foes(8))
+	try { assert.deepEqual(situationsOf(hurt), ["battleRoyale", "blesse"]) } finally { undo() }
+	undo = fight(7, foes(1), [leek(2), leek(3)])
+	try { assert.deepEqual(situationsOf(me), ["colosse"]) } finally { undo() }
+	// Tournoi d'IA : toujours aucune situation.
+	undo = fight(0, foes(1), [], 4)
+	try { assert.deepEqual(situationsOf(hurt), []) } finally { undo() }
+})
+
+test("moments : un écart déclaré change en cours de combat ; une déclaration réunie passe après les simples", () => {
+	const profile = new LeekProfile({ defense: DEFENSE.normal, selfHeal: SELF_HEAL.accessoire })
+		.when([SITUATION.solo, SITUATION.blesse], { selfHeal: SELF_HEAL.vital })
+		.when(SITUATION.blesse, { selfHeal: SELF_HEAL.prioritaire, defense: DEFENSE.prudent })
+		.when(SITUATION.inferiorite, { defense: DEFENSE.leger })
+	const body = leek(1)
+	let undo = fight(0, foes(1))
+	try {
+		assert.equal(situationProfile(profile, body), profile)
+		body.life = 400
+		const hurt = situationProfile(profile, body)
+		assert.equal(hurt.weights.selfHeal, SELF_HEAL.vital, "solo + blessé l'emporte sur blessé seul")
+		assert.equal(hurt.weights.defense, DEFENSE.prudent)
+		body.life = 800
+		assert.equal(situationProfile(profile, body), profile, "soigné : profil de l'IA")
+	} finally { undo() }
+	body.life = 400
+	undo = fight(1, foes(3), [leek(2)])
+	try {
+		const played = situationProfile(profile, body)
+		assert.equal(played.weights.selfHeal, SELF_HEAL.prioritaire, "hors solo, la déclaration réunie ne vaut pas")
+		assert.equal(played.weights.defense, DEFENSE.prudent, "blessé passe après l'infériorité")
 	} finally { undo() }
 })

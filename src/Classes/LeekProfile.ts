@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
@@ -47,8 +47,11 @@ export class LeekProfile {
 	private ownLines: readonly string[] | null = null
 	/** Profil dont celui-ci dit le récit (`tellsLike` : copie d'une situation) ; null : le sien. */
 	private storySource: LeekProfile | null = null
-	/** Écarts de poids déclarés par situation (`when`) ; lus par `SituationProfile.situationProfile`. */
-	public readonly situations = new Map<Situation, Partial<PlanWeights>>()
+	/**
+	 * Écarts de poids déclarés par situation (`when`), dans l'ordre des déclarations ; clé : la situation, ou plusieurs jointes par `+` (toutes
+	 * réunies). Lus par `SituationProfile.situationProfile`.
+	 */
+	public readonly situations = new Map<string, Partial<PlanWeights>>()
 
 	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
 		this.weights = planWeights(weights)
@@ -76,9 +79,12 @@ export class LeekProfile {
 	/**
 	 * Déclare les poids de ce profil dans la situation `situation` (`SITUATION`, `SituationProfile.ts`) : seuls les poids nommés changent, les
 	 * autres gardent leur valeur ; une seconde déclaration de la même situation complète la première. Ils l'emportent sur la règle du mode.
+	 * Une liste (`when([SITUATION.battleRoyale, SITUATION.blesse], …)`) ne vaut que quand TOUTES ces situations sont réunies ; plus précise,
+	 * elle passe après les déclarations d'une seule situation.
 	 */
-	when(situation: Situation, weights: Partial<PlanWeights>): this {
-		this.situations.set(situation, { ...(this.situations.get(situation) ?? {}), ...weights })
+	when(situation: Situation | readonly Situation[], weights: Partial<PlanWeights>): this {
+		const key = typeof situation === "string" ? situation : situation.join("+")
+		this.situations.set(key, { ...(this.situations.get(key) ?? {}), ...weights })
 		return this
 	}
 
