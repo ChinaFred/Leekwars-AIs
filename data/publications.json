@@ -5871,5 +5871,55 @@
   "actor": "ChinaFred",
   "run_id": 49530077558,
   "head_commit": "7fe7939da5b625fdfa09ac1ed531b597ebbda8ed"
+ },
+ {
+  "id": "f2c41c9",
+  "number": 91,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797335593,
+  "published_at_iso": "2026-12-15T11:53:13Z",
+  "commit": "f2c41c9736023047a62af2ce4e5eb417b004bf29",
+  "committed_at": 1797335463,
+  "subject": "feat(chasse): survie vitale et tous les joueurs comptés en danger (#161)",
+  "message": "feat(chasse): survie vitale et tous les joueurs comptés en danger (#161)\n\nPourquoi : chasses 55900313 et 55847605 (GrosPoivreau, après la PR 154) : il vise bien les coffres mais entre dans la mêlée du centre et meurt aux tours 4 et 3. Au tour 1 du 55900313 il ne comptait qu'un joueur sur 19 comme danger (règle « 2 cibles les plus proches ») alors que tous convergent vers le coffre ; 7 survivants reçoivent le butin, dont 2 sans un dégât. Décision de l'éleveur (15 décembre 2026) : pas d'heuristique, les poids du livre.\nVersion: En chasse aux coffres, le poireau compte tous les joueurs comme dangers et joue sa survie d'abord : il attend hors de la mêlée et tire quand le risque baisse.\nStratégie: Fight.type 6 : la règle des ennemis du moment (meleeFoes) ne s'applique plus qu'à la battle royale, tous les joueurs vivants entrent dans la carte de danger ; chaque IA de Main/ déclare when(SITUATION.chasse, { survival: vital }) (1 -> 4), aucun autre poids ne bouge. Autres types de combat : aucun changement de comportement. Rejeu : 55900313 tour 1, saut à l'écart au lieu du saut à 3 cases du coffre ; 55830833 tour 1, écart au lieu d'un tir à danger 3 755 ; 55791324 tour 2, éboulement sur les coffres à risque 0,41 ; tour 45 (un seul joueur restant), retour vers les coffres.\nTests: npm run typecheck, npm test (tests/melee-mode.test.mjs complété), rejeu scripts/bench/rejeu-tour.mjs des combats 55900313, 55847605, 55791324 et 55830833.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49533440127,
+  "head_commit": "f2c41c9736023047a62af2ce4e5eb417b004bf29"
+ },
+ {
+  "id": "f2c41c9",
+  "number": 91,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797335630,
+  "published_at_iso": "2026-12-15T11:53:50Z",
+  "commit": "f2c41c9736023047a62af2ce4e5eb417b004bf29",
+  "committed_at": 1797335463,
+  "subject": "feat(chasse): survie vitale et tous les joueurs comptés en danger (#161)",
+  "message": "feat(chasse): survie vitale et tous les joueurs comptés en danger (#161)\n\nPourquoi : chasses 55900313 et 55847605 (GrosPoivreau, après la PR 154) : il vise bien les coffres mais entre dans la mêlée du centre et meurt aux tours 4 et 3. Au tour 1 du 55900313 il ne comptait qu'un joueur sur 19 comme danger (règle « 2 cibles les plus proches ») alors que tous convergent vers le coffre ; 7 survivants reçoivent le butin, dont 2 sans un dégât. Décision de l'éleveur (15 décembre 2026) : pas d'heuristique, les poids du livre.\nVersion: En chasse aux coffres, le poireau compte tous les joueurs comme dangers et joue sa survie d'abord : il attend hors de la mêlée et tire quand le risque baisse.\nStratégie: Fight.type 6 : la règle des ennemis du moment (meleeFoes) ne s'applique plus qu'à la battle royale, tous les joueurs vivants entrent dans la carte de danger ; chaque IA de Main/ déclare when(SITUATION.chasse, { survival: vital }) (1 -> 4), aucun autre poids ne bouge. Autres types de combat : aucun changement de comportement. Rejeu : 55900313 tour 1, saut à l'écart au lieu du saut à 3 cases du coffre ; 55830833 tour 1, écart au lieu d'un tir à danger 3 755 ; 55791324 tour 2, éboulement sur les coffres à risque 0,41 ; tour 45 (un seul joueur restant), retour vers les coffres.\nTests: npm run typecheck, npm test (tests/melee-mode.test.mjs complété), rejeu scripts/bench/rejeu-tour.mjs des combats 55900313, 55847605, 55791324 et 55830833.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ebtWmHQG7DAQQj9Ki",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49533440127,
+  "head_commit": "f2c41c9736023047a62af2ce4e5eb417b004bf29"
  }
 ]
