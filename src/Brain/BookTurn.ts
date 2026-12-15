@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 75
+// file version: 76
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -11,6 +11,8 @@ import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { fightProfile } from "../Classes/ImposedProfile.js"
+import { noteFightProfile } from "./FightRecord.js"
+import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
 import { meleeProfile } from "../Classes/MeleeMode.js"
 import { situationProfile } from "../Classes/SituationProfile.js"
@@ -104,6 +106,9 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 			// Profil joué, en niveaux nommés (`ProfileText.ts`) : un combat de test de HQ y lit celui de son IA de test.
 			log(() => profileLine(leekProfile, me.aiName), LOG_CONTEXT.SYSTEM)
+			// Mémoires entre combats (registres) : adversaires croisés (`FoeMemory.ts`), nos résultats par genre de combat et profil (`FightRecord.ts`).
+			noteFoes()
+			noteFightProfile(leekProfile)
 		}
 		// Garde de temps du tour (fiche 147) : le compteur du poireau part de 0 ; module rechargé après le tour 1 : ligne `[Guard]`.
 		openTurnGuard(0, Fight.turn)

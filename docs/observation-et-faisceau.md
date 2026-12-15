@@ -101,7 +101,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
   `[Book] later aids`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
-- Hooks `beforeFight()` et `afterFight()` (`Hook/hooks.ts`) : lignes `[Hook] module loaded`, `before start`, `before end`, `after start`, `after end`, avec les opérations. Signature d'une coupure au chargement (55826700) : journal réduit aux erreurs 101 puis 113 avant le tour 1, action 1002 en tête du combat, 0 opération, aucune ligne `[Hook]`.
+- Hooks (`Hook/hooks.ts`) : lignes `[Hook] module loaded`, `before start`… ; coupure au chargement (55826700) : erreurs 101 puis 113 avant le tour 1, 0 opération. Mémoires : tour 1 `[Foes] +nom T` ou `nom T seen k (v.d.n | …)`, `[Results] genre profil clé : v.d.n` ; fin de combat `[Bilan] résultat | genre | tour | vie | profil clé (v.d.n) | vs nom T v.d.n`.
 
 Ces lignes sont ce que lit `npm run fights:summary -- --fight <id> --turns` (`scripts/fights/summary.mjs`).
 
