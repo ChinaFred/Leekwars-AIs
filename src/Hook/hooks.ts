@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 5
+// file version: 6
+import { closeFight } from "../Brain/FightRecord.js"
 
 /**
- * Hooks du jeu, rallumés le 14 décembre 2026 : chaque hook n'écrit que des lignes de mise au point (`Debug.log`
- * direct : aucun import, le fichier doit rester léger). Le moteur ne cherche un hook que sur l'entrée assignée au poireau (son global ou
+ * Hooks du jeu, rallumés le 14 décembre 2026 : lignes de mise au point (`Debug.log` direct) et, après le combat,
+ * mémoires et bilan (`Brain/FightRecord.ts`, seul import : l'entrée charge déjà tout le livre, il ne coûte rien de plus). Le moteur ne cherche un hook que sur l'entrée assignée au poireau (son global ou
  * ses exports) : chaque `Main/<Nom>_Book.ts` réexporte donc ces deux fonctions.
  *
  * Pourquoi ils coupaient l'IA (55826501 AIcoleek, 55826700 Kassbi : erreurs 101 puis 113 avant le tour 1, 0 opération) : avec un hook,
@@ -35,8 +36,9 @@ export function beforeFight(): void {
 	trace("before end")
 }
 
-/** Après le combat : rien pour l'instant (registre d'essai « After » retiré le 15 décembre). */
+/** Après le combat : résultat compté dans les mémoires (adversaires, nos résultats) et bilan au journal (`closeFight`). */
 export function afterFight(): void {
 	trace("after start")
+	closeFight()
 	trace("after end")
 }

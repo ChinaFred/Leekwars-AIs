@@ -35,13 +35,13 @@ test("seuls le fichier des hooks et les entrées des poireaux nomment un hook du
 	}
 })
 
-test("hooks : des lignes de mise au point, aucune écriture de registre, sans import, réexportés par chaque entrée", () => {
+test("hooks : lignes de mise au point, bilan après le combat, plus de registre d'essai, sans import, réexportés par chaque entrée", () => {
 	const hooks = readFileSync(join(SRC, "Hook/hooks.ts"), "utf8")
-	assert.ok(!/^import /m.test(hooks), "Hook/hooks.ts ne doit rien importer")
+	assert.deepEqual(hooks.match(/^import .*$/gm), ['import { closeFight } from "../Brain/FightRecord.js"'], "Hook/hooks.ts n'importe que le bilan de fin de combat")
 	assert.match(hooks, /export function beforeFight\(\): void \{\n\ttrace\("before start"\)\n\ttrace\("before end"\)\n\}/)
-	assert.match(hooks, /export function afterFight\(\): void \{\n\ttrace\("after start"\)\n\ttrace\("after end"\)\n\}/)
+	assert.match(hooks, /export function afterFight\(\): void \{\n\ttrace\("after start"\)\n\tcloseFight\(\)\n\ttrace\("after end"\)\n\}/)
 	assert.match(hooks, /^trace\("module loaded"\)$/m)
-	assert.ok(!hooks.includes("Registers"), "les hooks n'écrivent plus de registre (demande de l'éleveur, 15 décembre)")
+	assert.ok(!hooks.includes("Registers"), "les registres d'essai Before et After restent retirés (demande de l'éleveur, 15 décembre)")
 	const books = readdirSync(join(SRC, "Main")).filter((name) => name.endsWith("_Book.ts"))
 	assert.ok(books.length >= 7)
 	for (const name of books) {
