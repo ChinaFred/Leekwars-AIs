@@ -5821,5 +5821,55 @@
   "actor": "ChinaFred",
   "run_id": 49488253184,
   "head_commit": "7aa28bbb02214aeab962f3afdefaa0e4778cb9be"
+ },
+ {
+  "id": "7fe7939",
+  "number": 90,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797334437,
+  "published_at_iso": "2026-12-15T11:33:57Z",
+  "commit": "7fe7939da5b625fdfa09ac1ed531b597ebbda8ed",
+  "committed_at": 1797334270,
+  "subject": "feat(paroles): une seule phrase de récit par tour (#160)",
+  "message": "feat(paroles): une seule phrase de récit par tour (#160)\n\nPourquoi : l'éleveur veut que chaque poireau ne dise plus qu'une phrase de sa vie en fin de tour, au lieu de deux.\nVersion: Les poireaux et les tourelles ne disent plus qu'une phrase de leur récit par tour.\nStratégie: récit de fin de tour 1 phrase au plus (avant : 2, une par PT restant) ; salutation du premier tour inchangée ; 1 PT de reste dépensé au lieu de 2, aucun changement de décision.\nTests: npm run typecheck, npm test (turn-speech, turn-robustness, poireautecteur-entry, logging adaptés ; le rejeu des bancs consomme les paroles en trop des anciens combats).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cuPg4eDzzK7U3CymZ",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49530077558,
+  "head_commit": "7fe7939da5b625fdfa09ac1ed531b597ebbda8ed"
+ },
+ {
+  "id": "7fe7939",
+  "number": 90,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797334472,
+  "published_at_iso": "2026-12-15T11:34:32Z",
+  "commit": "7fe7939da5b625fdfa09ac1ed531b597ebbda8ed",
+  "committed_at": 1797334270,
+  "subject": "feat(paroles): une seule phrase de récit par tour (#160)",
+  "message": "feat(paroles): une seule phrase de récit par tour (#160)\n\nPourquoi : l'éleveur veut que chaque poireau ne dise plus qu'une phrase de sa vie en fin de tour, au lieu de deux.\nVersion: Les poireaux et les tourelles ne disent plus qu'une phrase de leur récit par tour.\nStratégie: récit de fin de tour 1 phrase au plus (avant : 2, une par PT restant) ; salutation du premier tour inchangée ; 1 PT de reste dépensé au lieu de 2, aucun changement de décision.\nTests: npm run typecheck, npm test (turn-speech, turn-robustness, poireautecteur-entry, logging adaptés ; le rejeu des bancs consomme les paroles en trop des anciens combats).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cuPg4eDzzK7U3CymZ",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49530077558,
+  "head_commit": "7fe7939da5b625fdfa09ac1ed531b597ebbda8ed"
  }
 ]
