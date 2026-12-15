@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 /**
- * Hooks du jeu, rallumés le 14 décembre 2026 : chaque hook écrit un registre du poireau et des lignes de mise au point (`Debug.log`
+ * Hooks du jeu, rallumés le 14 décembre 2026 : chaque hook n'écrit que des lignes de mise au point (`Debug.log`
  * direct : aucun import, le fichier doit rester léger). Le moteur ne cherche un hook que sur l'entrée assignée au poireau (son global ou
  * ses exports) : chaque `Main/<Nom>_Book.ts` réexporte donc ces deux fonctions.
  *
@@ -29,16 +29,14 @@ function trace(step: string): void {
 // Évaluée en dernier parmi les imports de l'entrée : cette ligne dit que tout le livre est chargé.
 trace("module loaded")
 
-/** Avant le tour 1 : registre « Before » = « Ok ». */
+/** Avant le tour 1 : rien pour l'instant (l'écriture du registre d'essai « Before » a été retirée le 15 décembre). */
 export function beforeFight(): void {
 	trace("before start")
-	Registers.set("Before", "Ok")
 	trace("before end")
 }
 
-/** Après le combat : registre « After » = « ok ». */
+/** Après le combat : rien pour l'instant (registre d'essai « After » retiré le 15 décembre). */
 export function afterFight(): void {
 	trace("after start")
-	Registers.set("After", "ok")
 	trace("after end")
 }
