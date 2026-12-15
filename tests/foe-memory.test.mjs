@@ -239,3 +239,15 @@ test("registre illisible ou natif qui lève : rien ne sort, le tour 1 réécrit 
 	assert.doesNotThrow(() => noteFoes())
 	assert.doesNotThrow(() => closeFight())
 })
+
+test("fin de combat : les registres d'essai Before et After sont effacés s'ils existent, les autres gardés", () => {
+	const fight = world({ foes: "12:F:0.0.0:0.0.0", enemies: [entity(12, "Brute")], winner: 0, side: 0 })
+	fight.store.set("Before", "Ok")
+	fight.store.set("After", "ok")
+	closeFight()
+	assert.ok(!fight.store.has("Before") && !fight.store.has("After"))
+	assert.ok(fight.store.has(FOES_REGISTER))
+	const clean = world({ enemies: [], winner: 0, side: 0 })
+	closeFight()
+	assert.ok(!clean.writes.some(([, value]) => value === null))
+})
