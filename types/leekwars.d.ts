@@ -77,6 +77,12 @@ interface Entity {
 	 * (`EntityClass.getLeekID`, `identityTarget`). Coût en opérations non vérifié. Optionnel : absent des mocks.
 	 */
 	readonly leekID?: number | null
+	/**
+	 * Rayon de la zone d'éveil d'une plante (pont `objects.js` du moteur leek-wars-generator : `get awakeningZone()` → `getAwakeningZone`,
+	 * 15 opérations) : 3 pour une plante à zone (Maïs, Piment), qui ne joue qu'aux entrées dans sa zone ; 0 pour une entité qui joue son tour.
+	 * Lu par `Team/PlantAwakening.ts`. Optionnel : absent des mocks.
+	 */
+	readonly awakeningZone?: number
 	distance(target: Entity): number
 }
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { aliveEnemies, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
@@ -13,6 +13,7 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
+import { isAwakening, playPlantAwakening } from "./PlantAwakening.js"
 import { designatedOf, followerOrder } from "./BulbObjectives.js"
 import { openChiefExit, withChiefExit } from "./ChiefExit.js"
 import { routeFor, takeRouteCell } from "./TeamOrders.js"
@@ -48,6 +49,12 @@ const FILE = "src/Team/BulbTurn.ts"
  * `[Bulb] exit`, `[Bulb] … ops` et les erreurs.
  */
 export function playBulbTurn(profile: LeekProfile): void {
+	// Plante à zone (Maïs, Piment) : réveillée au milieu du tour d'un autre, ses opérations comptent pour son invocateur ; tour simple
+	// (`PlantAwakening.ts`), sans garde de temps ni mémoire, qui touchent l'état du tour en cours.
+	if (guarded(FILE, "isAwakening", () => isAwakening(Fight.me)) === true) {
+		guarded(FILE, "playPlantAwakening", () => playPlantAwakening(Fight.me))
+		return
+	}
 	setBulbTurnLogging(true)
 	// Compteur à l'entrée : le report hôte de l'invocateur et des bulbes précédents (instructions remises à zéro) ; ligne `[Bulb] … ops`
 	// écrite même si le tour lève.
