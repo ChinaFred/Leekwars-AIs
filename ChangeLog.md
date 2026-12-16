@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-16 — Colosse : survie kamikaze (avant : téméraire) ; 55918431 : le coût de mort (1 157 par case) effaçait le progrès (18), recul et 3 tours sans un PT.
 - 2026-12-15 — Battle royale réglée par les poids du livre (plus de filtre d'ennemis ni de règle `kill`) ; moments `surnombre`, `inferiorite`, `blesse` : les poids évoluent en cours de combat.
 - 2026-12-15 — À court d'opérations, le livre garde de quoi finir son tour : boosts, boucliers, soins et bulbes joués au lieu d'un tour vide (tournoi d'IA en équipe).
 - 2026-12-15 — Bulbes nommés : chaque invocation prend le nom suivant d'une liste au ton du poireau (de l'équipe en combat d'équipe), toute la liste avant de reboucler.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Outils : retire les aides de mesure sans appelant (`Operations`, `debugBeginTurn`, `debugEndTurn`, `debugSet`, `debugMap`) ; aucun changement de comportement.
 - 2026-11-30 — Repli (plan B) : progression arrêtée dès que ma case et ma zone ont leur distance (même case, moins d'ops, non mesuré) ; tir sur les dégâts nets du bouclier, plus de salve absorbée.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
-- 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).

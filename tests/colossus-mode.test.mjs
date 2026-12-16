@@ -6,7 +6,7 @@ import * as levels from "../dist/Classes/Plannification/WeightLevels.js"
 import { installGlobals } from "./helpers/turn-world.mjs"
 
 // Décision de l'éleveur (14 décembre 2026) : en combat de colosse, le livre joue tel quel avec des poids de chasseur (défense indifférente,
-// survie au plus téméraire, progrès fonceur) et ne soutient que les nôtres. Combat 55826129 (GrosPoivreau, v79) : danger 2 722 partout pour
+// survie kamikaze, progrès fonceur) et ne soutient que les nôtres. Combat 55826129 (GrosPoivreau, v79) : danger 2 722 partout pour
 // 1 258 PV, fuite dans un coin au tour 1, 0 dégât en 7 tours.
 installGlobals()
 const { colossusAllies, colossusProfile, colossusWeights, huntsColossus, isColossusFight, resetColossusMode } = await import("../dist/Classes/ColossusMode.js")
@@ -28,14 +28,15 @@ function fight(type, allies, enemies) {
 	return () => { Object.assign(Fight, saved); resetColossusMode() }
 }
 
-test("colossus: hunter weights lower defense and survival, raise progress, and move nothing else", () => {
+test("colossus: hunter weights drop defense and survival, raise progress, and move nothing else", () => {
 	const base = grosPoivreau().weights
 	const hunter = colossusWeights(base)
 	assert.equal(hunter.defense, DEFENSE.indifferent)
-	assert.equal(hunter.survival, SURVIVAL.temeraire)
+	// 16 décembre 2026, combat 55918431 : à `temeraire`, le coût de mort (1 157 par case mortelle) effaçait le progrès (18) : recul, 3 tours sans un PT.
+	assert.equal(hunter.survival, SURVIVAL.kamikaze)
 	assert.equal(hunter.progress, PROGRESS.fonceur)
 	for (const key of ["attack", "kill", "shield", "selfHeal", "allyHeal", "allyBoost"]) assert.equal(hunter[key], base[key], key)
-	assert.equal(colossusWeights({ ...base, survival: SURVIVAL.kamikaze }).survival, SURVIVAL.kamikaze, "a lower survival weight is kept")
+	assert.equal(colossusWeights({ ...base, survival: SURVIVAL.vital }).survival, SURVIVAL.kamikaze, "whatever the profile")
 })
 
 test("colossus: the mode is on for the hunters of a colossus fight only", () => {
