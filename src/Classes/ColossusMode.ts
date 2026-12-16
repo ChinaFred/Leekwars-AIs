@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { isSummon, isTurret } from "./Context/Targets.js"
+import { isChest, isSummon, isTurret } from "./Context/Targets.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
 import { DEFENSE, PROGRESS, SURVIVAL } from "./Plannification/WeightLevels.js"
@@ -40,7 +40,8 @@ export function isColossusFight(): boolean {
 	return typeof type === "number" && (type === (Fight.Type?.COLOSSUS ?? COLOSSUS) || FULL_COLOSSUS.includes(type))
 }
 
-const isLeek = (entity: Entity): boolean => !isSummon(entity) && !isTurret(entity)
+/** Poireau : ni invocation, ni tourelle, ni coffre (un coffre du colosse est dans le camp d'en face pour le jeu, `Fight.getEnemies`). */
+const isLeek = (entity: Entity): boolean => !isSummon(entity) && !isTurret(entity) && !isChest(entity)
 
 /** Camp des chasseurs : combat de colosse où le camp d'en face compte un seul poireau et le mien plusieurs (le colosse joue seul). */
 function huntingNow(me: Entity): boolean {

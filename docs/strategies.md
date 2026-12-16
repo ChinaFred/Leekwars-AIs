@@ -68,7 +68,7 @@ Un profil se déclare par `new LeekProfile(poids)`. Chaque fichier de `Main/` d�
 - **Niveaux nommés** (`WeightLevels.ts`). Un poids s'écrit par un nom de niveau plutôt que par un nombre, par exemple `survival: SURVIVAL.kamikaze`. HQ propose ces niveaux à l'éleveur.
 - **Soin et bouclier.** Aucun seuil de vie ne les déclenche. Le profil les permet (`allowHealing`, `allowShielding`) et le score décide.
 - **Profils imposés.** En tournoi d'IA (`ImposedProfile.ts`), le poireau prend un profil de soigneur, de renfort ou de frappeur selon ses caractéristiques et ses puces d'aide. Contre un colosse (`ColossusMode.ts`), le poireau chasseur ignore la défense, accepte de mourir et avance franchement.
-- **Chasse au colosse** (`ColossusMode.ts`). Le chasseur ne soigne et ne booste que nos propres poireaux. Sa carte de danger traite les poireaux des autres éleveurs comme des obstacles en place : elle n'étudie le cas où le colosse tue un corps avant de tirer que pour les nôtres.
+- **Chasse au colosse** (`ColossusMode.ts`). Le poireau chasse quand le camp d'en face compte un seul poireau, sans compter invocations, tourelles et coffres. Le chasseur ne soigne et ne booste que nos propres poireaux. Sa carte de danger traite les poireaux des autres éleveurs comme des obstacles en place : elle n'étudie le cas où le colosse tue un corps avant de tirer que pour les nôtres.
 - Un poids absent, négatif ou illisible prend sa valeur par défaut. Les valeurs par défaut ci-dessous ne sont pas calibrées.
 
 | Poids | Ce qu'il récompense ou fait payer | Défaut | Bulbe |
