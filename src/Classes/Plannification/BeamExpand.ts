@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
@@ -15,6 +15,7 @@ import { canCastFrom, progressOf } from "./BeamWalk.js"
 import { NO_BOOST } from "./BeamVariants.js"
 import { allyOptionsOf } from "./BeamAllyAids.js"
 import { guardValueOf } from "./BeamGuard.js"
+import { aidLifts } from "./BeamAidBound.js"
 import { type CellView, idleStepFrom, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
@@ -141,6 +142,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const castOk: boolean[] = new Array(allyOptions.length).fill(false)
 	const payable: Array<readonly number[] | undefined> = []
 	let guardStats: CareStats | null = null
+	const lifts = keep !== undefined && keep >= 1 && k > 0 ? aidLifts(env, state, k, prepared.length) : null
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
 	const prune = keep !== undefined && keep >= 1 && (k > 0 || env.everyCandidate !== true)
@@ -329,6 +331,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					else if (env.allowRetreat) { group.cells.push(cellIdx); group.costs.push(entry.cost); group.combos.push(read.combo) }
 					// Tir qui me blesse (`hurtsMe`) ou touche une entité amie (`harmful`) : noté par son étape, et ses combos de rechange examinés (plus bas).
 					const wounds = sparing && shot && harms(read.combo, enemyIdx)
+					// Score du candidat sans aide (borne des aides) ; NaN : inconnu.
+					let alone = NaN
 					if (!prune) {
 						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view!, group.name)
 						sink.push(step)
@@ -340,8 +344,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							: idleStepFrom(idleStep, plan, group.name)
 						noteDirect(step, read, group, entry, enemyIdx, nearest, progress, danger)
 					} else if (wounds || (binding !== 0 && shot && binds(read.combo)) || (shot && (spreads(read.combo, enemyIdx) || boosting[enemyIdx]!))) {
-						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
-							read, group, entry, enemyIdx, nearest, progress, danger)
+						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name)
+						alone = step.score
+						noteBuilt(step, read, group, entry, enemyIdx, nearest, progress, danger)
 					} else {
 						if (!termed) {
 							termed = true
@@ -454,6 +459,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							}
 							if (!shot) { idleScore = score; idleCharge = charge }
 						} else { score = idleScore; charge = idleCharge }
+						// Exacte sauf entrave (danger relu) ou vol de vie dans deux mondes.
+						if (binding === 0 && (state.worlds === undefined || heal === 0)) alone = score
 						if (played && !atLethal && read.damage > fleeing.lost) fleeing.lost = read.damage
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = arrival
 						const leads = group.best === null || betterStep(probe, group.best) < 0
@@ -507,6 +514,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							healGroup.allyAid = allyAid
 						}
 						if (shoots && env.allowRetreat) { healGroup.cells.push(cellIdx); healGroup.costs.push(entry.cost); healGroup.combos.push(combo) }
+						// Borne des aides (`BeamAidBound.ts`) : sous le meilleur de son groupe et le dernier des `keep`, l'étape n'est pas construite.
+						if (lifts !== null && combo === read.combo && !read.won && healGroup.best !== null && top.length >= keep! &&
+							lifts.below(alone, h, pv, allyAid, cell, cellIdx, Math.min(healGroup.best.score, top[top.length - 1]!.score))) continue
 						const aidView = view ??= viewOf(cell, danger, nearest, progress)
 						let shared = aidReaders?.find((known) => known.combo === combo && known.net === net)
 						if (shared === undefined) {

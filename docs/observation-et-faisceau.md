@@ -85,6 +85,8 @@ Le score d'une suite additionne les scores de ses tours, pondérés 1, puis 0,6,
 Les règles sont dans « Profondeur et budget du faisceau ». En résumé : le premier tour est toujours cherché en entier ; les tours 2 et 3 le sont tant que le budget d'opérations le permet. Un niveau interrompu n'est gardé que s'il a traité au moins deux suites complètes. Chaque coupure écrit une ligne rouge.
 Les aides à un allié essayées avec un même combo, depuis la même case et sur la même cible, partagent la lecture de ce combo (`stepReaderOf`) : seul le crédit de l'aide est relu pour chacune. Le choix ne change pas, seules des opérations sont épargnées.
 
+Aux tours simulés, une aide sur le combo de son candidat vaut le score de ce candidat plus le crédit de l'aide. Si cette somme reste sous le meilleur de son groupe et sous le dernier candidat gardé, son étape n'est pas construite (`BeamAidBound.ts`). La borne ne sert pas avec une entrave ou un vol de vie dans deux mondes, où la note rapide du candidat diffère de son étape.
+
 ### Choix du plan
 
 - **Classement** (`selectNodes`, `BeamRank.ts`). Une suite dont le premier tour gagne le combat passe en tête. Viennent ensuite le score total, puis le moindre danger au premier tour, puis le moins de PT dépensés.
