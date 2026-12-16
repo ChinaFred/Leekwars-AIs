@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 60
+// file version: 61
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -424,11 +424,13 @@ export class EnemyMemory extends EnemyAttribution {
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`) ; leurs corps (moi excepté) sont ceux qu'un ennemi peut
-	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210). Alliés et ennemis qui jouent entre moi et un tireur sont ses corps partis
+	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210) ; `bodyAllies` les restreint (chasse au colosse : les nôtres seuls,
+	 * `ColossusMode.colossusAllies` ; les autres restent des obstacles en place, comme un rocher). Alliés et ennemis qui jouent entre moi et un tireur sont ses corps partis
 	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent.
 	 */
 	updateThreatMap(
-		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = []
+		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = [],
+		bodyAllies: readonly Entity[] = allies
 	): ThreatUpdate | null {
 		// Une exception plus bas ne doit pas laisser la carte du tour précédent passer pour celle du tour courant.
 		this.threatMap = null
@@ -439,7 +441,7 @@ export class EnemyMemory extends EnemyAttribution {
 		}
 		const inputs = this.enemyInputs(me, enemies, turn, departureOf(me, [...allies, ...enemies]))
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
-		const bodies = bodiesOf(me.id, allies)
+		const bodies = bodiesOf(me.id, bodyAllies)
 		const enemyIds = new Set(enemies.map((enemy) => enemy.id))
 		const others = countedOf(inputs, [me, ...allies, ...enemies], enemyIds, chests)
 		const map = buildThreatMap(me, mine, inputs, turn, {

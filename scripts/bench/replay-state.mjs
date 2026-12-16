@@ -18,6 +18,9 @@ const PERIODIC = new Set([2, 13, 25])
 /** Effets qui déplacent une entité sans action 10 : attraction, poussée, répulsion. Positions inconnues ensuite. */
 const UNTRACKED_MOVES = new Set([46, 51, 53])
 const TELEPORT = 10
+/** Effet du colosse (`Effect.TYPE_MULTIPLY_STATS`, `EffectMultiplyStats.java`) : caractéristiques de base × sa valeur, vie comprise. */
+const MULTIPLY_STATS = 62
+const MULTIPLIED = new Set(["strength", "agility", "resistance", "wisdom", "science", "magic", "tp", "mp"])
 const PERMUTATION = 11
 const SUMMON = 14
 /** Recharge « une fois par combat » (`cooldown` −1) : `State.MAX_TURNS + 2` dans le moteur. */
@@ -142,6 +145,8 @@ export function totalOf(state, entity, stat) {
 	let value = entity.base[stat] ?? 0
 	for (const effect of state.effects.values()) {
 		if (effect.target !== entity.id) continue
+		// Colosse (`EffectMultiplyStats`) : la caractéristique de base × le facteur (le moteur ajoute base × (facteur − 1)).
+		if (effect.type === MULTIPLY_STATS) { if (MULTIPLIED.has(stat) && effect.value > 1) value += (entity.base[stat] ?? 0) * (effect.value - 1); continue }
 		const change = STAT_OF_EFFECT[effect.type]
 		if (change !== undefined && change[0] === stat) value += change[1] * effect.value
 	}
@@ -327,6 +332,16 @@ export function applyAction(state, action, tables) {
 				id: action[2], item: action[1], caster: action[3], target: action[4], type: action[5], value: action[6], turns: action[7],
 				modifiers: action[8] ?? 0
 			})
+			// Colosse : la vie max monte de (facteur − 1) × la vie de base à la pose, d'une vie de base à chaque palier ; le ratio de vie est gardé.
+			if (action[5] === MULTIPLY_STATS && action[6] > 1) {
+				const entity = state.entities.get(action[4])
+				if (entity !== undefined) {
+					entity.baseLife ??= entity.maxLife
+					const ratio = entity.maxLife > 0 ? entity.life / entity.maxLife : 1
+					entity.maxLife += entity.maxLife <= entity.baseLife ? entity.baseLife * (action[6] - 1) : entity.baseLife
+					entity.life = Math.max(entity.life, Math.round(entity.maxLife * ratio))
+				}
+			}
 			break
 		case 303:
 			state.effects.delete(action[1])

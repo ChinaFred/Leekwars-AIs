@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -13,7 +13,8 @@ import { computeLeapCells, leapOf } from "../Classes/Context/Movement.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
-import { isAllySummon } from "../Team/TeamRoles.js"
+import { isAllySummon, isKin } from "../Team/TeamRoles.js"
+import { colossusAllies } from "../Classes/ColossusMode.js"
 
 const FILE = "src/Brain/TurnObservation.ts"
 
@@ -222,7 +223,11 @@ function observeReachableCells(me: Me, allies: EntityList, living: EntityList): 
  */
 function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void {
 	guarded("observeThreatMap", () => {
-		const update = enemyMemory.updateThreatMap(me, living(), Fight.turn, aliveChests(), allies())
+		// Chasse au colosse (`ColossusMode.ts`) : seuls les nôtres sont des corps que l'ennemi peut tuer avant de tirer ; les poireaux des autres
+		// éleveurs restent des obstacles en place. Combat 55918431 : le colosse peut tuer chacun des 22 alliés, une option de plus par corps,
+		// carte à 4,5 M d'opérations au tour 1 (1,9 M sans eux, même danger sur chaque case lue) et coupée à 20 cases sur 64.
+		const team = allies()
+		const update = enemyMemory.updateThreatMap(me, living(), Fight.turn, aliveChests(), team, colossusAllies(me, team, isKin))
 		if (update === null) {
 			log("[Threat] unavailable", LOG_CONTEXT.THREAT)
 			return
