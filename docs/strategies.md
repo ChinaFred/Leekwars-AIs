@@ -103,7 +103,7 @@ Précisions sur les termes :
 - **Duel** (`BookStandoff.ts`). Il y a duel quand, sur 6 tours (`STANDOFF_WINDOW`), mes PV n'ont pas baissé, que j'ai infligé au moins 15 % des PV max de l'ennemi, et que ses PV ont pourtant baissé de moins que cela (il se soigne).
 - **Effet du duel.** En duel, j'accepte plus de danger : la limite mortelle monte de 25 % par tour (`STANDOFF_ACCEPT_STEP`) jusqu'au double (`STANDOFF_ACCEPT_MAX`). Je n'accepte jamais un danger d'au moins deux fois mes PV (`STANDOFF_NEVER_EXPOSED`). Le duel est ignoré quand j'ai moins de 50 % de mes PV.
 - **Avance** (`BookLead.ts`). Quand je n'ai pas d'allié vivant et qu'il me reste une plus grande part de ma vie qu'aux ennemis, je peux perdre plus de PV qu'eux avant de mourir. Le prix d'un PV perdu (terme `defense`) est alors multiplié par leur part de vie divisée par la mienne.
-- **Avance passive.** Si, en avance, je reste passif, ce prix est divisé par deux au 3e tour sans dégât et tombe à 0 au 4e : cela me pousse à aller finir le combat plutôt qu'à attendre le nul. Le coût d'un tour mortel ne change pas.
+- **Avance passive.** Si, en avance, je reste passif, ce prix est divisé par deux au 3e tour sans dégât et tombe à 0 au 4e. À vie à peu près égale (part de vie des ennemis au plus 1,25 fois la mienne, `EVEN_LIFE_BAND`), c'est au 7e et au 8e tour (`EVEN_PASSIVE_TURNS`). Cela me pousse à aller chercher le combat plutôt qu'à attendre le nul. Le coût d'un tour mortel ne change pas.
 - **Ennemis inertes** (`EnemyIdle.ts`). Si les ennemis ne font rien, leur danger compte moitié moins au 3e tour sans action de leur part, et plus du tout au 4e.
 
 ### Tours simulés

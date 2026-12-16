@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 77
+// file version: 78
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -16,7 +16,7 @@ import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
 import { situationProfile } from "../Classes/SituationProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
-import { leadScale } from "../Classes/Plannification/BookLead.js"
+import { evenPassiveFactor, leadScale } from "../Classes/Plannification/BookLead.js"
 import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
@@ -193,9 +193,11 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 				// Mode colosse : les poireaux d'un autre éleveur ne sont ni soutenus ni comptés comme mes soigneurs (`ColossusMode.ts`).
 				allies: colossusAllies(me, allies, isKin), leaderId, reachableOf: (id) => enemyMemory.getReachable(id), opening: !actionHistory.struck,
 				bulbProfile, ...(order === undefined ? {} : { order }),
-				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité.
+				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité
+				// (à vie à peu près égale, celui de l'égalité passive, compté plus tard).
 				// Ennemis inertes (`EnemyIdle.ts`) : ce prix fond encore (× 0,5 au 3e tour inerte, 0 au 4e), avec ou sans allié.
-				...leadOption(allies.some((ally) => ally.life > 0) ? 1 : leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor), idle.factor),
+				...leadOption(allies.some((ally) => ally.life > 0) ? 1 : leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor,
+					evenPassiveFactor(stagnation.passiveTurns)), idle.factor),
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})
 		})

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { leadScale } from "../dist/Classes/Plannification/BookLead.js"
+import { evenPassiveFactor, leadScale } from "../dist/Classes/Plannification/BookLead.js"
 import { DEFAULT_PLAN_WEIGHTS, objectiveOf } from "../dist/Classes/Plannification/BookObjective.js"
 
 // Avance (`BookLead.ts`). Combat 55743785, tour 8 : Kassbi à 1 043 PV sur 1 403, Carlson à 428 sur 1 060 ; le score payait la perte attendue
@@ -38,11 +38,26 @@ test("passive lead: ahead, the price melts with the turns without damage dealt; 
 	assert.equal(leadScale(me, [enemy(320, 1000)], 1), 0.32, "up to 2 passive turns: the lead alone")
 	assert.equal(leadScale(me, [enemy(320, 1000)], 0.5), 0.16, "3rd passive turn: half")
 	assert.equal(leadScale(me, [enemy(320, 1000)], 0), 0, "4th passive turn: the expected loss is free, a lethal turn keeps its cost")
-	assert.equal(leadScale(me, [enemy(1000, 1000)], 0), 1, "equal shares: passivity changes nothing")
 	assert.equal(leadScale({ life: 100, maxLife: 209 }, [enemy(900, 1000)], 0), 1, "behind: passivity changes nothing")
 	assert.equal(leadScale(me, [enemy(320, 1000)], Number.NaN), 0.32)
 	const free = objectiveOf(DEFAULT_PLAN_WEIGHTS, undefined, undefined, undefined, 0)
 	const outcome = { damage: 0, heal: 0, shield: 0, exposed: 89.25, rate: 0.5, progress: 3, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 	assert.equal(free.score(outcome), DEFAULT_PLAN_WEIGHTS.progress * 3, "the walk is worth its progress")
 	assert.ok(objectiveOf(DEFAULT_PLAN_WEIGHTS).score(outcome) < 0, "at full price the same walk loses")
+})
+
+// Égalité passive (16 décembre 2026). Combat 55936184 (nul) : Poireautecteur à 730 PV sur 757 contre Tottor à 646 sur 646, 0 dégât en 64 tours,
+// 23 tours immobile à 8 cases. À vie à peu près égale, la passivité réduit aussi le prix de la perte attendue, mais à partir du 7e tour sans dégât
+// (en avance : du 3e) ; au-delà de 1,25, rien ne change.
+test("passive even life: at roughly equal life shares the price melts from the 7th passive turn; clearly behind, nothing changes", () => {
+	assert.deepEqual([0, 3, 6, 7, 8, 20].map(evenPassiveFactor), [1, 1, 1, 0.5, 0, 0])
+	assert.equal(evenPassiveFactor(Number.NaN), 1)
+	const me = { life: 730, maxLife: 757 }
+	const tottor = [enemy(646, 646)]
+	assert.equal(leadScale(me, tottor, 0, 1), 1, "even life, up to 6 passive turns: full price, the lead's passivity does not apply")
+	assert.equal(leadScale(me, tottor, 0, 0.5), 0.5, "7th passive turn: half")
+	assert.equal(leadScale(me, tottor, 0, 0), 0, "8th passive turn: the expected loss is free")
+	assert.equal(leadScale({ life: 800, maxLife: 1000 }, [enemy(1000, 1000)], 0, 0), 0, "1.25: still even")
+	assert.equal(leadScale({ life: 790, maxLife: 1000 }, [enemy(1000, 1000)], 0, 0), 1, "beyond 1.25: behind, nothing changes")
+	assert.equal(leadScale({ life: 209, maxLife: 209 }, [enemy(320, 1000)], 0.5, 1), 0.16, "ahead: the lead's passivity, not the even one")
 })
