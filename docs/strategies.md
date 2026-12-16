@@ -157,6 +157,7 @@ Aux tours 2 et 3, le livre doit deviner ce que font les ennemis. Voici ses hypot
 - **Prochaine invocation** (hypothèse). Invoquer tôt rend la puce de nouveau prête plus tôt. Chaque enchaînement reçoit donc la valeur d'une invocation future, au tour où la puce sera prête, réduite par la chance que le combat dure jusque-là (`FIGHT_ONGOING`).
 - **Bulbes déjà sur le terrain** (`bulbsRound`). À chaque tour simulé, mes bulbes jouent un tour simplifié : ils me soignent, me boostent, puis lancent leur caillou sur ma cible.
 - **Exécution.** L'invocation est revérifiée (puce, PT, case) avant d'être lancée. Le journal écrit `[Tactical] summon`. Un bulbe n'invoque pas. Le bulbe reçoit un nom de la liste du poireau, ou de la liste de l'équipe en combat d'équipe (`BulbNames.ts`).
+- **Plantes** (Maïs, Piment ; `PlantAwakening.ts`). Une plante ne joue pas de tour : elle se réveille quand une entité entre dans sa zone, au milieu du tour de cette entité, et ses opérations s'ajoutent à celles de son invocateur. Elle joue donc un tour simple, sans carte de danger ni livre : soin sur l'allié le plus blessé, dégâts sur l'ennemi le plus faible, la puce la plus chère d'abord.
 
 ## Équipe et bulbes
 

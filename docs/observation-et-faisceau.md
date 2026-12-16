@@ -25,7 +25,7 @@ Si les cases atteignables ou la carte de danger sont absentes, le livre ne joue 
 - Les contextes sont : `movement`, `strategy`, `combat`, `weapon`, `armor`, `chip`, `planning`, `memory`, `reachable`, `threat`, `operations`, `speech`, `error`, `system`, `debug`, `team_message`, et trois contextes d'affichage de zones (`accessible_zone`, `danger_zone`, `target_zone`).
 - Tous sont actifs, sauf les trois affichages de zones, qui coûtent cher. Ils se rallument dans le profil : `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`. `.showTeamMessages(false)` coupe `team_message`.
 - Les erreurs sortent en rouge et les messages d'équipe en vert foncé.
-- **Lignes essentielles.** Certaines lignes sont toujours écrites, même quand le journal est réduit : les erreurs, `[Book] chosen`, `[Book] later aids`, `[Guard] …`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:` et `[Book] fight end`.
+- **Lignes essentielles.** Certaines lignes sont toujours écrites, même quand le journal est réduit : les erreurs, `[Book] chosen`, `[Book] later aids`, `[Guard] …`, `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[Plant] … awakening`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:` et `[Book] fight end`.
 - **Tour d'un bulbe.** Seules les lignes essentielles sortent.
 - **Quota du jeu.** Le jeu garde 500 000 caractères de journal par éleveur et par combat, puis plus rien. Chaque poireau prend sa part de ce quota. Une ligne ordinaire n'est écrite que si elle laisse assez de place pour les lignes essentielles des tours restants.
 
@@ -200,6 +200,7 @@ Lignes d'un tour de bulbe :
 - `[Bulb] exit: final cell <c> closes the best exit of chief #<id>: … loss <a> -> … loss <b> (+<n> HP)` : la case finale du bulbe gêne la retraite de son invocateur, et de combien.
 - `[Bulb] exit: chief #<id> turn-2 route <cases> dmg <d>, …` : la case du bulbe est sur la route de son invocateur.
 - `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` : opérations au début et à la fin du tour du bulbe. Le bulbe partage le compteur d'opérations de son invocateur : `E` est donc déjà élevé quand il commence. Le début de cette ligne, jusqu'à `(<p> %)`, est lu par le résumé des combats : ne pas le changer.
+- `[Plant] #<id> awakening: <lancers>` (essentielle) : réveil d'une plante pendant le tour d'une autre entité, ses puces lancées sans recherche (`nothing` : aucune).
 
 ### Mémoires entre combats
 
