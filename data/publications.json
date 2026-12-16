@@ -6871,5 +6871,55 @@
   "actor": "ChinaFred",
   "run_id": 49817416475,
   "head_commit": "5cb16be19a23c8584915c070459b841994a43923"
+ },
+ {
+  "id": "895df62",
+  "number": 107,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797432558,
+  "published_at_iso": "2026-12-16T14:49:18Z",
+  "commit": "895df622e9eb62a45648159b9327058f620128f0",
+  "committed_at": 1797432406,
+  "subject": "feat(profil): PsyKeDiLeek sans coût de mort en combat d'équipe (#183)",
+  "message": "feat(profil): PsyKeDiLeek sans coût de mort en combat d'équipe (#183)\n\nCombat d'équipe 55948640 (16 décembre 2026) : PsyKeDiLeek refuse ses tirs jugés « mortels » (chance annoncée 0,4 à 0,67), puis reste hors de portée.\nVersion: En combat d'équipe et en guerre, PsyKeDiLeek ne refuse plus un tir parce qu'il risque d'y mourir.\nStratégie: survie de PsyKeDiLeek en situation `equipe` téméraire 0,5 -> kamikaze 0 ; autres poireaux inchangés. Rejeu de ses 45 tours des 7 combats d'équipe du 16 déc. : dégâts prévus 1 758 -> 2 524, PT 260 -> 292, tours mortels choisis 2 -> 9 (chance annoncée 0,39 à 0,67 ; en équipe, morts réelles environ 3 fois moins nombreuses que la chance annoncée).\nTests: npm run typecheck et npm test passent ; tests/team-survival-level.test.mjs (échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49823882766,
+  "head_commit": "895df622e9eb62a45648159b9327058f620128f0"
+ },
+ {
+  "id": "895df62",
+  "number": 107,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797432597,
+  "published_at_iso": "2026-12-16T14:49:57Z",
+  "commit": "895df622e9eb62a45648159b9327058f620128f0",
+  "committed_at": 1797432406,
+  "subject": "feat(profil): PsyKeDiLeek sans coût de mort en combat d'équipe (#183)",
+  "message": "feat(profil): PsyKeDiLeek sans coût de mort en combat d'équipe (#183)\n\nCombat d'équipe 55948640 (16 décembre 2026) : PsyKeDiLeek refuse ses tirs jugés « mortels » (chance annoncée 0,4 à 0,67), puis reste hors de portée.\nVersion: En combat d'équipe et en guerre, PsyKeDiLeek ne refuse plus un tir parce qu'il risque d'y mourir.\nStratégie: survie de PsyKeDiLeek en situation `equipe` téméraire 0,5 -> kamikaze 0 ; autres poireaux inchangés. Rejeu de ses 45 tours des 7 combats d'équipe du 16 déc. : dégâts prévus 1 758 -> 2 524, PT 260 -> 292, tours mortels choisis 2 -> 9 (chance annoncée 0,39 à 0,67 ; en équipe, morts réelles environ 3 fois moins nombreuses que la chance annoncée).\nTests: npm run typecheck et npm test passent ; tests/team-survival-level.test.mjs (échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49823882766,
+  "head_commit": "895df622e9eb62a45648159b9327058f620128f0"
  }
 ]
