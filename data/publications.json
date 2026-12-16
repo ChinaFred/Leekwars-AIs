@@ -6721,5 +6721,55 @@
   "actor": "ChinaFred",
   "run_id": 49782096916,
   "head_commit": "32777c01ed34188e7e5532cc7b1001dcf342b951"
+ },
+ {
+  "id": "76494be",
+  "number": 106,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797423113,
+  "published_at_iso": "2026-12-16T12:11:53Z",
+  "commit": "76494be72e0a7730eb218acd337ea17c6838cdb2",
+  "committed_at": 1797422981,
+  "subject": "perf(livre): borne des aides d'allié aux tours simulés (#180)",
+  "message": "perf(livre): borne des aides d'allié aux tours simulés (#180)\n\n\nPourquoi : aux tours simulés, deux tiers des aides à un allié construites ne sont ni gardées ni meilleures de leur groupe.\nVersion: La recherche du livre ne construit plus les aides à un allié qui ne peuvent pas être gardées, sans changer aucun choix.\nStratégie: aucun changement de comportement ; une aide sur le combo de son candidat vaut son score plus le crédit de l'aide, sous le meilleur de son groupe et le dernier gardé elle n'est pas construite ; coût modélisé −1,1 % par tour (niveaux 2 et 3 −1,6 %), 28 % des aides écartées, borne jamais dépassée sur 296 000 aides contrôlées.\nTests: npm run typecheck, npm test, npm run bench:exact (14 combats d'équipe, 398 tours identiques), tests/beam-exact-reuse.test.mjs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49793217942,
+  "head_commit": "76494be72e0a7730eb218acd337ea17c6838cdb2"
+ },
+ {
+  "id": "76494be",
+  "number": 106,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797423150,
+  "published_at_iso": "2026-12-16T12:12:30Z",
+  "commit": "76494be72e0a7730eb218acd337ea17c6838cdb2",
+  "committed_at": 1797422981,
+  "subject": "perf(livre): borne des aides d'allié aux tours simulés (#180)",
+  "message": "perf(livre): borne des aides d'allié aux tours simulés (#180)\n\n\nPourquoi : aux tours simulés, deux tiers des aides à un allié construites ne sont ni gardées ni meilleures de leur groupe.\nVersion: La recherche du livre ne construit plus les aides à un allié qui ne peuvent pas être gardées, sans changer aucun choix.\nStratégie: aucun changement de comportement ; une aide sur le combo de son candidat vaut son score plus le crédit de l'aide, sous le meilleur de son groupe et le dernier gardé elle n'est pas construite ; coût modélisé −1,1 % par tour (niveaux 2 et 3 −1,6 %), 28 % des aides écartées, borne jamais dépassée sur 296 000 aides contrôlées.\nTests: npm run typecheck, npm test, npm run bench:exact (14 combats d'équipe, 398 tours identiques), tests/beam-exact-reuse.test.mjs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49793217942,
+  "head_commit": "76494be72e0a7730eb218acd337ea17c6838cdb2"
  }
 ]
