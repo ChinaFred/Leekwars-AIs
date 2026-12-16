@@ -38,6 +38,8 @@ const walkOf = (enemy) => walkDistances(firingZone(enemy), [enemy])
 async function turns(options = {}) {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
 	const { stagnation, enemyMemory } = await import("../dist/Brain/TurnObservation.js")
+	// Chaque scénario part d'un compteur neuf (passivité 0 au tour 11) : sinon il hérite des tours du scénario d'avant.
+	Object.assign(stagnation, new StagnationTracker())
 	const played = []
 	for (let t = 11; t <= 18; t++) {
 		const e = t % 2 === 0 ? ENEMY_CORNER : OTHER
@@ -143,10 +145,16 @@ test("exposed band: crossed by the book's chain, now when the win of the next tu
 	const native = ThreatMap.prototype.dangerAt
 	ThreatMap.prototype.dangerAt = function (cell) { const value = native.call(this, cell); return value === null ? null : cell.id === Fight.me.cell.id ? value : 100 }
 	try {
-		// À parts de vie égales (ennemi intact, avance 1), le livre attend sur sa case sûre.
+		// À parts de vie égales (ennemi intact, avance 1), le livre attend sur sa case sûre jusqu'au 6e tour passif ; au 7e, l'égalité passive
+		// (`BookLead.evenPassiveFactor`, 16 décembre 2026) fait payer moitié prix sa perte attendue (`lead x0.5`).
 		const played = await turns({ enemyLife: 189 })
+		assert.ok(played.some((x) => x.passive >= 7), JSON.stringify(played.map(({ t, passive }) => ({ t, passive }))))
 		for (const m of played.filter((x) => x.passive >= 3)) {
 			assert.ok(m.lines.some((line) => line.startsWith("[Book] chosen:")), `T${m.t}`)
+			if (m.passive >= 7) {
+				assert.ok(m.lines.some((line) => line.startsWith("[Book] profile") && line.includes(", lead x0.5")), `T${m.t}: even life, 7th passive turn: half price`)
+				continue
+			}
 			assert.ok(!m.lines.some((line) => line.includes(", lead x")), `T${m.t}: no lead at equal life shares`)
 			assert.deepEqual(m.events, [], `T${m.t}: the book waits on its safe cell`)
 		}
