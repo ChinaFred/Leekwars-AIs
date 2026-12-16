@@ -43,7 +43,9 @@ tours (`--build A`, puis `--build B`) ; `--turn <combat>:<tour>` détaille un to
    une fois (sortir l'invariant de la boucle, mémoriser pour le tour), calculer moins cher (structure plus simple,
    appel natif plutôt que boucle écrite à la main).
 4. Garde le comportement : un test d'équivalence sur quelques cas (ancien résultat = nouveau résultat), comme
-   `tests/threat-map-equivalence.test.mjs`. Un seul fichier, quelques cas.
+   `tests/threat-map-equivalence.test.mjs`. Un seul fichier, quelques cas. Puis `npm run bench:exact -- --from Master --to dist`
+   (`scripts/bench/exact.mjs`) : les tours d'équipe copiés de HQ rejoués sans plafond par les deux builds doivent donner les mêmes
+   décisions ; il donne aussi le coût modélisé par phase, et par fonction avec `--functions` (où chercher le point chaud).
 5. Mesure à nouveau en combat. Le message de commit `perf(...)` donne les chiffres avant/après, ou dit que le
    gain n'est pas encore mesuré.
 

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-16 — Recherche du livre allégée sans changer le choix : les aides à un allié d'un même combo partagent sa lecture (−2,4 % d'opérations en 6 contre 6).
 - 2026-12-16 — Maïs et Piment réveillés jouent un tour simple : le poireau qui marche près de son Maïs n'est plus coupé par le moteur (172 erreurs en manche Équipe).
 - 2026-12-16 — Colosse : un coffre dans le camp du colosse ne compte plus comme second ennemi ; le mode chasseur ne jouait pas (55936601 : 0 dégât en 12 tours).
 - 2026-12-16 — Colosse : la carte de danger ne compte comme corps que l'ennemi peut tuer d'abord que nos poireaux ; elle coûtait 4,5 M d'opérations au tour 1 avec 22 alliés, 1,9 M ensuite.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Observation : le soin attendu d'un ennemi est mémorisé (relu à chaque tour simulé du livre) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.
 - 2026-11-30 — Livre : notation élaguée sans `tpSpent` ni `boostsCast` (non lus) ; un livre par entité, hors arme en main ; bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'ops (gain déduit).
-- 2026-11-30 — Livre : le repli relit le danger de la boucle des candidats (voisines gardées), danger d'une case lu par son identifiant ; mêmes plans, moins d'opérations (non mesuré).

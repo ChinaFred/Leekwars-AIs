@@ -11,6 +11,7 @@
     "posttest:only": "node scripts/tests-state.mjs ok",
     "bench": "node scripts/bench/bench.mjs",
     "bench:ops": "node scripts/bench/ops.mjs",
+    "bench:exact": "node scripts/bench/exact.mjs",
     "deploy": "node scripts/deploy/push.mjs",
     "fights:copy": "node scripts/fights/copy.mjs",
     "fights:summary": "node scripts/fights/summary.mjs",

@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
-import { EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { CareStats } from "../Context/ItemCare.js"
-import type { ClassRead, Group, Pending, PreparedVariant, SimState, TurnStep, ZoneCell } from "./BeamTypes.js"
+import type { ClassRead, Group, Pending, Plan, PreparedVariant, SimState, TurnStep, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	careStatsOf, castsAny, deathAt, fallenWith, freedGain, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, openingShareOf, signatureOf,
@@ -15,7 +15,7 @@ import { canCastFrom, progressOf } from "./BeamWalk.js"
 import { NO_BOOST } from "./BeamVariants.js"
 import { allyOptionsOf } from "./BeamAllyAids.js"
 import { guardValueOf } from "./BeamGuard.js"
-import { type CellView, idleStepFrom, stepOf } from "./BeamStep.js"
+import { type CellView, idleStepFrom, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
@@ -472,6 +472,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					// Une puce de boost lancée sur moi par cette variante ne peut pas l'être aussi sur l'allié.
 					const options = allyOptions.length === 0 ? NO_OPTIONS : payable[pv.variantIdx] ??= allyOptions.flatMap((allyAid, h) =>
 						pv.variant.tp - allyAid.cost < 0 || pv.variant.boosts.some((boost) => boost.chip === allyAid.chip) ? [] : [h])
+					// Lecture d'étape sans aide, une par combo relu : toutes les aides d'allié de ce combo la finissent (`stepReaderOf`).
+					let aidReaders: Array<{ readonly combo: Combo; readonly net: number; readonly reader: (q: Plan, mine?: undefined, name?: string) => TurnStep }> | null = null
 					for (const h of options) {
 						const allyAid = allyOptions[h]!
 						const tp = pv.variant.tp - allyAid.cost
@@ -505,7 +507,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							healGroup.allyAid = allyAid
 						}
 						if (shoots && env.allowRetreat) { healGroup.cells.push(cellIdx); healGroup.costs.push(entry.cost); healGroup.combos.push(combo) }
-						const healed = stepOf(env, planOf(entry, enemyIdx, pv, combo, net, allyAid), view ??= viewOf(cell, danger, nearest, progress), name)
+						const aidView = view ??= viewOf(cell, danger, nearest, progress)
+						let shared = aidReaders?.find((known) => known.combo === combo && known.net === net)
+						if (shared === undefined) {
+							shared = { combo, net, reader: stepReaderOf(env, planOf(entry, enemyIdx, pv, combo, net), aidView) }
+							;(aidReaders ??= []).push(shared)
+						}
+						const healed = shared.reader(planOf(entry, enemyIdx, pv, combo, net, allyAid), undefined, name)
 						if (!prune) {
 							sink.push(healed)
 							if (healGroup.stay === null || betterStep(healed, healGroup.stay) < 0) healGroup.stay = healed

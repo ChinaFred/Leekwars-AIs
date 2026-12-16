@@ -26,6 +26,19 @@ test("the instrumenter counts a known number of events and keeps the module's re
 	}
 })
 
+test("by function, the instrumenter counts the same events and gives each to the named function around it", async () => {
+	const code = "export function sum(n) { let s = 0; for (let i = 0; i < n; i++) s += i; return s }\n" +
+		"export const twice = (n) => { return 2 * sum(n) }\nexport class Box { size(n) { return twice(n) } }"
+	globalThis.__J = { n: 0, c: {} }
+	const counted = await importSource(instrumentSource(code, "Dir/Toy.js", { byFunction: true }))
+	globalThis.__J = { n: 0, c: {} }
+	assert.equal(new counted.Box().size(4), 12)
+	// `sum(4)` : 9 + 10 × 4, comme sans attribution ; le reste à `twice` et à la méthode `size`.
+	assert.equal(globalThis.__J.c["Toy:sum"], 49)
+	assert.ok(globalThis.__J.c["Toy:twice"] > 0 && globalThis.__J.c["Toy:size"] > 0)
+	assert.equal(Object.values(globalThis.__J.c).reduce((total, events) => total + events, 0), globalThis.__J.n)
+})
+
 test("the billed world charges each game call at its cost, and total = native + floor(0.6 × events)", () => {
 	const fight = JSON.parse(readFileSync(new URL("./data/fight-55005067.json", import.meta.url), "utf8"))
 	const spark = { id: 18, template: 9, name: "spark", cost: 3, cooldown: 0, min_range: 0, max_range: 10, launch_type: 7, area: 1, los: false,

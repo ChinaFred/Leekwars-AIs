@@ -55,6 +55,7 @@ npm run typecheck
 npm run deploy -- --dry-run # plan du déploiement (créer, mettre à jour, inchangé, supprimer), sans écriture
 npm run bench -- --from <commit A> --to <commit B> # rejoue les combats copiés de HQ : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit> # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
+npm run bench:exact -- --from <A> --to <B> # mêmes décisions sans plafond ? coût par phase (--functions : par fonction)
 node scripts/bench/rejeu-tour.mjs --fight <id> --turns 3,7 --ref <sha|tag> # décision jouée contre décision rejouée, JSON pour HQ (workflow « Rejeu d'un tour » : toujours le HEAD du run)
 npm run fights:copy -- --since <date> # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
 npm run fights:summary # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
