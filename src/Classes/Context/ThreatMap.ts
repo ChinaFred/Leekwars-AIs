@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 59
+// file version: 60
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -24,7 +24,8 @@ import {
  * Les autres modules importent d'ici les noms publics ; aucun module de la carte n'importe ce fichier (pas de cycle).
  */
 export {
-	MAX_TARGET_ZONE_PAIRS, MAX_THREAT_BOOSTS, MAX_THREAT_PAIRS, MAX_THREAT_WEAPONS, TARGET_ZONE_OPERATIONS_FRACTION, WEAPON_SWAP_TP
+	MAX_TARGET_ZONE_PAIRS, MAX_THREAT_BOOSTS, MAX_THREAT_BOOSTS_WIDE, MAX_THREAT_PAIRS, MAX_THREAT_WEAPONS, TARGET_ZONE_OPERATIONS_FRACTION,
+	THREAT_BOOSTS_WIDE_OPS, threatBoostsBound, WEAPON_SWAP_TP
 } from "./ThreatTypes.js"
 export type {
 	BodyRef, CountedEntity, EnemyPart, EnemyReach, EnemyThreat, FriendHit, Shooter, ShotCellsProvider, TargetZoneOptions, ThreatBody,
