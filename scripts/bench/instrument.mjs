@@ -20,8 +20,19 @@ const ts = createRequire(import.meta.url)("typescript")
 const K = ts.SyntaxKind
 const f = ts.factory
 
-const counter = (k) => f.createBinaryExpression(
+// Attribution par fonction (`instrumentSource(…, { byFunction: true })`, banc `exact.mjs --functions`) : chaque compteur ajoute aussi ses
+// événements à `__J.c["<fichier>:<fonction>"]`, la fonction nommée qui l'entoure (coût propre, sans les fonctions appelées).
+const scope = { file: "", names: [], byFunction: false }
+const plainCounter = (k) => f.createBinaryExpression(
 	f.createPropertyAccessExpression(f.createIdentifier("__J"), "n"), K.PlusEqualsToken, f.createNumericLiteral(String(k)))
+const counter = (k) => {
+	if (!scope.byFunction) return plainCounter(k)
+	const slot = f.createElementAccessExpression(f.createPropertyAccessExpression(f.createIdentifier("__J"), "c"),
+		f.createStringLiteral(`${scope.file}:${scope.names[scope.names.length - 1] ?? "<module>"}`))
+	const add = f.createBinaryExpression(slot, K.EqualsToken, f.createBinaryExpression(
+		f.createParenthesizedExpression(f.createBinaryExpression(slot, K.BarBarToken, f.createNumericLiteral("0"))), K.PlusToken, f.createNumericLiteral(String(k))))
+	return f.createBinaryExpression(plainCounter(k), K.CommaToken, add)
+}
 const wrap = (k, expr) => k <= 0 ? expr : f.createParenthesizedExpression(f.createBinaryExpression(counter(k), K.CommaToken, expr))
 const bump = (k) => f.createExpressionStatement(counter(k))
 
@@ -30,7 +41,10 @@ const ASSIGN = new Set([K.EqualsToken, K.PlusEqualsToken, K.MinusEqualsToken, K.
 	K.AmpersandEqualsToken, K.BarEqualsToken, K.CaretEqualsToken, K.BarBarEqualsToken, K.AmpersandAmpersandEqualsToken, K.QuestionQuestionEqualsToken])
 
 /** Source JavaScript (module ES) → même module, compteur d'événements posé. `name` ne sert qu'aux messages d'erreur. */
-export function instrumentSource(text, name = "module.js") {
+export function instrumentSource(text, name = "module.js", { byFunction = false } = {}) {
+	scope.file = name.replace(/\\/g, "/").replace(/\.js$/, "").split("/").pop()
+	scope.names = []
+	scope.byFunction = byFunction
 	const source = ts.createSourceFile(name, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS)
 	const result = ts.transform(source, [(context) => {
 		// Expression en position « emballable » : rendue emballée avec son compte.
@@ -65,7 +79,19 @@ export function instrumentSource(text, name = "module.js") {
 			return [node, 1]
 		}
 		const arg = (node) => ts.isSpreadElement(node) ? f.updateSpreadElement(node, E(node.expression)) : E(node)
-		const fnBody = (node) => ts.visitEachChild(node, visitor, context)
+		// Nom d'une fonction pour l'attribution : le sien, celui de la variable ou de la propriété qui la reçoit, sinon « parent>anon ».
+		const nameOf = (node) => {
+			if (node.name !== undefined && ts.isIdentifier(node.name)) return node.name.text
+			const parent = node.parent
+			if (parent !== undefined && (ts.isVariableDeclaration(parent) || ts.isPropertyAssignment(parent)) && ts.isIdentifier(parent.name)) return parent.name.text
+			return `${scope.names[scope.names.length - 1] ?? "<module>"}>anon`
+		}
+		const within = (node, visit) => {
+			if (!scope.byFunction || !ts.isFunctionLike(node)) return visit()
+			scope.names.push(nameOf(node))
+			try { return visit() } finally { scope.names.pop() }
+		}
+		const fnBody = (node) => within(node, () => ts.visitEachChild(node, visitor, context))
 		// [nœud transformé (enfants emballés), événements propres et reportés]
 		function raw(node) {
 			switch (node.kind) {
@@ -191,9 +217,10 @@ export function instrumentSource(text, name = "module.js") {
 		function visitor(node) {
 			if (ts.isBlock(node)) return f.updateBlock(node, node.statements.flatMap(S))
 			if (ts.isArrowFunction(node) && !ts.isBlock(node.body)) {
-				return f.updateArrowFunction(node, node.modifiers, node.typeParameters, node.parameters.map((p) => ts.visitEachChild(p, visitor, context)),
-					node.type, node.equalsGreaterThanToken, wrap(1, E(node.body)))
+				return within(node, () => f.updateArrowFunction(node, node.modifiers, node.typeParameters, node.parameters.map((p) => ts.visitEachChild(p, visitor, context)),
+					node.type, node.equalsGreaterThanToken, wrap(1, E(node.body))))
 			}
+			if (scope.byFunction && (ts.isMethodDeclaration(node) || ts.isConstructorDeclaration(node) || ts.isAccessor(node)) && node.body !== undefined) return fnBody(node)
 			if (ts.isParameter(node) && node.initializer) {
 				return f.updateParameterDeclaration(node, node.modifiers, node.dotDotDotToken, node.name, node.questionToken, node.type, E(node.initializer))
 			}
@@ -210,8 +237,11 @@ export function instrumentSource(text, name = "module.js") {
 	return out
 }
 
-/** Copie instrumentée de tous les `.js` de `from` (un build) vers `to`, avec un `package.json` de module ES. Rend le nombre de fichiers. */
-export function instrumentBuild(from, to) {
+/**
+ * Copie instrumentée de tous les `.js` de `from` (un build) vers `to`, avec un `package.json` de module ES. Rend le nombre de fichiers.
+ * `options.byFunction` : attribution des événements par fonction (`instrumentSource`).
+ */
+export function instrumentBuild(from, to, options = {}) {
 	let files = 0
 	const walk = (dir) => {
 		for (const entry of readdirSync(join(from, dir))) {
@@ -219,7 +249,7 @@ export function instrumentBuild(from, to) {
 			if (statSync(join(from, rel)).isDirectory()) { walk(rel); continue }
 			if (!entry.endsWith(".js")) continue
 			mkdirSync(dirname(join(to, rel)), { recursive: true })
-			writeFileSync(join(to, rel), instrumentSource(readFileSync(join(from, rel), "utf8"), rel))
+			writeFileSync(join(to, rel), instrumentSource(readFileSync(join(from, rel), "utf8"), rel, options))
 			files++
 		}
 	}

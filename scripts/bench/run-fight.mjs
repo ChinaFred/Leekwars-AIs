@@ -24,16 +24,20 @@ const KEPT_DECISIONS = [...KEPT, "[Book] unchosen"]
  * `job` : `dist` (dossier du build), `fight` (chemin de fight.json), `items` (chemin du cache de la table), `entries` (IA de `Main/`
  * à essayer dans l'ordre), `leek` (id de l'entité dans le combat), `depths` (indice de l'action 7 d'un tour → pour chaque recherche
  * du tour, faux si le combat n'a pas atteint le 3e tour simulé), `full` (indice d'un tour dont tout le journal est rendu), `costs`
- * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`), `decisions` (vrai : chaque
+ * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`), `uncapped` (avec `costs` : budget
+ * sans fin, aucune coupure), `decisions` (vrai : chaque
  * tour porte aussi `actions` et `spent` de `world.play`, et la mémoire de fin de tour est refaite sur le combat réel, option `realEnd`,
  * quand le build a `recordMyTurnEnd`).
  * Rend `{ turns }` : pour chaque tour du poireau, `start`, `round`, `causes` (état incertain), `error`, `calls` (actions appelées),
  * `diverged` (premier appel qui quitte le combat réel, ou null) et `lines` (lignes de journal gardées) ; ou `{ unplayable }`.
- * Avec `costs`, chaque tour porte aussi `ops` (`snapshot` du compteur en fin de tour et à la ligne `[Threat]`, fonctions sans coût).
+ * Avec `costs`, chaque tour porte aussi `ops` (`snapshot` du compteur en fin de tour et à la ligne `[Threat]`, fonctions sans coût) ; avec une
+ * copie instrumentée par fonction, le résultat porte `functions` (événements par fonction, tout le rejeu).
  */
 export async function replayLeek(job) {
 	const fight = JSON.parse(readFileSync(job.fight, "utf8"))
 	const replay = createReplay(fight, tablesFrom(JSON.parse(readFileSync(job.items, "utf8"))))
+	// Copie instrumentée par fonction (`byFunction`) : ses compteurs écrivent aussi dans `__J.c`.
+	if (job.byFunction === true) globalThis.__J = { n: 0, c: {} }
 	const meter = job.costs === undefined ? null : createMeter(JSON.parse(readFileSync(job.costs, "utf8")))
 	let lines = []
 	let searches = 0
@@ -48,7 +52,8 @@ export async function replayLeek(job) {
 		installBuiltinCharges(meter)
 		// Moteur : `System.operations` est lu par l'invité, sans coût ; le maximum est celui du poireau (1 million par cœur, déduit des
 		// lignes `Operations:` des journaux), qu'un bulbe garde.
-		const maximum = 1000000 * replay.state.entities.get(job.leek).cores
+		// `uncapped` (banc `exact.mjs`) : budget sans fin, aucune recherche coupée, les deux builds comparés font le même travail.
+		const maximum = job.uncapped === true ? Number.POSITIVE_INFINITY : 1000000 * replay.state.entities.get(job.leek).cores
 		globalThis.System = {
 			get operations() { return meter.total() },
 			get maxOperations() { meter.call("getMaxOperations"); return maximum },
@@ -121,7 +126,7 @@ export async function replayLeek(job) {
 			...(job.decisions === true ? { actions: played.actions, spent: played.spent } : {})
 		})
 	}
-	return { turns, entry, realEnd: realEnd !== undefined }
+	return { turns, entry, realEnd: realEnd !== undefined, ...(globalThis.__J?.c === undefined ? {} : { functions: globalThis.__J.c }) }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

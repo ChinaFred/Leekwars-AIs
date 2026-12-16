@@ -128,13 +128,14 @@ export function readFight(id, root = FIGHTS) {
 
 /**
  * Rejoue un poireau d'un combat avec un build, dans un processus neuf. `full` : indice d'un tour dont tout le journal est demandé ;
- * `costs` : chemin de la table des coûts (banc de coût, `ops.mjs` ; le build est alors une copie instrumentée).
+ * `costs` : chemin de la table des coûts (banc de coût, `ops.mjs` ; le build est alors une copie instrumentée) ; `extra` : champs de plus du
+ * travail (`run-fight.mjs`, ex. `uncapped`).
  */
-export function replay(build, fight, leek, items, full, costs) {
+export function replay(build, fight, leek, items, full, costs, extra = {}) {
 	// Horizon de chaque recherche (3e tour simulé ouvert ou non), pour les tours du poireau et de ses bulbes.
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id)
 		.map((turn) => [turn.start, depthsOf(turn.lines)]))
-	const job = { dist: build.dist, fight: fight.file, items, entries: entriesOf(leek.name), leek: leek.id, depths, full, costs }
+	const job = { dist: build.dist, fight: fight.file, items, entries: entriesOf(leek.name), leek: leek.id, depths, full, costs, ...extra }
 	return new Promise((done) => {
 		const child = spawn(process.execPath, [join(HERE, "run-fight.mjs")], { stdio: ["pipe", "pipe", "pipe"] })
 		const out = [], err = []
