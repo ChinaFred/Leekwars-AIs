@@ -6621,5 +6621,55 @@
   "actor": "ChinaFred",
   "run_id": 49770169021,
   "head_commit": "9c2a61dd9833cf09b00ecd0cfe5f44a3b9fee9e6"
+ },
+ {
+  "id": "2e5a54a",
+  "number": 104,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797419114,
+  "published_at_iso": "2026-12-16T11:05:14Z",
+  "commit": "2e5a54a9a3b5e87bb5f14860b811384b56e07aab",
+  "committed_at": 1797418961,
+  "subject": "perf(livre): allègement exact de la recherche (#178)",
+  "message": "perf(livre): allègement exact de la recherche (#178)\n\n\nPourquoi : en 6 contre 6, la recherche du livre prend presque tout le budget ; les aides à un allié font 85 % des étapes construites pendant la lecture des candidats, et chacune relisait tout le combo (danger, mise à mort, coups sur les amis…).\nVersion: La recherche du livre coûte un peu moins en équipe, sans changer aucun choix.\nStratégie: aucun changement de comportement ; coût modélisé −2,4 % par tour sur 398 tours d'équipe (planification −2,4 %, carte de danger −2,6 %), décisions identiques sans plafond (bench:exact). Le motif de lancer se lit dans une table.\nTests: npm run typecheck, npm test, npm run bench:exact -- --from Master --to dist (14 combats d'équipe, 398 tours identiques), tests/beam-exact-reuse.test.mjs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49781416271,
+  "head_commit": "2e5a54a9a3b5e87bb5f14860b811384b56e07aab"
+ },
+ {
+  "id": "2e5a54a",
+  "number": 104,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797419152,
+  "published_at_iso": "2026-12-16T11:05:52Z",
+  "commit": "2e5a54a9a3b5e87bb5f14860b811384b56e07aab",
+  "committed_at": 1797418961,
+  "subject": "perf(livre): allègement exact de la recherche (#178)",
+  "message": "perf(livre): allègement exact de la recherche (#178)\n\n\nPourquoi : en 6 contre 6, la recherche du livre prend presque tout le budget ; les aides à un allié font 85 % des étapes construites pendant la lecture des candidats, et chacune relisait tout le combo (danger, mise à mort, coups sur les amis…).\nVersion: La recherche du livre coûte un peu moins en équipe, sans changer aucun choix.\nStratégie: aucun changement de comportement ; coût modélisé −2,4 % par tour sur 398 tours d'équipe (planification −2,4 %, carte de danger −2,6 %), décisions identiques sans plafond (bench:exact). Le motif de lancer se lit dans une table.\nTests: npm run typecheck, npm test, npm run bench:exact -- --from Master --to dist (14 combats d'équipe, 398 tours identiques), tests/beam-exact-reuse.test.mjs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49781416271,
+  "head_commit": "2e5a54a9a3b5e87bb5f14860b811384b56e07aab"
  }
 ]
