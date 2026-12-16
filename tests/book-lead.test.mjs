@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { evenPassiveFactor, leadScale } from "../dist/Classes/Plannification/BookLead.js"
+import { campPassiveScale, evenPassiveFactor, leadScale } from "../dist/Classes/Plannification/BookLead.js"
+import { StagnationTracker } from "../dist/Classes/Context/StagnationTracker.js"
 import { DEFAULT_PLAN_WEIGHTS, objectiveOf } from "../dist/Classes/Plannification/BookObjective.js"
 
 // Avance (`BookLead.ts`). Combat 55743785, tour 8 : Kassbi à 1 043 PV sur 1 403, Carlson à 428 sur 1 060 ; le score payait la perte attendue
@@ -60,4 +61,28 @@ test("passive even life: at roughly equal life shares the price melts from the 7
 	assert.equal(leadScale({ life: 800, maxLife: 1000 }, [enemy(1000, 1000)], 0, 0), 0, "1.25: still even")
 	assert.equal(leadScale({ life: 790, maxLife: 1000 }, [enemy(1000, 1000)], 0, 0), 1, "beyond 1.25: behind, nothing changes")
 	assert.equal(leadScale({ life: 209, maxLife: 209 }, [enemy(320, 1000)], 0.5, 1), 0.16, "ahead: the lead's passivity, not the even one")
+})
+
+// Camp passif. Guerre 55942558 : GrosPoivreau à 1 238 PV sur 1 238, son camp en tête, reste 8 tours sans un PT dépensé à 20 cases et plus des
+// deux derniers ennemis ; avec des alliés vivants, ni l'avance ni l'égalité passive ne s'appliquaient.
+test("passive camp: with living allies, the price melts after 3 dry turns when my camp is even or ahead; behind, nothing changes", () => {
+	const camp = [{ life: 1238, maxLife: 1238 }, { life: 900, maxLife: 1500 }]
+	const foes = [enemy(1832, 2143), enemy(1320, 1356)]
+	assert.deepEqual([0, 3, 4, 5, 9].map((dry) => campPassiveScale(camp, foes, dry)), [1, 1, 0.5, 0, 0])
+	assert.equal(campPassiveScale([{ life: 300, maxLife: 1238 }], [enemy(2000, 2143)], 9), 1, "my camp clearly behind: full price")
+	assert.equal(campPassiveScale(camp, [{ ...enemy(500, 500), summoned: true, type: 2 }], 9), 1, "no living enemy leek")
+	assert.equal(campPassiveScale(camp, foes, Number.NaN), 1)
+})
+
+test("dry turns: reset only by damage of my actions, never frozen by an approach or an enemy death", () => {
+	const tracker = new StagnationTracker()
+	tracker.observe(1, 5000, 20, 0, 4)
+	tracker.observe(2, 4800, 18, 300, 4)
+	assert.equal(tracker.dryTurns, 0)
+	tracker.observe(3, 4800, 15, 0, 3)
+	tracker.observe(4, 4800, 12, 0, 3)
+	assert.equal(tracker.dryTurns, 2, "approach turns and an enemy death still count")
+	assert.equal(tracker.passiveTurns, 0, "the passivity of the lead stays frozen")
+	tracker.observe(5, 4800, 12, 0, 3, true)
+	assert.equal(tracker.dryTurns, 0, "a healer who healed an ally is not dry")
 })

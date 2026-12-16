@@ -97,7 +97,7 @@ Contexte `planning`, sauf mention.
 
 - **Début du tour.** `=== KASSBI BOOK TURN START ===`. Au premier tour du combat : `Version : <numéro> (<commit>) — <phrase de la version>`, puis `Profil <IA> : attack offensif, kill normal, …`, qui donne chaque poids par son niveau nommé.
 - **Profil qui change.** `[Profile] situation <noms>: <poids> a -> b` quand une situation change un poids. `[Profile] imposed leek: role <rôle>` en tournoi d'IA. `[Colossus] hunters' mode: …` contre un colosse.
-- **`[Book] profile <poids>: depth N, <n> plans, <n> work units[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…][, lead x0.54]`.** Résumé de la recherche. `depth` : nombre de tours imaginés. `cut` : cause d'une coupure. `skipped` : pourquoi un niveau n'a pas été ouvert. `lead x…` : le prix de mes PV perdus est multiplié par ce facteur (« Avance », « Ennemis inertes »).
+- **`[Book] profile <poids>: depth N, <n> plans, <n> work units[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…][, lead x0.54]`.** Résumé de la recherche. `depth` : nombre de tours imaginés. `cut` : cause d'une coupure. `skipped` : pourquoi un niveau n'a pas été ouvert. `lead x…` : le prix de mes PV perdus est multiplié par ce facteur (« Avance », « Camp passif », « Ennemis inertes »).
 - **`[Book] beam <score>: [<étape>][<étape>][<étape>]`.** Une ligne par suite gardée. Chaque étape entre crochets se lit ainsi : `case de tir>case finale`, le combo, `dmg` (dégâts), `heal` (soin), `danger` (danger de la case finale), `s` (score de l'étape). Marqueurs possibles :
 
 | Marqueur | Sens |

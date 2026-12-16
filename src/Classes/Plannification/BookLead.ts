@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { PASSIVE_RISK_STEP } from "../Context/StagnationTracker.js"
 import { isSummon, isTurret } from "../Context/Targets.js"
 
@@ -54,4 +54,34 @@ export function leadScale(me: { readonly life: number; readonly maxLife: number 
 	const factor = scale < 1 ? passive : even
 	const risk = Number.isFinite(factor) ? Math.max(0, Math.min(1, factor)) : 1
 	return Math.round(Math.min(1, scale) * risk * 100) / 100
+}
+
+/**
+ * Camp passif (décision de l'éleveur du 16 décembre 2026, guerre 55942558 : GrosPoivreau, à pleine vie dans un camp en tête, reste 8 tours
+ * à 20 cases et plus des deux derniers ennemis, sur les cases à danger 0, sans un PT dépensé). En équipe et en guerre (situation `equipe`,
+ * lue par `BookTurn`), avec un poireau allié vivant, l'avance ne s'applique pas (`leadScale`) ; à camps de vie à peu près égale ou quand le mien mène (part de vie des poireaux ennemis au plus
+ * `EVEN_LIFE_BAND` fois celle de mon camp, moi compris), le prix d'un PV de ma perte attendue fond avec ma passivité : × 1 jusqu'au
+ * `TEAM_PASSIVE_TURNS`e tour sec (`StagnationTracker.dryTurns` : sans dégât infligé, sans gel d'approche), × 0,5 au suivant, × 0 après (pas de `PASSIVE_RISK_STEP`). Camp derrière : 1. Le coût d'un
+ * tour mortel (`survival`), la limite létale et les pertes sûres ne changent pas : la passivité ne fait accepter aucune mort.
+ * Invocations et tourelles ne comptent pas.
+ */
+export const TEAM_PASSIVE_TURNS = 3
+
+export function campPassiveScale(
+	camp: readonly { readonly life: number; readonly maxLife: number }[], enemies: readonly Entity[], dryTurns: number
+): number {
+	const share = (entities: readonly { readonly life: number; readonly maxLife: number }[]): number => {
+		let life = 0
+		let top = 0
+		for (const entity of entities) {
+			if (!(entity.life > 0)) continue
+			life += entity.life
+			top += Math.max(entity.life, entity.maxLife || 0)
+		}
+		return top > 0 ? life / top : 0
+	}
+	const foes = share(enemies.filter((enemy) => !isSummon(enemy) && !isTurret(enemy)))
+	const mine = share(camp)
+	if (!(foes > 0) || !(mine > 0) || foes / mine > EVEN_LIFE_BAND || !Number.isFinite(dryTurns)) return 1
+	return Math.max(0, Math.min(1, 1 - PASSIVE_RISK_STEP * (dryTurns - TEAM_PASSIVE_TURNS)))
 }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 
 /**
@@ -57,6 +57,7 @@ export class StagnationTracker {
 	private pendingKey: string | undefined = undefined
 	private stillTurns = 0
 	private passive = 0
+	private dry = 0
 	private closest = Number.POSITIVE_INFINITY
 	private enemyCountSeen = 0
 
@@ -74,6 +75,14 @@ export class StagnationTracker {
 	 * ennemi qui bouge ; un soin adverse ne l'augmente pas. Une « danse » sans se toucher compte comme l'immobilité.
 	 */
 	get passiveTurns(): number { return this.passive }
+
+	/**
+	 * Tours secs : tours consécutifs où aucune de mes actions n'a fait perdre de PV à sa cible (`dealt` de `observe`) ni soigné un allié
+	 * ciblé (`aided` : un soigneur qui soigne n'est pas passif), sans gel d'approche
+	 * ni remise à zéro par une mort ennemie (en guerre et en équipe, les morts et les ennemis qui viennent gèlent `passiveTurns` sans fin).
+	 * Lu par le camp passif (`BookLead.campPassiveScale`).
+	 */
+	get dryTurns(): number { return this.dry }
 
 	/** Facteur appliqué au poids du risque du plan conjoint : 1 jusqu'à `PASSIVE_TURNS_AT_FULL_RISK`, puis décroît jusqu'à 0. */
 	get riskFactor(): number {
@@ -103,9 +112,9 @@ export class StagnationTracker {
 	 * Les positions ennemies (`noteEnemyPositions`, appelé juste avant) sont facultatives : sans elles, ennemis supposés immobiles.
 	 * `dealt` = dégâts infligés par mes actions à mon tour précédent (`ActionHistory.lastDealt`) : seule source de la
 	 * passivité. `enemyCount` = ennemis vivants : s'il baisse, le minimum de distance de la passivité repart de zéro
-	 * (l'approche de l'ennemi suivant n'est pas passive).
+	 * (l'approche de l'ennemi suivant n'est pas passive). `aided` = un allié ciblé soigné à mon tour précédent (`ActionHistory.lastAided`).
 	 */
-	observe(turn: number, enemyLife: number, enemyDistance: number, dealt = 0, enemyCount = this.enemyCountSeen): void {
+	observe(turn: number, enemyLife: number, enemyDistance: number, dealt = 0, enemyCount = this.enemyCountSeen, aided = false): void {
 		if (turn === this.turnSeen) return
 		const enemyKey = this.pendingKey
 		this.pendingKey = undefined
@@ -122,6 +131,7 @@ export class StagnationTracker {
 			if (enemyCount < this.enemyCountSeen) this.closest = Number.POSITIVE_INFINITY
 			if (dealt > 0) this.passive = 0
 			else if (enemyDistance >= this.closest) this.passive++
+			this.dry = dealt > 0 || aided ? 0 : this.dry + 1
 		} else this.record = enemyDistance
 		this.enemyCountSeen = enemyCount
 		this.closest = Math.min(this.closest, enemyDistance)
@@ -182,6 +192,8 @@ export interface TurnRecord {
 	dealt: number
 	/** PV perdus depuis la fin de mon tour précédent (net des soins reçus entre-temps). */
 	readonly taken: number
+	/** Une de mes actions a rendu des PV à un allié ciblé (soin d'un autre que moi) : le tour n'est pas sec (`StagnationTracker.dryTurns`). */
+	aided: boolean
 	/** Tours passifs vus au début de ce tour (valeur utilisée par le plan de ce tour). */
 	readonly passive: number
 	readonly actions: ActionRecord[]
@@ -206,9 +218,12 @@ export class ActionHistory {
 	/** Dégâts infligés par mes actions pendant le dernier tour enregistré (0 sans historique). */
 	get lastDealt(): number { return this.turns[this.turns.length - 1]?.dealt ?? 0 }
 
+	/** Le dernier tour enregistré a rendu des PV à un allié ciblé (`TurnRecord.aided`). */
+	get lastAided(): boolean { return this.turns[this.turns.length - 1]?.aided ?? false }
+
 	/** Ouvre le tour : à appeler après les observations de début de tour, avant la première action. */
 	begin(turn: number, me: Me, taken: number, passive: number): void {
-		this.current = { turn, tp: me.tp, tpUsed: 0, mp: me.mp, mpUsed: 0, dealt: 0, taken, passive, actions: [] }
+		this.current = { turn, tp: me.tp, tpUsed: 0, mp: me.mp, mpUsed: 0, dealt: 0, aided: false, taken, passive, actions: [] }
 		this.turns.push(this.current)
 		if (this.turns.length > HISTORY_TURNS) this.turns.shift()
 	}
@@ -225,6 +240,7 @@ export class ActionHistory {
 		if (tpSpent > 0) record.tpUsed += tpSpent; else record.tp -= tpSpent
 		if (mpSpent > 0) record.mpUsed += mpSpent; else record.mp -= mpSpent
 		if (damage !== null) record.dealt += damage
+		if (life !== null && target!.life > life) record.aided = true
 		if (damage !== null && damage > 0) this.hit = true
 		record.actions.push({ action, result, damage })
 		return result

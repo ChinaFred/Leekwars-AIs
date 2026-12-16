@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -70,7 +70,7 @@ function observeStagnation(me: Me, living: EntityList): void {
 		const enemyDistance = targets.reduce((best, enemy) =>
 			Math.min(best, Math.abs(me.cell.x - enemy.cell.x) + Math.abs(me.cell.y - enemy.cell.y)), Number.POSITIVE_INFINITY)
 		stagnation.noteEnemyPositions(enemies.map((enemy) => `${enemy.cell.x},${enemy.cell.y}`).sort().join(";"))
-		stagnation.observe(Fight.turn, enemyLife, enemyDistance, actionHistory.lastDealt, targets.length)
+		stagnation.observe(Fight.turn, enemyLife, enemyDistance, actionHistory.lastDealt, targets.length, actionHistory.lastAided)
 	})
 }
 
