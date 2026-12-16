@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -32,8 +32,9 @@ const leekProfile = new LeekProfile({
 	survival: SURVIVAL.important
 }).when(SITUATION.chasse, { survival: SURVIVAL.vital })
 	// Combat d'équipe (type 2) : la carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui n'arrive pas à six
-	// contre six ; un tour « mortel » y coûte donc la moitié (combat 55917259 : toute l'équipe se cachait derrière la tourelle).
-	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
+	// contre six. PsyKeDiLeek (663 PV) y joue sans coût de mort (décision de l'éleveur du 16 décembre 2026, combat 55948640 : ses tirs étaient
+	// refusés comme « mortels » à 0,4-0,67 de chance annoncée, alors qu'en équipe on meurt 3 à 4 fois moins que la chance annoncée).
+	.when(SITUATION.equipe, { survival: SURVIVAL.kamikaze })
 	// Battle royale : tous les autres sont ennemis et sources de danger ; seul le dernier vivant gagne, donc on frappe tant qu'on est en forme
 	// (coup de grâce prioritaire, danger pesé léger, survie téméraire) et on revient aux poids prudents une fois blessé (moitié de la vie).
 	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
