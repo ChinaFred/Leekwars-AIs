@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -14,14 +14,14 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  * `new LeekProfile({ … }).when(SITUATION.solo, { selfHeal: SELF_HEAL.accessoire })`. Un poids non déclaré garde sa valeur du profil.
  *
  * Situations, lues sur le type du combat (`Fight.type`, valeurs de `Context/FightMode.ts`) :
- * - `solo` (0), `eleveur` (1), `equipe` (2) ;
+ * - `solo` (0), `eleveur` (1), `equipe` (2) et guerre (5) : deux camps de poireaux, comme en équipe ;
  * - `colosse` (7) : chasseur du colosse seulement (`ColossusMode.huntsColossus`) ; quand je suis le colosse, aucune situation ;
  * - `battleRoyale` (3), `chasse` (6) ;
  * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants ; ses écarts s'ajoutent à ceux de `battleRoyale`.
  * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation, profil inchangé.
  *
  * MOMENTS du combat (décision de l'éleveur du 15 décembre 2026 : les poids peuvent évoluer en cours de bataille, quel que soit le mode), relus
- * à chaque tour et ajoutés après le type du combat, guerre et type inconnu compris :
+ * à chaque tour et ajoutés après le type du combat, type inconnu compris :
  * - `surnombre` / `inferiorite` : plus (moins) de poireaux vivants dans mon camp, moi compris, qu'en face (invocations et tourelles à part) ;
  *   jamais en mêlée générale (chacun y est seul dans son camp) ni contre le colosse ;
  * - `blesse` : il me reste au plus `WOUNDED` de ma vie maximale.
@@ -53,6 +53,7 @@ export type Situation = typeof SITUATION[keyof typeof SITUATION]
 const SOLO = 0
 const FARMER = 1
 const TEAM = 2
+const WAR = 5
 
 /** Situation `blesse` : part de ma vie maximale, au plus. */
 export const WOUNDED = 0.5
@@ -64,14 +65,14 @@ function livingFoes(): number {
 	return Fight.getEnemies().filter((enemy) => leek(enemy) && !isChest(enemy)).length
 }
 
-/** Situations du type de combat ; vide : guerre, type inconnu, ou colosse quand je suis le colosse. */
+/** Situations du type de combat ; vide : type inconnu, ou colosse quand je suis le colosse. */
 function modeSituations(me: Entity, type: number): Situation[] {
 	if (isColossusFight()) return huntsColossus(me) ? [SITUATION.colosse] : []
 	if (isBattleRoyale()) return livingFoes() <= MELEE_DUEL ? [SITUATION.battleRoyale, SITUATION.finale] : [SITUATION.battleRoyale]
 	if (isChestHunt()) return [SITUATION.chasse]
 	if (type === (Fight.Type?.SOLO ?? SOLO)) return [SITUATION.solo]
 	if (type === (Fight.Type?.FARMER ?? FARMER)) return [SITUATION.eleveur]
-	if (type === (Fight.Type?.TEAM ?? TEAM)) return [SITUATION.equipe]
+	if (type === (Fight.Type?.TEAM ?? TEAM) || type === (Fight.Type?.WAR ?? WAR)) return [SITUATION.equipe]
 	return []
 }
 

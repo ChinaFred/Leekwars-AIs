@@ -65,7 +65,7 @@ Un profil se déclare par `new LeekProfile(poids)`. Chaque fichier de `Main/` d�
 
 - **Score.** Le score d'une étape est la somme de ses termes, chacun multiplié par son poids (`objectiveOf`, `BookObjective.ts`). Le score d'un enchaînement additionne ses étapes : chaque étape est multipliée par le poids de son tour et par ma chance d'arriver vivant à ce tour.
 - **Poids par situation** (`.when(SITUATION.x, { … })`, `SituationProfile.ts`). Un profil peut déclarer d'autres poids pour un type de combat, pour une finale, ou pour un moment du combat : en surnombre, en infériorité, ou blessé (50 % de PV ou moins). Ils sont relus à chaque tour.
-- **Survie en équipe.** En combat d'équipe, nos poireaux ont la survie « téméraire » (0,5). La carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui surestime ma mort à six contre six.
+- **Survie en équipe.** En combat d'équipe et en guerre, nos poireaux ont la survie « téméraire » (0,5). La carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui surestime ma mort à six contre six.
 - **Niveaux nommés** (`WeightLevels.ts`). Un poids s'écrit par un nom de niveau plutôt que par un nombre, par exemple `survival: SURVIVAL.kamikaze`. HQ propose ces niveaux à l'éleveur.
 - **Soin et bouclier.** Aucun seuil de vie ne les déclenche. Le profil les permet (`allowHealing`, `allowShielding`) et le score décide.
 - **Profils imposés.** En tournoi d'IA (`ImposedProfile.ts`), le poireau prend un profil de soigneur, de renfort ou de frappeur selon ses caractéristiques et ses puces d'aide. Contre un colosse (`ColossusMode.ts`), le poireau chasseur ignore la défense, accepte de mourir et avance franchement.
@@ -104,6 +104,7 @@ Précisions sur les termes :
 - **Effet du duel.** En duel, j'accepte plus de danger : la limite mortelle monte de 25 % par tour (`STANDOFF_ACCEPT_STEP`) jusqu'au double (`STANDOFF_ACCEPT_MAX`). Je n'accepte jamais un danger d'au moins deux fois mes PV (`STANDOFF_NEVER_EXPOSED`). Le duel est ignoré quand j'ai moins de 50 % de mes PV.
 - **Avance** (`BookLead.ts`). Quand je n'ai pas d'allié vivant et qu'il me reste une plus grande part de ma vie qu'aux ennemis, je peux perdre plus de PV qu'eux avant de mourir. Le prix d'un PV perdu (terme `defense`) est alors multiplié par leur part de vie divisée par la mienne.
 - **Avance passive.** Si, en avance, je reste passif, ce prix est divisé par deux au 3e tour sans dégât et tombe à 0 au 4e. À vie à peu près égale (part de vie des ennemis au plus 1,25 fois la mienne, `EVEN_LIFE_BAND`), c'est au 7e et au 8e tour (`EVEN_PASSIVE_TURNS`). Cela me pousse à aller chercher le combat plutôt qu'à attendre le nul. Le coût d'un tour mortel ne change pas.
+- **Camp passif.** En équipe et en guerre, avec un allié vivant, quand mon camp est à égalité de vie ou en tête, ce prix est divisé par deux au 4e tour sans dégât ni soin d'allié et tombe à 0 au 5e (`TEAM_PASSIVE_TURNS`), même si j'approche ou qu'un ennemi meurt.
 - **Ennemis inertes** (`EnemyIdle.ts`). Si les ennemis ne font rien, leur danger compte moitié moins au 3e tour sans action de leur part, et plus du tout au 4e.
 
 ### Tours simulés

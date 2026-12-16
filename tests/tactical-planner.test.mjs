@@ -755,8 +755,8 @@ test("active turn feeds the stagnation counter: observed once at the start of th
 		actionHistory.end()
 		turn()
 	} finally { delete stagnation.observe; delete stagnation.noteOffense }
-	// Depuis l'historique des actions : `observe` reçoit aussi les dégâts de mon tour précédent et le nombre d'ennemis.
-	assert.deepEqual(observed, [[1, lifeBefore, distanceBefore, 20, 1]])
+	// Depuis l'historique des actions : `observe` reçoit aussi les dégâts de mon tour précédent et le nombre d'ennemis, puis si un allié ciblé a été soigné.
+	assert.deepEqual(observed, [[1, lifeBefore, distanceBefore, 20, 1, false]])
 	assert.equal(offense.length, 1, "planAct received the counter: the enemy in a firing zone notified the tracker")
 })
 
