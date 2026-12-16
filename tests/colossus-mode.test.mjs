@@ -58,6 +58,14 @@ test("colossus: the mode is on for the hunters of a colossus fight only", () => 
 		assert.equal(huntsColossus(me), false)
 		assert.equal(colossusProfile(base, me), base, "I am the colossus: the profile, untouched")
 	} finally { undo() }
+	// Combat 55936601 : un coffre de fer dans le camp d'en face (`Fight.getEnemies`) faisait compter deux ennemis : pas de mode chasseur,
+	// GrosPoivreau 0 dégât en 12 tours avec son profil normal.
+	globalThis.Chest ??= class Chest {}
+	const chest = Object.assign(Object.create(Chest.prototype), leek(18))
+	undo = fight(7, [me, leek(1), leek(2)], [leek(17), chest])
+	try {
+		assert.equal(huntsColossus(me), true, "a chest is not a second colossus")
+	} finally { undo() }
 	undo = fight(24, [me, leek(1), { ...leek(30), summoned: true }], [leek(19), { ...leek(31), summoned: true }])
 	try {
 		assert.equal(huntsColossus(me), true, "full engine type 24, summons are not counted")
