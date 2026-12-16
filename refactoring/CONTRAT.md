@@ -74,6 +74,8 @@ Un gain « en combat » est donc supposé tant que la fiche 01 n'a pas fourni de
 ## 6. Documents
 
 - Un changement de seuil, de condition ou d'ordre met à jour `docs/strategies.md` dans le même commit.
+- Les documents de `docs/` et le README décrivent ce qui est en place, en phrases claires : ne jamais y citer un numéro de fiche,
+  une version, une PR ni une mesure (skill `doc-light`). Le numéro de la fiche va dans le message du commit.
 - Un changement de l'observation, du journal, du faisceau ou de l'exécution met à jour `docs/observation-et-faisceau.md`.
 - `ChangeLog.md` : une ligne par version. Budgets de taille vérifiés au commit (`scripts/check-doc-budget.mjs`) : condenser, ne pas
   relever le budget.
