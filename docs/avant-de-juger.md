@@ -31,6 +31,7 @@ change là-bas dans le même commit.
 - `[Book] enemy heal per simulated turn`, `[Book] enemy shields by turn`, `[Book] enemy life steal` : soin, boucliers et vol de vie adverses que le faisceau a simulés.
 - `[Book] allies block: N of M cells (#id …)` : cases de ma zone que mes alliés occupent. `[Book] route: turn 2 via <cases> dmg x; …` : route du tour 2 que le chef publie à ses bulbes. `[Bulb] exit: chief #id turn-2 route …` : la case de départ ou finale du bulbe est sur cette route.
 - `[Book] profile weights attack 1.3, …: depth N, 5 plans, …[, cut: <cause>]` : poids du profil et profondeur atteinte ; `lead x0.54` : en avance, le danger coûte 0,54 de son prix (approche voulue ; `x0` au 4e tour sans dégât ; à vie égale, au 8e). `SEARCH CUT`, `COUPURE [livre]` : recherche écourtée pour tenir le budget (normal) ; `COUPURE [jeu]` : tour coupé par le jeu (à corriger).
+- `BORNE [carte de danger]` : la carte ignore des armes ou des puces de boost ennemies en trop. Ce n'est pas un manque d'opérations.
 - `, duel +n (accept a, risk xr)` sur cette ligne : duel constaté (`BookStandoff.ts`) ; limite létale × a, danger d'une étape qui inflige au prix × r ; une étape sans dégâts paie son danger entier, même à `risk x0`.
 - Tours des bulbes : journal réduit (`[Team] bulb`, `[Team] objective`, `[Book] chosen`, `[Book] later aids`, `[Bulb] exit`), écrit après le `[History]` de leur invocateur.
 

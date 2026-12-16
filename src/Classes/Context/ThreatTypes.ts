@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -210,8 +210,29 @@ export const WEAPON_SWAP_TP = 1
 /** Armes examinées par ennemi (équipée comprise) : borne le coût de la carte. */
 export const MAX_THREAT_WEAPONS = 4
 
-/** Puces de boost combinées par ennemi (2^n configurations de force, dont « aucun boost »). */
+/**
+ * Puces de boost combinées par ennemi (2^n configurations de force, dont « aucun boost ») sous `THREAT_BOOSTS_WIDE_OPS` opérations
+ * permises. Borne de structure, pas un manque d'opérations : au-delà, les puces suivantes de la liste sont ignorées.
+ */
 export const MAX_THREAT_BOOSTS = 3
+
+/**
+ * Borne des poireaux à gros budget (`threatBoostsBound`). Rejeu de 80 combats des 14 au 16 décembre (1 673 tours) : la borne 3 coupait
+ * 544 tours et sous-estimait le danger maximal dans 108 (+15 % en médiane, jusqu'à 0 au lieu de 431) ; la borne 4 en rattrape 108 sur 109
+ * (la borne 7, la 109e). Coût de la carte : +1 % à +4 % pour GrosPoivreau (22 M), mais +23 % à +39 % pour Kassbi et Poireautecteur
+ * (5 à 7 M), d'où le seuil.
+ */
+export const MAX_THREAT_BOOSTS_WIDE = 4
+
+/** Opérations permises (`System.maxOperations`) à partir desquelles la carte combine `MAX_THREAT_BOOSTS_WIDE` boosts. */
+export const THREAT_BOOSTS_WIDE_OPS = 10000000
+
+/** Boosts combinés par ennemi pour ce poireau : `MAX_THREAT_BOOSTS_WIDE` à `THREAT_BOOSTS_WIDE_OPS` permises ou plus, sinon (et hors du jeu) `MAX_THREAT_BOOSTS`. */
+export function threatBoostsBound(): number {
+	return typeof System !== "undefined" && Number.isFinite(System.maxOperations) && System.maxOperations >= THREAT_BOOSTS_WIDE_OPS
+		? MAX_THREAT_BOOSTS_WIDE
+		: MAX_THREAT_BOOSTS
+}
 
 /** Meilleur plan d'un ennemi contre une case X (détail conservé pour chaque ennemi). */
 export interface EnemyThreat {

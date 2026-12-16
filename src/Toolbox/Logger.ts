@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -345,11 +345,17 @@ const CUT_REASONS: readonly (readonly [RegExp, string])[] = [
 	[/enemies bound/, "trop d'ennemis"],
 	[/book items bound/, "trop d'objets pour le livre"],
 	[/truncated data/, "données de la carte incomplètes"],
-	[/threat (weapons|boosts) bound/, "trop d'armes ou de puces ennemies"],
+	[/threat weapons bound/, "trop d'armes ennemies, les suivantes sont ignorées"],
+	[/threat boosts bound/, "trop de puces de boost ennemies, les suivantes sont ignorées"],
 	[/route/, "route de marche bornée"]
 ]
 /** Causes de coupure par manque d'opérations : la note de la garde de temps (`setCutLimitNote`) s'y ajoute quand elle est la limite. */
 const OPERATIONS_CAUSE = /time guard|global cap|book fraction|remaining ops|beam nodes bound|operations ceiling|allowance/
+/**
+ * Bornes de structure de la carte de danger (armes ou puces de boost ennemies étudiées) : rien n'est coupé faute d'opérations, des
+ * options sont seulement ignorées. Leur ligne en clair commence par `BORNE` et non `COUPURE`, et le dit.
+ */
+const STRUCTURE_CAUSE = /threat (weapons|boosts) bound/
 
 /**
  * Note de la limite d'opérations de l'exécution, fournie par la garde de temps (`ExecutionBudget.ts`, fiche 147) sans que ce module l'importe :
@@ -363,7 +369,7 @@ export function setCutLimitNote(note: () => string | null): void {
 /**
  * Une recherche coupée : DEUX lignes rouges (contexte ERROR, toujours écrites, au tour d'un poireau comme d'un bulbe). D'abord, en clair
  * (demande de l'éleveur, 3 décembre : « un message clair en rouge, quelle que soit la raison de la coupe ») : `COUPURE [origine] : <raison> — N
- * opérations utilisées sur M permises[, garde de temps …] ; <détail>`. Puis la ligne technique, lue par le banc et l'analyse :
+ * opérations utilisées sur M permises[, garde de temps …] ; <détail>` (borne de structure, `STRUCTURE_CAUSE` : `BORNE [origine] : …`). Puis la ligne technique, lue par le banc et l'analyse :
  * `SEARCH CUT [origine] cause=<cause> <détail>`. À appeler une seule fois, au point où la coupure est attrapée.
  */
 export function logSearchCut(origin: string, cause: string, detail: string): void {
@@ -372,6 +378,12 @@ export function logSearchCut(origin: string, cause: string, detail: string): voi
 		const inGame = typeof System !== "undefined"
 		const ops = inGame ? ` — ${readableNumber(System.operations)} opérations utilisées sur ${readableNumber(System.maxOperations)} permises` : ""
 		const note = inGame && OPERATIONS_CAUSE.test(cause) ? cutLimitNote() : null
+		if (STRUCTURE_CAUSE.test(cause)) {
+			const bound = /\((\d+ > \d+)\)/.exec(cause)?.[1]
+			const used = inGame ? ` (${readableNumber(System.operations)} opérations utilisées sur ${readableNumber(System.maxOperations)} permises)` : ""
+			return `BORNE [${origin}] : ${reason}${bound === undefined ? "" : ` (${bound})`}, borne de structure et non manque d'opérations${used}` +
+				`${detail ? ` ; ${detail}` : ""}`
+		}
 		return `COUPURE [${origin}] : ${reason}${ops}${note === null ? "" : `, ${note}`}${detail ? ` ; ${detail}` : ""}`
 	}, LOG_CONTEXT.ERROR)
 	log(`SEARCH CUT [${origin}] cause=${cause} ${detail}`, LOG_CONTEXT.ERROR)

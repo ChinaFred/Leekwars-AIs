@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -15,7 +15,7 @@ import {
 	PreparedWeapon, SplashLevel
 } from "./ThreatPrepared.js"
 import {
-	BodyRef, CountedEntity, MAX_THREAT_BOOSTS, MAX_THREAT_WEAPONS, Shooter, ShotCellsProvider, ThreatBody, ThreatEnemy, WEAPON_SWAP_TP
+	BodyRef, CountedEntity, MAX_THREAT_WEAPONS, Shooter, ShotCellsProvider, ThreatBody, ThreatEnemy, threatBoostsBound, WEAPON_SWAP_TP
 } from "./ThreatTypes.js"
 
 /** Carte de danger : options d'un tireur (boosts, armes, zones, nombre de cibles) et corps qu'il peut tuer ou qui partent (fiche 216). */
@@ -55,8 +55,9 @@ function withSplash(variant: PreparedVariant, splash: readonly PreparedSplash[])
 /** Une configuration de boosts : PT payés, force, PT et PM gagnés. */
 interface BoostConfig { cost: number; gain: number; tpGain: number; mpGain: number }
 
-/** Configurations de force, de PT et de PM : aucun boost, puis combinaisons de puces de boost (≤ `MAX_THREAT_BOOSTS`), non dominées. */
+/** Configurations de force, de PT et de PM : aucun boost, puis combinaisons de puces de boost (≤ `threatBoostsBound()`), non dominées. */
 function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): BoostConfig[] {
+	const bound = threatBoostsBound()
 	const boosts: BoostConfig[] = []
 	const candidates: BoostConfig[] = []
 	for (const chip of enemy.boosts ?? []) {
@@ -75,7 +76,7 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Boost
 	// Les gains nets positifs retenus peuvent financer une puce auparavant inaccessible.
 	// Repartir du début conserve la priorité de l'ordre fourni dès qu'une puce devient lançable.
 	let maxTp = tp
-	while (boosts.length < MAX_THREAT_BOOSTS) {
+	while (boosts.length < bound) {
 		const index = candidates.findIndex((boost) => boost.cost <= maxTp && boost.cost - boost.tpGain < maxTp)
 		if (index < 0) break
 		const boost = candidates.splice(index, 1)[0]!
@@ -83,7 +84,7 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Boost
 		maxTp += Math.max(0, boost.tpGain - boost.cost)
 	}
 	// Plafond atteint avec des puces encore lançables : elles sont ignorées (valeur = retenues + restantes).
-	if (boosts.length >= MAX_THREAT_BOOSTS) {
+	if (boosts.length >= bound) {
 		const left = candidates.filter((boost) => boost.cost <= maxTp && boost.cost - boost.tpGain < maxTp).length
 		if (left > 0) cuts.boosts = Math.max(cuts.boosts, boosts.length + left)
 	}
@@ -180,10 +181,10 @@ function prepareVariant(
 	}
 }
 
-/** Une ligne rouge par plafond effectivement atteint, une fois les ennemis préparés (jamais dans la boucle de variantes). */
+/** Une ligne rouge par borne effectivement atteinte, une fois les ennemis préparés (jamais dans la boucle de variantes). */
 export function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.weapons > 0) logSearchCut(origin, `threat weapons bound (${cuts.weapons} > ${MAX_THREAT_WEAPONS})`, `${cutOperations()} repli=armes en trop ignorées`)
-	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
+	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${threatBoostsBound()})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
 /** Cases de la carte (fiche 144) : sa case de départ et la distance de Manhattan maximale d'une de ses cases (`ReachableCells.reach`). */

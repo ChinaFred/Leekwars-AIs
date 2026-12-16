@@ -10,7 +10,8 @@ globalThis.Fight = { turn: 1 }
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { areaFactor, areaOffsets, planShots, threatCandidate, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
 const {
-	buildTargetZone, buildThreatMap, GeometricShotCells, MAX_SIGHT_CACHE, MAX_THREAT_BOOSTS, MAX_THREAT_WEAPONS
+	buildTargetZone, buildThreatMap, GeometricShotCells, MAX_SIGHT_CACHE, MAX_THREAT_BOOSTS, MAX_THREAT_BOOSTS_WIDE, MAX_THREAT_WEAPONS,
+	THREAT_BOOSTS_WIDE_OPS, threatBoostsBound
 } = await import("../dist/Classes/Context/ThreatMap.js")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 
@@ -715,6 +716,27 @@ const boostThresholdCases = [
 
 test("MAX_THREAT_BOOSTS is 3", () => {
 	assert.equal(MAX_THREAT_BOOSTS, 3)
+})
+
+// Borne adaptée au budget : à 10 M d'opérations permises ou plus, la 4e puce de boost compte (combat de GrosPoivreau contre LeekWaled,
+// 22 M : protéine, bottes, motivation et prisme, la 4e était ignorée). En dessous, la borne reste 3.
+test("threat boosts bound: 4 boosts from THREAT_BOOSTS_WIDE_OPS allowed operations, 3 below", () => {
+	assert.equal(MAX_THREAT_BOOSTS_WIDE, 4)
+	assert.equal(THREAT_BOOSTS_WIDE_OPS, 10000000)
+	try {
+		globalThis.System = { operations: 0, maxOperations: 22000000 }
+		assert.equal(threatBoostsBound(), 4)
+		const wide = boostScenario({ tp: 20, boosts: fourBoosts })
+		assert.equal(wide.danger, 800) // 16 tirs × 10 × (1 + 400 / 100)
+		assert.equal(wide.threat.boostTp, 4)
+		assert.equal(wide.threat.strengthGain, 400)
+		globalThis.System = { operations: 0, maxOperations: THREAT_BOOSTS_WIDE_OPS - 1 }
+		assert.equal(threatBoostsBound(), 3)
+		assert.equal(boostScenario({ tp: 20, boosts: fourBoosts }).danger, 680)
+	} finally {
+		delete globalThis.System
+	}
+	assert.equal(threatBoostsBound(), MAX_THREAT_BOOSTS)
 })
 
 for (const [label, tp, boosts, danger, boostTp, strengthGain] of boostThresholdCases) {

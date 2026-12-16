@@ -93,6 +93,13 @@ test("cut log: every cut writes a clear line, with the time guard when it was th
 	const bound = withSystem({ operations: 100, maxOperations: 20000000 }, () => captureLines(() =>
 		logSearchCut("plan B", "candidate bound (300)", "repli=candidats retenus seuls")))
 	assert.match(bound[0], /^COUPURE \[plan B\] : trop de candidats — 100 opérations utilisées sur 20 000 000 permises ; repli=candidats retenus seuls$/)
+	// Borne de structure de la carte de danger (combat de GrosPoivreau contre LeekWaled, 16 décembre) : `BORNE`, jamais `COUPURE`, et la
+	// ligne dit que ce n'est pas un manque d'opérations.
+	const structure = withSystem({ operations: 134682, maxOperations: 22000000 }, () => captureLines(() =>
+		logSearchCut("carte de danger", "threat boosts bound (5 > 4)", "ops=134557/22000000 repli=puces en trop ignorées")))
+	assert.equal(structure.length, 2, structure.join("\n"))
+	assert.match(structure[0], /^BORNE \[carte de danger\] : trop de puces de boost ennemies, les suivantes sont ignorées \(5 > 4\), borne de structure et non manque d'opérations \(134 682 opérations utilisées sur 22 000 000 permises\) ; ops=/)
+	assert.match(structure[1], /^SEARCH CUT \[carte de danger\] cause=threat boosts bound \(5 > 4\) ops=134557\/22000000/)
 	// Cause inconnue : gardée telle quelle.
 	assert.match(withSystem({ operations: 1, maxOperations: 2 }, () => captureLines(() => logSearchCut("x", "something new", "")))[0], /^COUPURE \[x\] : something new/)
 })
