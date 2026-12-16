@@ -9,9 +9,15 @@ import { chosenOf, journalTurn } from "./helpers/journal-turn.mjs"
 // tentative : 0,52 × 402), l'antidote n'a plus de crédit à part ; la tentative de victoire passe devant. Tour 1 : la version courante ne lance
 // plus Convoitise avant son bulbe (versions 44 et suivantes). Tour 3 (fiche 328) : son bulbe #2, qui lui retire 18 cases sur 59, n'est plus un
 // mur à ses tours simulés : iceberg depuis 132 (fin en 60) au lieu de grenade_launcher en 62. Le reste du combat est rejoué.
-test("fight 55627339, turn 4 of GrosPoivreau: the uncertain win passes before the antidote", () => {
+// Arme de zone tirée sur une case voisine (16 décembre 2026) : au tour simulé 3, deux grenades sur une case voisine de Prof2science (643 de
+// dégâts sous Stéroïde) font passer la chaîne de l'antidote devant (528,5 contre 515,6), alors que la tentative de victoire reste la
+// meilleure étape du tour (469,9 contre 401,5) et reste au faisceau. Le score seul tranche ; le combat réel avait gagné à ce tour.
+test("fight 55627339, turn 4 of GrosPoivreau: the uncertain win is the best step of the turn and stays in the beam", () => {
 	const lines = journalTurn("55627339", "GrosPoivreau", 4, { 1: "216>216 - summon:iced_bulb@182" })
 	const chosen = chosenOf(lines)
-	assert.match(chosen, / win 0\.\d+/, chosen)
-	assert.doesNotMatch(chosen, /antidote/, chosen)
+	const attempt = lines.find((line) => /^\[Book\] beam [-\d.]+: \[[^\]]* win 0\.\d+/.test(line))
+	assert.ok(attempt !== undefined, lines.join("\n"))
+	const stepScore = (text) => Number(/ s (-?[\d.]+)(?: win| lethal| poison|\])/.exec(text)[1])
+	assert.ok(stepScore(attempt) > stepScore(chosen), `${attempt}\n${chosen}`)
+	assert.match(lines.find((line) => line.startsWith("[Book] beam ")), /grenade_launcher\*/, chosen)
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -66,7 +66,8 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		weapon: plan.weapon === null ? null : { name: plan.weapon.name, cost: plan.weapon.cost,
 			equipTp: me.weapon === plan.weapon ? 0 : 1, shots: plan.weaponShots },
 		weaponSegments: segments.map((segment, i) => ({ name: segment.weapon.name, cost: segment.weapon.cost,
-			equipTp: (i === 0 ? me.weapon : segments[i - 1]!.weapon) === segment.weapon ? 0 : 1, shots: segment.shots })),
+			equipTp: (i === 0 ? me.weapon : segments[i - 1]!.weapon) === segment.weapon ? 0 : 1, shots: segment.shots,
+			...(segment.cell === undefined ? {} : { aim: { x: segment.cell.x, y: segment.cell.y } }) })),
 		chips: plan.chips.map((chip, i) => {
 			const aim = plan.chipAims?.[i] ?? null
 			return aim === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, aim: { x: aim.x, y: aim.y } }
@@ -86,7 +87,8 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 				const aim = plan.followUp!.chipAims?.[i] ?? null
 				return aim === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, aim: { x: aim.x, y: aim.y } }
 			}),
-			weaponSegments: plan.followUp.weaponSegments.map((segment) => ({ name: segment.weapon.name, cost: segment.weapon.cost, shots: segment.shots })),
+			weaponSegments: plan.followUp.weaponSegments.map((segment) => ({ name: segment.weapon.name, cost: segment.weapon.cost, shots: segment.shots,
+				...(segment.cell === undefined ? {} : { aim: { x: segment.cell.x, y: segment.cell.y } }) })),
 			usefulDamage: plan.followUp.usefulDamage
 		} } : {}),
 		...(plan.allySupports ? { allySupports: plan.allySupports.map((aid) => ({ name: aid.chip.name, cost: aid.chip.cost, ally: aid.ally.id })) } : {}),
@@ -265,14 +267,19 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		return true
 	}
 	// Tirs d'un segment sur `target` : « done » (tous tirés), « stopped » (refus, PT, cible, ligne du laser) ou « budget » (réserve
-	// d'opérations : tout s'arrête).
+	// d'opérations : tout s'arrête). Segment visé sur une case (`segment.cell`, arme de zone) : zone revérifiée avant chaque tir (cible dedans,
+	// moi dehors, ni coffre ni allié), puis contrôle natif `canUseWeaponOnCell` ; la case visée est journalisée.
 	const shoot = (segment: WeaponSegment, target: Entity, laserAllies: readonly number[] | undefined, name: string): "done" | "stopped" | "budget" => {
-		const { weapon } = segment
+		const { weapon, cell } = segment
 		for (let shot = 0; shot < segment.shots; shot++) {
 			if (!available()) return "budget"
+			if (cell !== undefined) {
+				const refusal = aimRefusal(me, weapon, cell, target)
+				if (refusal !== null) { interrupted(`${refusal}; weapon ${weapon.name} cancelled`); return "stopped" }
+			}
 			if (me.life <= 0 || target.life <= 0 || me.weapon !== weapon ||
-				shot >= maxUsesOf(weapon) || me.tp < weapon.cost || !me.canUseWeapon(target)) {
-				interrupted("weapon/target unavailable")
+				shot >= maxUsesOf(weapon) || me.tp < weapon.cost || !(cell === undefined ? me.canUseWeapon(target) : me.canUseWeaponOnCell(cell, weapon))) {
+				interrupted(cell === undefined ? "weapon/target unavailable" : `weapon unavailable: ${weapon.name} on (${cell.x},${cell.y})`)
 				return "stopped"
 			}
 			// Laser : la ligne réelle (entités à jour) ne doit toucher que les alliés prévus, jamais un coffre.
@@ -280,11 +287,11 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			if (refusal !== null) { interrupted(`${refusal}; weapon shot cancelled`); return "stopped" }
 			phase(me, name, () => ({
 				weapon: weapon.name, target: target.id, shot: shot + 1,
-				atMost: segment.shots, tpCost: weapon.cost
+				atMost: segment.shots, tpCost: weapon.cost, ...(cell === undefined ? {} : { cell: { x: cell.x, y: cell.y } })
 			}))
 			if (!available()) return "budget"
-			const result = track(me, weapon, target, () => me.useWeapon(target))
-			if (!(result > 0)) { interrupted(`weapon refused: result ${result}`); return "stopped" }
+			const result = track(me, weapon, target, () => cell === undefined ? me.useWeapon(target) : me.useWeaponOnCell(cell))
+			if (!(result > 0)) { interrupted(`weapon refused: result ${result}${cell === undefined ? "" : ` on (${cell.x},${cell.y})`}`); return "stopped" }
 		}
 		return "done"
 	}
@@ -316,9 +323,13 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			? `#${victim.id} alive (${victim.life} PV), actions on #${victim.id} when native checks accept, else skipped`
 			: `#${victim.id} dead, actions on #${followUp.target.id}`}`, LOG_CONTEXT.PLANNING)
 		// Une arme de la suite n'est équipée (1 PT) que si le contrôle natif accepte la cible avec elle : sinon son segment est sauté.
-		const reaches = (weapon: Weapon): boolean => targetNow().life > 0 && me.canUseWeapon(targetNow(), weapon)
+		// Segment visé sur une case (arme de zone) : choisie pour le 2e ennemi ; sur la cible survivante, tir direct seulement.
+		const aimed = (segment: WeaponSegment): WeaponSegment => segment.cell === undefined || targetNow() === followUp.target ? segment
+			: { weapon: segment.weapon, shots: segment.shots }
+		const reaches = (segment: WeaponSegment): boolean => targetNow().life > 0 &&
+			(segment.cell === undefined ? me.canUseWeapon(targetNow(), segment.weapon) : me.canUseWeaponOnCell(segment.cell, segment.weapon))
 		const followSegments = followUp.weaponSegments
-		if (followSegments.length > 0 && reaches(followSegments[0]!.weapon) && !equip(followSegments[0]!.weapon)) return
+		if (followSegments.length > 0 && reaches(aimed(followSegments[0]!)) && !equip(followSegments[0]!.weapon)) return
 		for (const [index, chip] of followUp.chips.entries()) {
 			if (!available()) return
 			// Case visée : choisie pour le 2e ennemi ; sur la cible survivante, lancer direct.
@@ -327,8 +338,9 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			if (aim === null) cast(chip, target, "follow-up chip")
 			else castOnCell(chip, aim, target, "follow-up chip")
 		}
-		for (const segment of followSegments) {
-			if (!reaches(segment.weapon)) { interrupted(`follow-up weapon skipped: ${segment.weapon.name} on #${targetNow().id}`); continue }
+		for (const planned of followSegments) {
+			const segment = aimed(planned)
+			if (!reaches(segment)) { interrupted(`follow-up weapon skipped: ${segment.weapon.name} on #${targetNow().id}`); continue }
 			if (!equip(segment.weapon)) return
 			if (shoot(segment, targetNow(), undefined, "follow-up weapon shot") === "budget") return
 		}

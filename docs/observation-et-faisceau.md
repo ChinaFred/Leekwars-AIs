@@ -119,7 +119,7 @@ Contexte `planning`, sauf mention.
 | `ally heal <PV>` | PV que mes alliés soigneurs devraient me rendre. |
 
 - **`[Book] chosen: ...`.** Le plan retenu, avec les mêmes marqueurs.
-- **Écriture d'un combo.** `flash*` : puce de zone lancée sur une case voisine de la cible. `flame+spark>#2 puis magnum>#3` : plan avec suite sur une seconde cible. `boost:covetousness(+2)` : boost visé et son gain. `leap:<puce>@<départ>><arrivée>` : saut. `swap:<puce>@<C>><X>` : Inversion. `release:<puce>>#<id>` : réduction d'effets.
+- **Écriture d'un combo.** `flash*` : puce de zone lancée sur une case voisine de la cible ; `grenade_launcher*` : arme de zone tirée sur une case voisine. `flame+spark>#2 puis magnum>#3` : plan avec suite sur une seconde cible. `boost:covetousness(+2)` : boost visé et son gain. `leap:<puce>@<départ>><arrivée>` : saut. `swap:<puce>@<C>><X>` : Inversion. `release:<puce>>#<id>` : réduction d'effets.
 - **Invocation dans le plan.** `summon:<puce>@<case> bulb <total> (<tours> x <valeur par tour>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` (« Invocation »).
 - **Aide à un allié dans le plan.** `ally <heal|boost|protect>:<puce>>#<allié> <valeur>[ x<part servie>]`. `[Book] later aids: T+<k> <aide>` donne les aides prévues aux tours simulés.
 - **`[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>`.** Juste après `[Book] chosen`. La part de chaque ennemi dans le danger de ma case finale, puis le danger total, le danger après mes boucliers (`exposed`) et la perte attendue (`loss`).
@@ -156,7 +156,7 @@ Ordre des actions :
 4. Les protections (soin, bouclier), puis le soin ou le boost d'un allié, puis l'Inversion si le plan en a une.
 5. Le changement d'arme, au prix de 1 PT.
 6. Les puces offensives, la réduction d'effets en premier.
-7. Les tirs d'arme. Avec deux armes : les tirs de la première, le changement d'arme, les tirs de la seconde. Puis la suite sur une seconde cible, si le plan en a une.
+7. Les tirs d'arme. Avec deux armes : les tirs de la première, le changement d'arme, les tirs de la seconde. Une arme de zone visée à côté de la cible tire sur sa case (`useWeaponOnCell`), après avoir revérifié que la zone contient la cible et ni moi, ni un allié, ni un coffre ; le journal écrit la case dans `aim` et `cell`. Puis la suite sur une seconde cible, si le plan en a une.
 8. Le déplacement final vers la case de repli.
 9. L'invocation, en dernier : le bulbe ne bouche ainsi ni ma ligne de vue ni mon chemin. Le journal écrit `[Tactical] summon: <puce> on (x,y) -> <code>, …, name "<nom du bulbe>"`.
 

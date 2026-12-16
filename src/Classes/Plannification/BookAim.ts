@@ -1,14 +1,15 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { LaserKind } from "../Context/LaserLine.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { AreaOffset, areaFactor, areaOffsets, selfHitRadius } from "../Context/ShotPlan.js"
+import { AreaOffset, ShotItem, areaFactor, areaOffsets, selfHitRadius } from "../Context/ShotPlan.js"
 import { CombatBook } from "./CombatBook.js"
 import { SplashGroup } from "./BookItem.js"
 
 /**
- * Puce de zone visée sur une autre case que celle de l'ennemi (livre seulement ; plan conjoint et plan B inchangés). Pour un couple (ma
+ * Puce ou arme de zone (Lance-grenades) visée sur une autre case que celle de l'ennemi (livre seulement ; plan conjoint et plan B inchangés) :
+ * case libre devant un obstacle pour toucher l'ennemi caché derrière, ou case à portée quand l'ennemi est juste au-delà. Pour un couple (ma
  * case de tir S, case ennemie E), deux sortes de cases visées T (E dans la zone de T : T = E + décalage de la zone, `areaOffsets`) :
  * - tir direct impossible (`bits`) : la puce n'est pas utilisable sur E dans cette classe de case (`CombatBook.usableAt` : hors de sa
  *   portée ou de son motif, E caché, ou je serais dans sa zone ; fiche 145, avant : ces deux dernières raisons seulement). Item : le
@@ -163,8 +164,9 @@ function bestCell(
 	others: readonly Cell[], spread: boolean
 ): { index: number; cell: Cell } | null {
 	const direct = book.items[group.of]!
-	const offsets = areaOffsets((direct.ref as Chip).area)
-	const touchesMe = (direct.selfRadius ?? 0) > 0
+	const offsets = areaOffsets((direct.ref as ShotItem).area)
+	// Arme : `selfRadius` vaut 0 (sa portée minimale tient le lanceur hors de la zone en tir direct), pas sur une case voisine.
+	const touchesMe = (direct.selfRadius ?? 0) > 0 || (direct.isWeapon && selfHitRadius(direct.ref as Chip) > 0)
 	// Coordonnées lues une fois par appel (fiche 147), celles des autres ennemis à la première case qui les compte.
 	const ex = enemy.x
 	const ey = enemy.y
@@ -287,10 +289,10 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
  * Revérification avant le lancer sur `cell` (entités à jour) : la cible vivante est dans la zone, moi hors de la zone si la puce
  * touche son lanceur, aucun coffre ni allié dans la zone. Raison du refus, ou null.
  */
-export function aimRefusal(me: Me, chip: Chip, cell: Cell, target: Entity): string | null {
+export function aimRefusal(me: Me, chip: ShotItem, cell: Cell, target: Entity): string | null {
 	const offsets = areaOffsets(chip.area)
 	if (!(target.life > 0) || !inZone(offsets, target.cell.x - cell.x, target.cell.y - cell.y)) return `target outside the zone of (${cell.x},${cell.y})`
-	if (selfHitRadius(chip) > 0 && inZone(offsets, me.cell.x - cell.x, me.cell.y - cell.y)) return `I would be in the zone of (${cell.x},${cell.y})`
+	if (selfHitRadius(chip as Chip) > 0 && inZone(offsets, me.cell.x - cell.x, me.cell.y - cell.y)) return `I would be in the zone of (${cell.x},${cell.y})`
 	if (!zoneClear({ cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me) }, offsets, cell)) {
 		return `chest or ally in the zone of (${cell.x},${cell.y})`
 	}

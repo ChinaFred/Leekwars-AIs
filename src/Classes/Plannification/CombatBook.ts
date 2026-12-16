@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -203,7 +203,8 @@ export class CombatBook {
 			// Échange (Inversion) : seul, aucun dégât ; ses tirs suivants sont ceux des autres items, à la même distance (`BookSwap.ts`).
 			if (item.swap === true) swapBits |= 1 << i
 			else maxDistance = Math.max(maxDistance, item.maxRange)
-			if (item.isWeapon) weaponBits |= 1 << i
+			// Arme : son tir direct seulement ; ses items d'éclaboussure sont ajoutés couple par couple, comme ceux des puces (`splashMaskOf`).
+			if (item.isWeapon && item.splash === undefined) weaponBits |= 1 << i
 			if (item.repels === true) repelBits |= 1 << i
 			if (item.splash !== undefined) {
 				splashBits |= 1 << i
@@ -273,11 +274,22 @@ export class CombatBook {
 		return mask
 	}
 
-	/** Items d'éclaboussure pour lesquels `ready` répond vrai (leur puce est prête) : à ajouter au masque couple par couple. */
+	/**
+	 * Items d'éclaboussure pour lesquels `ready` répond vrai (leur puce est prête ; ceux d'une arme le sont toujours, comme l'arme dans
+	 * `maskOf`) : à ajouter au masque couple par couple.
+	 */
 	splashMaskOf(ready: (item: BookItem, index: number) => boolean): number {
 		let mask = 0
-		this.items.forEach((item, i) => { if ((this.splashBits & (1 << i)) !== 0 && ready(item, i)) mask |= 1 << i })
+		this.items.forEach((item, i) => { if ((this.splashBits & (1 << i)) !== 0 && (item.isWeapon || ready(item, i))) mask |= 1 << i })
 		return mask
+	}
+
+	/**
+	 * Indice de l'item du jeu derrière l'item `index` : celui de sa puce ou de son arme pour un item d'éclaboussure, le sien sinon. L'arme en
+	 * main (`held`) est toujours notée par cet indice : tirer sur une case voisine avec l'arme en main ne coûte aucun changement d'arme.
+	 */
+	rootOf(index: number): number {
+		return this.items[index]?.splash?.of ?? index
 	}
 
 	/** Items utilisables dans la classe (distance, ligne de vue, alignement), avant le masque de disponibilité. */
@@ -464,7 +476,7 @@ export class CombatBook {
 			const option = weapons[w]!
 			const weapon = items[option]!
 			// 2e arme : la 1re est en main après ses tirs, même si celle-ci était en main au début du tour (arme qui repousse, `build`).
-			const equip = w > 0 || option !== held ? 1 : 0
+			const equip = w > 0 || this.rootOf(option) !== held ? 1 : 0
 			const cast = castOf(weapon, stats, shield, countOf(option))
 			const next: Array<State | undefined> = new Array(maxTp + 1)
 			for (let cost = 0; cost <= maxTp; cost++) {
@@ -663,10 +675,12 @@ export class CombatTable {
 				for (let b = a + 1; b < weapons.length; b++) {
 					const first = weapons[a]!
 					const second = weapons[b]!
-					if (repel === 0) { options.push(second === held ? [second, first] : [first, second]); continue }
+					// Tir direct et tir sur une case voisine d'une même arme (`splash`) : la même arme, jamais une paire.
+					if (book.rootOf(first) === book.rootOf(second)) continue
+					if (repel === 0) { options.push(book.rootOf(second) === held ? [second, first] : [first, second]); continue }
 					const late = (repel & (1 << first)) !== 0
 					if (late && (repel & (1 << second)) !== 0) continue
-					options.push(late ? [second, first] : (repel & (1 << second)) !== 0 || second !== held ? [first, second] : [second, first])
+					options.push(late ? [second, first] : (repel & (1 << second)) !== 0 || book.rootOf(second) !== held ? [first, second] : [second, first])
 				}
 			}
 		} else if (option >= 0 && (usable & (1 << option)) === 0) return new Array(book.maxTp + 1).fill(EMPTY_COMBO)
