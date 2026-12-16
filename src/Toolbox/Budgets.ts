@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_AFTER_CUT` (des nombres d'opérations) et
@@ -69,8 +69,13 @@ export const OPS_BUDGET = {
 	 * (seulement entre 01 h 46 et 03 h 23 UTC), 0 coupure. Risque connu : 20 M est le plafond d'opérations des poireaux à 20 M, la garde ne
 	 * les borne donc plus hors premier tour d'un contexte (10 M, alors que les coupures de J9 au premier tour étaient à 4,68 M et 5,12 M).
 	 * Filet : après une coupure du jeu, `TIME_GUARD_AFTER_CUT` jusqu'à la fin du combat.
+	 * 20 M → 30 M (décision de l'éleveur, 16 décembre : « passer à 30 M au total », donc 15 M au premier tour par la part de 50 %). Le chargement
+	 * de l'IA a quitté le tour 1 (bibliothèques en JavaScript, chargées avant le combat par le hook). Mesure sur 431 combats des 14 au 16 décembre,
+	 * garde à 20 M : aucune coupure du jeu sur les poireaux à 22 M, 1 083 tours au-dessus de 10 M (jusqu'à 18,4 M) ; au tour 1, un tour sur cinq de
+	 * GrosPoivreau butait sur les 10 M. Risque connu : le code reste froid au tour 1 (1,6 à 3 fois plus de temps par opération sur le moteur
+	 * local), 15 M peuvent dépasser les 5 s ; à 30 M la garde ne borne plus aucun poireau hors premier tour.
 	 */
-	TIME_GUARD: 20000000,
+	TIME_GUARD: 30000000,
 	/**
 	 * Garde de repli après une coupure du jeu (décision de l'éleveur, 5 décembre : « elle redescend à 4 M pour le reste du combat ; une garde
 	 * haute ne coûte alors qu'un tour au pire »). Dès qu'une exécution recharge le module après le tour 1 (`openTurnGuard`, `ExecutionBudget.ts`),
@@ -83,7 +88,8 @@ export const OPS_BUDGET = {
 	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M → 4 M (décision de l'éleveur, 5 décembre) :
 	 * sous la plus basse coupure du jeu observée au premier tour (4,68 M), 4,3 s au pire rythme ; combat de test 55392951 : tour 1 à 3,3 M, non coupé.
 	 * Exprimée en part de la garde en vigueur (demande de l'éleveur, 5 décembre) : elle suit la garde. 0,5 × 8 M = 4 M alors ; 0,5 × 20 M = 10 M
-	 * depuis le passage temporaire à 20 M (au-dessus des deux coupures ci-dessus : risque connu) ; 0,5 × 4 M = 2 M après une coupure du jeu.
+	 * au passage temporaire à 20 M ; 0,5 × 30 M = 15 M depuis le 16 décembre (au-dessus des deux coupures ci-dessus : risque connu) ; 0,5 × 4 M = 2 M
+	 * après une coupure du jeu.
 	 */
 	TIME_GUARD_COLD_SHARE: 0.5,
 	/**

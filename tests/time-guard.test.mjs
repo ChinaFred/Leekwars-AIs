@@ -17,8 +17,8 @@ import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 // Fiche 147 : garde de temps par tour. Le moteur coupe une exécution (tour d'un poireau, tour d'un bulbe) au-delà de 5 s de temps réel
 // (`too_much_ops`, tour perdu, module rechargé ; IA neutralisée au 3e dépassement) ; le compteur d'opérations ne suit pas le temps. En J9
 // (`de569fe`), 12 tours de GrosPoivreau (maximum 20 M) coupés entre 4,7 M et 13,6 M d'opérations. La garde borne chaque exécution à
-// `OPS_BUDGET.TIME_GUARD` (20 M, temporaire, depuis le 5 décembre ; 8 M le même jour, 4 M à la question 29, 3 M à la fiche 147) depuis son début,
-// `OPS_BUDGET.TIME_GUARD` × `TIME_GUARD_COLD_SHARE` (50 %, soit 10 M ; 2,3 M avant le 5 décembre) à la première exécution d'un contexte (code froid),
+// `OPS_BUDGET.TIME_GUARD` (30 M depuis le 16 décembre ; 20 M depuis le 5 décembre, 8 M le même jour, 4 M à la question 29, 3 M à la fiche 147) depuis son début,
+// `OPS_BUDGET.TIME_GUARD` × `TIME_GUARD_COLD_SHARE` (50 %, soit 15 M ; 2,3 M avant le 5 décembre) à la première exécution d'un contexte (code froid),
 // quel que soit le maximum du poireau : le livre s'arrête à la garde moins sa marge de fin, la carte de danger à 0,60 de la garde. Après une
 // coupure du jeu (module rechargé après le tour 1), la garde du contexte descend à `OPS_BUDGET.TIME_GUARD_AFTER_CUT` (4 M) jusqu'à la fin du combat.
 
@@ -36,29 +36,29 @@ const withGuard = (guard, run) => {
 	try { return run() } finally { OPS_BUDGET.TIME_GUARD = current }
 }
 
-test("time guard (fiche 147, 5 December): 20 M, temporary; the book stops at 9 166 667 on the first turn of a context, then at the cap of the maximum of the leek", () => {
-	assert.equal(OPS_BUDGET.TIME_GUARD, 20000000, "breeder, 5 December: 20 M, temporarily, instead of 8 M")
-	assert.equal(OPS_BUDGET.TIME_GUARD_COLD_SHARE, 0.5, "breeder, 5 December: the first turn gets a share of the guard, 10 M")
+test("time guard: 30 M (breeder, 16 December); the book stops at 13 750 000 on the first turn of a context, then at the cap of the maximum of the leek", () => {
+	assert.equal(OPS_BUDGET.TIME_GUARD, 30000000, "breeder, 16 December: 30 M in total, instead of 20 M")
+	assert.equal(OPS_BUDGET.TIME_GUARD_COLD_SHARE, 0.5, "breeder: the first turn gets half of the guard, 15 M since 16 December")
 	assert.equal(OPS_BUDGET.TIME_GUARD_AFTER_CUT, 4000000, "breeder, 5 December: 4 M for the rest of the fight after a cut by the game")
 	const kassbi = 7000000 - 7000000 / 12
 	const leek20 = 20000000 - 20000000 / 12
-	// Première exécution du contexte (tour 1) : 10 M − max(100 000 ; 10 M / 12) ; à 3 M et à 7 M (Kassbi) de maximum, leur plafond.
+	// Première exécution du contexte (tour 1) : 15 M − max(100 000 ; 15 M / 12) ; à 3 M et à 7 M (Kassbi) de maximum, leur plafond.
 	assert.equal(openTimeGuard(0), 0, "first execution of the module")
-	const cold = 10000000 - 10000000 / 12
+	const cold = 15000000 - 15000000 / 12
 	assert.equal(bookLimit(3000000), 2750000, "cold, maximum 3 M: its own cap")
 	assert.ok(Math.abs(bookLimit(7000000) - kassbi) < 1e-6, "cold, maximum 7 M: its own cap, under the cold guard")
 	assert.ok(Math.abs(bookLimit(20000000) - cold) < 1e-6, "cold, maximum 20 M: the cold guard")
-	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 0.6 * 10000000, "threat map")
-	// Exécutions suivantes : la garde (20 M) ne passe sous aucun maximum ; le plafond du maximum (0,9167) borne le livre.
+	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 0.6 * 15000000, "threat map")
+	// Exécutions suivantes : la garde (30 M) ne passe sous aucun maximum ; le plafond du maximum (0,9167) borne le livre.
 	assert.equal(openTimeGuard(0), 1)
 	assert.equal(bookLimit(3000000), 2750000, "warm, maximum 3 M: its own cap")
 	assert.ok(Math.abs(bookLimit(7000000) - kassbi) < 1e-6, "warm, maximum 7 M: its own cap")
 	assert.ok(Math.abs(bookLimit(20000000) - leek20) < 1e-6, "warm, maximum 20 M: its own cap, the guard no longer bounds it")
 	assert.equal(bookLimit(1000000), 900000, "maximum 1 M: the global cap of the book (0.90)")
-	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 12000000, "threat map")
-	// Tour d'un bulbe : la garde part de son compteur d'entrée (report hôte de l'invocateur) ; à 20 M, le maximum du poireau reste le plus bas.
+	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 18000000, "threat map")
+	// Tour d'un bulbe : la garde part de son compteur d'entrée (report hôte de l'invocateur) ; à 30 M, le maximum du poireau reste le plus bas.
 	openTimeGuard(1200000)
-	assert.equal(withSystem({ operations: 1200000, maxOperations: 20000000 }, () => timeGuardCeiling()), 21200000, "bulb, entry 1.2 M")
+	assert.equal(withSystem({ operations: 1200000, maxOperations: 20000000 }, () => timeGuardCeiling()), 31200000, "bulb, entry 1.2 M")
 	assert.ok(Math.abs(bookLimit(20000000, 1200000) - leek20) < 1e-6, "bulb of a 20 M leek: the maximum of the leek")
 	assert.ok(Math.abs(bookLimit(7000000, 1200000) - kassbi) < 1e-6, "bulb of a 7 M leek: the maximum of the leek")
 	// Mécanisme, garde à 8 M : sous le maximum d'un poireau à 20 M, elle borne le livre depuis le début de l'exécution (bulbe : son entrée).
@@ -104,7 +104,7 @@ test("time guard (fiche 147): a cut by the guard names it, a cut by the maximum 
 			assert.throws(() => new BookBudget().guard(), /operations reserve \(time guard\)/)
 		})
 	})
-	// Garde en vigueur (20 M) : le même compteur ne coupe plus le livre d'un poireau à 20 M.
+	// Garde en vigueur (30 M) : le même compteur ne coupe plus le livre d'un poireau à 20 M.
 	openTimeGuard(0)
 	withSystem({ operations: 7400000, maxOperations: 20000000 }, () => assert.doesNotThrow(() => new BookBudget().guard()))
 	withSystem({ operations: 900000, maxOperations: 1000000 }, () => {
@@ -139,11 +139,11 @@ test("time guard: a context reloaded after turn 1 falls back to TIME_GUARD_AFTER
 	const first = await import(`../dist/Classes/Plannification/ExecutionBudget.js?first=${Date.now()}`)
 	withSystem(leek(), () => {
 		first.openTurnGuard(0, 1)
-		assert.equal(first.timeGuardCeiling(), 10000000, "turn 1: cold share of the guard")
+		assert.equal(first.timeGuardCeiling(), 15000000, "turn 1: cold share of the guard")
 		first.openTurnGuard(0, 2)
-		assert.equal(first.timeGuardCeiling(), 20000000, "turn 2: the guard")
+		assert.equal(first.timeGuardCeiling(), 30000000, "turn 2: the guard")
 		first.openTurnGuard(1200000, 2)
-		assert.equal(first.timeGuardCeiling(), 21200000, "bulb at turn 2: its entry plus the guard")
+		assert.equal(first.timeGuardCeiling(), 31200000, "bulb at turn 2: its entry plus the guard")
 	})
 	// Garde déjà sous le repli : le repli ne la relève pas.
 	const low = await import(`../dist/Classes/Plannification/ExecutionBudget.js?low=${Date.now()}`)
@@ -185,7 +185,7 @@ test("time guard: a context reloaded after turn 1 falls back to TIME_GUARD_AFTER
 // modélisé, état reconstruit de `fight.json`). Table des items : `data/items-55238171.json`, extraite de la table publique du jeu
 // (`chip/get-all`, `weapon/get-all`, `summon/get-templates`) ; coûts : `data/functions-operations.json` (`function/get-all`, champ
 // `operations`, relevé du 30 novembre 2026). Avant la garde, le tour 1 rejoué coûtait 6,45 M d'opérations modélisées, le tour 2 11,1 M.
-// Garde à 20 M (temporaire, 5 décembre) : ces coûts repassent sous la garde (10 M au tour 1), qui ne coupe donc plus ce rejeu ; le test ne fige
+// Garde à 30 M (16 décembre ; 20 M depuis le 5) : ces coûts sont sous la garde (15 M au tour 1), qui ne coupe donc plus ce rejeu ; le test ne fige
 // plus que le plafond écrit au journal et un tour joué sans erreur.
 test("fight 55238171: every turn of GrosPoivreau stays under the time guard, the first under the cold guard (fiche 147)", async () => {
 	const fight = readFight("55238171")
@@ -206,7 +206,7 @@ test("fight 55238171: every turn of GrosPoivreau stays under the time guard, the
 			assert.ok(turn.ops.end.total <= guard, `turn ${turn.round}: ${turn.ops.end.total} modeled operations, guard ${guard}`)
 		}
 		const lines = run.turns[0].lines
-		assert.ok(lines.some((line) => /^\[Guard\] search at \d+ ops, guard ceiling 10000000$/.test(line)), lines.join("\n"))
+		assert.ok(lines.some((line) => /^\[Guard\] search at \d+ ops, guard ceiling 15000000$/.test(line)), lines.join("\n"))
 		assert.ok(lines.some((line) => /^\[Guard\] level 1 at \d+ ops$/.test(line)), "ops reached after level 1")
 		assert.ok(lines.some((line) => line.startsWith("[Book] chosen")), "a plan is chosen")
 	} finally {
