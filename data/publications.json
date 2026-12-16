@@ -6271,5 +6271,55 @@
   "actor": "ChinaFred",
   "run_id": 49685369498,
   "head_commit": "445bd0a777228b7e35b0181f1038c19af0f2972c"
+ },
+ {
+  "id": "e534328",
+  "number": 98,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797384595,
+  "published_at_iso": "2026-12-16T01:29:55Z",
+  "commit": "e5343289aabe417815d0805bb107e30ce8edee73",
+  "committed_at": 1797384445,
+  "subject": "perf(colosse): carte de danger sans les corps des autres éleveurs (#171)",
+  "message": "perf(colosse): carte de danger sans les corps des autres éleveurs (#171)\n\nPourquoi : colosse 55918431 (GrosPoivreau) : la carte de danger prenait 5,3 M d'opérations au tour 1 et 7,6 M au tour 2, coupée à 20 cases lues sur 64, et le livre ne lisait qu'une case sur 32. Les autres poireaux y sont bien des alliés (une seule source de danger : le colosse), mais chacun était un « corps que l'ennemi peut tuer avant de tirer » : le colosse peut tuer chacun des 22, soit une option de plus par corps (zone et lignes de vue refaites sans lui).\nVersion: Contre un colosse, la carte de danger se calcule deux à quatre fois plus vite : le poireau lit toutes ses cases dès le tour 1.\nStratégie: chasse au colosse seulement : la carte de danger reste calculée, mais seuls nos poireaux et bulbes sont des corps tuables d'abord ; un poireau d'un autre éleveur reste un obstacle en place. Rejeu compté de 55918431 (modèle du banc) : carte 4,47 M -> 1,91 M d'opérations au tour 1, 7,21 M -> 2,13 M au tour 2 ; tour entier 15,1 M -> 7,2 M au tour 2 ; danger max, min et de la case choisie identiques ; plus de coupure de la carte. Hors colosse : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/threat-map-blockers.test.mjs : nouveau cas). Banc : le rejeu applique l'effet du colosse (stats x3, vie), sa carte redonne la ligne du combat (512 paires, danger max 5 805,6).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49692894218,
+  "head_commit": "e5343289aabe417815d0805bb107e30ce8edee73"
+ },
+ {
+  "id": "e534328",
+  "number": 98,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797384632,
+  "published_at_iso": "2026-12-16T01:30:32Z",
+  "commit": "e5343289aabe417815d0805bb107e30ce8edee73",
+  "committed_at": 1797384445,
+  "subject": "perf(colosse): carte de danger sans les corps des autres éleveurs (#171)",
+  "message": "perf(colosse): carte de danger sans les corps des autres éleveurs (#171)\n\nPourquoi : colosse 55918431 (GrosPoivreau) : la carte de danger prenait 5,3 M d'opérations au tour 1 et 7,6 M au tour 2, coupée à 20 cases lues sur 64, et le livre ne lisait qu'une case sur 32. Les autres poireaux y sont bien des alliés (une seule source de danger : le colosse), mais chacun était un « corps que l'ennemi peut tuer avant de tirer » : le colosse peut tuer chacun des 22, soit une option de plus par corps (zone et lignes de vue refaites sans lui).\nVersion: Contre un colosse, la carte de danger se calcule deux à quatre fois plus vite : le poireau lit toutes ses cases dès le tour 1.\nStratégie: chasse au colosse seulement : la carte de danger reste calculée, mais seuls nos poireaux et bulbes sont des corps tuables d'abord ; un poireau d'un autre éleveur reste un obstacle en place. Rejeu compté de 55918431 (modèle du banc) : carte 4,47 M -> 1,91 M d'opérations au tour 1, 7,21 M -> 2,13 M au tour 2 ; tour entier 15,1 M -> 7,2 M au tour 2 ; danger max, min et de la case choisie identiques ; plus de coupure de la carte. Hors colosse : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/threat-map-blockers.test.mjs : nouveau cas). Banc : le rejeu applique l'effet du colosse (stats x3, vie), sa carte redonne la ligne du combat (512 paires, danger max 5 805,6).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49692894218,
+  "head_commit": "e5343289aabe417815d0805bb107e30ce8edee73"
  }
 ]
