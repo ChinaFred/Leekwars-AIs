@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
@@ -62,6 +62,8 @@ export function allyMp(ally: Entity): number {
 /** Tests : chaque combat repart de zéro. */
 export function resetAllyTp(): void {
 	tpSeen.clear()
+	filled.clear()
+	filledTurn = -1
 }
 
 /**
@@ -130,6 +132,40 @@ function bestItemDamage(ally: Entity, tp: number): number {
 		best = Math.max(best, uses * item.mean)
 	}
 	return best
+}
+
+/** Mémo de `filledDamage` : clé id × 64 + PT, vidé à chaque tour. */
+const filled = new Map<number, number>()
+let filledTurn = -1
+
+/**
+ * Dégâts moyens que l'allié tire de `tp` PT en remplissant son tour avec TOUS ses items à dégâts (sac à dos borné : chaque item au plus ses
+ * lancers permis, puce à recharge une fois), sans force ni critiques. Sert au gain d'un boost de PT : avec le seul meilleur item répété, des PT
+ * en plus qui ne paient pas un lancer de plus de cet item valaient 0 (manche Éleveur du tournoi d'IA, 16 déc. : Fouet lancé 0,6 fois par
+ * combat contre 20 chez le top 30, mêmes poireaux et mêmes puces ; 3 gabarits sur 4 gagnaient 0 dégât avec 4 PT de plus).
+ */
+export function filledDamage(ally: Entity, tp: number): number {
+	const budget = Math.max(0, Math.min(63, Math.floor(tp)))
+	if (filledTurn !== Fight.turn) { filled.clear(); filledTurn = Fight.turn }
+	const key = ally.id * 64 + budget
+	const known = filled.get(key)
+	if (known !== undefined) return known
+	const best: number[] = new Array(budget + 1).fill(0)
+	const add = (mean: number, cost: number, uses: number): void => {
+		if (!(mean > 0) || !(cost > 0) || cost > budget) return
+		const copies = Math.min(uses, Math.floor(budget / cost))
+		for (let n = 0; n < copies; n++) for (let t = budget; t >= cost; t--) best[t] = Math.max(best[t]!, best[t - cost]! + mean)
+	}
+	for (const weapon of ally.weapons ?? []) {
+		const maxUses = weapon.maxUses ?? -1
+		add(meanDamage(weapon), weapon.cost, maxUses > 0 ? maxUses : Number.POSITIVE_INFINITY)
+	}
+	for (const chip of ally.chips ?? []) {
+		add(meanDamage(chip), chip.cost, chip.cooldown > 0 ? 1 : (chip.maxUses ?? -1) > 0 ? chip.maxUses! : Number.POSITIVE_INFINITY)
+	}
+	const value = best[budget]!
+	filled.set(key, value)
+	return value
 }
 
 const strengthFactor = (strength: number): number => 1 + Math.max(0, strength) / 100
@@ -206,8 +242,9 @@ export function allyBoostGain(
 	}
 	if (strength === 0 && tp === 0 && agility === 0) return 0
 	const baseTp = allyTp(ally)
-	const plain = bestItemDamage(ally, baseTp)
-	const lifted = tp === 0 ? plain : bestItemDamage(ally, baseTp + tp)
+	// Gain de PT lu sur le tour rempli de tous ses items (`filledDamage`) ; sans boost de PT, le meilleur item répété, comme avant.
+	const plain = tp === 0 ? bestItemDamage(ally, baseTp) : filledDamage(ally, baseTp)
+	const lifted = tp === 0 ? plain : filledDamage(ally, baseTp + tp)
 	const critical = criticalFactor(ally.agility + agility) / criticalFactor(ally.agility)
 	// Crédit entier : les expressions d'avant (même résultat au bit près) ; sinon chaque part à sa part servie.
 	const full = served.tp === 1 && served.damage === 1

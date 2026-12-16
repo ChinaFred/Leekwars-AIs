@@ -188,7 +188,7 @@ L'aide aux alliés, dans le livre :
 - **Protection** (`AllyGuard.ts`). Un bouclier posé sur un poireau allié vaut les PV qu'il devrait lui épargner pendant sa durée, au poids `allyHeal`. Sur un bulbe, il vaut la valeur du bulbe multipliée par le risque évité.
 - **Part servie** (`AidShare.ts`). Une protection ou un boost ne sert pas toujours : l'allié n'est pas forcément attaqué, ou ne tire pas. Le crédit est multiplié par la part qui sert vraiment, apprise en combat. Les valeurs de départ sont 0,386 pour une protection, 0,587 pour un boost de dégâts et 0,338 pour un boost de PT.
 - **Soin reçu d'un allié** (`BeamAllyHeal.ts`). Quand je suis blessé, finir à portée d'un allié soigneur me rend, dans la simulation, 0,94 fois son soin. Ma marche vise donc ces cases.
-- **Boost d'un allié** (`AllySupport.ts`). Un boost vaut les dégâts supplémentaires que l'allié en tirera pendant les tours couverts. Je lis ses dégâts prévus dans son annonce. Sans annonce, j'estime le tour de son premier tir d'après la distance, puis 0,33 fois le gain par tour. Un boost de PM, de résistance ou de sagesse sur un allié vaut 0.
+- **Boost d'un allié** (`AllySupport.ts`). Un boost vaut les dégâts en plus que l'allié en tirera pendant les tours couverts, lus dans son annonce ; sans annonce, dès son premier tir estimé, à 0,33 fois le gain par tour. Des PT en plus valent le tour rempli de tous ses items à dégâts, pas son seul meilleur item. Un boost de PM, de résistance ou de sagesse vaut 0.
 - **Faits du jeu à connaître.** Un bulbe joue juste après son invocateur. Un message est effacé à la fin du tour de son destinataire. `sendAll` n'envoie pas à l'émetteur. Un ennemi peut écrire dans ma boîte de messages.
 
 ## Observation

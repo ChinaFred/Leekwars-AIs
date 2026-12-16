@@ -276,6 +276,23 @@ test("fiche 311: a boost the ally planned to cast itself that turn is worth the 
 	assert.equal(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 0, "already active from an earlier cast: nothing")
 })
 
+// Tournoi d'IA, manche Éleveur du 16 déc. 2026 : Fouet (+4 PT à un allié) lancé 0,6 fois par combat contre 20 chez le top 30, mêmes poireaux et
+// mêmes puces. Le gain d'un boost de PT se lisait sur le seul meilleur item répété : 4 PT de plus qui ne paient pas un lancer de plus de cet item
+// valaient 0. Il se lit maintenant sur le tour rempli de tous les items à dégâts de l'allié (`filledDamage`, sac à dos borné).
+test("a TP boost is worth the ally's turn filled with all its damage items, not only its best item repeated", () => {
+	const { ally: base } = boostScene()
+	const pebble = { id: 320, name: "pebble", cost: 4, cooldown: 0, currentCooldown: 0, minRange: 0, maxRange: 7, needsLos: false, features: [{ type: 1, minValue: 30, maxValue: 30 }] }
+	const ally = { ...base, chips: [pebble] }
+	// 10 PT : 2 tirs de gros canon (100) ; 14 PT : le canon est à ses 2 lancers, les 4 PT de plus paient le caillou (130).
+	assert.equal(support.filledDamage(ally, 10), 100)
+	assert.equal(support.filledDamage(ally, 14), 130)
+	const whip = [{ chip: strengthChip(), stat: "tp", gain: 4, turns: 1, cost: 4 }]
+	support.notePlannedDamage(4, [{ damage: 200, strength: 100, tp: 10 }], true)
+	near(support.allyBoostValue(ally, whip, LEEK_CASTER), 200 * 0.3, "planned 200: +30 % of its turn (0 before: the best item could not be cast more)")
+	support.resetPlannedDamage()
+	near(support.allyBoostValue(ally, whip, LEEK_CASTER), BULB_BEHAVIOR.boost * 30 * 2, "contact model: the pebble at its strength (x 2)")
+})
+
 /** Puce de boost utilisable : `canUseChip` (PT, recharge, portée), `useChip` (action `boost:#id`). */
 function giveBoost(world, chip = strengthChip()) {
 	const me = world.me

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-16 — Boost de PT d'un allié (Fouet) : il vaut le tour rempli de tous ses items, il valait 0 quand son meilleur item ne pouvait pas être relancé (Fouet 0,6 fois par combat, 20 au top).
 - 2026-12-16 — Recherche du livre : une aide à un allié qui ne peut pas entrer parmi les candidats gardés n'est plus construite aux tours simulés (−1,1 % d'opérations, même choix).
 - 2026-12-16 — Recherche du livre allégée sans changer le choix : les aides à un allié d'un même combo partagent sa lecture (−2,4 % d'opérations en 6 contre 6).
 - 2026-12-16 — Maïs et Piment réveillés jouent un tour simple : le poireau qui marche près de son Maïs n'est plus coupé par le moteur (172 erreurs en manche Équipe).
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).
 - 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Observation : le soin attendu d'un ennemi est mémorisé (relu à chaque tour simulé du livre) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
-- 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.
