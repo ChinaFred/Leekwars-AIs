@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -71,14 +71,23 @@ export function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullab
 	return { turns: steps.length - 1, weapon: null, planned }
 }
 
-/** Segments d'arme d'un combo : les indices d'arme consécutifs (l'ordre du combo est l'ordre joué). */
-function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): WeaponSegment[] {
+/**
+ * Segments d'arme d'un combo : les indices d'arme consécutifs (l'ordre du combo est l'ordre joué). `aimOf` : case visée d'un item d'éclaboussure
+ * d'arme (`BookAim.ts`) ; introuvable, ses tirs sont retirés du plan.
+ */
+function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"], aimOf: (index: number) => Cell | null = () => null): WeaponSegment[] {
 	const segments: WeaponSegment[] = []
 	let previous = -1
 	for (const i of combo.items) {
 		if (!items[i]!.isWeapon) continue
-		if (i === previous) segments[segments.length - 1] = { weapon: segments[segments.length - 1]!.weapon, shots: segments[segments.length - 1]!.shots + 1 }
-		else segments.push({ weapon: items[i]!.ref as Weapon, shots: 1 })
+		const last = segments[segments.length - 1]
+		if (i === previous && last !== undefined) segments[segments.length - 1] = { ...last, shots: last.shots + 1 }
+		else if (items[i]!.splash === undefined) segments.push({ weapon: items[i]!.ref as Weapon, shots: 1 })
+		else {
+			const cell = aimOf(i)
+			if (cell === null) continue
+			segments.push({ weapon: items[i]!.ref as Weapon, shots: 1, cell })
+		}
 		previous = i
 	}
 	return segments
@@ -99,7 +108,9 @@ function withoutChip(listed: { chips: Chip[]; aims: Array<Cell | null> | undefin
 export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
 	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"], boostCell: BeamRun["boostCell"], careCell: BeamRun["careCell"]): TacticalPlan {
 	const items = catalog.book.items
-	const segments = segmentsOf(items, step.combo)
+	// Arme de zone visée à côté de la cible : la case retenue par le faisceau pour ce couple, comme pour une puce (`chipsOn`).
+	const weaponAim = (target: SimEnemy) => (index: number): Cell | null => aimCell(step.shotCell, target.cell, index, otherCells(step.plan.state.enemies, target))
+	const segments = segmentsOf(items, step.combo, step.target === null ? undefined : weaponAim(step.target))
 	const supports = new Set(step.plan.state.enemies.filter((enemy) => enemy.support === true).map((enemy) => enemy.enemy.id))
 	const nearest = [...enemies].sort((a, b) => Number(supports.has(a.id)) - Number(supports.has(b.id)) || me.distance(a) - me.distance(b))[0]!
 	// Puce de zone visée sur une autre case que la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie) et les
@@ -116,7 +127,8 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 	const swap = step.plan.swap
 	const own = swap === undefined ? listed : withoutChip(listed, swap.chip)
 	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
-	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo) }
+	const follow = step.follow === null ? null
+		: { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo, weaponAim(step.follow.target)) }
 	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
 	const release = step.plan.variant.release
 	const releaseTarget = release === undefined ? undefined : step.plan.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)?.enemy
@@ -135,7 +147,7 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 	return {
 		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
-		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
+		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 || segments.some((segment) => segment.cell !== undefined) ? segments : undefined,
 		chips: release === undefined ? own.chips : [release.item.chip, ...own.chips],
 		chipAims: release === undefined || own.aims === undefined ? own.aims : [null, ...own.aims],
 		followUp: step.follow === null || follow === null ? undefined : {

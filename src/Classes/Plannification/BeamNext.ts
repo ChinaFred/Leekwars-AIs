@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -361,8 +361,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		}
 	})
 	let held = state.held
-	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
-	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
+	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = catalog.book.rootOf(index)
+	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = catalog.book.rootOf(index)
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
 	// (à la perte attendue, fiche 176), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir. Le poison déjà posé sur moi au tour réel (fiche 196,

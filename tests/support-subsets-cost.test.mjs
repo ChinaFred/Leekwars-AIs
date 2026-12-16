@@ -238,7 +238,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 578, 125, 1 843, 92 (plus de candidats à Connaissance ou Solidification). Perfusion jouable sur moi (13 décembre 2026, `BeamAimedCare.ts`) :
 	// 595, 128, 1 843, 98. Soin de zone d'allié jamais proposé avec un ennemi dans sa zone (13 décembre 2026, `withoutEnemyHeals`) : 597, 128, 1 840, 98.
 	// Duel : une étape sans dégâts garde son danger entier (`duelRiskOf`), relevé à la fusion des deux : 598, 128, 1 839, 98.
-	assert.deepEqual(totals, { supported: 598, summoned: 128, aided: 1839, killing: 98 })
+	// Arme de zone tirée sur une case voisine de la cible (16 décembre 2026, `withSplashItems` : armes comprises) : 601, 129, 1 837, 98.
+	assert.deepEqual(totals, { supported: 601, summoned: 129, aided: 1837, killing: 98 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -341,6 +342,7 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 34, 56, 58, 79) ; les 53 hors duel sont identiques. Candidats du tour 1 changés dans les 10 (scores des étapes sans tir) ; meilleur
 	// enchaînement et clés du faisceau changés dans 1 (graine 56 : 401,80 → 408,95, tour 1 sans tir sur une autre case, travail 7 402 → 7 302) ;
 	// profondeurs inchangées ; travail 568 176 → 568 076 seul ; à la fusion des deux changements : 567 241.
-	assert.equal(work, 567241)
-	assert.equal(hash.digest("hex").slice(0, 16), "da79d770a16b0c5c")
+	// Arme de zone tirée sur une case voisine de la cible (16 décembre 2026) : 567 241 → 593 102 (+4,6 %, items d'éclaboussure des armes de zone).
+	assert.equal(work, 593102)
+	assert.equal(hash.digest("hex").slice(0, 16), "73e9dd587a345ccd")
 })

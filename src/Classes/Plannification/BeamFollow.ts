@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -147,7 +147,7 @@ export function followReaders(
 		for (const index of combo.items) {
 			used |= familyOf(index)
 			casts[rootOf(index)]!++
-			if (book.items[index]!.isWeapon) held = index
+			if (book.items[index]!.isWeapon) held = book.rootOf(index)
 		}
 		let spent = 0
 		for (const index of combo.items) if (casts[rootOf(index)]! >= book.items[rootOf(index)]!.uses) spent |= familyOf(index)

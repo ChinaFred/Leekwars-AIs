@@ -173,7 +173,7 @@ export interface BookItem {
 	/** Rayon d'auto-touche (`selfHitRadius`, puces de zone) : la table ne propose pas l'item à une distance ≤ rayon ; absent : 0. */
 	readonly selfRadius?: number
 	/**
-	 * Item d'ÉCLABOUSSURE (`withSplashItems`) : la puce `of` lancée sur une case voisine de la cible, la cible à `distance` de la case
+	 * Item d'ÉCLABOUSSURE (`withSplashItems`) : la puce ou l'arme de zone `of` lancée sur une case voisine de la cible, la cible à `distance` de la case
 	 * visée, dégâts × `factor` (`areaFactor`). Utilisable dans toute classe de case, mais jamais dans le masque par défaut (`maskOf`) :
 	 * l'appelant l'ajoute pour un couple (case de tir, case ennemie) dont la géométrie le permet (`BookAim.ts`).
 	 */
@@ -238,8 +238,8 @@ export interface BookItem {
 }
 
 /**
- * `items` suivis de leurs items d'éclaboussure : pour chaque puce de zone (`areaOffsets` de sa `ref`), un item par distance de la zone
- * au facteur > 0 (Éclair, cercle 1 : un item à 0,8). Mêmes coût, lancers, cooldown et statistique que la puce ; portée [0, portée
+ * `items` suivis de leurs items d'éclaboussure : pour chaque puce ou arme de zone (`areaOffsets` de sa `ref` ; Lance-grenades, cercle 2 : deux
+ * items, à 0,8 et 0,6), un item par distance de la zone au facteur > 0 (Éclair, cercle 1 : un item à 0,8). Laser et arme qui repousse : aucun. Mêmes coût, lancers, cooldown et statistique que la puce ; portée [0, portée
  * max + distance] (fiche 145 : la case visée est à portée, la cible jusqu'à `distance` plus loin), sans ligne de vue ni motif ni rayon
  * d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`). `bare` : indices sans éclaboussure (entrave seule contre
  * les deux sortes de cible, `bookFor` : elle ne se lance que sur sa cible, `BeamBind.ts`).
@@ -247,7 +247,7 @@ export interface BookItem {
 export function withSplashItems(items: readonly BookItem[], bare?: ReadonlySet<number>): BookItem[] {
 	const all = [...items]
 	items.forEach((item, of) => {
-		if (item.isWeapon || item.ref === undefined || item.splash !== undefined || bare?.has(of) === true) return
+		if (item.ref === undefined || item.splash !== undefined || item.repels === true || bare?.has(of) === true) return
 		let last = 0
 		for (const [dx, dy] of areaOffsets(item.ref.area)) {
 			const distance = Math.abs(dx) + Math.abs(dy)

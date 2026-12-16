@@ -324,6 +324,19 @@ export function installWorld(replay, onLog, meter = null) {
 		if (summonAI !== undefined && summoned !== undefined) world.bulbAIs.set(summoned[2], summonAI)
 		return applied[0][3]
 	}
+	const fire = (target) => {
+		const me = self()
+		const def = tables.weaponById.get(me.weapon)
+		const cell = cellOf(target)
+		if (def === undefined || !me.alive || cell === null) return USE.INVALID_TARGET
+		if (def.cost > tpOf(state(), me)) return USE.NOT_ENOUGH_TP
+		if (def.maxUses !== -1 && usesOf(me, def) >= def.maxUses) return USE.MAX_USES
+		if (!canUse(def, cells[me.cell], cell)) return USE.INVALID_POSITION
+		world.done.push({ type: "weapon", item: def.name, cell: cell.id, target: occupantOf(cell.id), tp: def.cost })
+		const applied = follow(`${def.name}>#${target.id}`, (next) => next[0] === 16 && next[1] === cell.id)
+		if (applied === null) { spend(def); return USE.SUCCESS }
+		return applied[0][2]
+	}
 	class Me extends Entity {
 		constructor() { super(-1); Object.defineProperty(this, "id", { get: billed("getEntity", () => world.current), set() {}, enumerable: true }) }
 		moveToward(target, mp) {
@@ -351,21 +364,10 @@ export function installWorld(replay, onLog, meter = null) {
 			if (follow(`equip:${def.name}`, (next) => next[0] === 13 && next[1] === def.template) === null) { self().weapon = def.id; self().usedTp += 1 }
 			return true
 		}
-		useWeapon(target) {
-			const me = self()
-			const def = tables.weaponById.get(me.weapon)
-			const cell = cellOf(target)
-			if (def === undefined || !me.alive || cell === null) return USE.INVALID_TARGET
-			if (def.cost > tpOf(state(), me)) return USE.NOT_ENOUGH_TP
-			if (def.maxUses !== -1 && usesOf(me, def) >= def.maxUses) return USE.MAX_USES
-			if (!canUse(def, cells[me.cell], cell)) return USE.INVALID_POSITION
-			world.done.push({ type: "weapon", item: def.name, cell: cell.id, target: occupantOf(cell.id), tp: def.cost })
-			const applied = follow(`${def.name}>#${target.id}`, (next) => next[0] === 16 && next[1] === cell.id)
-			if (applied === null) { spend(def); return USE.SUCCESS }
-			return applied[0][2]
-		}
+		useWeapon(target) { return fire(target) }
 		useChip(chip, target) { return cast(chip, cellOf(target ?? this)) }
 		useChipOnCell(chip, cell) { return cast(chip, cell) }
+		useWeaponOnCell(cell) { return fire(cell) }
 		summon(chip, cell, ai) { return typeof ai === "function" ? cast(chip, cell, ai) : USE.INVALID_TARGET }
 		say() {
 			if (tpOf(state(), self()) < 1) return false
@@ -379,14 +381,18 @@ export function installWorld(replay, onLog, meter = null) {
 		}
 		canUseChip(chip, target) { return defs.has(chip) && canUse(defs.get(chip), this.cell, cellOf(target)) }
 		canUseChipOnCell(chip, cell) { return defs.has(chip) && canUse(defs.get(chip), this.cell, cell) }
+		canUseWeaponOnCell(cell, weapon) {
+			const def = weapon === undefined || weapon === null ? tables.weaponById.get(self().weapon) : defs.get(weapon)
+			return def !== undefined && canUse(def, this.cell, cell)
+		}
 		chipCells(chip, target) { return castCells(defs.get(chip), cellOf(target)) }
 		weaponCells(target, weapon) { return Fight.weaponCells(target, weapon) }
 	}
 	const onCell = (cellName, entityName) => (target) => target instanceof Cell ? cellName : entityName
 	bill(Me.prototype, {
 		moveToward: onCell("moveTowardCell", "moveToward"), moveAwayFrom: onCell("moveAwayFromCell", "moveAwayFrom"), setWeapon: "setWeapon",
-		useWeapon: "useWeapon", useChip: "useChip", useChipOnCell: (chip, cell) => ["useChipOnCell", ...cellCost(cell)], summon: "summon",
-		say: "say", canUseWeapon: "canUseWeapon", canUseChip: "canUseChip", canUseChipOnCell: (chip, cell) => ["canUseChipOnCell", ...cellCost(cell)],
+		useWeapon: "useWeapon", useWeaponOnCell: (cell) => ["useWeaponOnCell", ...cellCost(cell)], useChip: "useChip", useChipOnCell: (chip, cell) => ["useChipOnCell", ...cellCost(cell)], summon: "summon",
+		say: "say", canUseWeapon: "canUseWeapon", canUseWeaponOnCell: (cell) => ["canUseWeaponOnCell", ...cellCost(cell)], canUseChip: "canUseChip", canUseChipOnCell: (chip, cell) => ["canUseChipOnCell", ...cellCost(cell)],
 		chipCells: (chip, target) => target instanceof Cell ? "getCellsToUseChipOnCell" : "getCellsToUseChip",
 		weaponCells: onCell("getCellsToUseWeaponOnCell", "getCellsToUseWeapon")
 	})

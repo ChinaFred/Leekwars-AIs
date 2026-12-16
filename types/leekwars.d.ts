@@ -194,6 +194,12 @@ interface Me extends Entity {
 	 */
 	useChipOnCell(chip: Chip, cell: Cell): number
 	canUseChipOnCell(chip: Chip, cell: Cell): boolean
+	/**
+	 * Tir et contrôle de l'arme sur une CASE (doc officielle `leekwars.d.ts` du client : `useWeaponOnCell(cell): Fight.Use` « Une valeur
+	 * supérieure à 0 si l'attaque a été lancée » ; `canUseWeaponOnCell(cell, weapon?): boolean`, par défaut l'arme en main). Non vérifié en combat.
+	 */
+	useWeaponOnCell(cell: Cell): number
+	canUseWeaponOnCell(cell: Cell, weapon?: Weapon): boolean
 	chipCells(chip: Chip, target: Entity): Cell[]
 	/**
 	 * Invocation (doc officielle `leekwars.d.ts` : `summon(chip, cell, callback, name?): Fight.Use`, page summon) : `callback` est l'IA du

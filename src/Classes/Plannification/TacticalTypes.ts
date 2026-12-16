@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import type { NextTurnRoute } from "./BookRoute.js"
@@ -80,7 +80,11 @@ export interface TacticalPreparation {
 	readonly currentWeapons: Map<Entity, Map<Weapon, boolean>>
 }
 
-export interface WeaponSegment { readonly weapon: Weapon; readonly shots: number }
+/**
+ * Tirs consécutifs d'une arme. `cell` : arme de zone tirée sur une case voisine de la cible (livre, `BookAim.ts` : cible cachée derrière un
+ * obstacle ou juste hors de portée), zone revérifiée avant chaque tir (`aimRefusal`) ; absent : tir sur la cible.
+ */
+export interface WeaponSegment { readonly weapon: Weapon; readonly shots: number; readonly cell?: Cell }
 
 /**
  * Livre : suite d'un plan qui achève sa cible (« achever puis entamer », `BookBeam.ts`) : actions sur un 2e ennemi depuis la même case de

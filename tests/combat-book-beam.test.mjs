@@ -21,6 +21,7 @@ const { ThreatMap, buildThreatMap } = await import("../dist/Classes/Context/Thre
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
+const { weaponSegmentsOf } = await import("../dist/Classes/Plannification/TacticalTypes.js")
 const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 const { steadyHeal, probedHeal } = await import("./helpers/enemy-heal.mjs")
@@ -676,6 +677,51 @@ test("area chip (b), hidden target: aimed at a visible cell next to the enemy, r
 		engineSight(walled)
 		const round = planWithBook(walled.me, walled.context, walled.profile, { depth: 1 })
 		assert.deepEqual([aimOf(round, "fire_ball").x, aimOf(round, "fire_ball").y], [10, 4])
+	} finally {
+		delete globalThis.Bulb
+		delete globalThis.Chest
+	}
+})
+
+// Demi-finale 55945343 (16 déc. 2026) : l'adversaire tirait au Lance-grenades sur la case libre devant l'obstacle, et la zone (cercle 2) touchait
+// GrosPoivreau caché derrière. Le livre ne visait une case voisine qu'avec une puce : une arme de zone ne tirait que sur un ennemi visible.
+test("area weapon, hidden target (fight 55945343): the grenade launcher aims at a visible cell next to the enemy behind a wall and fires on it", () => {
+	globalThis.Bulb = class Bulb {}
+	globalThis.Chest = class Chest {}
+	try {
+		const grenade = () => ({ id: 43, name: "grenade_launcher", cost: 6, minRange: 4, maxRange: 7, needsLos: true, launchType: 7, maxUses: 2, area: 4,
+			features: [feature(1, 55, 63)] })
+		const setUp = (walls) => {
+			const w = world({ mp: 0, tp: 13, enemies: [[11, 5, 1000]], walls })
+			const weapon = grenade()
+			w.me.weapon = weapon
+			w.me.weapons = [weapon]
+			engineSight(w)
+			return { w, plan: planWithBook(w.me, w.context, w.profile, { depth: 1 }) }
+		}
+		// Mur en (10,5) : l'ennemi en (11,5) est caché depuis (6,5). Les deux tirs partent sur une case libre, visible, à 2 cases de lui au plus.
+		const { w, plan } = setUp([[10, 5]])
+		assert.ok(!Field.lineOfSight(w.me.cell, w.foes[0].cell))
+		const segments = plan.weaponSegments ?? []
+		assert.equal(segments.length, 1, JSON.stringify(plan.searchStatus))
+		const [segment] = segments
+		assert.equal(segment.weapon.name, "grenade_launcher")
+		assert.equal(segment.shots, 2)
+		assert.ok(segment.cell !== undefined)
+		assert.ok(!segment.cell.obstacle)
+		assert.ok(manhattan(segment.cell, w.foes[0].cell) <= 2)
+		assert.ok(Field.lineOfSight(w.me.cell, segment.cell))
+		const calls = []
+		Object.assign(w.me, {
+			canUseWeapon: () => false, useWeapon: (t) => { calls.push(`weapon #${t.id}`); return 1 },
+			canUseWeaponOnCell: () => true, useWeaponOnCell: (cell) => { calls.push(`weapon cell ${cell.x},${cell.y}`); w.me.tp -= 6; return 1 }, setWeapon: () => true
+		})
+		executeTacticalPlan(w.me, plan)
+		assert.deepEqual(calls, [`weapon cell ${segment.cell.x},${segment.cell.y}`, `weapon cell ${segment.cell.x},${segment.cell.y}`])
+		// Ennemi visible : tir direct, aucune case visée.
+		const open = setUp([])
+		assert.ok(weaponSegmentsOf(open.plan).every((entry) => entry.cell === undefined))
+		assert.equal(open.plan.weaponShots, 2)
 	} finally {
 		delete globalThis.Bulb
 		delete globalThis.Chest
