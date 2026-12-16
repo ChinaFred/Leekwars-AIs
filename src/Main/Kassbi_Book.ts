@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -38,6 +38,9 @@ const leekProfile = new LeekProfile({
 	// Combat d'équipe (type 2) : la carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui n'arrive pas à six
 	// contre six ; un tour « mortel » y coûte donc la moitié (combat 55917259 : toute l'équipe se cachait derrière la tourelle).
 	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
+	// Solo (décision de l'éleveur du 16 décembre 2026) : contre un tank qui se soigne, se soigner et s'abriter fait perdre la course ; soin de soi
+	// accessoire et survie téméraire (rejeu des 7 combats contre Pomdeter : 141 -> 170 dégâts prévus par tour ; 12 solos gagnés : +4 %).
+	.when(SITUATION.solo, { selfHeal: SELF_HEAL.accessoire, survival: SURVIVAL.temeraire })
 	// Battle royale : tous les autres sont ennemis et sources de danger ; seul le dernier vivant gagne, donc on frappe tant qu'on est en forme
 	// (coup de grâce prioritaire, danger pesé léger, survie téméraire) et on revient aux poids prudents une fois blessé (moitié de la vie).
 	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
