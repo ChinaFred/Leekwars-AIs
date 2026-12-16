@@ -6521,5 +6521,55 @@
   "actor": "ChinaFred",
   "run_id": 49764049053,
   "head_commit": "292182c3899ec64b5c225f99223b2afa1df646d2"
+ },
+ {
+  "id": "47d91ff",
+  "number": 102,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797413855,
+  "published_at_iso": "2026-12-16T09:37:35Z",
+  "commit": "47d91ff210915e064978b4e4240accd6c008a084",
+  "committed_at": 1797413719,
+  "subject": "feat(livre): à vie égale, le danger fond après 6 tours sans dégât (#176)",
+  "message": "feat(livre): à vie égale, le danger fond après 6 tours sans dégât (#176)\n\nDemandé par l'éleveur le 16 décembre 2026 après le nul 55936184 (Poireautecteur contre Tottor : 0 dégât en 64 tours, 23 tours immobile à\n8 cases, vies à peu près égales).\nVersion: À vie à peu près égale, le poireau qui n'a rien infligé depuis 6 tours accepte plus de danger pour aller chercher le combat.\nStratégie: avance passive étendue à la vie à peu près égale (part de vie des ennemis au plus 1,25 fois la mienne, EVEN_LIFE_BAND) : prix d'un PV de la perte attendue × 1 jusqu'au 6e tour passif, × 0,5 au 7e, × 0 au 8e (EVEN_PASSIVE_TURNS 6) ; avant : × 1 à vie égale. En avance (3e et 4e tour) et derrière : inchangé ; coût d'un tour mortel inchangé. Banc : 55936184 va au contact dès le tour 11 ; 163 solos récents, 17 tours changés sur 2 133 à mémoire fidèle (0,8 %), dont 5 gagnent un tir.\nTests: npm run typecheck et npm test passent ; tests/book-lead.test.mjs (égalité passive, échoue sans le changement) ; passive-approach-fight-55039476 : compteur neuf par scénario, moitié prix au 7e tour passif à vie égale.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dpTY7iB2ZWpSTRZ1o\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49765469923,
+  "head_commit": "47d91ff210915e064978b4e4240accd6c008a084"
+ },
+ {
+  "id": "47d91ff",
+  "number": 102,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797413891,
+  "published_at_iso": "2026-12-16T09:38:11Z",
+  "commit": "47d91ff210915e064978b4e4240accd6c008a084",
+  "committed_at": 1797413719,
+  "subject": "feat(livre): à vie égale, le danger fond après 6 tours sans dégât (#176)",
+  "message": "feat(livre): à vie égale, le danger fond après 6 tours sans dégât (#176)\n\nDemandé par l'éleveur le 16 décembre 2026 après le nul 55936184 (Poireautecteur contre Tottor : 0 dégât en 64 tours, 23 tours immobile à\n8 cases, vies à peu près égales).\nVersion: À vie à peu près égale, le poireau qui n'a rien infligé depuis 6 tours accepte plus de danger pour aller chercher le combat.\nStratégie: avance passive étendue à la vie à peu près égale (part de vie des ennemis au plus 1,25 fois la mienne, EVEN_LIFE_BAND) : prix d'un PV de la perte attendue × 1 jusqu'au 6e tour passif, × 0,5 au 7e, × 0 au 8e (EVEN_PASSIVE_TURNS 6) ; avant : × 1 à vie égale. En avance (3e et 4e tour) et derrière : inchangé ; coût d'un tour mortel inchangé. Banc : 55936184 va au contact dès le tour 11 ; 163 solos récents, 17 tours changés sur 2 133 à mémoire fidèle (0,8 %), dont 5 gagnent un tir.\nTests: npm run typecheck et npm test passent ; tests/book-lead.test.mjs (égalité passive, échoue sans le changement) ; passive-approach-fight-55039476 : compteur neuf par scénario, moitié prix au 7e tour passif à vie égale.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dpTY7iB2ZWpSTRZ1o\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49765469923,
+  "head_commit": "47d91ff210915e064978b4e4240accd6c008a084"
  }
 ]
