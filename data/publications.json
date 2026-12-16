@@ -6371,5 +6371,55 @@
   "actor": "ChinaFred",
   "run_id": 49748472308,
   "head_commit": "8225c2b711b94b6ba8c6b962aa9287163c138313"
+ },
+ {
+  "id": "ade2ef0",
+  "number": 100,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797412507,
+  "published_at_iso": "2026-12-16T09:15:07Z",
+  "commit": "ade2ef0772dbf571f9449617978fd5a4b46e3806",
+  "committed_at": 1797412353,
+  "subject": "fix(colosse): un coffre ne compte pas comme second colosse (#173)",
+  "message": "fix(colosse): un coffre ne compte pas comme second colosse (#173)\n\nPourquoi : colosse 55936601 (GrosPoivreau, v99) : un coffre de fer était sur la carte, et le jeu le range dans le camp d'en face (Fight.getEnemies). Le mode comptait deux ennemis, ne reconnaissait pas la chasse au colosse, et GrosPoivreau jouait son profil normal (défense 1, survie importante) : 0 dégât donné et 0 reçu en 12 tours, à 21 à 27 cases du colosse.\nVersion: Contre un colosse, un coffre sur la carte n'empêche plus le poireau de passer en mode chasseur.\nStratégie: chasse au colosse reconnue quand le camp d'en face compte un seul poireau, coffres exclus comme les invocations et tourelles. Rejeu de 55936601 : au tour 2, 6 PM et un saut vers le colosse au lieu de rester sur place. Hors colosse : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs : cas du coffre, en échec sans le correctif).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49761273483,
+  "head_commit": "ade2ef0772dbf571f9449617978fd5a4b46e3806"
+ },
+ {
+  "id": "ade2ef0",
+  "number": 100,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797412543,
+  "published_at_iso": "2026-12-16T09:15:43Z",
+  "commit": "ade2ef0772dbf571f9449617978fd5a4b46e3806",
+  "committed_at": 1797412353,
+  "subject": "fix(colosse): un coffre ne compte pas comme second colosse (#173)",
+  "message": "fix(colosse): un coffre ne compte pas comme second colosse (#173)\n\nPourquoi : colosse 55936601 (GrosPoivreau, v99) : un coffre de fer était sur la carte, et le jeu le range dans le camp d'en face (Fight.getEnemies). Le mode comptait deux ennemis, ne reconnaissait pas la chasse au colosse, et GrosPoivreau jouait son profil normal (défense 1, survie importante) : 0 dégât donné et 0 reçu en 12 tours, à 21 à 27 cases du colosse.\nVersion: Contre un colosse, un coffre sur la carte n'empêche plus le poireau de passer en mode chasseur.\nStratégie: chasse au colosse reconnue quand le camp d'en face compte un seul poireau, coffres exclus comme les invocations et tourelles. Rejeu de 55936601 : au tour 2, 6 PM et un saut vers le colosse au lieu de rester sur place. Hors colosse : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs : cas du coffre, en échec sans le correctif).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49761273483,
+  "head_commit": "ade2ef0772dbf571f9449617978fd5a4b46e3806"
  }
 ]
