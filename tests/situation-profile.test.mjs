@@ -31,8 +31,9 @@ function fight(type, enemies, allies = [], context = 2) {
 }
 const foes = (count) => Array.from({ length: count }, (_, index) => leek(100 + index))
 
+// Guerre (5) : deux camps de poireaux, comme en équipe (combat 55942558 : sans elle, GrosPoivreau gardait sa survie de solo).
 test("situations lues sur le type du combat", () => {
-	const cases = [[0, ["solo"]], [1, ["eleveur"]], [2, ["equipe"]], [6, ["chasse"]], [5, []]]
+	const cases = [[0, ["solo"]], [1, ["eleveur"]], [2, ["equipe"]], [6, ["chasse"]], [5, ["equipe"]], [9, []]]
 	for (const [type, expected] of cases) {
 		const undo = fight(type, foes(1))
 		try { assert.deepEqual(situationsOf(me), expected) } finally { undo() }
@@ -124,8 +125,8 @@ test("moments : surnombre, infériorité et blessé s'ajoutent au type du combat
 	try { assert.deepEqual(situationsOf(me), ["eleveur", "surnombre"]) } finally { undo() }
 	undo = fight(2, foes(4), [leek(2), leek(3, { life: 0 })])
 	try { assert.deepEqual(situationsOf(me), ["equipe", "inferiorite"]) } finally { undo() }
-	// Guerre (aucune situation de type) : les moments valent quand même.
-	undo = fight(5, foes(2))
+	// Type inconnu (aucune situation de type) : les moments valent quand même.
+	undo = fight(9, foes(2))
 	try { assert.deepEqual(situationsOf(me), ["inferiorite"]) } finally { undo() }
 	const hurt = leek(1, { life: 500 })
 	undo = fight(0, foes(1))
