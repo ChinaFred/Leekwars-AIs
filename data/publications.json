@@ -6771,5 +6771,55 @@
   "actor": "ChinaFred",
   "run_id": 49793217942,
   "head_commit": "76494be72e0a7730eb218acd337ea17c6838cdb2"
+ },
+ {
+  "id": "77de2e0",
+  "number": 106,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797428569,
+  "published_at_iso": "2026-12-16T13:42:49Z",
+  "commit": "77de2e0f92ea8117806fa6f6883f1aa19c332be3",
+  "committed_at": 1797428445,
+  "subject": "feat(profil): Kassbi se soigne moins et risque plus en solo (#181)",
+  "message": "feat(profil): Kassbi se soigne moins et risque plus en solo (#181)\n\nVersion: En solo, Kassbi frappe plus souvent au lieu de se soigner ou de s'abriter, pour gagner la course contre les tanks soigneurs.\nStratégie: en solo seulement (`.when(SITUATION.solo)`), soin de soi normal (1) -> accessoire (0,5) et survie importante (1) -> téméraire (0,5). Rejeu des 7 combats contre Pomdeter (6 défaites, 1 victoire, 240 tours) : dégâts prévus par tour 141 -> 170, tours avec dégâts 47 % -> 51 %, tours risqués choisis 17 -> 26 ; 12 solos gagnés (100 tours) : 301 -> 313, tours risqués 4 -> 5. Le rejeu compare des choix, pas des issues.\nTests: npm run typecheck, npm test (tests/kassbi-solo-weights.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bfGLHDPJeSAkGPtHg\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49810286520,
+  "head_commit": "77de2e0f92ea8117806fa6f6883f1aa19c332be3"
+ },
+ {
+  "id": "77de2e0",
+  "number": 106,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797428609,
+  "published_at_iso": "2026-12-16T13:43:29Z",
+  "commit": "77de2e0f92ea8117806fa6f6883f1aa19c332be3",
+  "committed_at": 1797428445,
+  "subject": "feat(profil): Kassbi se soigne moins et risque plus en solo (#181)",
+  "message": "feat(profil): Kassbi se soigne moins et risque plus en solo (#181)\n\nVersion: En solo, Kassbi frappe plus souvent au lieu de se soigner ou de s'abriter, pour gagner la course contre les tanks soigneurs.\nStratégie: en solo seulement (`.when(SITUATION.solo)`), soin de soi normal (1) -> accessoire (0,5) et survie importante (1) -> téméraire (0,5). Rejeu des 7 combats contre Pomdeter (6 défaites, 1 victoire, 240 tours) : dégâts prévus par tour 141 -> 170, tours avec dégâts 47 % -> 51 %, tours risqués choisis 17 -> 26 ; 12 solos gagnés (100 tours) : 301 -> 313, tours risqués 4 -> 5. Le rejeu compare des choix, pas des issues.\nTests: npm run typecheck, npm test (tests/kassbi-solo-weights.test.mjs échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bfGLHDPJeSAkGPtHg\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49810286520,
+  "head_commit": "77de2e0f92ea8117806fa6f6883f1aa19c332be3"
  }
 ]
