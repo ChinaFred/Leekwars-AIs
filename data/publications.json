@@ -6221,5 +6221,55 @@
   "actor": "ChinaFred",
   "run_id": 49653495826,
   "head_commit": "29fb0a64c7d88e611d242f6d77cf65e1eaf4243d"
+ },
+ {
+  "id": "445bd0a",
+  "number": 97,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797381664,
+  "published_at_iso": "2026-12-16T00:41:04Z",
+  "commit": "445bd0a777228b7e35b0181f1038c19af0f2972c",
+  "committed_at": 1797381535,
+  "subject": "fix(colosse): survie kamikaze pour le chasseur du colosse (#168)",
+  "message": "fix(colosse): survie kamikaze pour le chasseur du colosse (#168)\n\nPourquoi : colosse 55918431 (GrosPoivreau, v96.1, victoire en 5 tours sans lui) : à 26 cases, danger 5 806 sur presque toutes les cases. Défense à 0, mais le coût de mort au poids temeraire valait 1 157 points par case mortelle contre 18 de progrès : recul vers la seule case non mortelle au tour 2 (26 -> 31 cases), puis 3 tours sans un PT ni un PM. Les poids de situation (PR 165) n'ont rien changé à ce combat.\nVersion: Contre un colosse, le poireau ne craint plus la mort : il avance et frappe au lieu de reculer vers la case la moins dangereuse.\nStratégie: chasseur du colosse, survival 0,5 (temeraire) -> 0 (kamikaze), quel que soit le profil ; defense 0 et progress fonceur inchangés. Hors colosse : aucun changement de comportement. Reste : au tour 1, la carte de danger coûte 5,3 M d'opérations sur 10 M et le livre ne lit qu'une case sur 32.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs mis à jour).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49685369498,
+  "head_commit": "445bd0a777228b7e35b0181f1038c19af0f2972c"
+ },
+ {
+  "id": "445bd0a",
+  "number": 97,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797381699,
+  "published_at_iso": "2026-12-16T00:41:39Z",
+  "commit": "445bd0a777228b7e35b0181f1038c19af0f2972c",
+  "committed_at": 1797381535,
+  "subject": "fix(colosse): survie kamikaze pour le chasseur du colosse (#168)",
+  "message": "fix(colosse): survie kamikaze pour le chasseur du colosse (#168)\n\nPourquoi : colosse 55918431 (GrosPoivreau, v96.1, victoire en 5 tours sans lui) : à 26 cases, danger 5 806 sur presque toutes les cases. Défense à 0, mais le coût de mort au poids temeraire valait 1 157 points par case mortelle contre 18 de progrès : recul vers la seule case non mortelle au tour 2 (26 -> 31 cases), puis 3 tours sans un PT ni un PM. Les poids de situation (PR 165) n'ont rien changé à ce combat.\nVersion: Contre un colosse, le poireau ne craint plus la mort : il avance et frappe au lieu de reculer vers la case la moins dangereuse.\nStratégie: chasseur du colosse, survival 0,5 (temeraire) -> 0 (kamikaze), quel que soit le profil ; defense 0 et progress fonceur inchangés. Hors colosse : aucun changement de comportement. Reste : au tour 1, la carte de danger coûte 5,3 M d'opérations sur 10 M et le livre ne lit qu'une case sur 32.\nTests: npm run typecheck, npm test (tests/colossus-mode.test.mjs mis à jour).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6awNfjKaoAjuyJjeJv",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49685369498,
+  "head_commit": "445bd0a777228b7e35b0181f1038c19af0f2972c"
  }
 ]
