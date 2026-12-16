@@ -6471,5 +6471,55 @@
   "actor": "ChinaFred",
   "run_id": 49763052487,
   "head_commit": "f735ada216ffa1150740008af5e3296c3b0dd9ac"
+ },
+ {
+  "id": "292182c",
+  "number": 101,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797413378,
+  "published_at_iso": "2026-12-16T09:29:38Z",
+  "commit": "292182c3899ec64b5c225f99223b2afa1df646d2",
+  "committed_at": 1797413251,
+  "subject": "fix(plantes): le Maïs réveillé joue un tour simple (#175)",
+  "message": "fix(plantes): le Maïs réveillé joue un tour simple (#175)\n\nVersion: Maïs et Piment réveillés jouent un tour simple : le poireau qui marche près de son Maïs n'est plus coupé par le moteur.\nStratégie: une plante à zone (awakeningZone > 0) se réveille au milieu du tour de l'entité qui entre dans sa zone et ses opérations s'ajoutent à celles de son invocateur (moteur BulbAI.runIA). Elle jouait le tour complet d'un bulbe (carte de danger, livre) et faisait dépasser son maximum au poireau : manche Équipe du tournoi d'IA, 39 tours coupés (action 1002) sur 218 avec notre Maïs en vie, 0 sur 241 sans ; 172 erreurs sur 200 combats à la nuit officielle. Elle joue maintenant un tour simple (Team/PlantAwakening.ts) : soin pur sur l'allié le plus blessé, dégâts sur l'ennemi le plus faible, puce la plus chère d'abord, sans garde de temps ni mémoire ; ligne [Plant] #<id> awakening. Bulbes ordinaires inchangés.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/plant-awakening.test.mjs (le test du tour de bulbe échoue sans le raccourci).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49764049053,
+  "head_commit": "292182c3899ec64b5c225f99223b2afa1df646d2"
+ },
+ {
+  "id": "292182c",
+  "number": 101,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797413415,
+  "published_at_iso": "2026-12-16T09:30:15Z",
+  "commit": "292182c3899ec64b5c225f99223b2afa1df646d2",
+  "committed_at": 1797413251,
+  "subject": "fix(plantes): le Maïs réveillé joue un tour simple (#175)",
+  "message": "fix(plantes): le Maïs réveillé joue un tour simple (#175)\n\nVersion: Maïs et Piment réveillés jouent un tour simple : le poireau qui marche près de son Maïs n'est plus coupé par le moteur.\nStratégie: une plante à zone (awakeningZone > 0) se réveille au milieu du tour de l'entité qui entre dans sa zone et ses opérations s'ajoutent à celles de son invocateur (moteur BulbAI.runIA). Elle jouait le tour complet d'un bulbe (carte de danger, livre) et faisait dépasser son maximum au poireau : manche Équipe du tournoi d'IA, 39 tours coupés (action 1002) sur 218 avec notre Maïs en vie, 0 sur 241 sans ; 172 erreurs sur 200 combats à la nuit officielle. Elle joue maintenant un tour simple (Team/PlantAwakening.ts) : soin pur sur l'allié le plus blessé, dégâts sur l'ennemi le plus faible, puce la plus chère d'abord, sans garde de temps ni mémoire ; ligne [Plant] #<id> awakening. Bulbes ordinaires inchangés.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/plant-awakening.test.mjs (le test du tour de bulbe échoue sans le raccourci).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49764049053,
+  "head_commit": "292182c3899ec64b5c225f99223b2afa1df646d2"
  }
 ]
