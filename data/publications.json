@@ -6921,5 +6921,55 @@
   "actor": "ChinaFred",
   "run_id": 49823882766,
   "head_commit": "895df622e9eb62a45648159b9327058f620128f0"
+ },
+ {
+  "id": "f0ff2f1",
+  "number": 108,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797457924,
+  "published_at_iso": "2026-12-16T21:52:04Z",
+  "commit": "f0ff2f125e025a35c2a728c5ee35f8e5cf64b065",
+  "committed_at": 1797457794,
+  "subject": "fix(livre): un boost de PT d'allié vaut le tour rempli de ses items (#184)",
+  "message": "fix(livre): un boost de PT d'allié vaut le tour rempli de ses items (#184)\n\nVersion: Fouet et les autres boosts de PT d'un allié comptent les PT en plus sur tous ses items : ils ne valaient plus rien quand son meilleur item ne pouvait pas être relancé.\nStratégie: le gain d'un boost de PT sur un allié (AllySupport.allyBoostGain) se lit sur son tour rempli de tous ses items à dégâts (filledDamage, sac à dos borné, puce à recharge une fois), au lieu du seul meilleur item répété ; les boosts de force et d'agilité ne changent pas. Manche Éleveur du tournoi d'IA (16 déc., mêmes poireaux et puces des deux côtés) : Fouet lancé 0,6 fois par combat par nous, 20 par le top 30 ; avec 4 PT de plus, 3 gabarits sur 4 gagnaient 0 dégât au modèle. Banc (rejeu de 10 combats contre le top 30, 1 355 tours, profil du tournoi d'IA) : Fouet 0 -> 7 lancers, PT par tour 10,00 -> 10,01, dégâts prévus 176,6 -> 177,2. Banc : le rejeu donne maintenant Fight.context (profil imposé du tournoi d'IA).\nTests: npm run typecheck ; npm test (toute la suite) ; tests/team-support.test.mjs (nouveau test, échoue sans le correctif : 0 au lieu de 60).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49913509933,
+  "head_commit": "f0ff2f125e025a35c2a728c5ee35f8e5cf64b065"
+ },
+ {
+  "id": "f0ff2f1",
+  "number": 108,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797457961,
+  "published_at_iso": "2026-12-16T21:52:41Z",
+  "commit": "f0ff2f125e025a35c2a728c5ee35f8e5cf64b065",
+  "committed_at": 1797457794,
+  "subject": "fix(livre): un boost de PT d'allié vaut le tour rempli de ses items (#184)",
+  "message": "fix(livre): un boost de PT d'allié vaut le tour rempli de ses items (#184)\n\nVersion: Fouet et les autres boosts de PT d'un allié comptent les PT en plus sur tous ses items : ils ne valaient plus rien quand son meilleur item ne pouvait pas être relancé.\nStratégie: le gain d'un boost de PT sur un allié (AllySupport.allyBoostGain) se lit sur son tour rempli de tous ses items à dégâts (filledDamage, sac à dos borné, puce à recharge une fois), au lieu du seul meilleur item répété ; les boosts de force et d'agilité ne changent pas. Manche Éleveur du tournoi d'IA (16 déc., mêmes poireaux et puces des deux côtés) : Fouet lancé 0,6 fois par combat par nous, 20 par le top 30 ; avec 4 PT de plus, 3 gabarits sur 4 gagnaient 0 dégât au modèle. Banc (rejeu de 10 combats contre le top 30, 1 355 tours, profil du tournoi d'IA) : Fouet 0 -> 7 lancers, PT par tour 10,00 -> 10,01, dégâts prévus 176,6 -> 177,2. Banc : le rejeu donne maintenant Fight.context (profil imposé du tournoi d'IA).\nTests: npm run typecheck ; npm test (toute la suite) ; tests/team-support.test.mjs (nouveau test, échoue sans le correctif : 0 au lieu de 60).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49913509933,
+  "head_commit": "f0ff2f125e025a35c2a728c5ee35f8e5cf64b065"
  }
 ]
