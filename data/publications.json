@@ -6671,5 +6671,55 @@
   "actor": "ChinaFred",
   "run_id": 49781416271,
   "head_commit": "2e5a54a9a3b5e87bb5f14860b811384b56e07aab"
+ },
+ {
+  "id": "32777c0",
+  "number": 105,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797419357,
+  "published_at_iso": "2026-12-16T11:09:17Z",
+  "commit": "32777c01ed34188e7e5532cc7b1001dcf342b951",
+  "committed_at": 1797419182,
+  "subject": "feat(livre): GrosPoivreau ne se cache plus en guerre (#179)",
+  "message": "feat(livre): GrosPoivreau ne se cache plus en guerre (#179)\n\nGuerre 55942558 (16 décembre 2026) : GrosPoivreau, à pleine vie dans un camp en tête, passe les tours 12 à 18 sur des cases à danger 0, à plus de 20 cases des deux derniers ennemis, sans un PT dépensé. Avec un allié vivant, ni l'avance ni l'égalité passive ne s'appliquaient, et le compteur de passivité restait gelé par les morts et les approches ennemies.\nVersion: En équipe et en guerre, un poireau qui n'a ni frappé ni soigné un allié depuis 3 tours accepte plus de danger pour aller chercher le combat.\nStratégie: camp passif (`BookLead.campPassiveScale`, situation `equipe`, au moins un poireau allié vivant, part de vie des ennemis au plus 1,25 fois celle de mon camp) : prix d'un PV de la perte attendue × 1 jusqu'au 3e tour sec, × 0,5 au 4e, × 0 au 5e (`TEAM_PASSIVE_TURNS` 3) ; tours secs (`StagnationTracker.dryTurns`) remis à zéro par un dégât ou un soin d'allié ciblé, jamais gelés ; avant : × 1 avec un allié. Combat d'éleveur, solo, coût d'un tour mortel : inchangés. Rejeu : 55942558 marche 6 PM vers l'ennemi aux tours 16 à 19 ; 4 combats d'équipe du 15 déc. : 27 tours changés sur 237, tours avec dégâts 75 -> 78, tours mortels inchangés.\nTests: npm run typecheck et npm test passent ; tests/book-lead.test.mjs (camp passif et tours secs, échouent sans le changement) ; tests/tactical-planner.test.mjs (argument `aided` de observe).\nSituation equipe aussi en guerre (type 5) : survie téméraire de nos 7 poireaux.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49782096916,
+  "head_commit": "32777c01ed34188e7e5532cc7b1001dcf342b951"
+ },
+ {
+  "id": "32777c0",
+  "number": 105,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797419394,
+  "published_at_iso": "2026-12-16T11:09:54Z",
+  "commit": "32777c01ed34188e7e5532cc7b1001dcf342b951",
+  "committed_at": 1797419182,
+  "subject": "feat(livre): GrosPoivreau ne se cache plus en guerre (#179)",
+  "message": "feat(livre): GrosPoivreau ne se cache plus en guerre (#179)\n\nGuerre 55942558 (16 décembre 2026) : GrosPoivreau, à pleine vie dans un camp en tête, passe les tours 12 à 18 sur des cases à danger 0, à plus de 20 cases des deux derniers ennemis, sans un PT dépensé. Avec un allié vivant, ni l'avance ni l'égalité passive ne s'appliquaient, et le compteur de passivité restait gelé par les morts et les approches ennemies.\nVersion: En équipe et en guerre, un poireau qui n'a ni frappé ni soigné un allié depuis 3 tours accepte plus de danger pour aller chercher le combat.\nStratégie: camp passif (`BookLead.campPassiveScale`, situation `equipe`, au moins un poireau allié vivant, part de vie des ennemis au plus 1,25 fois celle de mon camp) : prix d'un PV de la perte attendue × 1 jusqu'au 3e tour sec, × 0,5 au 4e, × 0 au 5e (`TEAM_PASSIVE_TURNS` 3) ; tours secs (`StagnationTracker.dryTurns`) remis à zéro par un dégât ou un soin d'allié ciblé, jamais gelés ; avant : × 1 avec un allié. Combat d'éleveur, solo, coût d'un tour mortel : inchangés. Rejeu : 55942558 marche 6 PM vers l'ennemi aux tours 16 à 19 ; 4 combats d'équipe du 15 déc. : 27 tours changés sur 237, tours avec dégâts 75 -> 78, tours mortels inchangés.\nTests: npm run typecheck et npm test passent ; tests/book-lead.test.mjs (camp passif et tours secs, échouent sans le changement) ; tests/tactical-planner.test.mjs (argument `aided` de observe).\nSituation equipe aussi en guerre (type 5) : survie téméraire de nos 7 poireaux.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49782096916,
+  "head_commit": "32777c01ed34188e7e5532cc7b1001dcf342b951"
  }
 ]
