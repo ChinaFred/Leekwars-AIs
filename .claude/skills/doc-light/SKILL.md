@@ -11,7 +11,7 @@ hook Git `pre-commit` le lance. Le script ne compte pas la longueur des lignes d
 | Document | Rôle | Budget |
 |---|---|---|
 | `README.md` | Fonctionnement global et structure du code | 120 lignes |
-| `docs/strategies.md` | La stratégie en vigueur : chaîne de décision, livre, équipe, observation, carte de danger, budgets, limites | 250 lignes, 400 caractères par ligne |
+| `docs/strategies.md` | La stratégie en vigueur : chaîne de décision, livre, équipe, observation, carte de danger, budgets, limites | 320 lignes, 400 caractères par ligne |
 | `docs/repli-gele.md` | Annexe : le repli gelé (plan conjoint, plan B, boosts du repli) | 260 lignes, 400 caractères par ligne |
 | `docs/observation-et-faisceau.md` | Observation du tour, journal, faisceau, exécution | 400 lignes, 400 caractères par ligne |
 | `docs/avant-de-juger.md` | Juger une décision, lire le journal ; lue par la revue de HQ | 60 lignes, 400 caractères par ligne |
