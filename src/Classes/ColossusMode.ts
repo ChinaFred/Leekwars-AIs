@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { isSummon, isTurret } from "./Context/Targets.js"
 import type { LeekProfile } from "./LeekProfile.js"
@@ -16,7 +16,7 @@ import { DEFENSE, PROGRESS, SURVIVAL } from "./Plannification/WeightLevels.js"
  *
  * Le livre joue tel quel ; seuls changent, pour le camp des chasseurs (jamais quand je suis le colosse) :
  * - mes POIDS (`colossusWeights`) : `defense` indifferent (aucune case n'est sûre, se cacher ne sauve rien et le colosse grossit tous les 5
- *   tours : chaque tour sans tir joue contre nous), `survival` au plus temeraire, `progress` au moins fonceur ; les autres poids restent ceux
+ *   tours : chaque tour sans tir joue contre nous), `survival` kamikaze (16 décembre 2026, combat 55918431 : à 26 cases du colosse, danger 5 806, le coût de mort à `temeraire` valait 1 157 points par case mortelle contre 18 de progrès ; GrosPoivreau a reculé vers la seule case non mortelle et y est resté 3 tours sans un PT), `progress` au moins fonceur ; les autres poids restent ceux
  *   du profil. Les bulbes gardent leur profil.
  * - QUI EST UN ALLIÉ du livre (`colossusAllies`) : les poireaux d'un autre éleveur ne sont ni soignés, ni boostés, ni comptés comme mes
  *   soigneurs (ils jouent leur IA, sans nos messages) ; ils restent des obstacles et des corps que mes tirs de zone épargnent
@@ -51,7 +51,7 @@ export function colossusWeights(base: PlanWeights): PlanWeights {
 	return {
 		...base,
 		defense: DEFENSE.indifferent,
-		survival: Math.min(base.survival, SURVIVAL.temeraire),
+		survival: SURVIVAL.kamikaze,
 		progress: Math.max(base.progress, PROGRESS.fonceur)
 	}
 }
