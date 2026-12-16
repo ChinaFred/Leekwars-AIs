@@ -6,7 +6,7 @@ import test from "node:test"
 
 import { SURVIVAL } from "../dist/Classes/Plannification/WeightLevels.js"
 
-const LEEKS = ["Alcoleek", "GrosPoivreau", "Kassbi", "Opioleek", "Poireaujectile", "Poireautecteur", "Psykedeleek"]
+const LEEKS = ["Alcoleek", "GrosPoivreau", "Kassbi", "Opioleek", "Poireaujectile", "Poireautecteur"]
 
 test("every leek book declares the reckless survival weight in team fights", () => {
 	assert.equal(SURVIVAL.temeraire, 0.5)
@@ -14,4 +14,11 @@ test("every leek book declares the reckless survival weight in team fights", () 
 		const source = readFileSync(new URL(`../src/Main/${leek}_Book.ts`, import.meta.url), "utf8")
 		assert.match(source, /\.when\(SITUATION\.equipe, \{ survival: SURVIVAL\.temeraire \}\)/, leek)
 	}
+})
+
+// PsyKeDiLeek (663 PV) : sans coût de mort en équipe (combat 55948640, tirs refusés comme « mortels »).
+test("PsyKeDiLeek plays team fights without a death cost", () => {
+	assert.equal(SURVIVAL.kamikaze, 0)
+	const source = readFileSync(new URL("../src/Main/Psykedeleek_Book.ts", import.meta.url), "utf8")
+	assert.match(source, /\.when\(SITUATION\.equipe, \{ survival: SURVIVAL\.kamikaze \}\)/)
 })
