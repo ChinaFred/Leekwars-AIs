@@ -140,6 +140,7 @@ Coût en opérations (contexte `operations`) :
 - **`[Book] planning ops: <n>, plan <found|none>`.** Coût de toute la planification du tour et son issue. `[Book] skipped: …; plan B` : le livre a été sauté faute d'opérations.
 - **`[Guard] search at <n> ops, guard ceiling <c>`** puis `[Guard] level <k> at <n> ops`. Repères de la garde de temps. Quand le jeu coupe un tour, la dernière de ces lignes dit où en était la recherche. `[Guard] context reloaded at turn <t>` : le jeu a coupé un tour précédent, et la garde est abaissée jusqu'à la fin du combat.
 - **Coupures.** Une ligne rouge en clair, `COUPURE [origine] : <raison> — N opérations utilisées sur M permises ; <détail>`, puis la ligne technique `SEARCH CUT [origine] cause=... ops=...`. `COUPURE [jeu]` au tour suivant : c'est le jeu qui a coupé le tour.
+- **Bornes.** Quand la carte de danger ignore des armes ou des puces de boost ennemies en trop, la ligne en clair commence par `BORNE [carte de danger]`. C'est une borne de structure, pas un manque d'opérations.
 
 ## 3. Exécution du plan
 

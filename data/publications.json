@@ -6571,5 +6571,55 @@
   "actor": "ChinaFred",
   "run_id": 49765469923,
   "head_commit": "47d91ff210915e064978b4e4240accd6c008a084"
+ },
+ {
+  "id": "9c2a61d",
+  "number": 103,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797415413,
+  "published_at_iso": "2026-12-16T10:03:33Z",
+  "commit": "9c2a61dd9833cf09b00ecd0cfe5f44a3b9fee9e6",
+  "committed_at": 1797415249,
+  "subject": "feat(danger): 4 boosts ennemis lus dès 10 M d'opérations (#177)",
+  "message": "feat(danger): 4 boosts ennemis lus dès 10 M d'opérations (#177)\n\nVersion: Les gros poireaux (10 M d'opérations ou plus) lisent une quatrième puce de boost ennemie dans la carte de danger ; la ligne rouge dit « BORNE » et non « COUPURE ».\nStratégie: la carte de danger combine 4 puces de boost ennemies au lieu de 3 quand le poireau a droit à 10 M d'opérations ou plus (GrosPoivreau, AIcoleek, PsyKeDiLeek), 3 en dessous. Rejeu de 80 combats des 14-16 déc. (1 673 tours) : la borne 3 coupait 544 tours et sous-estimait le danger maximal dans 108 (+15 % en médiane, jusqu'à 0 au lieu de 431) ; la borne 4 en rattrape 108 sur 109. Coût modélisé de la carte +1 à +4 % à 22 M (tour +0,2 à +1,3 %), +23 à +39 % à 5-7 M, d'où le seuil. La ligne en clair des bornes d'armes et de boosts devient « BORNE [carte de danger] … borne de structure et non manque d'opérations ».\nTests: npm run typecheck et npm test (suite complète, code 0) ; nouveaux tests de régression threat-map-equivalence (4e boost à 22 M, 3 sous 10 M) et time-guard (ligne BORNE).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ePEWvS5M6a76e26iL\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49770169021,
+  "head_commit": "9c2a61dd9833cf09b00ecd0cfe5f44a3b9fee9e6"
+ },
+ {
+  "id": "9c2a61d",
+  "number": 103,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797415477,
+  "published_at_iso": "2026-12-16T10:04:37Z",
+  "commit": "9c2a61dd9833cf09b00ecd0cfe5f44a3b9fee9e6",
+  "committed_at": 1797415249,
+  "subject": "feat(danger): 4 boosts ennemis lus dès 10 M d'opérations (#177)",
+  "message": "feat(danger): 4 boosts ennemis lus dès 10 M d'opérations (#177)\n\nVersion: Les gros poireaux (10 M d'opérations ou plus) lisent une quatrième puce de boost ennemie dans la carte de danger ; la ligne rouge dit « BORNE » et non « COUPURE ».\nStratégie: la carte de danger combine 4 puces de boost ennemies au lieu de 3 quand le poireau a droit à 10 M d'opérations ou plus (GrosPoivreau, AIcoleek, PsyKeDiLeek), 3 en dessous. Rejeu de 80 combats des 14-16 déc. (1 673 tours) : la borne 3 coupait 544 tours et sous-estimait le danger maximal dans 108 (+15 % en médiane, jusqu'à 0 au lieu de 431) ; la borne 4 en rattrape 108 sur 109. Coût modélisé de la carte +1 à +4 % à 22 M (tour +0,2 à +1,3 %), +23 à +39 % à 5-7 M, d'où le seuil. La ligne en clair des bornes d'armes et de boosts devient « BORNE [carte de danger] … borne de structure et non manque d'opérations ».\nTests: npm run typecheck et npm test (suite complète, code 0) ; nouveaux tests de régression threat-map-equivalence (4e boost à 22 M, 3 sous 10 M) et time-guard (ligne BORNE).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ePEWvS5M6a76e26iL\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49770169021,
+  "head_commit": "9c2a61dd9833cf09b00ecd0cfe5f44a3b9fee9e6"
  }
 ]
