@@ -28,6 +28,8 @@ Tu développes l'IA Leek Wars de ce dépôt (TypeScript sous `src/`). Les règle
 
 `npm run typecheck` puis les tests ciblés (`npm run test:only -- tests/<fichier>.test.mjs`). Un seuil, une
 condition ou un ordre de planification modifié : mets à jour `docs/strategies.md` et incrémente `file version`.
+La doc décrit ce qui est en place maintenant, en phrases complètes et simples : n'y cite ni fiche, ni PR, ni version, ni
+mesure, ni ce qui existait avant (skill `doc-light`). Ces éléments vont dans le message du commit.
 
 ## Retour
 

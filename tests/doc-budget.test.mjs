@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { BUDGETS, check } from "../scripts/check-doc-budget.mjs"
+import { BUDGETS, CURRENT_STATE, check, historyRefs } from "../scripts/check-doc-budget.mjs"
 import { BULB_WEIGHTS, DEFAULT_PLAN_WEIGHTS } from "../dist/Classes/Plannification/BookObjective.js"
 import * as LEVELS from "../dist/Classes/Plannification/WeightLevels.js"
 
@@ -31,6 +31,11 @@ test("check signale une ligne trop longue et laisse passer une ligne de titre", 
 
 test("les documents du dépôt tiennent leur budget", () => {
 	for (const budget of BUDGETS) assert.deepEqual(check(budget, read(budget.file)), [], budget.file)
+})
+
+test("la doc décrit l'état actuel : aucun renvoi à une fiche, une PR ou au plan de bataille", () => {
+	assert.equal(historyRefs("essai.md", "Le saut (fiche 144) est lu.\nVoir refactoring/144.md et la PR 12.\nLigne saine : 144 PV.\n").length, 3)
+	for (const file of CURRENT_STATE) assert.deepEqual(historyRefs(file, read(file)), [], file)
 })
 
 /** Groupe de niveaux nommés d'un poids (`WeightLevels.ts`) : `selfHeal` → `SELF_HEAL`. */

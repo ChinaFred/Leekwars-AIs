@@ -14,6 +14,26 @@ export const BUDGETS = [
 	{ file: "CLAUDE.md", maxLines: 80 },
 ]
 
+/** Documents qui décrivent ce qui est en place : aucun renvoi à une fiche, une PR ou au plan de bataille (skill `doc-light`). */
+export const CURRENT_STATE = ["README.md", "docs/strategies.md", "docs/repli-gele.md", "docs/observation-et-faisceau.md", "docs/avant-de-juger.md"]
+const HISTORY = [
+	[/\bfiches? \d{1,3}\b/i, "renvoi à une fiche"],
+	[/refactoring\//, "renvoi au plan de bataille"],
+	[/\bPR \d+|#\d{2,}\b/, "renvoi à une PR ou à un ticket"],
+]
+
+/** Renvois à l'historique trouvés dans un document qui doit décrire l'état actuel. */
+export function historyRefs(file, text) {
+	const errors = []
+	text.split(/\r?\n/).forEach((line, index) => {
+		for (const [pattern, label] of HISTORY) {
+			const found = pattern.exec(line)
+			if (found) errors.push(`${file}:${index + 1} : ${label} (« ${found[0]} »). La doc dit ce qui est en place, pas son histoire.`)
+		}
+	})
+	return errors
+}
+
 export function check(budget, text) {
 	const lines = text.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n")
 	const errors = []
@@ -31,8 +51,9 @@ export function check(budget, text) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 	const errors = BUDGETS.filter(({ file }) => existsSync(join(root, file)))
 		.flatMap((budget) => check(budget, readFileSync(join(root, budget.file), "utf8")))
+		.concat(CURRENT_STATE.filter((file) => existsSync(join(root, file))).flatMap((file) => historyRefs(file, readFileSync(join(root, file), "utf8"))))
 	if (errors.length) {
-		console.error(`Documentation hors budget : condense, ne relève pas le budget.\n${errors.join("\n")}`)
+		console.error(`Documentation à corriger (budget : retire du détail, ne relève pas le budget).\n${errors.join("\n")}`)
 		process.exit(1)
 	}
 }

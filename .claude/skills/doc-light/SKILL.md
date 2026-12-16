@@ -19,13 +19,34 @@ hook Git `pre-commit` le lance. Le script ne compte pas la longueur des lignes d
 
 ## Règles
 
-- Décris l'état actuel, pas le chemin pour y arriver : l'historique est dans `git log`, où chaque commit porte
-  `Stratégie:` et `Tests:`.
-- Une information vit à un seul endroit. Un seuil est dans `docs/strategies.md` avec son fichier source ; le
-  README y renvoie.
-- Quand tu ajoutes, retire : ce qui est remplacé disparaît du document au lieu d'être marqué « historique ».
-- Pas de récit de combat, de justification longue ni de liste de tests. Un tableau vaut mieux que trois
-  paragraphes.
+**1. La doc dit ce qui est en place maintenant.** Le lecteur veut savoir comment l'IA joue aujourd'hui, pas comment on y est arrivé.
+
+- Aucun renvoi à ce qui a produit le changement : ni fiche (`fiche 217`, numéro seul entre parenthèses, `refactoring/`), ni PR, ni
+  ticket, ni numéro de version (`v33`), ni commit, ni date. `node scripts/check-doc-budget.mjs` refuse ces renvois.
+- Aucune trace du passé : pas de « avant : … », « retiré », « ne … plus », « désormais », « depuis », « remplace ». Ce qui est
+  remplacé disparaît du document. L'histoire vit dans `ChangeLog.md` et dans `git log`.
+- Aucune preuve dans le texte : ni identifiant de combat, ni taille d'échantillon, ni intervalle de confiance, ni récit de mesure.
+  Une valeur mesurée s'écrit « mesurée » ; une valeur posée sans mesure s'écrit « non calibrée ». La mesure elle-même va dans le
+  message du commit.
+
+**2. Un français clair, simple et explicite.** Écris pour l'éleveur qui n'a pas le code sous les yeux.
+
+- Des phrases complètes : un sujet, un verbe, une idée par phrase. Pas de style télégraphique ni de suite de fragments séparés
+  par des points-virgules ou des deux-points.
+- Dis d'abord ce que fait la règle et à quoi elle sert, en mots de tous les jours. Le nom du code (`fonction`, `CONSTANTE`,
+  fichier) vient ensuite, entre parenthèses.
+- Un terme propre au projet (tour simulé, part du danger, perte attendue…) est expliqué là où il apparaît pour la première fois
+  dans le document. Pas de symbole (`c_k`, `u_h`) ni d'abréviation sans sa définition à côté.
+- Une formule s'écrit en mots, ou avec des noms parlants, et dit ce que vaut chaque terme.
+- Écris « l'ennemi », « mon poireau », « le bulbe » : pas de pronom dont on ne sait plus qui il désigne.
+
+**3. Court, sans devenir obscur.**
+
+- Une information vit à un seul endroit. Un seuil est dans `docs/strategies.md` avec son fichier source ; les autres documents y
+  renvoient par le titre de la section.
+- Si le budget est dépassé, retire du détail (un cas rare, une précision que le code donne déjà), jamais des mots de liaison :
+  une phrase claire sur l'essentiel vaut mieux que dix fragments complets. Ne relève pas le budget.
+- Un tableau vaut mieux que trois paragraphes pour des valeurs ; des phrases valent mieux qu'un tableau pour un raisonnement.
 - Tout seuil cité est vérifié dans le code au moment de l'écrire.
 
 ## Quand mettre à jour
@@ -38,4 +59,5 @@ hook Git `pre-commit` le lance. Le script ne compte pas la longueur des lignes d
 | Ligne de journal ou règle de lecture d'une décision | `docs/avant-de-juger.md`, avec les deux précédents |
 | Commit demandé par l'utilisateur | `ChangeLog.md` : `- AAAA-MM-JJ — titre : effet en combat chiffré` |
 
-Si le budget est dépassé, condense le document : ne relève pas le budget.
+Relis ce que tu as écrit comme quelqu'un qui découvre le projet : si une phrase demande de connaître l'histoire du code pour être
+comprise, réécris-la.
