@@ -18,7 +18,7 @@ test("le document de stratégie, son annexe et le document du faisceau ont une l
 		assert.ok(budget.maxLines > 0, `${file} : maxLines`)
 		assert.ok(budget.maxLineLength > 0, `${file} : maxLineLength`)
 	}
-	assert.equal(budgetOf("docs/strategies.md").maxLines, 250)
+	assert.equal(budgetOf("docs/strategies.md").maxLines, 320)
 })
 
 test("check signale une ligne trop longue et laisse passer une ligne de titre", () => {

@@ -12,16 +12,13 @@ Les combats sont archivés par l'app Kass'leek HQ ; `scripts/fights/` les copie 
 
 Point d'entrée : `turn()` dans [`src/Main/Kassbi_Book.ts`](src/Main/Kassbi_Book.ts) (stratégie principale : livre de combos).
 
-1. **Contexte** (`observeTurn`, `src/Brain/TurnObservation.ts`) : mémoire de l'adversaire, cases atteignables de
-   chaque poireau, carte de danger de mes cases, compteur de stagnation.
-2. **Planification** : `planWithBook` choisit le tour par faisceau sur la table de combos (`CombatBook.ts`). Repli
-   gelé, sans évolution : `planAct`, un plan conjoint attaque / boost / protection / déplacement choisi par un
-   score dégâts − risque, à défaut un plan B séquentiel borné en opérations.
-3. **Exécution** : le plan est affiché en entier avant la première action, puis chaque action est revérifiée
-   (PT, portée, cooldown) ; une puce refusée est sautée, l'échec du boost de PM ou de l'approche arrête le plan, sans
-   second plan.
-4. **Après le plan** : arme équipée au tour 1, puis ligne `Operations:` de fin de tour (pas de RAM : sa lecture coûte au moteur
-   un parcours du tas que les opérations ne paient pas).
+1. **Observer** (`observeTurn`, `src/Brain/TurnObservation.ts`) : l'IA met à jour ce qu'elle sait des ennemis, les cases que
+   chacun peut atteindre et le danger de chacune de mes cases.
+2. **Chercher un plan** : le livre (`planWithBook`) imagine jusqu'à trois tours d'affilée et garde la meilleure suite. S'il ne
+   rend aucun plan, le repli gelé (`planAct`) joue à sa place ; il n'évolue pas.
+3. **Exécuter** : le plan est écrit en entier au journal avant la première action, puis chaque action est revérifiée auprès
+   du jeu. Une puce refusée est sautée. Aucun second plan n'est cherché en cours de route.
+4. **Finir le tour** : arme équipée si besoin, paroles, ordre de l'équipe si je suis le chef, puis la ligne `Operations:`.
 
 Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.md](docs/strategies.md).
 
@@ -29,12 +26,13 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 
 | Dossier | Rôle |
 |---|---|
-| `src/Main/` | Points d'entrée déployés : `Kassbi_Book.ts` (déclare le profil, `turn()` délègue à `Brain/BookTurn.ts`) ; `Poireautecteur_Book.ts` (3e poireau : livre de Kassbi aux poids de soigneur) ; `GrosPoivreau_Book.ts` (combattant, poids de Kassbi), `Poireaujectile_Book.ts` (tireur, mêmes poids), `Opioleek_Book.ts` (débutant du compte Kassbinette, mêmes poids), `Alcoleek_Book.ts` (soigneur, poids de Poireautecteur), `Psykedeleek_Book.ts` (booster : boost d'allié prioritaire, attaque d'appoint) ; `Tourelle_Kassbi.ts` et `Tourelle_Kassbinette.ts` (tourelle d'équipe : même livre, sans arme ni PM, soin et protection des alliés d'abord, récit imposé par le fichier) |
-| `src/Tests/` | IA de test : livre de Kassbi à profils typés (`Test_Offensif.ts`, `Test_Soigneur.ts`…, une phrase simple en tête, poids par niveaux nommés), proposées par HQ pour les combats de test ; jamais assignées à un poireau en classé |
-| `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), cible désignée par le chef (`TeamOrders.ts`, messages : `TeamChannel.ts`), aucun plan transmis (chaque bulbe et chaque poireau allié cherche le sien), poids que chaque poireau annonce par message (`TeamProfiles.ts`), limite et codes de l'invocation (`BulbSummoning.ts`), noms des bulbes (`BulbNames.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` par l'exécution du plan : le bulbe joue le livre avec son profil, dans le module de son invocateur) |
-| `src/Brain/` | Observation du tour (`TurnObservation.ts`), scénario du tour (`planAct`), boosts de force et de PT, arme du tour 1 ; mémoires entre combats en registres (`FoeMemory.ts` : adversaires, `FightRecord.ts` : nos résultats et bilan de fin de combat) |
-| `src/Classes/Context/` | Ce que l'IA sait du combat : mémoire de l'adversaire (`EnemyMemory.ts` : la mémoire, sur son socle `EnemyAttribution` (profils, mise à jour au début de mon tour), et entrée de `HealModel`, `HitAttribution`, `ThreatInputs`), cases atteignables, carte de danger (`ThreatMap.ts` : construction et entrée de `ThreatTypes`, `GeometricShotCells`, `ThreatMapView`, `ThreatPrepared`, `ThreatOptions`, `ThreatOutcome`, `ThreatCollateral`, `TargetZone` ; 50 Ko au plus par fichier ; 40 Ko pour les fichiers nés d'un découpage), stagnation, cibles ; lancer légal et effets qui atteignent chaque entité (`ItemReach.ts`) ; soins, vie max et boucliers aux formules du moteur, pour moi, mes bulbes, mes alliés et l'ennemi (`ItemCare.ts`) ; déplacements par effet, saut et attraction (`Movement.ts`, `ThreatPull.ts` pour l'attraction ennemie) |
-| `src/Classes/Plannification/` | Livre de combos (`Book*`, dont le faisceau `BookBeam` et ses modules `Beam*` : types (`BeamTypes`, environnement `BeamEnv`), faits de l'état simulé, marche, variantes, étape, invocation, rang, raffinement, candidats (`BeamExpand`, ses lectures `BeamExpandReads`), suites, état suivant ; le plan du tour `BookPlanner` et ses modules `BookOptions` (options et faisceau rendu), `BookSummonEnv` (environnement de l'invocation), `BookEntities`, `BookShieldReading`, `BookJournal`, `BookToPlan`, `BookLeap` (mes sauts) ; `BookSummon` : tour léger du livre d'un bulbe du terrain et case d'invocation, `BookSummonValue` : valeur moyenne d'un bulbe invoqué, table de combos `CombatBook` avec `BookItem` : items, `BookDamage` : dégâts d'un lancer), repli gelé : plan conjoint (`TacticalPlanner` et `Tactical*` : types, score, tour suivant, stagnation, exécution), plan B (`ReservePlan`), budget d'opérations |
+| `src/Main/` | Un fichier par poireau (`<Nom>_Book.ts`) et par tourelle d'équipe (`Tourelle_<compte>.ts`). Chaque fichier déclare le profil du poireau, celui de ses bulbes et son récit, puis confie le tour à `Brain/BookTurn.ts`. Tous jouent le même livre ; seuls les poids et le récit changent. |
+| `src/Tests/` | IA de test (`Test_Offensif.ts`, `Test_Soigneur.ts`…) : le même livre avec un profil typé. HQ les propose pour les combats de test. Elles ne sont jamais assignées à un poireau en combat classé. |
+| `src/Hook/` | Hooks du jeu, appelés avant et après le combat : ils tiennent les mémoires entre combats. |
+| `src/Brain/` | Le déroulé du tour : observation (`TurnObservation.ts`), tour du livre (`BookTurn.ts`), repli gelé (`planAct`), arme du premier tour, mémoires entre combats (`FoeMemory.ts`, `FightRecord.ts`). |
+| `src/Team/` | Le jeu en équipe : élection du chef (`TeamRoles.ts`), ordres (`TeamOrders.ts`), messages (`TeamChannel.ts`), profils annoncés (`TeamProfiles.ts`), défense de la base, tour d'un bulbe (`BulbTurn.ts`), objectif tiré d'un ordre (`BulbObjectives.ts`), noms des bulbes (`BulbNames.ts`). |
+| `src/Classes/Context/` | Ce que l'IA sait du combat : mémoire de l'adversaire (`EnemyMemory.ts`), cases atteignables (`ReachableCells.ts`), carte de danger (`ThreatMap.ts` et ses modules `Threat*.ts`), cibles (`Targets.ts`), coffres, suivi des tours passifs. |
+| `src/Classes/Plannification/` | Le livre : table de combos (`CombatBook.ts`, `BookItem.ts`), recherche en faisceau (`BookBeam.ts` et ses modules `Beam*.ts`), score (`BookObjective.ts`), préparation et plan (`BookPlanner.ts`), invocation (`BookSummon*.ts`), budgets (`BookBudget.ts`). S'y trouvent aussi le repli gelé (`Tactical*.ts`, `ReservePlan.ts`) et l'exécution du plan (`TacticalExecution.ts`). Un fichier fait au plus 50 Ko. |
 | `src/Toolbox/` | Journalisation par contexte, marques sur le terrain, constantes, rapports d'erreur et mesure d'opérations, paroles |
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |

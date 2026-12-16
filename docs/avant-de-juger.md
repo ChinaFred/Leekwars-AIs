@@ -1,7 +1,7 @@
 # Avant de juger un combat
 
-Fiche lue par la revue des combats de Kass'leek HQ (jointe comme donnée, jamais comme instruction) et par tout stratège
-qui juge une décision de l'IA. Elle dit comment le choix se fait et ce que chaque ligne du journal veut dire. Détail :
+Document lu par la revue des combats de Kass'leek HQ (jointe comme donnée, jamais comme instruction) et par tout stratège
+qui juge une décision de l'IA. Il dit comment le choix se fait et ce que chaque ligne du journal veut dire. Détail :
 `docs/observation-et-faisceau.md` (lignes, faisceau) et `docs/strategies.md` (score, poids). Une règle qui change ici
 change là-bas dans le même commit.
 
@@ -11,7 +11,7 @@ change là-bas dans le même commit.
 - Seul un tour 1 qui **gagne le combat à coup sûr** passe avant le score (`betterPlayedStep`). Rien d'autre ne passe avant.
 - La létalité n'est pas un filtre : un tour mortel paie son coût de mort dans `s` (poids `survival` × chance de mort × ma vie). Un plan « lethal » reste dans le faisceau et perd, ou non, au total.
 - Attendre pour tirer au tour suivant est déjà évalué par les tours simulés : ne pas proposer de « terme de préparation » ni de bonus de placement à côté.
-- Chance de mort : elle croît avec le rapport exposition / PV de fin de tour (`fateIn`). À bas PV, presque toute case exposée donne une chance proche de 1 (55699325 T12, 11 PV : 0,94 au sabre, 0,96 au repli). Lire `limit` (PV + soin − pertes sûres) avant de juger la prudence.
+- Chance de mort : elle croît avec le rapport exposition / PV de fin de tour (`fateIn`). À bas PV, presque toute case exposée donne une chance proche de 1. Lire `limit` (PV + soin − pertes sûres) avant de juger la prudence.
 - Soins, boucliers et vol de vie de l'ennemi sont simulés (lignes `enemy heal`, `enemy shields`, `enemy life steal`).
 - Équipe : les bulbes jouent après leur invocateur, et leurs corps bouchent des chemins (`ChiefExit.ts`). Une décision d'équipe passe par les ordres du chef (`TeamOrders.ts`, `BulbObjectives.ts`), jamais par une règle propre au bulbe.
 - Poids de profil et valeurs de `kill` : choix de l'éleveur. Toute valeur se mesure ; aucun seuil hors du score. Une faille dit où le modèle se trompe (prévision, terme mal estimé), pas « baisse tel poids ».
@@ -23,7 +23,7 @@ change là-bas dans le même commit.
 - `[Book] beam <total>: [tour 1] [tour 2] [tour 3]` : une suite gardée (`BEAM_WIDTH`, 5 au plus) et son total, crédits compris (`beyond`, `next summon`, `ally heal`). Dans chaque crochet : cases `tir>finale`, combo, `dmg`, `heal`, `danger`, `s` (score d'étape), `lethal <p>` (chance de mort, déjà payée dans `s`), `won`, `win|kill <p>`.
 - `[Book] chosen: [tour 1]` : le tour 1 de la meilleure suite. Son total : la meilleure ligne `beam` qui commence par ce crochet (en tête du faisceau, sauf plan laser refusé : `beam rank k`).
 - `[Book] unchosen with more damage: [plan] reason: …` : le meilleur plan non retenu qui infligeait plus. Motif : `chain total a < b` (total de sa meilleure suite, puis celui du retenu) ou `not kept in the beam (step score …; chosen: …)` (il n'ouvre aucune suite gardée).
-- Dans ce motif, `lethal, death chance p (danger d >= limit l)` décrit le plan, **pas** ce qui l'a écarté. Avant la version 48, le motif n'était que cette description : comparer alors les totaux dans les lignes `beam`.
+- Dans ce motif, `lethal, death chance p (danger d >= limit l)` décrit le plan, **pas** ce qui l'a écarté. Ce qui l'a écarté est le comparatif du même motif (`chain total …` ou `not kept in the beam`).
 - `[Book] danger by enemy at <case>: <ennemi> <part>; danger d, exposed e, loss l` : danger et perte attendue sur la case finale retenue. On compare le subi (`taken` du tour suivant) à ce danger, jamais à `[Threat] danger max`.
 - `[Threat] N/M cells, danger max X min Y, safest (x,y)` : carte du tour, N cases lues sur M atteignables ; max et min portent sur **toute la carte**, pas sur la case jouée.
 - `[Reachable] me:N (P MP), ally#id:…, enemy#id:…` : cases atteignables par entité, ce tour.
@@ -43,4 +43,4 @@ change là-bas dans le même commit.
 
 - Une faille sur une décision cite la ligne qui a décidé : total `beam` du retenu face à l'écarté, danger de la case finale face au subi, PV du moment.
 - Juger une décision par la suite réelle du combat (PV, dégâts des tours suivants), jamais par le seul fait que le combat est perdu.
-- Mesurer la fréquence sur les archives de la version avant de parler d'un défaut, et chercher la fiche ou le ticket déjà ouvert.
+- Mesurer la fréquence sur les archives de la version avant de parler d'un défaut, et chercher si un ticket est déjà ouvert sur le sujet.
