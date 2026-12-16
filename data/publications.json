@@ -6321,5 +6321,55 @@
   "actor": "ChinaFred",
   "run_id": 49692894218,
   "head_commit": "e5343289aabe417815d0805bb107e30ce8edee73"
+ },
+ {
+  "id": "8225c2b",
+  "number": 99,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797407981,
+  "published_at_iso": "2026-12-16T07:59:41Z",
+  "commit": "8225c2b711b94b6ba8c6b962aa9287163c138313",
+  "committed_at": 1797407833,
+  "subject": "perf(budget): garde de temps à 30 M, soit 15 M au premier tour (#172)",
+  "message": "perf(budget): garde de temps à 30 M, soit 15 M au premier tour (#172)\n\nDécision de l'éleveur (16 décembre) : le chargement de l'IA a quitté le\ntour 1 (bibliothèques en JavaScript, chargées avant le combat), la\ngarde peut monter.\n\nVersion: Laisse plus d'opérations à la recherche du premier tour des gros poireaux (15 M au lieu de 10 M).\nStratégie: TIME_GUARD 20 M -> 30 M ; premier tour d'un contexte 10 M -> 15 M (part de 50 % inchangée) ; après une coupure du jeu, 4 M inchangé. Ne touche que les poireaux au-dessus de 10 M d'opérations. Risque connu : code froid au tour 1, une coupure du jeu coûte le tour.\nTests: npm run typecheck et npm test passent ; tests/time-guard.test.mjs mis aux nouvelles valeurs (15 M à froid, 30 M ensuite).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49748472308,
+  "head_commit": "8225c2b711b94b6ba8c6b962aa9287163c138313"
+ },
+ {
+  "id": "8225c2b",
+  "number": 99,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797408017,
+  "published_at_iso": "2026-12-16T08:00:17Z",
+  "commit": "8225c2b711b94b6ba8c6b962aa9287163c138313",
+  "committed_at": 1797407833,
+  "subject": "perf(budget): garde de temps à 30 M, soit 15 M au premier tour (#172)",
+  "message": "perf(budget): garde de temps à 30 M, soit 15 M au premier tour (#172)\n\nDécision de l'éleveur (16 décembre) : le chargement de l'IA a quitté le\ntour 1 (bibliothèques en JavaScript, chargées avant le combat), la\ngarde peut monter.\n\nVersion: Laisse plus d'opérations à la recherche du premier tour des gros poireaux (15 M au lieu de 10 M).\nStratégie: TIME_GUARD 20 M -> 30 M ; premier tour d'un contexte 10 M -> 15 M (part de 50 % inchangée) ; après une coupure du jeu, 4 M inchangé. Ne touche que les poireaux au-dessus de 10 M d'opérations. Risque connu : code froid au tour 1, une coupure du jeu coûte le tour.\nTests: npm run typecheck et npm test passent ; tests/time-guard.test.mjs mis aux nouvelles valeurs (15 M à froid, 30 M ensuite).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ecDcm19PZpXUf7fd7\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 49748472308,
+  "head_commit": "8225c2b711b94b6ba8c6b962aa9287163c138313"
  }
 ]
