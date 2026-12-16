@@ -118,6 +118,26 @@ test("a body the enemy can kill no longer hides me: an ally bulb on the only lin
 	assert.equal(bulbOnTheLine(25, { absoluteShield: 6 }).danger, 0)
 })
 
+test("colossus hunt: only the bodies given as killable are killed first; the others stay in place, like a rock", () => {
+	// Combat 55918431 : le colosse peut tuer chacun des 22 alliés, une option « corps tué d'abord » par corps : carte à 4,5 M d'opérations au
+	// tour 1 (1,9 M sans eux), coupée à 20 cases sur 64. En chasse au colosse, `TurnObservation` ne donne comme corps que les nôtres.
+	const world = makeWorld()
+	const me = world.place(makeEntity(1, 0), 10, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun], chips: [flame] }), 2, 5)
+	const stranger = world.place(makeEntity(3, 0, { life: 25 }), 6, 5)
+	const mapWith = (bodyAllies) => {
+		const memory = new EnemyMemory()
+		globalThis.Fight = { turn: 1, me }
+		memory.identify(enemy, 1)
+		memory.update(enemy, me, 1, 1)
+		memory.updateReachable(me, [stranger], [enemy], 1)
+		memory.updateThreatMap(me, [enemy], 1, [], [me, stranger], bodyAllies)
+		return memory.getThreatMap()
+	}
+	assert.equal(mapWith(undefined).dangerAt(me.cell), 30, "default: every ally is a killable body")
+	assert.equal(mapWith([me]).dangerAt(me.cell), 0, "not a killable body: it still hides my cell")
+})
+
 test("book: my shot that kills a body on the enemy's path frees it, the danger of my final cell is read without that body", () => {
 	// Couloir (combat 55109806 tour 7) : moi en (2,0) sans PM ; A (10 PV, sans arme) en (5,0) bouche le chemin de B (5 PM, contact 100,
 	// 5 PT) parti de (8,0). A vivant, B s'arrête en (6,0) : danger 0. A tué, B passe et vient au contact : deux coups, 200.

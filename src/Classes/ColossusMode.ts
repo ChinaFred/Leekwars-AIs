@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { isSummon, isTurret } from "./Context/Targets.js"
 import type { LeekProfile } from "./LeekProfile.js"
@@ -22,6 +22,10 @@ import { DEFENSE, PROGRESS, SURVIVAL } from "./Plannification/WeightLevels.js"
  *   soigneurs (ils jouent leur IA, sans nos messages) ; ils restent des obstacles et des corps que mes tirs de zone épargnent
  *   (`friendsOf` lit `Fight.getAllies()`), et partagent toujours les tirs de l'ennemi (`teamLeeks`). Au tour 1 du combat 55826129, 19 alliés
  *   coûtaient 9 M d'opérations et coupaient la recherche au niveau 1.
+ * - QUI EST UN CORPS TUABLE de la carte de danger (`TurnObservation.observeThreatMap`) : les nôtres seuls. La carte reste calculée, avec le
+ *   colosse pour seule source de danger ; un poireau d'un autre éleveur y reste un obstacle en place, comme un rocher, au lieu d'ouvrir une
+ *   option « le colosse le tue d'abord, puis tire » par corps (le colosse peut tuer chacun d'eux : mesuré, 4,5 M d'opérations au tour 1
+ *   avec 22 alliés, 1,9 M sans, même danger sur les cases lues).
  * Ligne `[Colossus] hunters' mode: …` (essentielle) au premier tour joué. Non mesuré en combat.
  */
 
