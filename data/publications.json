@@ -7021,5 +7021,61 @@
   "actor": "ChinaFred",
   "run_id": 50006559213,
   "head_commit": "e8d347430ca51a52ef51542731c47490119a4e76"
+ },
+ {
+  "id": "f4c6a21",
+  "number": 109,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797504654,
+  "published_at_iso": "2026-12-17T10:50:54Z",
+  "commit": "f4c6a21ae4847f54f90f230d3876853718cc663a",
+  "committed_at": 1797504420,
+  "subject": "feat(profil): Psykedeleek, allyBoost accessoire (#186)",
+  "message": "feat(profil): Psykedeleek, allyBoost accessoire (#186)\n\nTicket #186 de Kass'leek HQ (« PsyKeDiLeek — profil : allyBoost accessoire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : allyBoost accessoire (0,5).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : allyBoost prioritaire 1,5 -> accessoire 0,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 50035277111,
+  "head_commit": "f4c6a21ae4847f54f90f230d3876853718cc663a",
+  "tickets": [
+   186
+  ]
+ },
+ {
+  "id": "f4c6a21",
+  "number": 109,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797504718,
+  "published_at_iso": "2026-12-17T10:51:58Z",
+  "commit": "f4c6a21ae4847f54f90f230d3876853718cc663a",
+  "committed_at": 1797504420,
+  "subject": "feat(profil): Psykedeleek, allyBoost accessoire (#186)",
+  "message": "feat(profil): Psykedeleek, allyBoost accessoire (#186)\n\nTicket #186 de Kass'leek HQ (« PsyKeDiLeek — profil : allyBoost accessoire »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Psykedeleek : allyBoost accessoire (0,5).\nStratégie: poids du profil de Psykedeleek_Book.ts réglés par l'éleveur : allyBoost prioritaire 1,5 -> accessoire 0,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "ticket",
+  "actor": "github-actions[bot]",
+  "run_id": 50035277111,
+  "head_commit": "f4c6a21ae4847f54f90f230d3876853718cc663a",
+  "tickets": [
+   186
+  ]
  }
 ]
