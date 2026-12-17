@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 61
+// file version: 62
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -426,11 +426,12 @@ export class EnemyMemory extends EnemyAttribution {
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`) ; leurs corps (moi excepté) sont ceux qu'un ennemi peut
 	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210) ; `bodyAllies` les restreint (chasse au colosse : les nôtres seuls,
 	 * `ColossusMode.colossusAllies` ; les autres restent des obstacles en place, comme un rocher). Alliés et ennemis qui jouent entre moi et un tireur sont ses corps partis
-	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent.
+	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent. `scored` : ennemis dont le danger compte (`ThreatTargets.aimingAt` en équipe) ;
+	 * les autres restent obstacles et corps.
 	 */
 	updateThreatMap(
 		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = [],
-		bodyAllies: readonly Entity[] = allies
+		bodyAllies: readonly Entity[] = allies, scored: readonly Entity[] = enemies
 	): ThreatUpdate | null {
 		// Une exception plus bas ne doit pas laisser la carte du tour précédent passer pour celle du tour courant.
 		this.threatMap = null
@@ -439,7 +440,7 @@ export class EnemyMemory extends EnemyAttribution {
 		if (mine === null || mine.turn !== turn) {
 			return null
 		}
-		const inputs = this.enemyInputs(me, enemies, turn, departureOf(me, [...allies, ...enemies]))
+		const inputs = this.enemyInputs(me, scored, turn, departureOf(me, [...allies, ...enemies]))
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
 		const bodies = bodiesOf(me.id, bodyAllies)
 		const enemyIds = new Set(enemies.map((enemy) => enemy.id))

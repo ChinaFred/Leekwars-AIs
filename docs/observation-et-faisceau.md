@@ -13,7 +13,7 @@ Les règles, les seuils et le vocabulaire (tour joué, tour simulé, étape, dan
 1. **Ennemis.** Un ennemi vu pour la première fois est identifié : nom, niveau, PV max, armes et puces. À chaque tour, la mémoire (`EnemyMemory.ts`) note ce qu'il vient de montrer : les items utilisés, son déplacement, et les PV qu'il m'a pris. Le détail est dans « Mémoire de l'adversaire ».
 2. **Coffres.** Les coffres vivants sont suivis à part. Voir « Coffres ».
 3. **Cases atteignables.** Les miennes avec mes PM du tour ; celles de chaque allié et de chaque ennemi avec les PM de son prochain tour.
-4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. Voir « Carte de danger ».
+4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. En équipe et en guerre, seuls comptent les ennemis dont je suis l'une des deux cibles les plus proches ; les autres restent observés. Voir « Carte de danger ».
 5. **Tours passifs.** L'IA compte les tours de suite où je n'ai infligé aucun dégât.
 6. **Historique.** L'IA ouvre la ligne `[History]` du tour, qui notera chaque action réellement faite.
 
@@ -42,7 +42,7 @@ Si les cases atteignables ou la carte de danger sont absentes, le livre ne joue 
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>[, healed <h>]); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | PV perdus pendant la phase adverse. Pour chaque ennemi : le danger qu'il représentait (`announced`), la part de la perte qui lui revient (`share`) et sa fraction apprise (`fraction`). |
 | `[Team] aid share #<id>: guard <g> (…), damage <d> (…), tp <t> (…)` | memory | Part des aides reçues qui m'ont vraiment servi (« Part servie »). |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | Nombre de cases atteignables par entité. Un `+` après le nombre : la liste est tronquée. |
-| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. |
+| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. `[Threat] aimed at me: k/n` : en équipe et en guerre, seuls k ennemis sur n me visent et comptent. |
 | `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | Coût de l'observation en opérations. |
 
 ## 2. Recherche du plan par le faisceau
