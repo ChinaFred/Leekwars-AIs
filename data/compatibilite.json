@@ -98,6 +98,7 @@
 			"nom": "EFFECT_DEBUFF",
 			"niveau": "joue",
 			"voies": [
+				"soutien",
 				"liberation"
 			]
 		},

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { AllyAid } from "./BeamAllyAids.js"
@@ -15,7 +15,7 @@ import { type Plan, type SimEnemy, type SimState, type StepWin, type TurnStep, t
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, castStatsOf, boundExposure, castsAny, chanceOf, countsOf, deathOf, eatenOf, factsOf, fallenWith, fateIn, maxLifeOf, ownHealOf,
-	nearestAlive, openingShareOf, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins,
+	nearestAlive, openingShareOf, poisonDueOf, purgedState, returnedDamage, returnedOf, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins,
 	wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { sparedOf } from "./BeamTeam.js"
@@ -517,7 +517,8 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		let poison = 0
 		let poisonLoss = 0
 		if (!won && !ending && state.poison !== undefined) {
-			const due = poisonDueOf(state, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen], true, FALL)
+			// Réduction d'effets sur moi (Libération, `SupportItem.purges`) : seule la part qu'elle laisse tombe.
+			const due = poisonDueOf(purgedState(state, q.supports), fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen], true, FALL)
 			if (FALL.raw > 0 && !q.supports.some((support) => support.cleanses)) { poison = due; poisonLoss = Math.min(standing, FALL.raw) }
 		}
 		let limit: number

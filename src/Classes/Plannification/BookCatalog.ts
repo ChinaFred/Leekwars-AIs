@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -7,7 +7,7 @@ import {
 	magicBoostOf, magicBoostTurns, resistanceBoostOf, resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf,
 	wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { ANTIDOTE_ID, MODIFIER_IRREDUCTIBLE, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { ANTIDOTE_ID, DEBUFF_ID, MODIFIER_IRREDUCTIBLE, TOTAL_DEBUFF_ID, castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
@@ -107,6 +107,13 @@ export interface SupportItem extends CareBase {
 	 * (`BeamVariants.supportSubsets`).
 	 */
 	readonly cleanses: boolean
+	/**
+	 * Réduction d'effets qui m'atteint (Libération lancée sur moi, effet `DEBUFF` : moteur `Entity.reduceEffects`) : part de chaque effet sur moi
+	 * qu'elle retire, sans critique (au plus 1). Elle retire cette part de mes poisons (`BeamStep.stepReaderOf`, `BeamNext.nextState`), mais aussi de
+	 * mes boosts et de mes boucliers : proposée seulement quand un poison posé est sur moi et que je ne porte ni boost, ni bouclier, ni soin sur la
+	 * durée, et jamais avec un boost du même tour (`BeamVariants.supportSubsets`, `BeamRefine.purgeFits`). Absent : aucune.
+	 */
+	readonly purges?: number
 	/**
 	 * Soutien visé (`BeamAimedCare.ts`, Perfusion) : portée min > 0, lancé sur une case voisine dont la zone me couvre ; sa lecture sur moi est déjà
 	 * × `aim.factor`. Proposé seulement si une case convient depuis la case de lancer (`BeamVariants.supportSubsets`). Absent : sur ma case.
@@ -283,15 +290,19 @@ export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean
  */
 function supportOf(chip: Chip, bits: number): SupportItem | null {
 	const features = featuresOf(chip)
-	if (features.length === 0 || !features.every((feature) => isCareType(feature.type) || feature.type === ANTIDOTE_ID)) return null
+	const debuff = (feature: Feature): boolean => feature.type === DEBUFF_ID || feature.type === TOTAL_DEBUFF_ID
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type) || feature.type === ANTIDOTE_ID || debuff(feature))) return null
 	const aim = castsOnSelf(infoOf(chip)) ? null : careAimOf(chip)
 	if (aim === null && !castsOnSelf(infoOf(chip))) return null
 	const cleanses = features.some((feature) => feature.type === ANTIDOTE_ID && featureReaches(feature, bits))
+	// Réduction d'effets sur moi (17 décembre 2026, Libération contre le poison) : seulement lancée sur ma case et sans autre effet que des soins.
+	const reducer = aim === null ? features.find((feature) => debuff(feature) && featureReaches(feature, bits)) : undefined
+	const purges = reducer === undefined ? 0 : Math.min(1, Math.floor((reducer.minValue + reducer.maxValue) / 2) / 100)
 	const care = careBaseOf(chip, bits, aim?.factor ?? 1)
-	if (care === NO_CARE && !cleanses) return null
+	if (care === NO_CARE && !cleanses && !(purges > 0)) return null
 	return {
 		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
-		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses, ...(aim === null ? {} : { aim })
+		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses, ...(purges > 0 ? { purges } : {}), ...(aim === null ? {} : { aim })
 	}
 }
 

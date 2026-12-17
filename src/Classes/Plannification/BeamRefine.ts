@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { SummonOption } from "./BookSummon.js"
-import type { AimedBoost, BoostItem } from "./BookCatalog.js"
+import type { AimedBoost, BoostItem, SupportItem } from "./BookCatalog.js"
 import type { Combo } from "./CombatBook.js"
 import {
 	type AllyAid, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
@@ -159,6 +159,17 @@ function sharedReader(env: BeamEnv, readers: SharedReaders, p: Plan, view: CellV
 }
 
 /**
+ * Une réduction d'effets sur moi (`SupportItem.purges`) tient dans le plan : pas avec un boost du tour, ni avec un soin sur la durée ou un bouclier
+ * du même tour (elle les réduirait aussitôt, coût non compté), ni avec la même puce lancée sur un ennemi (`Variant.release`).
+ */
+function purgeFits(plan: Plan, subset: readonly SupportItem[]): boolean {
+	const variant = plan.variant
+	if (!subset.some((support) => support.purges !== undefined)) return true
+	return variant.boosts.length === 0 && variant.buffs.length === 0 &&
+		!subset.some((support) => support.ticks.length > 0 || support.shields || variant.release?.item.chip === support.chip)
+}
+
+/**
  * Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits, la suite d'abord,
  * `reread`). Un soin d'allié déjà porté par le plan (candidat du tour 1, `expandTurn`) est gardé, sans réemployer sa puce.
  */
@@ -180,6 +191,7 @@ function bestSupport(
 	const readers: SharedReaders = []
 	for (const subset of supportSubsets(env, state, tp, plan.shotCell)) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
+		if (!purgeFits(plan, subset)) continue
 		env.budget.tick(2)
 		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
 		let next: Reread = plan
@@ -219,6 +231,7 @@ function bestSummon(
 	const readers: SharedReaders = []
 	for (const subset of [[], ...supportSubsets(env, state, tp - cost, plan.shotCell)]) {
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
+		if (!purgeFits(plan, subset)) continue
 		env.budget.tick(2)
 		const spent = cost + subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
 		let next: Reread = plan

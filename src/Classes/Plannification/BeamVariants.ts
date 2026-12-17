@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -275,11 +275,23 @@ export function paidBefore(variant: Variant): number {
  * Soutien visé (`SupportItem.aim`, Perfusion) : seulement si une case visée convient depuis `from`, la case de lancer (`aimedCareCell`, lue en
  * dernier) ; sans `from`, jamais.
  */
+/**
+ * Réduction d'effets sur moi (`SupportItem.purges`, Libération) proposable : un poison posé au tour réel est sur moi (ce qu'elle évite en partie) et
+ * elle ne retire rien d'autre que le modèle ne compte pas : ni boost positif (sauf d'agilité, qui ne règle que la chance de critique : celui du
+ * Saut, presque toujours là, y perd 40 points, environ 1 % de mes dégâts), ni bouclier, ni soin sur la durée sur moi. Mes entraves (boosts
+ * négatifs) peuvent rester : elle les réduit aussi, à mon avantage, sans crédit.
+ */
+export function purgeAllowed(state: SimState): boolean {
+	return state.poison?.some((entry) => entry.posed === true) === true && !state.buffs.some((buff) => buff.value > 0 && buff.stat !== "agility") &&
+		state.shields.length === 0 && !(state.healing?.some((tick) => tick > 0) ?? false)
+}
+
 export function supportSubsets(env: BeamEnv, state: SimState, tp: number, from?: Cell): SupportItem[][] {
 	const allowed = env.supportAllowed(state)
 	const ready = env.catalog.supports.filter((support) =>
 		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
-		(support.cleanses ? state.poison?.some((entry) => entry.posed === true) === true && (allowed.life ?? allowed.heal)
+		(support.purges !== undefined ? purgeAllowed(state) && (allowed.life ?? allowed.heal)
+			: support.cleanses ? state.poison?.some((entry) => entry.posed === true) === true && (allowed.life ?? allowed.heal)
 			: support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield) &&
 		(support.aim === undefined || (from !== undefined && aimedCareCell(env, state, support.chip, support.aim, from) !== null)))
 	const subsets: SupportItem[][] = []

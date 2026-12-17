@@ -8,7 +8,7 @@ import test from "node:test"
 // réel est lu (`BookEntities.myHealingOf`) : il passe à mes PV simulés, et son tick couvre un poison qui le suit dans la liste des effets
 // (moteur `Entity.startTurn` : ticks dans l'ordre de la liste). Combat 55583849 T2 : `antidote-fight-55583849.test.mjs`.
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13 }
-const { poisonDueOf } = await import("../dist/Classes/Plannification/BeamFacts.js")
+const { poisonDueOf, purgedState } = await import("../dist/Classes/Plannification/BeamFacts.js")
 const { myHealingOf, myPoisonOf } = await import("../dist/Classes/Plannification/BookEntities.js")
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { catalogFor, resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
@@ -30,7 +30,7 @@ const chip = (id, name, cost, cooldown, features) =>
 const antidote = () => chip(110, "antidote", 3, 4, [feature(23, 100, 100, 0, 30), feature(2, 25, 35, 0, 30)])
 // Puce générique qui ne fait que retirer les poisons (aucun soin) : son gain est la seule perte sûre évitée.
 const cleanser = () => chip(120, "cleanser", 2, 4, [feature(23, 100, 100, 0, 30)])
-// Réduction d'effets (Libération) : elle ne retire pas un poison, elle le réduit, et réduit aussi mes boosts : pas un soutien.
+// Réduction d'effets (Libération, 40 %) : lancée sur moi, elle réduit mes poisons de 40 % (et mes boosts : proposée sans boost à perdre).
 const liberation = () => chip(34, "liberation", 5, 5, [feature(9, 40, 40)])
 
 function world({ life, enemies, effects, chips = [] }) {
@@ -64,11 +64,13 @@ function world({ life, enemies, effects, chips = [] }) {
 
 const cleanses = (step) => step.supports.some((support) => support.chip.name === "antidote" || support.chip.name === "cleanser")
 
-test("catalog: a chip whose ANTIDOTE effect reaches me is a support that cleanses; a reduction of effects is not", () => {
+test("catalog: a chip whose ANTIDOTE effect reaches me is a support that cleanses; a reduction of effects reduces my poisons", () => {
 	const w = world({ life: 200, enemies: [[10, 5, 1000, 0]], effects: [], chips: [antidote(), cleanser(), liberation()] })
-	const supports = catalogFor(w.me).supports
-	assert.deepEqual(supports.map((support) => [support.chip.name, support.cleanses]), [["antidote", true], ["cleanser", true]],
-		"avant : `supportOf` refusait une puce dont un effet n'est pas un soin ou un bouclier")
+	const all = catalogFor(w.me).supports
+	assert.deepEqual(all.map((support) => [support.chip.name, support.cleanses, support.purges]),
+		[["antidote", true, undefined], ["cleanser", true, undefined], ["liberation", false, 0.4]],
+		"avant le 17 décembre 2026 : la Libération n'était pas un soutien lancé sur moi")
+	const supports = all.filter((support) => support.purges === undefined)
 	near(supports[0].heal, 30, "the antidote heal, read like any heal (25 + jet x 10)")
 	assert.equal(supports[1].heal, 0)
 	// Proposée seulement contre un poison posé au tour réel (perte sûre) : ni sans poison, ni contre celui du plan d'un ennemi à une phase simulée.
@@ -155,4 +157,31 @@ test("order of the ticks: a heal over time posed before a poison covers it at th
 	const healed = limitOf([heal])
 	assert.equal(healed.key, bare.key)
 	near(healed.steps[1].limit - bare.steps[1].limit, 30, "turn 2 limit: the heal posed at the real turn")
+})
+
+test("liberation on me: offered against a posed poison only without a boost or shield to lose; it lets 60 % of the poison fall", () => {
+	// Proposée (fiche du 17 décembre 2026) : poison posé sur moi au tour réel, ni boost positif (l'agilité du Saut reste permise), ni bouclier,
+	// ni soin sur la durée ; sinon elle réduirait aussi ce que le modèle ne compte pas.
+	const w = world({ life: 200, enemies: [[10, 5, 1000, 0]], effects: [], chips: [liberation()] })
+	const supports = catalogFor(w.me).supports
+	const catalog = { supports, chipIndex: new Map(supports.map((support, i) => [support.chip, i])) }
+	const env = { catalog, supportAllowed: () => ({ heal: true, shield: true, life: true }) }
+	const posed = [{ enemyId: 2, ticks: [40], posed: true }]
+	const offered = (state) => supportSubsets(env, { cooldowns: [0], buffs: [], shields: [], ...state }, 10).length
+	assert.equal(offered({}), 0, "no poison on me")
+	assert.equal(offered({ poison: posed }), 1)
+	assert.equal(offered({ poison: posed, buffs: [{ stat: "agility", value: 100, turns: 1 }] }), 1, "the agility of a jump")
+	assert.equal(offered({ poison: posed, buffs: [{ stat: "strength", value: 150, turns: 2 }] }), 0, "a steroid on me")
+	assert.equal(offered({ poison: posed, shields: [{ absolute: 20, relative: 0, turns: 2 }] }), 0, "a shield on me")
+	assert.equal(offered({ poison: posed, healing: [30] }), 0, "a heal over time on me")
+	assert.equal(purgedState({ poison: [{ enemyId: 2, ticks: [80, 50], posed: true }] }, supports).poison[0].ticks.join(), "48,30")
+	// Faisceau : 200 PV, danger 150, 80 de poison posé (2 tours) : sans elle, la limite 120 ≤ 150 rend tout mortel ; avec elle, 48 tombent.
+	const v = world({ life: 200, enemies: [[10, 5, 1000, 150]], effects: [{ type: 13, value: 80, turns: 2, caster: 2 }], chips: [liberation()] })
+	const run = planBeam(v.me, v.context, v.profile, { deepen: true, depth: 2, everyCandidate: true })
+	const purging = (step) => step.supports.some((support) => support.chip.name === "liberation")
+	const steps = run.trace.candidates
+	assert.ok(steps.some(purging), "the liberation on me is a candidate of the played turn")
+	for (const step of steps) if (purging(step)) assert.equal(step.poison, 48, step.key)
+	const best = run.result.best
+	assert.ok(purging(best.steps[0]), `chosen: ${best.steps[0].key}`)
 })
