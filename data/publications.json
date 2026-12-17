@@ -6971,5 +6971,55 @@
   "actor": "ChinaFred",
   "run_id": 49913509933,
   "head_commit": "f0ff2f125e025a35c2a728c5ee35f8e5cf64b065"
+ },
+ {
+  "id": "e8d3474",
+  "number": 109,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797494846,
+  "published_at_iso": "2026-12-17T08:07:26Z",
+  "commit": "e8d347430ca51a52ef51542731c47490119a4e76",
+  "committed_at": 1797494709,
+  "subject": "feat(danger): en équipe et en guerre, seuls les ennemis qui me visent comptent (#185)",
+  "message": "feat(danger): en équipe et en guerre, seuls les ennemis qui me visent comptent (#185)\n\nIdée de l'éleveur du 17 décembre 2026 après la guerre nulle 55968057 : la carte de danger additionnait tous les ennemis comme s'ils me visaient tous.\nVersion: En combat d'équipe et en guerre, un poireau ne craint que les ennemis dont il est l'une des deux cibles les plus proches.\nStratégie: carte de danger (`ThreatTargets.aimingAt`, `AIMED_RANK` 2, situation `equipe`) : un ennemi ne compte que si au plus un poireau ou la tourelle de mon camp est strictement plus près de lui que moi ; les autres restent observés (obstacles, corps, mémoire) ; avant : tous comptaient. Rejeu de 10 combats du 16 déc. (3 guerres, 7 d'équipe, 397 tours) : guerre (GrosPoivreau) dégâts prévus par tour 138 -> 178, tours sans PT 46 -> 42, tours mortels 3 -> 2 ; équipe : dégâts prévus en hausse pour les 6 poireaux, tours mortels 50 -> 33, tours sans PT 35 -> 45 (Poireautecteur 7 -> 11, Poireaujectile 16 -> 20). Opérations de la carte : 882 000 -> 9 000 et 312 000 -> 114 000 sur deux tours mesurés, rendues à la recherche du livre.\nTests: npm run typecheck et npm test passent ; tests/threat-aimed-targets.test.mjs (échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50006559213,
+  "head_commit": "e8d347430ca51a52ef51542731c47490119a4e76"
+ },
+ {
+  "id": "e8d3474",
+  "number": 109,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797494883,
+  "published_at_iso": "2026-12-17T08:08:03Z",
+  "commit": "e8d347430ca51a52ef51542731c47490119a4e76",
+  "committed_at": 1797494709,
+  "subject": "feat(danger): en équipe et en guerre, seuls les ennemis qui me visent comptent (#185)",
+  "message": "feat(danger): en équipe et en guerre, seuls les ennemis qui me visent comptent (#185)\n\nIdée de l'éleveur du 17 décembre 2026 après la guerre nulle 55968057 : la carte de danger additionnait tous les ennemis comme s'ils me visaient tous.\nVersion: En combat d'équipe et en guerre, un poireau ne craint que les ennemis dont il est l'une des deux cibles les plus proches.\nStratégie: carte de danger (`ThreatTargets.aimingAt`, `AIMED_RANK` 2, situation `equipe`) : un ennemi ne compte que si au plus un poireau ou la tourelle de mon camp est strictement plus près de lui que moi ; les autres restent observés (obstacles, corps, mémoire) ; avant : tous comptaient. Rejeu de 10 combats du 16 déc. (3 guerres, 7 d'équipe, 397 tours) : guerre (GrosPoivreau) dégâts prévus par tour 138 -> 178, tours sans PT 46 -> 42, tours mortels 3 -> 2 ; équipe : dégâts prévus en hausse pour les 6 poireaux, tours mortels 50 -> 33, tours sans PT 35 -> 45 (Poireautecteur 7 -> 11, Poireaujectile 16 -> 20). Opérations de la carte : 882 000 -> 9 000 et 312 000 -> 114 000 sur deux tours mesurés, rendues à la recherche du livre.\nTests: npm run typecheck et npm test passent ; tests/threat-aimed-targets.test.mjs (échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5DmUYnxh4ipinxz7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50006559213,
+  "head_commit": "e8d347430ca51a52ef51542731c47490119a4e76"
  }
 ]
