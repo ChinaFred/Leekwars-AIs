@@ -7077,5 +7077,55 @@
   "tickets": [
    186
   ]
+ },
+ {
+  "id": "4ab2c1d",
+  "number": 110,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797508638,
+  "published_at_iso": "2026-12-17T11:57:18Z",
+  "commit": "4ab2c1dfb49315eb1657a9532a7f267b009d53f8",
+  "committed_at": 1797508497,
+  "subject": "feat(livre): Libération lancée sur moi contre le poison (#187)",
+  "message": "feat(livre): Libération lancée sur moi contre le poison (#187)\n\nVersion: La Libération peut se lancer sur soi contre le poison : elle en retire 40 %, quand aucun boost ni bouclier n'est à perdre.\nStratégie: la Libération (réduction d'effets, DEBUFF) devient aussi un soutien lancé sur moi (SupportItem.purges = 0,4) : proposée quand un poison posé est sur moi et que je ne porte ni boost positif (agilité du Saut mise à part), ni bouclier, ni soin sur la durée, jamais avec un boost, un bouclier, un soin sur la durée ou la Libération sur un ennemi du même tour ; mes poisons gardent 60 % de leurs ticks (perte sûre et limite mortelle du tour, tours simulés). Le score (poids defense, comme l'antidote) décide. Rejeu des 71 solos de Kassbi du 17 déc. (732 tours) : 0 -> 5 lancers sur soi, poison subi prévu par tour 98 -> 94 contre KavaLeek2, 67 -> 59 contre koe2, morts attendues 41,6 -> 41,3, dégâts prévus par tour 287 -> 286.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/antidote-on-me.test.mjs (nouveau test, échoue sans le changement : la Libération n'était pas un soutien) ; data/compatibilite.json régénéré.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50046898240,
+  "head_commit": "4ab2c1dfb49315eb1657a9532a7f267b009d53f8"
+ },
+ {
+  "id": "4ab2c1d",
+  "number": 110,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797508676,
+  "published_at_iso": "2026-12-17T11:57:56Z",
+  "commit": "4ab2c1dfb49315eb1657a9532a7f267b009d53f8",
+  "committed_at": 1797508497,
+  "subject": "feat(livre): Libération lancée sur moi contre le poison (#187)",
+  "message": "feat(livre): Libération lancée sur moi contre le poison (#187)\n\nVersion: La Libération peut se lancer sur soi contre le poison : elle en retire 40 %, quand aucun boost ni bouclier n'est à perdre.\nStratégie: la Libération (réduction d'effets, DEBUFF) devient aussi un soutien lancé sur moi (SupportItem.purges = 0,4) : proposée quand un poison posé est sur moi et que je ne porte ni boost positif (agilité du Saut mise à part), ni bouclier, ni soin sur la durée, jamais avec un boost, un bouclier, un soin sur la durée ou la Libération sur un ennemi du même tour ; mes poisons gardent 60 % de leurs ticks (perte sûre et limite mortelle du tour, tours simulés). Le score (poids defense, comme l'antidote) décide. Rejeu des 71 solos de Kassbi du 17 déc. (732 tours) : 0 -> 5 lancers sur soi, poison subi prévu par tour 98 -> 94 contre KavaLeek2, 67 -> 59 contre koe2, morts attendues 41,6 -> 41,3, dégâts prévus par tour 287 -> 286.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/antidote-on-me.test.mjs (nouveau test, échoue sans le changement : la Libération n'était pas un soutien) ; data/compatibilite.json régénéré.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6as1jnxjbheVZKwRFr\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50046898240,
+  "head_commit": "4ab2c1dfb49315eb1657a9532a7f267b009d53f8"
  }
 ]
