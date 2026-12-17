@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -486,6 +486,17 @@ export interface Fate { readonly limit: number; readonly lethal: boolean; readon
  * Version 45 : fiches 201 (antidote lancé sur moi, soin posé lu) et 204 (ce poison, perte sûre de toute étape non gagnée), avec 203 (plafond de la carte).
  * Version 48 : fiches 328 (mes bulbes mobiles hors des murs de mes tours simulés, route du tour 2 payée par leur case) et 329 (journal).
  */
+/**
+ * Mon état après une réduction d'effets sur moi (`SupportItem.purges`, Libération) : chaque poison sur moi garde (1 − part) de ses ticks à venir
+ * (moteur `Entity.reduceEffects` : la valeur de l'effet est réduite pour le reste de sa durée). Sans réduction, l'état tel quel.
+ */
+export function purgedState(state: SimState, supports: readonly { readonly purges?: number }[]): SimState {
+	let keep = 1
+	for (const support of supports) if (support.purges !== undefined) keep *= 1 - support.purges
+	if (keep === 1 || state.poison === undefined) return state
+	return { ...state, poison: state.poison.map((entry) => ({ ...entry, ticks: entry.ticks.map((tick) => tick * keep) })) }
+}
+
 export function poisonDueOf(state: SimState, removed: readonly number[], covered = true, fall?: { raw: number }): number {
 	const pending = state.poison
 	if (pending === undefined) {

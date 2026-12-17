@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import { type ExposedMark, type PendingPoison, type SimEnemy, type SimState, TUR
 } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
-	type TwoWorlds, blowOf, factsOf, fallenWith, killSummonsOfDead, maxLifeOf, poisonDueOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type TwoWorlds, blowOf, factsOf, fallenWith, killSummonsOfDead, maxLifeOf, poisonDueOf, purgedState, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -372,7 +372,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	let due = 0
 	let surePoison = 0
 	const cleansed = step.supports.some((support) => support.cleanses)
-	let poison = step.outcome.won || cleansed ? undefined : state.poison
+	// Réduction d'effets sur moi (Libération, `SupportItem.purges`) : mes poisons gardent la part qu'elle laisse.
+	const purged = purgedState(state, step.supports)
+	let poison = step.outcome.won || cleansed ? undefined : purged.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
 	// Morts de l'état et tués à coup sûr par l'étape (`finishedOf`), lus une fois.
 	let gone: readonly number[] | null = null
@@ -394,7 +396,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		const next = nextPoison(poison ?? [], fresh, goneOf())
 		due = next.due
-		surePoison = cleansed ? 0 : poisonDueOf(state, goneOf(), false)
+		surePoison = cleansed ? 0 : poisonDueOf(purged, goneOf(), false)
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
 	// Entraves des plans ennemis sur ma case finale pendant leur phase (fiche 143, `enemyShacklesOn`) : mes tours suivants les portent pour leur
