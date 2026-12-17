@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -27,7 +27,7 @@ const leekProfile = new LeekProfile({
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.accessoire,
 	allyHeal: ALLY_HEAL.prioritaire,
-	allyBoost: ALLY_BOOST.prioritaire,
+	allyBoost: ALLY_BOOST.accessoire,
 	progress: PROGRESS.normal,
 	survival: SURVIVAL.important
 }).when(SITUATION.chasse, { survival: SURVIVAL.vital })
