@@ -7277,5 +7277,55 @@
   "actor": "ChinaFred",
   "run_id": 50396025936,
   "head_commit": "6113fa50761bc5c7eeba1796a7775b0cb99521ce"
+ },
+ {
+  "id": "9c5dae5",
+  "number": 114,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797633885,
+  "published_at_iso": "2026-12-18T22:44:45Z",
+  "commit": "9c5dae566860f2078c38d7d92d8ea17ea673b4aa",
+  "committed_at": 1797633709,
+  "subject": "feat(invocation): soin du Maïs compté seulement dans sa zone (#191)",
+  "message": "feat(invocation): soin du Maïs compté seulement dans sa zone (#191)\n\nPourquoi : le Maïs (plante enracinée, 0 PM) ne soigne que les alliés de sa zone de 3 cases, mais le livre le valait comme un bulbe qui soigne son invocateur à chaque tour, où qu'il finisse ; il était aussi posé au plus près de l'ennemi, loin de moi.\nVersion: Le Maïs est posé près de moi, et son soin ne compte que si je finis mon tour dans sa zone.\nStratégie: invocation d'une plante qui soigne (modèle sans PM avec un soin pur, `plantHeals`) : parmi les cases non mortelles, une case à 3 cases au plus de ma case finale passe avant la plus proche de l'ennemi ; si ma case finale est hors de sa zone, la part « soin » de sa valeur vaut 0 (avant : 0,75 × soin par tour, comme un bulbe). Bulbes qui marchent (chétif, rocheux) : aucun changement de comportement.\nTests: npm run typecheck, npm test ; tests/plant-heal-zone.test.mjs (soin nul hors zone, case dans la zone avant la case proche de l'ennemi, sûreté d'abord, bulbe qui marche inchangé).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6eSo4tmGzSKwttKNX3\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50403806173,
+  "head_commit": "9c5dae566860f2078c38d7d92d8ea17ea673b4aa"
+ },
+ {
+  "id": "9c5dae5",
+  "number": 114,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797633925,
+  "published_at_iso": "2026-12-18T22:45:25Z",
+  "commit": "9c5dae566860f2078c38d7d92d8ea17ea673b4aa",
+  "committed_at": 1797633709,
+  "subject": "feat(invocation): soin du Maïs compté seulement dans sa zone (#191)",
+  "message": "feat(invocation): soin du Maïs compté seulement dans sa zone (#191)\n\nPourquoi : le Maïs (plante enracinée, 0 PM) ne soigne que les alliés de sa zone de 3 cases, mais le livre le valait comme un bulbe qui soigne son invocateur à chaque tour, où qu'il finisse ; il était aussi posé au plus près de l'ennemi, loin de moi.\nVersion: Le Maïs est posé près de moi, et son soin ne compte que si je finis mon tour dans sa zone.\nStratégie: invocation d'une plante qui soigne (modèle sans PM avec un soin pur, `plantHeals`) : parmi les cases non mortelles, une case à 3 cases au plus de ma case finale passe avant la plus proche de l'ennemi ; si ma case finale est hors de sa zone, la part « soin » de sa valeur vaut 0 (avant : 0,75 × soin par tour, comme un bulbe). Bulbes qui marchent (chétif, rocheux) : aucun changement de comportement.\nTests: npm run typecheck, npm test ; tests/plant-heal-zone.test.mjs (soin nul hors zone, case dans la zone avant la case proche de l'ennemi, sûreté d'abord, bulbe qui marche inchangé).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6eSo4tmGzSKwttKNX3\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50403806173,
+  "head_commit": "9c5dae566860f2078c38d7d92d8ea17ea673b4aa"
  }
 ]
