@@ -102,5 +102,6 @@ Ce README (fonctionnement et structure), [docs/strategies.md](docs/strategies.md
 [docs/repli-gele.md](docs/repli-gele.md) (repli gelé),
 [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md) (observation du tour, journal, faisceau,
 exécution : mis à jour à chaque changement de ces parties), [docs/avant-de-juger.md](docs/avant-de-juger.md) (juger une
-décision, lire le journal ; lue par la revue de HQ) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
+décision, lire le journal ; lue par la revue de HQ), [docs/paliers-entraves-et-buffs.md](docs/paliers-entraves-et-buffs.md)
+(magie ou science qu'il faut pour ôter ou donner 1, 2, 3 PT ou PM, généré par `npm run paliers`) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
 Tout le reste est dans le code et dans `git log`.

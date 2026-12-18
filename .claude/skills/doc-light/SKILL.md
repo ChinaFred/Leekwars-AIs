@@ -5,7 +5,7 @@ description: Tenir à jour la documentation légère du dépôt (README, straté
 
 # Documentation légère
 
-Six documents, chacun avec un rôle et un budget (plus `CLAUDE.md`, 80 lignes). `node scripts/check-doc-budget.mjs` vérifie les budgets ; le
+Sept documents, chacun avec un rôle et un budget (plus `CLAUDE.md`, 80 lignes). `node scripts/check-doc-budget.mjs` vérifie les budgets ; le
 hook Git `pre-commit` le lance. Le script ne compte pas la longueur des lignes de titre.
 
 | Document | Rôle | Budget |
@@ -15,6 +15,7 @@ hook Git `pre-commit` le lance. Le script ne compte pas la longueur des lignes d
 | `docs/repli-gele.md` | Annexe : le repli gelé (plan conjoint, plan B, boosts du repli) | 260 lignes, 400 caractères par ligne |
 | `docs/observation-et-faisceau.md` | Observation du tour, journal, faisceau, exécution | 400 lignes, 400 caractères par ligne |
 | `docs/avant-de-juger.md` | Juger une décision, lire le journal ; lue par la revue de HQ | 60 lignes, 400 caractères par ligne |
+| `docs/paliers-entraves-et-buffs.md` | Paliers des entraves et des buffs de PT et de PM, généré depuis le catalogue du jeu par `npm run paliers` (ne pas l'écrire à la main) | 200 lignes, 400 caractères par ligne |
 | `ChangeLog.md` | Une ligne par version | 200 caractères par ligne, 200 lignes |
 
 ## Règles

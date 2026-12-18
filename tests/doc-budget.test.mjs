@@ -76,3 +76,10 @@ test("le tableau des poids correspond au code", () => {
 	assert.deepEqual(table.Défaut, { ...DEFAULT_PLAN_WEIGHTS })
 	assert.deepEqual(table.Bulbe, { ...BULB_WEIGHTS })
 })
+
+test("le document des paliers d'entraves et de buffs suit le catalogue du jeu (npm run paliers)", async () => {
+	const { DOC_FILE, render } = await import("../scripts/compat/paliers.mjs")
+	const catalogue = JSON.parse(read("scripts/compat/catalogue-du-jeu.json"))
+	assert.equal(readFileSync(DOC_FILE, "utf8"), render(catalogue))
+	assert.match(render(catalogue), /\| Cible au centre, sans critique \| 25 \/ 67 \| 275 \/ 400 \|/, "Ralentissement : 1 PM possible dès 25 de magie, sûr dès 67")
+})
