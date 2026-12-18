@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 60
+// file version: 61
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -7,7 +7,7 @@ import { ReachableCells } from "./ReachableCells.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
 import { collateralReader } from "./ThreatCollateral.js"
 import { ThreatMap } from "./ThreatMapView.js"
-import { enemyOptions, fewerMpOption, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
+import { enemyOptions, fewerMpOption, logPrepareCuts, sightMatters, storedOptions, withoutBodiesOption } from "./ThreatOptions.js"
 import { bestThreat, fewerTpPlan, reachOfOptions, topOf, unarmedHitOf } from "./ThreatOutcome.js"
 import { pullThreat } from "./ThreatPull.js"
 import { EnemyOptions, FreedOption, PrepareCuts, PreparedEnemy } from "./ThreatPrepared.js"
@@ -28,7 +28,7 @@ export {
 	THREAT_BOOSTS_WIDE_OPS, threatBoostsBound, WEAPON_SWAP_TP
 } from "./ThreatTypes.js"
 export type {
-	BodyRef, CountedEntity, EnemyPart, EnemyReach, EnemyThreat, FriendHit, Shooter, ShotCellsProvider, TargetZoneOptions, ThreatBody,
+	BodyRef, CountedEntity, EnemyPart, EnemyReach, EnemyThreat, FriendHit, PreparedStore, Shooter, ShotCellsProvider, TargetZoneOptions, ThreatBody,
 	ThreatCell, ThreatEnemy, ThreatMapOptions
 } from "./ThreatTypes.js"
 export { GeometricShotCells, MAX_SIGHT_CACHE } from "./GeometricShotCells.js"
@@ -86,8 +86,10 @@ export function buildThreatMap(
 	// un ennemi a un saut prêt.
 	const start = enemies.some((enemy) => (enemy.leaps?.length ?? 0) > 0) ? myReachable.startCell : null
 	const near = start === null ? null : { x: start.x, y: start.y, reach: myReachable.reach }
+	// Préparations du tour (`ThreatMapOptions.prepared`) : celles de cette entité seulement.
+	const store = options.prepared !== undefined && options.prepared.owner === ownerId ? options.prepared : null
 	for (const enemy of enemies) {
-		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, bodies, provider, { ...NO_COUNTS, others }, near)
+		const item = storedOptions(store, enemy, cuts, me.summoned === true, ownerId, bodies, provider, others, near)
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
 		if (item.length > 0) {
 			prepared.push(enemyOptions(item, me, provider, bodies, others, near))

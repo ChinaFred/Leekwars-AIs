@@ -4,9 +4,9 @@ import test from "node:test"
 // Fiche 219 : coût de la carte de danger. Les réductions de coût de `buildThreatMap` sont exactes : sur des mondes aléatoires (graines
 // fixes : obstacles, plusieurs ennemis, armes et puces de zone, lasers, motifs de lancer, boosts de force, de PT et de PM, sauts, attractions,
 // corps de mon camp qu'un ennemi peut tuer, entités qui bouchent la vue), chaque carte est la même case par case (danger, coût en PM, parts
-// par ennemi avec tous leurs champs, `truncated`), avec le même nombre de paires examinées et d'appels à `Field.lineOfSight`, et ses
-// relectures aussi (`withoutBodies`, `withFewerMp`, `withFewerTp`, `reachOf`, `collateralAt`). Empreinte relevée sur le code d'avant la
-// fiche (ff73e36) ; une empreinte changée veut dire une carte changée.
+// par ennemi avec tous leurs champs, `truncated`), et ses relectures aussi (`withoutBodies`, `withFewerMp`, `withFewerTp`, `reachOf`,
+// `collateralAt`) : une empreinte changée veut dire une carte changée. Les paires examinées et les appels à `Field.lineOfSight` sont comptés à
+// part : ils ne baissent que si la recherche du meilleur tir lit moins de cases de tir.
 globalThis.Color = { rgb: () => 0 }
 globalThis.Debug = { log() {}, pause() {} }
 // Identifiants officiels (`Effect.java`) ; saut (10) et attraction (46) sont lus par leurs constantes (`Movement.ts`).
@@ -176,17 +176,58 @@ function footprint(seed, counts) {
 		}
 	}
 	counts.lineOfSight += grid.stats.lineOfSight
-	return stable([map.truncated, map.pairsEvaluated, map.lineOfSightCalls, rows, rereads, reach])
+	counts.pairs += map.pairsEvaluated
+	counts.sights += map.lineOfSightCalls
+	return stable([map.truncated, rows, rereads, reach])
 }
 
 test("fiche 219: on random worlds the danger map and its rereads are identical case by case to the map before the cost reductions", () => {
-	const counts = { cells: 0, threatened: 0, killed: 0, mpGain: 0, leap: 0, pull: 0, lineOfSight: 0 }
+	const counts = { cells: 0, threatened: 0, killed: 0, mpGain: 0, leap: 0, pull: 0, lineOfSight: 0, pairs: 0, sights: 0 }
 	let text = ""
 	for (let seed = 1; seed <= 160; seed++) text += footprint(seed, counts) + "\n"
 	// Le jeu d'essai exerce réellement ce que la carte sait lire (sinon l'égalité ne prouverait rien).
 	assert.ok(counts.cells > 1500 && counts.threatened > 800, JSON.stringify(counts))
 	assert.ok(counts.killed > 10 && counts.mpGain > 100 && counts.leap > 100 && counts.pull > 5 && counts.lineOfSight > 5000, JSON.stringify(counts))
-	assert.equal(fnv(text), "a1010b04", JSON.stringify(counts))
+	assert.equal(fnv(text), "49a856a3", JSON.stringify(counts))
+	// Arrêt dès qu'une paire atteint le plus grand plan de l'option (`bestThreat`) : 9 348 paires et 6 964 lignes de vue sans lui, même carte.
+	assert.deepEqual([counts.pairs, counts.sights], [8995, 6715])
+})
+
+// Préparations gardées d'une carte à l'autre du tour (`ThreatMapOptions.prepared`, tenu par `EnemyMemory`) : la carte d'une zone plus large
+// (boost de PM, saut) reprend les options des ennemis de la carte du tour, zones de saut et à PM gagnés comprises, au lieu de les refaire ;
+// seules les cases de tir d'une option de saut sont relues pour la nouvelle zone. Même carte et mêmes relectures que sans elles.
+test("prepared options kept from the turn map: the map of a wider zone is the same, and the enemies' zones are not walked again", () => {
+	let kept = 0
+	let fresh = 0
+	let leaps = 0
+	for (let seed = 1; seed <= 160; seed++) {
+		const { grid, me, myReach, inputs, bodies } = scenario(seed)
+		const wide = computeReachableCells(me, myReach.mp + 3, 1)
+		const text = (map) => {
+			const cells = [...map.entries()]
+			return stable([map.truncated, cells.map((entry) => [entry.cell, entry.mpCost, entry.danger, entry.breakdown]),
+				cells.slice(0, 4).map((entry) => [
+					inputs.map((input) => map.withFewerMp(entry.cell, input.id, 1)), entry.breakdown.map((part) => map.withFewerTp(part, 2)),
+					map.collateralAt(entry.cell)
+				]), inputs.map((input) => [1, 3, 6, 9].map((distance) => map.reachOf(input.id)?.(distance, 1) ?? null))])
+		}
+		const prepared = { owner: me.id, entries: new Map() }
+		const turn = buildThreatMap(me, myReach, inputs, 1, { bodies, prepared })
+		let before = grid.stats.obstacle
+		const reused = buildThreatMap(me, wide, inputs, 1, { bodies, known: turn, prepared })
+		kept += grid.stats.obstacle - before
+		const alone = buildThreatMap(me, myReach, inputs, 1, { bodies })
+		before = grid.stats.obstacle
+		const rebuilt = buildThreatMap(me, wide, inputs, 1, { bodies, known: alone })
+		fresh += grid.stats.obstacle - before
+		assert.equal(text(reused), text(rebuilt), `seed ${seed}`)
+		for (const entry of reused.entries()) for (const part of entry.breakdown) if (part.leap !== undefined) leaps++
+		// Une préparation gardée pour une autre entité n'est pas lue.
+		if (seed <= 20) assert.equal(text(buildThreatMap(me, wide, inputs, 1, { bodies, known: alone, prepared: { owner: 99, entries: prepared.entries } })), text(rebuilt))
+	}
+	assert.ok(leaps > 100, `${leaps} parts through a leap`)
+	// Lectures de `cell.obstacle` pendant la carte de la zone large : 11 437 avec les préparations gardées, 20 862 sans.
+	assert.ok(kept < 0.6 * fresh, `${kept} reads with kept options, ${fresh} without`)
 })
 
 // En combat, `cell.obstacle` est un accesseur facturé (10 opérations, `isObstacle`). La recherche des cases visées par l'éclaboussure le lisait

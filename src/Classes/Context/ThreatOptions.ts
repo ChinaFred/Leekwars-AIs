@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -15,7 +15,7 @@ import {
 	PreparedWeapon, SplashLevel
 } from "./ThreatPrepared.js"
 import {
-	BodyRef, CountedEntity, MAX_THREAT_WEAPONS, Shooter, ShotCellsProvider, ThreatBody, ThreatEnemy, threatBoostsBound, WEAPON_SWAP_TP
+	BodyRef, CountedEntity, MAX_THREAT_WEAPONS, PreparedStore, Shooter, ShotCellsProvider, ThreatBody, ThreatEnemy, threatBoostsBound, WEAPON_SWAP_TP
 } from "./ThreatTypes.js"
 
 /** Carte de danger : options d'un tireur (boosts, armes, zones, nombre de cibles) et corps qu'il peut tuer ou qui partent (fiche 216). */
@@ -426,9 +426,7 @@ export function prepareOptions(
 	for (const { cast, own } of leaps) {
 		const zone = computeLeapCells({ id: enemy.id, cell: start }, enemy.reachable.mp, enemy.reachable.turn, cast,
 			gone.length === 0 ? { ignoreEntityId: ownerId } : { ignoreEntityId: ownerId, ignoreEntityIds: gone }, enemy.reachable)
-		// Seules les cases d'où il peut toucher une case de la carte (`near`) : à au plus sa portée de l'une d'elles.
-		const option = fresh(zone, own, cast, null, (entry) => (known === null || known.zone.costAt(entry.x, entry.y) === null) &&
-			(near === null || Math.abs(entry.x - near.x) + Math.abs(entry.y - near.y) <= near.reach + maxRange))
+		const option = fresh(zone, own, cast, null, leapKeep(known, near, maxRange))
 		// Gardée même sans case de tir près de la carte : la capacité des tours simulés (`reachOf`) lit sa portée.
 		options.push(option)
 	}
@@ -444,6 +442,49 @@ export function prepareOptions(
 		}
 	}
 	return killing.length === 0 ? options : [...options, ...killing]
+}
+
+/**
+ * Cases de tir gardées d'une zone de saut (fiche 144) : hors de la zone de base (`known`), et d'où l'ennemi peut toucher une case de la carte
+ * (`near`) : à au plus sa portée de l'une d'elles.
+ */
+function leapKeep(known: PreparedEnemy | null, near: NearArea | null, maxRange: number): (entry: ReachableCell) => boolean {
+	return (entry) => (known === null || known.zone.costAt(entry.x, entry.y) === null) &&
+		(near === null || Math.abs(entry.x - near.x) + Math.abs(entry.y - near.y) <= near.reach + maxRange)
+}
+
+/** Préparation gardée d'un ennemi (`PreparedStore`) : ses options, la zone de la carte qui les a bâties et ce que ses bornes ont écarté. */
+interface StoredOptions { readonly options: PreparedEnemy[]; readonly near: NearArea | null; readonly cuts: PrepareCuts }
+
+/**
+ * Options de base d'un ennemi pour une carte (`prepareOptions`, items multipliés à 1 cible), gardées d'une carte à l'autre du même tour quand
+ * `store` est donné : une préparation ne dépend pas des cases de la carte (zones, configurations, plans et majorants mémoïsés), sauf les cases
+ * de tir d'une option de saut, relues depuis sa zone gardée quand la zone de la carte (`near`) a changé. Ce que les bornes ont écarté est
+ * reporté dans `cuts` à chaque carte.
+ */
+export function storedOptions(
+	store: PreparedStore | null, enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, bodies: readonly ThreatBody[],
+	provider: ShotCellsProvider, others: readonly CountedEntity[], near: NearArea | null
+): PreparedEnemy[] {
+	let kept = store === null ? undefined : store.entries.get(enemy) as StoredOptions | undefined
+	let options: PreparedEnemy[]
+	if (kept === undefined) {
+		const own: PrepareCuts = { weapons: 0, boosts: 0 }
+		options = prepareOptions(enemy, own, summoned, ownerId, true, bodies, provider, { ...NO_COUNTS, others }, near)
+		kept = { options, near, cuts: own }
+		if (store !== null) store.entries.set(enemy, kept)
+	} else if (kept.near === near || (kept.near !== null && near !== null && kept.near.x === near.x && kept.near.y === near.y && kept.near.reach === near.reach)) {
+		options = kept.options
+	} else {
+		// Options sans saut ni attraction d'abord, par gain de PM croissant : la première sans gain est l'option de base.
+		const first = kept.options[0]
+		const known = first !== undefined && first.mpGain === 0 && first.leap === null && first.pull === null ? first : null
+		options = kept.options.map((option) => option.leap === null ? option
+			: { ...option, ...shotsOf(option.zone, leapKeep(known, near, option.maxRange)), buckets: [], distances: [] })
+	}
+	cuts.weapons = Math.max(cuts.weapons, kept.cuts.weapons)
+	cuts.boosts = Math.max(cuts.boosts, kept.cuts.boosts)
+	return options
 }
 
 /**

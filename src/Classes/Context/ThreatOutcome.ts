@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -498,11 +498,14 @@ function splashSignature(
  * autre qu'un laser figure dans la signature (une fois par paire, comme avant).
  *
  * Arrêt anticipé : à chaque distance d, le plan de tous les items à portée est un majorant des dégâts de toute paire
- * à cette distance. Les cases de tir sont parcourues par distance de majorant décroissant (ordre de `shotCells` à
- * l'intérieur d'une distance) et le parcours s'arrête quand le majorant restant est strictement inférieur au meilleur
- * plan, ou, à majorant égal, une fois dépassé l'indice de la case retenue (une case d'indice plus grand ne peut que
- * l'égaler). Le gagnant est donc exactement l'ancien : le premier maximum dans l'ordre de `shotCells` (à dégâts égaux,
- * l'indice d'origine le plus petit).
+ * à cette distance, et le plus grand plan de l'option (`topOf`, tous ses items directs touchent) majore chacun d'eux (ajouter un item ne
+ * diminue jamais le plan exact). Les cases de tir sont lues une fois, dans l'ordre de `shotCells`. Premier rang, les cases dont le majorant
+ * atteint ce plus grand plan : leur paire est examinée tout de suite, et dès que l'une l'atteint, le parcours s'arrête (aucune case ne fait
+ * plus, aucune case d'indice plus petit n'en fait autant) sans lire ni ranger les cases suivantes. Sinon les autres cases, rangées par
+ * distance, sont parcourues par majorant décroissant (ordre de `shotCells` à l'intérieur d'une distance) et le parcours s'arrête quand le
+ * majorant restant est strictement inférieur au meilleur plan, ou, à majorant égal, une fois dépassé l'indice de la case retenue (une case
+ * d'indice plus grand ne peut que l'égaler). Le gagnant est le premier maximum dans l'ordre de `shotCells` (à dégâts égaux, l'indice
+ * d'origine le plus petit).
  *
  * Zone d'effet (`splashSignature`) : un item de zone qui ne touche pas X en direct menace X depuis S s'il peut être lancé sur une
  * case visée T dont la zone contient X (T non obstacle, portée et motif depuis S, ligne de vue S → T, pas S → X), aux dégâts ×
@@ -535,15 +538,115 @@ export function bestThreat(
 	const geometric = memoizable ? fast : null
 	const aims = splash.length > 0 ? aimMemoOf(cells) : null
 
-	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
+	// Plancher d'une option précédente : un meilleur fictif d'indice -1, que l'égalité ne déloge pas.
+	let best: ShotPlan = floor > 0 ? { ...EMPTY_PLAN, damage: floor } : EMPTY_PLAN
+	let bestSwap = 0
+	let bestVariant = 0
+	let bestIndex = floor > 0 ? -1 : Number.POSITIVE_INFINITY
+	let bestHit: number | readonly boolean[] = 0
+	let aborted = false
+	// Lit la paire (case de tir d'indice k, à `distance` de X) et la retient si elle fait mieux, ou autant d'un indice plus petit. Faux :
+	// garde-fou de paires atteint.
+	const read = (k: number, distance: number): boolean => {
+		if (budget.pairs >= budget.max) {
+			aborted = true
+			return false
+		}
+		budget.pairs++
+		const from = shotCells[k]!
+		const fx = sx[k]!
+		const fy = sy[k]!
+		let signature = 0
+		if (geometric !== null) {
+			const dx = tx - fx
+			const dy = ty - fy
+			signature = prepared.plainByDistance[distance]!
+			let sight = prepared.sightByDistance[distance]!
+			for (const i of shaped) {
+				const info = infos[i]!
+				if (distance >= info.minRange && distance <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy)) {
+					if (info.needsLos) sight += weights[i]!
+					else signature += weights[i]!
+				}
+			}
+			if (sight > 0 && geometric.visibleAt(from, fx, fy, target, tx, ty, prepared.shooter)) {
+				signature += sight
+			}
+			for (const i of lasers) {
+				if (geometric.laser(fx, fy, dx, dy, infos[i]!)) signature += weights[i]!
+			}
+		} else if (provider.hitSignature !== undefined) {
+			signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
+		} else {
+			for (let i = 0; i < items.length; i++) {
+				const info = infos[i]!
+				const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!, prepared.shooter)
+				hits[i] = hit
+				if (hit) {
+					signature += weights[i]!
+				}
+			}
+		}
+		if (splash.length > 0) {
+			const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, aims!, memoizable, best.damage, k < bestIndex)
+			if (extra < 0) {
+				return true
+			}
+			signature += extra
+		}
+		if (signature === 0) {
+			return true
+		}
+		let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
+		if (outcome === undefined) {
+			if (memoizable) {
+				hitsFromSignature(prepared, signature)
+			}
+			outcome = pairOutcome(prepared)
+			if (memoizable) {
+				outcomes.set(signature, outcome)
+			}
+		}
+		if (outcome !== null && (outcome.plan.damage > best.damage || (outcome.plan.damage === best.damage && k < bestIndex))) {
+			best = outcome.plan
+			bestSwap = outcome.swap
+			bestVariant = outcome.variant
+			bestIndex = k
+			bestHit = memoizable ? signature : hits.slice()
+		}
+		return true
+	}
+
+	// Un seul parcours des cases de tir, dans l'ordre de `shotCells`. Premier rang (majorant de la distance au moins égal au plus grand plan
+	// de l'option, `topOf`) : la paire est lue tout de suite, et le parcours s'arrête dès qu'une paire atteint ce plus grand plan. Les autres
+	// cases sont rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant ne dépasse pas le plancher.
+	const top = topOf(prepared)
+	const minRange = prepared.minRange
+	const maxRange = prepared.maxRange
+	const count = sx.length
+	let reached = false
 	distances.length = 0
-	for (let k = 0; k < sx.length; k++) {
+	for (let k = 0; k < count; k++) {
 		const distance = Math.abs(sx[k]! - tx) + Math.abs(sy[k]! - ty)
-		if (distance === 0 || distance < prepared.minRange || distance > prepared.maxRange) {
+		if (distance === 0 || distance < minRange || distance > maxRange) {
 			continue
 		}
 		const bound = boundByDistance[distance] ?? distanceInfo(prepared, distance)
-		if (bound <= 0) {
+		if (bound <= floor) {
+			continue
+		}
+		if (bound >= top) {
+			// Au majorant déjà atteint, une case d'indice plus grand que la retenue ne peut que l'égaler : sans effet.
+			if (best.damage >= bound && k > bestIndex) {
+				continue
+			}
+			if (!read(k, distance)) {
+				break
+			}
+			if (bestIndex === k && best.damage >= top) {
+				reached = true
+				break
+			}
 			continue
 		}
 		let bucket = buckets[distance]
@@ -563,90 +666,22 @@ export function bestThreat(
 		bucket.push(k)
 	}
 
-	// Plancher d'une option précédente : un meilleur fictif d'indice -1, que l'égalité ne déloge pas.
-	let best: ShotPlan = floor > 0 ? { ...EMPTY_PLAN, damage: floor } : EMPTY_PLAN
-	let bestSwap = 0
-	let bestVariant = 0
-	let bestIndex = floor > 0 ? -1 : Number.POSITIVE_INFINITY
-	let bestHit: number | readonly boolean[] = 0
-	let aborted = false
-	scan:
-	for (const distance of distances) {
-		const bound = boundByDistance[distance]!
-		if (bound < best.damage) {
-			break
-		}
-		const bucket = buckets[distance]!
-		for (const k of bucket) {
-			// Au majorant déjà atteint, une case d'indice plus grand que la retenue ne peut que l'égaler : sans effet.
-			if (best.damage >= bound && k > bestIndex) {
+	// Cases rangées : par majorant décroissant, tant qu'une paire peut encore faire mieux.
+	if (!reached && !aborted) {
+		scan:
+		for (const distance of distances) {
+			const bound = boundByDistance[distance]!
+			if (bound < best.damage) {
 				break
 			}
-			if (budget.pairs >= budget.max) {
-				aborted = true
-				break scan
-			}
-			budget.pairs++
-			const from = shotCells[k]!
-			const fx = sx[k]!
-			const fy = sy[k]!
-			let signature = 0
-			if (geometric !== null) {
-				const dx = tx - fx
-				const dy = ty - fy
-				signature = prepared.plainByDistance[distance]!
-				let sight = prepared.sightByDistance[distance]!
-				for (const i of shaped) {
-					const info = infos[i]!
-					if (distance >= info.minRange && distance <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy)) {
-						if (info.needsLos) sight += weights[i]!
-						else signature += weights[i]!
-					}
+			for (const k of buckets[distance]!) {
+				// Au majorant déjà atteint, une case d'indice plus grand que la retenue ne peut que l'égaler : sans effet.
+				if (best.damage >= bound && k > bestIndex) {
+					break
 				}
-				if (sight > 0 && geometric.visibleAt(from, fx, fy, target, tx, ty, prepared.shooter)) {
-					signature += sight
+				if (!read(k, distance)) {
+					break scan
 				}
-				for (const i of lasers) {
-					if (geometric.laser(fx, fy, dx, dy, infos[i]!)) signature += weights[i]!
-				}
-			} else if (provider.hitSignature !== undefined) {
-				signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
-			} else {
-				for (let i = 0; i < items.length; i++) {
-					const info = infos[i]!
-					const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!, prepared.shooter)
-					hits[i] = hit
-					if (hit) {
-						signature += weights[i]!
-					}
-				}
-			}
-			if (splash.length > 0) {
-				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, aims!, memoizable, best.damage, k < bestIndex)
-				if (extra < 0) {
-					continue
-				}
-				signature += extra
-			}
-			if (signature === 0) {
-				continue
-			}
-			let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
-			if (outcome === undefined) {
-				if (memoizable) {
-					hitsFromSignature(prepared, signature)
-				}
-				outcome = pairOutcome(prepared)
-				if (memoizable) {
-					outcomes.set(signature, outcome)
-				}
-			}
-			if (outcome !== null && (outcome.plan.damage > best.damage || (outcome.plan.damage === best.damage && k < bestIndex))) {
-				best = outcome.plan
-				bestSwap = outcome.swap
-				bestVariant = outcome.variant
-				bestIndex = k
-				bestHit = memoizable ? signature : hits.slice()
 			}
 		}
 	}

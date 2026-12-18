@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 62
+// file version: 63
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -10,7 +10,7 @@ import { leapOf, pullOf } from "./Movement.js"
 import { sideOf } from "./Targets.js"
 import { infoOf, multipliesTargets, selfBoostOf, threatens } from "./ShotPlan.js"
 import {
-	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, PreparedStore, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
 import { EnemyHeal, EnemySteal, enemyStealOf, meanHealOf, packetAt } from "./HealModel.js"
 import {
@@ -100,6 +100,8 @@ export class EnemyMemory extends EnemyAttribution {
 	private threatBodies: readonly ThreatBody[] = []
 	/** Entités comptées par un item multiplié de `threatMap` (`ThreatMapOptions.others`), reprises par `threatMapFor` ; absentes : aucun. */
 	private threatOthers: readonly CountedEntity[] | undefined = undefined
+	/** Préparations des ennemis de `threatMap` (`ThreatMapOptions.prepared`), reprises par `threatMapFor` : refaites à chaque carte du tour. */
+	private threatPrepared: PreparedStore | null = null
 	/**
 	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : tour d'un bulbe dans le module de son invocateur) : rangées dans
 	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
@@ -436,6 +438,7 @@ export class EnemyMemory extends EnemyAttribution {
 		// Une exception plus bas ne doit pas laisser la carte du tour précédent passer pour celle du tour courant.
 		this.threatMap = null
 		this.threatInputs = null
+		this.threatPrepared = null
 		const mine = this.getReachable(me.id)
 		if (mine === null || mine.turn !== turn) {
 			return null
@@ -445,12 +448,14 @@ export class EnemyMemory extends EnemyAttribution {
 		const bodies = bodiesOf(me.id, bodyAllies)
 		const enemyIds = new Set(enemies.map((enemy) => enemy.id))
 		const others = countedOf(inputs, [me, ...allies, ...enemies], enemyIds, chests)
+		const prepared: PreparedStore = { owner: me.id, entries: new Map() }
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
-			enemyCount: livingCount(enemies), bodies, others
+			enemyCount: livingCount(enemies), bodies, others, prepared
 		})
 		this.threatMap = map
+		this.threatPrepared = prepared
 		this.threatInputs = inputs
 		this.threatBodies = bodies
 		this.threatOthers = others
@@ -569,7 +574,7 @@ export class EnemyMemory extends EnemyAttribution {
 	 * Carte de danger d'une AUTRE zone atteignable de `me` (zone d'un boost de PM), à partir des entrées ennemies de la
 	 * carte du tour (leurs zones ne dépendent pas de mes PM) : lecture seule, rien n'est stocké ni remplacé. Null sans
 	 * carte du tour. Coût : une évaluation par case de la zone hors de la carte du tour (ses cases sont reprises, option `known`,
-	 * sans son terme de coffre), ligne de vue partagée avec elle.
+	 * sans son terme de coffre), ligne de vue et préparation des ennemis (`threatPrepared`) partagées avec elle.
 	 */
 	threatMapFor(me: Me, reachable: ReachableCells, turn: number): ThreatMap | null {
 		if (this.threatMap === null || this.threatInputs === null) {
@@ -577,7 +582,7 @@ export class EnemyMemory extends EnemyAttribution {
 		}
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
 			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies,
-			others: this.threatOthers
+			others: this.threatOthers, ...(this.threatPrepared === null ? {} : { prepared: this.threatPrepared })
 		})
 	}
 

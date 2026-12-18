@@ -133,6 +133,6 @@ test("the danger map reads cell coordinates per distinct cell, not per pair", ()
 	const update = memory.updateThreatMap(w.me, [w.enemy], 1, [], [w.me])
 	assert.ok(update !== null && update.maxDanger > 0 && update.pairsEvaluated > 200, `carte calculée, ${update?.pairsEvaluated} paires`)
 	assert.ok(count <= 4 * distinct.size, `${count} lectures pour ${distinct.size} cases distinctes et ${update.pairsEvaluated} paires`)
-	// Avant la fiche 207 : 5 414 lectures (51 cases distinctes) pour les mêmes 298 paires.
-	assert.deepEqual({ count, distinct: distinct.size, pairs: update.pairsEvaluated }, { count: 56, distinct: 25, pairs: 298 })
+	// Avant la fiche 207 : 5 414 lectures (51 cases distinctes) pour 298 paires ; 290 depuis l'arrêt au plus grand plan de l'option (`bestThreat`).
+	assert.deepEqual({ count, distinct: distinct.size, pairs: update.pairsEvaluated }, { count: 56, distinct: 25, pairs: 290 })
 })
