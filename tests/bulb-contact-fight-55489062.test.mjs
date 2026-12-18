@@ -34,7 +34,7 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
-test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 (fiche 183); with the drip, cure + bulb then drip + vaccine", () => {
+test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 (fiche 183); cure + vaccine is played, as in the fight", () => {
 	const real = fight.turns.find((turn) => turn.start === CHIEF_TURN)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen: [40>40 - support:cure+vaccine ")), "the fight: cure + vaccine")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
@@ -60,10 +60,12 @@ test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 
 	assert.deepEqual([found.entity, found.round], [0, 6], "GrosPoivreau, round 6")
 	assert.deepEqual(found.causes, [], "state without known doubt")
 	const chosen = found.lines.findLast((line) => line.startsWith("[Book] chosen: ")) ?? assert.fail(found.lines.join("\n"))
-	// Fiche 183 : caillou du rocheux en 94 au contact 2 (11,3).
-	assert.match(chosen, / support:cure summon:rocky_bulb@94 bulb 35\.4 \(3\.14 x 11\.3: heal 0\.0, boost 0\.0, pebble 11\.3, decoy 0\.0\) /, chosen)
+	// Courbe de mort recalée (18 décembre 2026) : la suite cure + vaccine, drip, puis b_laser + rockfall au tour simulé 3 (danger 1 015) paie une
+	// chance de mort plus basse et passe devant (400,3) : le rejeu joue cure + vaccine en 40, comme le combat.
+	assert.match(chosen, /^\[Book\] chosen: \[40>40 - support:cure\+vaccine /, chosen)
 	const beam = found.lines.filter((line) => line.startsWith("[Book] beam "))
-	assert.match(beam[0], /^\[Book\] beam 346\.3: \[40>40 - support:cure summon:rocky_bulb@94 .*\] \[144>144 - support:drip\+vaccine /, beam[0])
-	assert.ok(beam.some((line) => line.startsWith("[Book] beam 343.1: [40>40 - support:cure+vaccine ")), beam.join("\n"))
-	assert.deepEqual(found.calls.filter((call) => !call.startsWith("move>") && call !== "say"), ["cure@40", "rocky_bulb@94"])
+	assert.match(beam[0], /^\[Book\] beam 400\.3: \[40>40 - support:cure\+vaccine /, beam[0])
+	// Fiche 183 : caillou du rocheux en 94 au contact 2 (11,3), valeur inchangée dans sa suite.
+	assert.ok(beam.some((line) => /^\[Book\] beam 346\.3: \[40>40 - support:cure summon:rocky_bulb@94 bulb 35\.4 \(3\.14 x 11\.3: heal 0\.0, boost 0\.0, pebble 11\.3, decoy 0\.0\) .*\] \[144>144 - support:drip\+vaccine /.test(line)), beam.join("\n"))
+	assert.deepEqual(found.calls.filter((call) => !call.startsWith("move>") && call !== "say"), ["cure@40", "vaccine@40"])
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -450,7 +450,7 @@ export function openingShareOf(env: Pick<BeamEnv, "catalog">, state: SimState, k
  * infini : mes tirs me tuent), courbe mesurée du poireau ou du bulbe (`BeamEnv.death`, fiche 150, `deathChance`).
  */
 export function chanceOf(env: BeamEnv, ratio: number): number {
-	return deathChance(ratio, env.death === undefined ? LEEK_DEATH : BULB_DEATH)
+	return deathChance(ratio, env.death === undefined ? env.leekDeath ?? LEEK_DEATH : BULB_DEATH)
 }
 
 /**

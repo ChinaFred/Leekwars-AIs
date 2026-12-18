@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 129
+// file version: 130
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -40,7 +40,8 @@ import {
 	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
-import { BULB_LOSS_FRACTION, objectiveOf } from "./BookObjective.js"
+import { BULB_LOSS_FRACTION, LEEK_DEATH_TEAM, objectiveOf } from "./BookObjective.js"
+import { isTeamFight } from "../SituationProfile.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf } from "./BookSupportBulbs.js"
@@ -483,7 +484,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		return teamParts.get(enemyId) ?? 0
 	}
 	const env: BeamEnv = endedEnv({
-		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
+		me, catalog, objective, ...(death === undefined ? isTeamFight() ? { leekDeath: LEEK_DEATH_TEAM } : {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),

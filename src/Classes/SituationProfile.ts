@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -87,6 +87,16 @@ function moments(me: Entity): Situation[] {
 	}
 	if (me.life <= WOUNDED * me.maxLife) found.push(SITUATION.blesse)
 	return found
+}
+
+/**
+ * Combat d'équipe ou guerre (types 2 et 5), tournoi d'IA compris : l'ennemi partage ses tirs entre plusieurs poireaux de mon camp. Lu par la
+ * courbe de mort du livre (`LEEK_DEATH_TEAM`, `BookPlanner.ts`).
+ */
+export function isTeamFight(): boolean {
+	if (typeof Fight === "undefined") return false
+	const type = Fight.type
+	return type === (Fight.Type?.TEAM ?? TEAM) || type === (Fight.Type?.WAR ?? WAR)
 }
 
 /** Situations de `me` ce tour : type du combat puis moments, de la plus générale à la plus précise (les écarts de la dernière l'emportent). */

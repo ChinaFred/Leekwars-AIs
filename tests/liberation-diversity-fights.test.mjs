@@ -51,11 +51,13 @@ const chosenOf = (lines) => lines.find((line) => line.startsWith("[Book] chosen"
 // Fiche 119, commit 2 : le tour 7 rejoué change (laser x 2, danger 540, pour une mise à mort au tour 3 simulé à la chance 0,30, au lieu de
 // double_gun x 2) ; l'exposition annoncée, lue par la mémoire, abaisse la fraction apprise du tour 9 (0,611 → 0,425 ; combat : 0,475) et les
 // trois étincelles sur Bragon partent de 351 (fin en 315) au lieu de 316. L'intention reste : les variantes de libération ne les chassent pas.
-test("fight 55265605, turn 9: the liberation variants no longer push spark x3 out of the beam (the fight's decision is kept)", async () => {
+// Courbe de mort recalée (18 décembre 2026) : double_gun x 2 (danger 192) passe devant ; aucune variante de libération n'est jouée.
+test("fight 55265605, turn 9: the liberation variants are candidates and stay out of the played turn", async () => {
 	const { lines, real } = await kassbiTurn("55265605", 9)
 	assert.match(real, /^\[Book\] chosen: \[316>316 spark\+spark\+spark /, "the fight cast spark x3 from 316")
 	assert.ok(lines.some((line) => /^\[Book\] release rejected: /.test(line)), "a liberation was a candidate and was not chosen")
-	assert.match(chosenOf(lines), /^\[Book\] chosen: \[\d+>\d+ spark\+spark\+spark /)
+	assert.match(chosenOf(lines), /^\[Book\] chosen: \[\d+>\d+ double_gun\+double_gun /)
+	assert.doesNotMatch(chosenOf(lines), /release:/)
 })
 
 test("guard, fight 55324925, turn 3: the liberation is still cast when its chain is the best (Radio 103 absolute shield)", async () => {

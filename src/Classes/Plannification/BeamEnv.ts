@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { Catalog, LeapItem } from "./BookCatalog.js"
 import type { EnemyMover } from "./BookEnemyModel.js"
-import type { BookObjective, LifeValue, OrderKind } from "./BookObjective.js"
+import type { BookObjective, DeathCurve, LifeValue, OrderKind } from "./BookObjective.js"
 import type { BulbAid, BulbWorld, SummonOption } from "./BookSummon.js"
 import type { ValueWeights } from "./BookSummonValue.js"
 import type { Shield } from "./BookDamage.js"
@@ -34,6 +34,8 @@ export interface BeamEnv {
 	 * chance d'y arriver vivant (`SimState.alive`, `childOf` ; fiche 178 : avant, un bulbe ne le payait qu'au premier).
 	 */
 	readonly death?: LifeValue
+	/** Courbe de mort du poireau (`death` absent) : `LEEK_DEATH_TEAM` en combat d'équipe et en guerre. Absente : `LEEK_DEATH`. */
+	readonly leekDeath?: DeathCurve
 	readonly budget: BookBudget
 	readonly meter: BeamMeter
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
