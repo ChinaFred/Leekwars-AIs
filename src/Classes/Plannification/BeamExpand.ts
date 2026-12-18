@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
@@ -730,7 +730,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
 	if (env.trace !== undefined && k === 0 && freeing) env.trace.release = true
 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top
-	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark, freeing)
+	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark, freeing, mask, harms)
 	// Inversion (`BookSwap.ts`) : tour joué seulement, étapes versées au puits (aucune sans item d'échange au livre).
 	if (k === 0 && env.swapZone !== undefined) for (const step of swapSteps(env, state, prepared, alive, mask, zone, startNearest.distance)) sink.push(step)
 	return freeing

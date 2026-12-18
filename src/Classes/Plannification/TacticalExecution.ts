@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -55,7 +55,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	log(() => `[Tactical] plan before execution ${JSON.stringify({
 		mode: "complete intent; native checks may cancel actions",
 		order: [...(plan.mpBoost ? ["mp boost"] : []), ...(plan.leap ? ["leap"] : []), "approach", "boost", "protection", ...(plan.allySupports ? ["ally support"] : []),
-			...(plan.swap ? ["swap"] : []), "equipment if needed", "offensive chips", "weapon shots", ...(plan.followUp ? ["follow-up"] : []), ...(plan.appoint ? ["appoint"] : []), "final move", ...(plan.summon ? ["summon"] : [])],
+			...(plan.swap ? ["swap"] : []), "equipment if needed", "offensive chips", "weapon shots", ...(plan.followUp ? ["follow-up"] : []), "final move", ...(plan.summon ? ["summon"] : [])],
 		target: { id: plan.target.id, position: { x: plan.target.cell.x, y: plan.target.cell.y } },
 		origin: { x: me.cell.x, y: me.cell.y },
 		shotCell: { x: plan.shotCell.x, y: plan.shotCell.y },
@@ -343,23 +343,6 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			if (!reaches(segment)) { interrupted(`follow-up weapon skipped: ${segment.weapon.name} on #${targetNow().id}`); continue }
 			if (!equip(segment.weapon)) return
 			if (shoot(segment, targetNow(), undefined, "follow-up weapon shot") === "budget") return
-		}
-	}
-	// Entraves d'appoint (`BookAppoint.ts`) : après les tirs, avec les PT qui restent vraiment (ceux de l'invocation gardés), sur leur cible
-	// encore vivante. Une puce que le jeu n'accepte pas est sautée sans ligne : rien de ce qui suit n'en dépend.
-	const appoint = plan.appoint
-	if (appoint !== undefined) {
-		const kept = plan.summon?.chip.cost ?? 0
-		const target = appoint.target
-		for (const chip of appoint.chips) {
-			if (!available()) return
-			if (!(me.life > 0 && target.life > 0 && (casts.get(chip) ?? 0) < chipUsesOf(chip) && me.chips.includes(chip) && chip.currentCooldown === 0 &&
-				me.tp - chip.cost >= kept && me.canUseChip(chip, target))) continue
-			casts.set(chip, (casts.get(chip) ?? 0) + 1)
-			phase(me, "appoint chip", () => ({ chip: chip.name, target: target.id, tpCost: chip.cost }))
-			if (!available()) return
-			const result = track(me, chip, target, () => me.useChip(chip, target))
-			if (!(result > 0)) casts.set(chip, Infinity)
 		}
 	}
 	finalMove(me, plan, available, currentState)

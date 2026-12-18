@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import type { SummonOption } from "./BookSummon.js"
 import type { AimedBoost, BoostItem, SupportItem } from "./BookCatalog.js"
 import type { Combo } from "./CombatBook.js"
@@ -16,6 +16,7 @@ import { type CellView, stepOf, stepReaderOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
 import { type ExitChoice, RETREAT_EXITS, exitChoiceOf, noteExitStep } from "./BeamRetreatExit.js"
 import { aimedCastFrom, aimedOptionsOf } from "./BeamAimedBoost.js"
+import { boundSteps } from "./BeamBind.js"
 
 /** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation, boost visé de PT (`refineGroups`). */
 
@@ -345,13 +346,14 @@ export function retain(
  * (`bestSummon`). Candidats notés sans étape (`prune`) : ceux que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
  * rang d'arrivée ; `top` porte aussi, au tour joué, les candidats versés d'office et le plus riche en dégâts (journal). `mark` : opérations
  * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`. `freeing` : le tour lit une réduction d'effets (`leadersOf`).
+ * Au tour joué, chaque groupe raffiné reçoit aussi ses entraves seules prêtes (`mask`, `harms` : `BeamBind.boundSteps`).
  */
 export function refineGroups(
 	env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep: number | undefined, prune: boolean, groups: readonly Group[],
 	top: readonly Pending[], zone: Zone, dangers: readonly number[], facts: StateFacts,
 	planOf: (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp) => Plan,
 	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number,
-	freeing = false
+	freeing = false, mask = 0, harms?: (combo: Combo, enemyIdx: number) => boolean
 ): void {
 	const { budget, meter } = env
 	let supportOps = 0
@@ -396,6 +398,8 @@ export function refineGroups(
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
 	// Boosts visés de PT qui peuvent donner une option dans cet état (borne de coût comprise) : null, aucune lecture visée par groupe.
 	const aiming = ranked.length === 0 ? null : aimedOptionsOf(env, state)
+	// Entraves seules prêtes (`CombatBook.bindLeek`, `bindSummon`) : ajoutées aux plans des groupes raffinés du tour joué.
+	const binding = k === 0 && harms !== undefined && ((env.catalog.book.bindLeek | env.catalog.book.bindSummon) & mask) !== 0
 	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
 	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!, freeing), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
@@ -431,6 +435,8 @@ export function refineGroups(
 		// Boost visé de PT (fiche 202) : option de l'étape retenue du groupe, de son soin/bouclier et de son invocation (comptée dans leur phase).
 		if (aiming !== null) for (const aimed of aimedSteps(env, state, best, reread, aiming)) sink.push(aimed)
 		const before = budget.ops()
+		// Entrave ajoutée au plan (tour joué, `BeamBind.boundSteps`) : versée au puits si elle bat l'étape sans entrave, comptée avec le soutien.
+		if (binding) for (const bound of boundSteps(env, best, mask, reread, harms!)) sink.push(bound)
 		const support = bestSupport(env, state, best, reread)
 		if (support !== null) {
 			sink.push(support)
