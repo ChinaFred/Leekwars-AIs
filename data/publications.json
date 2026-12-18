@@ -7377,5 +7377,55 @@
   "actor": "ChinaFred",
   "run_id": 50404118579,
   "head_commit": "c3b41b64e1e4d3de96a4b0d319e969c42d5b260b"
+ },
+ {
+  "id": "71ae9ff",
+  "number": 116,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797636298,
+  "published_at_iso": "2026-12-18T23:24:58Z",
+  "commit": "71ae9ff181f5547ce8302d1614895d8e0aae07f0",
+  "committed_at": 1797636168,
+  "subject": "feat(livre): entrave ajoutée au plan par le score, sans appoint",
+  "message": "feat(livre): entrave ajoutée au plan par le score, sans appoint\n\nPourquoi : l'entrave d'appoint lançait les puces d'entrave sans dégât avec les PT que le plan laissait, hors du score. Décision de l'éleveur (18 décembre 2026) : l'entrave doit être pesée par le score.\nVersion: Les entraves sans dégât (Tranquillisant, Ralentissement) sont choisies par le score : ajoutées aux tirs seulement quand elles réduisent le danger de ma case.\nStratégie: l'entrave d'appoint (lancers hors du score avec les PT laissés) est retirée. Au tour joué, chaque groupe raffiné essaie d'ajouter chaque puce d'entrave sans dégât à ses tirs, avec les PT laissés ou à la place d'une partie des tirs ; l'étape n'est gardée que si elle bat l'étape sans entrave (score, puis moindre danger, puis moins de PT). Rien n'est essayé quand la case finale est sans danger ou que la cible n'y a aucune part. Rejeu sous plafond de 167 combats de guerre du tournoi d'IA (4 230 tours, aucune erreur) contre la version sans appoint : entraves par combat agile 0,33-0,46 -> 0,35-0,42, force 0,08 -> 0,12-0,27, tank 0,27 -> 0,47, soigneur 0,10 -> 0,10 (appoint : 0,65 à 1,4) ; tours sans plan inchangés, coupures du livre +1 à +3 %, dégâts prévus inchangés.\nTests: npm run typecheck, npm test ; tests/bound-shackle.test.mjs (nouveau), tests/shackle-only.test.mjs ; tests/appoint.test.mjs retiré avec la règle.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50409771960,
+  "head_commit": "71ae9ff181f5547ce8302d1614895d8e0aae07f0"
+ },
+ {
+  "id": "71ae9ff",
+  "number": 116,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797636336,
+  "published_at_iso": "2026-12-18T23:25:36Z",
+  "commit": "71ae9ff181f5547ce8302d1614895d8e0aae07f0",
+  "committed_at": 1797636168,
+  "subject": "feat(livre): entrave ajoutée au plan par le score, sans appoint",
+  "message": "feat(livre): entrave ajoutée au plan par le score, sans appoint\n\nPourquoi : l'entrave d'appoint lançait les puces d'entrave sans dégât avec les PT que le plan laissait, hors du score. Décision de l'éleveur (18 décembre 2026) : l'entrave doit être pesée par le score.\nVersion: Les entraves sans dégât (Tranquillisant, Ralentissement) sont choisies par le score : ajoutées aux tirs seulement quand elles réduisent le danger de ma case.\nStratégie: l'entrave d'appoint (lancers hors du score avec les PT laissés) est retirée. Au tour joué, chaque groupe raffiné essaie d'ajouter chaque puce d'entrave sans dégât à ses tirs, avec les PT laissés ou à la place d'une partie des tirs ; l'étape n'est gardée que si elle bat l'étape sans entrave (score, puis moindre danger, puis moins de PT). Rien n'est essayé quand la case finale est sans danger ou que la cible n'y a aucune part. Rejeu sous plafond de 167 combats de guerre du tournoi d'IA (4 230 tours, aucune erreur) contre la version sans appoint : entraves par combat agile 0,33-0,46 -> 0,35-0,42, force 0,08 -> 0,12-0,27, tank 0,27 -> 0,47, soigneur 0,10 -> 0,10 (appoint : 0,65 à 1,4) ; tours sans plan inchangés, coupures du livre +1 à +3 %, dégâts prévus inchangés.\nTests: npm run typecheck, npm test ; tests/bound-shackle.test.mjs (nouveau), tests/shackle-only.test.mjs ; tests/appoint.test.mjs retiré avec la règle.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50409771960,
+  "head_commit": "71ae9ff181f5547ce8302d1614895d8e0aae07f0"
  }
 ]
