@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -15,7 +15,7 @@ import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
 import { isAllySummon, isKin } from "../Team/TeamRoles.js"
 import { colossusAllies } from "../Classes/ColossusMode.js"
-import { SITUATION, situationsOf } from "../Classes/SituationProfile.js"
+import { playsTeamRules } from "../Classes/SituationProfile.js"
 import { AIMED_RANK, aimingAt } from "../Classes/Context/ThreatTargets.js"
 
 const FILE = "src/Brain/TurnObservation.ts"
@@ -230,8 +230,8 @@ function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void 
 		// carte à 4,5 M d'opérations au tour 1 (1,9 M sans eux, même danger sur chaque case lue) et coupée à 20 cases sur 64.
 		const team = allies()
 		const foes = living()
-		// Combat d'équipe et guerre (`ThreatTargets.ts`) : seuls les ennemis dont je suis l'une des deux cibles les plus proches pèsent dans le danger.
-		const scored = situationsOf(me).includes(SITUATION.equipe) ? aimingAt(me, foes, team) : foes
+		// Combat d'équipe et guerre, tournoi d'IA compris sauf soigneur (`playsTeamRules`, `ThreatTargets.ts`) : seuls les ennemis dont je suis l'une des deux cibles les plus proches pèsent dans le danger.
+		const scored = playsTeamRules(me) ? aimingAt(me, foes, team) : foes
 		if (scored.length < foes.length) log(() => `[Threat] aimed at me: ${scored.length}/${foes.length} enemies (rank ${AIMED_RANK})`, LOG_CONTEXT.THREAT)
 		const update = enemyMemory.updateThreatMap(me, foes, Fight.turn, aliveChests(), team, colossusAllies(me, team, isKin), scored)
 		if (update === null) {
