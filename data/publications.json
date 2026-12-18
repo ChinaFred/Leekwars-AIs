@@ -7127,5 +7127,55 @@
   "actor": "ChinaFred",
   "run_id": 50046898240,
   "head_commit": "4ab2c1dfb49315eb1657a9532a7f267b009d53f8"
+ },
+ {
+  "id": "045fd97",
+  "number": 111,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797595155,
+  "published_at_iso": "2026-12-18T11:59:15Z",
+  "commit": "045fd975913b359eb49dbd582beefb0db633f6af",
+  "committed_at": 1797595007,
+  "subject": "feat(livre): chance de mourir recalée sur nos morts réelles (#188)",
+  "message": "feat(livre): chance de mourir recalée sur nos morts réelles (#188)\n\nPourquoi : sur 810 combats de HQ (15-18 déc.), la chance de mourir annoncée aux tours risqués choisis est 2 à 5 fois trop haute (solo et éleveur : 504 morts annoncées pour 186 réelles ; équipe et guerre : 153 pour 44) ; les poireaux refusaient des tirs rentables.\nVersion: Un tour risqué est jugé avec la vraie chance d'y mourir, mesurée sur nos combats : moins de tirs refusés par peur, surtout en équipe.\nStratégie: courbe de mort du poireau LEEK_DEATH demi 1,6 pente 1,14 -> demi 2,82 pente 1,64 (recalage logistique validé d'une moitié des combats sur l'autre : log-vraisemblance -292 contre -349 et -191 contre -287) ; nouvelle LEEK_DEATH_TEAM demi 5,8 pente 1,58 en combat d'équipe et en guerre (isTeamFight). Exemple : 1,25 fois mes PV, chance 0,43 -> 0,21 (équipe 0,08). Rejeu de 185 combats (tournois, équipe, solo ; 4 394 tours) : 4 % des tours changent ; solo et éleveur dégâts prévus par tour 133,6 -> 135,8, tours mortels choisis 5,5 % -> 6,0 % ; équipe et guerre 180,6 -> 187,0, tours sans dégât 54,8 % -> 53,6 %, tours mortels 8,9 % -> 11,3 %.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/combat-book-beam.test.mjs (courbes recalées, échoue sans le changement) ; 7 tests de combats rejoués relevés de nouveau (55489062 joue cure + vaccine comme le combat ; 55456007, 55452080, 55265605, 55324908, empreinte fiche 165) ; 55489057 rejoué avec la courbe de sa version.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buzrg8zxAcKYoYMQ7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50290297903,
+  "head_commit": "045fd975913b359eb49dbd582beefb0db633f6af"
+ },
+ {
+  "id": "045fd97",
+  "number": 111,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797595193,
+  "published_at_iso": "2026-12-18T11:59:53Z",
+  "commit": "045fd975913b359eb49dbd582beefb0db633f6af",
+  "committed_at": 1797595007,
+  "subject": "feat(livre): chance de mourir recalée sur nos morts réelles (#188)",
+  "message": "feat(livre): chance de mourir recalée sur nos morts réelles (#188)\n\nPourquoi : sur 810 combats de HQ (15-18 déc.), la chance de mourir annoncée aux tours risqués choisis est 2 à 5 fois trop haute (solo et éleveur : 504 morts annoncées pour 186 réelles ; équipe et guerre : 153 pour 44) ; les poireaux refusaient des tirs rentables.\nVersion: Un tour risqué est jugé avec la vraie chance d'y mourir, mesurée sur nos combats : moins de tirs refusés par peur, surtout en équipe.\nStratégie: courbe de mort du poireau LEEK_DEATH demi 1,6 pente 1,14 -> demi 2,82 pente 1,64 (recalage logistique validé d'une moitié des combats sur l'autre : log-vraisemblance -292 contre -349 et -191 contre -287) ; nouvelle LEEK_DEATH_TEAM demi 5,8 pente 1,58 en combat d'équipe et en guerre (isTeamFight). Exemple : 1,25 fois mes PV, chance 0,43 -> 0,21 (équipe 0,08). Rejeu de 185 combats (tournois, équipe, solo ; 4 394 tours) : 4 % des tours changent ; solo et éleveur dégâts prévus par tour 133,6 -> 135,8, tours mortels choisis 5,5 % -> 6,0 % ; équipe et guerre 180,6 -> 187,0, tours sans dégât 54,8 % -> 53,6 %, tours mortels 8,9 % -> 11,3 %.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/combat-book-beam.test.mjs (courbes recalées, échoue sans le changement) ; 7 tests de combats rejoués relevés de nouveau (55489062 joue cure + vaccine comme le combat ; 55456007, 55452080, 55265605, 55324908, empreinte fiche 165) ; 55489057 rejoué avec la courbe de sa version.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buzrg8zxAcKYoYMQ7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50290297903,
+  "head_commit": "045fd975913b359eb49dbd582beefb0db633f6af"
  }
 ]
