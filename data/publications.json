@@ -7327,5 +7327,55 @@
   "actor": "ChinaFred",
   "run_id": 50403806173,
   "head_commit": "9c5dae566860f2078c38d7d92d8ea17ea673b4aa"
+ },
+ {
+  "id": "c3b41b6",
+  "number": 115,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797634065,
+  "published_at_iso": "2026-12-18T22:47:45Z",
+  "commit": "c3b41b64e1e4d3de96a4b0d319e969c42d5b260b",
+  "committed_at": 1797633718,
+  "subject": "feat(livre): entrave d'appoint avec les PT que le plan laisse",
+  "message": "feat(livre): entrave d'appoint avec les PT que le plan laisse\n\nPourquoi : manche Guerre du tournoi d'IA (478 combats) : nos poireaux lancent 0,1 à 0,5 entrave sans dégât par combat, le top 10 en lance 3 à 6. Le livre ne propose une telle puce que seule, et à score égal le moins de PT l'emporte : les PT que le plan laisse étaient perdus.\nVersion: Les PT que le plan laisse lancent une puce d'entrave (Tranquillisant, Altération, Ralentissement) sur la cible, après les tirs.\nStratégie: tous les modes, tout poireau qui porte une puce d'entrave sans dégât. Le plan retenu ne change pas (cases, tirs, repli, score). Après les tirs et avant le repli, les PT restants lancent ces puces de la case de tir : PT ôtés d'abord, puis vie max (cible blessée seulement), puis PM ; une entrave non cumulable part une fois. Cible : celle du plan si elle survit, sinon le poireau ennemi le plus proche à portée. Jamais de zone sur un ami ou sur moi ; les PT d'une invocation prévue et le PT de l'arme à équiper au tour 1 sont gardés. Ces lancers ne passent pas par le score : des PT laissés n'y valent rien. Rejeu sous plafond de 167 combats du tournoi (4 230 tours) : entraves par combat agile 0,4 -> 1,2, force 0,1 -> 0,8, tank 0,3 -> 1,1, soigneur 0,1 -> 0,65 ; 110 tours gagnent une entrave (128 lancers), aucun plan du livre ne change, opérations de fin de tour +800 en moyenne. Effet mesuré d'une entrave sur 478 combats : 2 PT ôtés coûtent 15 à 25 % des dégâts du tour d'un tank ou d'un poireau de force et jusqu'à la moitié des soins d'un soigneur ; 1 PT ôté ne se voit pas.\nTests: npm run typecheck, npm test ; tests/appoint.test.mjs (plan inchangé, ordre et nombre de lancers, PT gardés, zone sur un ami, vie max sur cible blessée, cible de rechange, ordre d'exécution).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50404118579,
+  "head_commit": "c3b41b64e1e4d3de96a4b0d319e969c42d5b260b"
+ },
+ {
+  "id": "c3b41b6",
+  "number": 115,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797634107,
+  "published_at_iso": "2026-12-18T22:48:27Z",
+  "commit": "c3b41b64e1e4d3de96a4b0d319e969c42d5b260b",
+  "committed_at": 1797633718,
+  "subject": "feat(livre): entrave d'appoint avec les PT que le plan laisse",
+  "message": "feat(livre): entrave d'appoint avec les PT que le plan laisse\n\nPourquoi : manche Guerre du tournoi d'IA (478 combats) : nos poireaux lancent 0,1 à 0,5 entrave sans dégât par combat, le top 10 en lance 3 à 6. Le livre ne propose une telle puce que seule, et à score égal le moins de PT l'emporte : les PT que le plan laisse étaient perdus.\nVersion: Les PT que le plan laisse lancent une puce d'entrave (Tranquillisant, Altération, Ralentissement) sur la cible, après les tirs.\nStratégie: tous les modes, tout poireau qui porte une puce d'entrave sans dégât. Le plan retenu ne change pas (cases, tirs, repli, score). Après les tirs et avant le repli, les PT restants lancent ces puces de la case de tir : PT ôtés d'abord, puis vie max (cible blessée seulement), puis PM ; une entrave non cumulable part une fois. Cible : celle du plan si elle survit, sinon le poireau ennemi le plus proche à portée. Jamais de zone sur un ami ou sur moi ; les PT d'une invocation prévue et le PT de l'arme à équiper au tour 1 sont gardés. Ces lancers ne passent pas par le score : des PT laissés n'y valent rien. Rejeu sous plafond de 167 combats du tournoi (4 230 tours) : entraves par combat agile 0,4 -> 1,2, force 0,1 -> 0,8, tank 0,3 -> 1,1, soigneur 0,1 -> 0,65 ; 110 tours gagnent une entrave (128 lancers), aucun plan du livre ne change, opérations de fin de tour +800 en moyenne. Effet mesuré d'une entrave sur 478 combats : 2 PT ôtés coûtent 15 à 25 % des dégâts du tour d'un tank ou d'un poireau de force et jusqu'à la moitié des soins d'un soigneur ; 1 PT ôté ne se voit pas.\nTests: npm run typecheck, npm test ; tests/appoint.test.mjs (plan inchangé, ordre et nombre de lancers, PT gardés, zone sur un ami, vie max sur cible blessée, cible de rechange, ordre d'exécution).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50404118579,
+  "head_commit": "c3b41b64e1e4d3de96a4b0d319e969c42d5b260b"
  }
 ]
