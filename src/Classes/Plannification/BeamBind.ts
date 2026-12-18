@@ -1,6 +1,11 @@
 // @version:5.8
-// file version: 2
-import { type Combo, type CombatBook, EMPTY_COMBO } from "./CombatBook.js"
+// file version: 3
+import { type Combo, type CombatBook, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+import type { Plan, Reread, TurnStep } from "./BeamTypes.js"
+import type { BeamEnv } from "./BeamEnv.js"
+import { castsAny } from "./BeamFacts.js"
+import { stepOf } from "./BeamStep.js"
+import { betterStep } from "./BeamRank.js"
 
 /**
  * Entrave seule (Tranquillisant, Ralentissement, Bazooka au plutonium… : `CombatBook.bindLeek`, `bindSummon`) : aucun dégât, la table ne la
@@ -46,4 +51,78 @@ export function bindCombosOf(book: CombatBook, summoned: boolean, usable: number
 	combos = list.length === 0 ? NONE : list
 	byKey.set(key, combos)
 	return combos
+}
+
+const NO_STEPS: readonly TurnStep[] = []
+
+/**
+ * Entrave ajoutée au plan d'un groupe raffiné du tour joué (`BeamRefine.refineGroups`), comme un soin ou un bouclier (`bestSupport`) : chaque
+ * puce d'entrave seule prête (`mask`), lançable de la case de tir sur la cible du plan (classe de la case, `usableAt`), sauf si sa zone touche un
+ * ami ou moi (`harms`), s'ajoute au combo. Avec les PT que le plan laisse : autant de lancers que permis si elle se cumule, sinon un. S'il n'en
+ * laisse pas assez : un lancer, payé sur le combo relu à PT réduits (`reread`) ; le score tranche entre un tir de moins et l'entrave.
+ * L'étape est notée par `stepOf` : la part de la cible dans le danger de ma case finale, relue à PT, PM, force, magie réduits pour la phase
+ * adverse qui suit (`BeamShackle.phaseEnemiesOf`). Elle n'est rendue que si elle bat l'étape sans entrave (`betterStep` : score, puis moindre
+ * danger de la case, puis moins de PT) : une entrave qui ne change ni l'un ni l'autre n'est pas lancée. Rien à essayer, donc, quand la case
+ * finale est sans danger ou que la cible n'y a aucune part (`BeamEnv.partAt`) : l'entrave ne relit que la part de sa cible.
+ * Rien pour un plan sans tir (l'entrave seule y est déjà candidate, `bindCombosOf`), un combo qui entrave déjà, une suite, une réduction
+ * d'effets, un tour qui gagne ; une arme d'entrave n'est pas ajoutée (elle serait une arme de plus dans le combo). Une puce qui n'ôte que de la
+ * vie max (Altération) non plus : sa valeur, le soin adverse plafonné, ne se lit qu'aux tours simulés suivants ; elle reste candidate seule.
+ * Mesure (tournoi d'IA, manche Guerre du 18 décembre 2026, 478 combats à 8 contre 8, chaque tour entravé comparé aux tours voisins du même
+ * poireau) : 2 PT ôtés coûtent 15 à 25 % des dégâts du tour d'un tank ou d'un poireau de force et jusqu'à la moitié des soins d'un soigneur ;
+ * 1 PT ôté ne se voit pas. Avant : une entrave sans dégât n'était lancée que seule, jamais avec un tir.
+ */
+export function boundSteps(
+	env: BeamEnv, base: TurnStep, mask: number, reread: (plan: Plan, tp: number) => Reread, harms: (combo: Combo, enemyIdx: number) => boolean
+): readonly TurnStep[] {
+	const book = env.catalog.book
+	const plan = base.plan
+	const target = plan.target
+	if (target === null || plan.follow !== undefined || plan.variant.release !== undefined || base.outcome.won || !(base.danger > 0)) return NO_STEPS
+	const summoned = target.enemy.summoned === true
+	const binders = summoned ? book.bindSummon : book.bindLeek
+	if (binders === 0 || castsAny(plan.combo, binders)) return NO_STEPS
+	const shot = plan.shotCell
+	const dx = shot.x - target.cell.x
+	const dy = shot.y - target.cell.y
+	const distance = Math.abs(dx) + Math.abs(dy)
+	if (distance > book.maxDistance) return NO_STEPS
+	const shape = shapeOf(dx, dy)
+	const seen = book.usableAt(distance, true, shape) & mask & binders
+	if (seen === 0) return NO_STEPS
+	const blind = book.usableAt(distance, false, shape) & mask & binders
+	const bits = seen === blind || env.lineOfSight(shot, target.cell) ? seen : blind
+	if (bits === 0) return NO_STEPS
+	if (env.partAt !== undefined && !(env.partAt(plan.finalCell, target.enemy.id, plan.k, plan.state.enemies) > 0)) return NO_STEPS
+	// PT du combo : ceux de la variante, moins les soins et boucliers, le soutien d'allié et l'invocation du plan.
+	const tp = plan.variant.tp - plan.supports.reduce((sum, support) => sum + support.cost, 0) - (plan.allyAid?.cost ?? 0) - (plan.summon?.option.chip.cost ?? 0)
+	const left = tp - plan.combo.tp
+	const items = summoned && book.summonItems !== undefined ? book.summonItems : book.items
+	let steps: TurnStep[] | null = null
+	for (let i = 0; i < items.length; i++) {
+		const item = items[i]!
+		if ((bits & (1 << i)) === 0 || item.isWeapon || item.uses < 1 || item.shackles === undefined) continue
+		const cost = item.cost
+		let combo = plan.combo
+		let net = plan.net
+		let casts = 1
+		if (left >= cost) {
+			// Entrave non cumulable : un lancer du même item remplacerait le premier.
+			if (item.shackles.some((step) => step.stacks)) casts = Math.min(item.uses, Math.floor(left / cost))
+		} else {
+			if (!(tp > cost)) continue
+			const next = reread(plan, tp - cost)
+			if (next.combo.items.length === 0 || next.follow !== undefined) continue
+			combo = next.combo
+			net = next.net
+		}
+		const merged: Combo = {
+			...combo, items: [...combo.items, ...new Array<number>(casts).fill(i)], tp: combo.tp + casts * cost,
+			minRange: Math.max(combo.minRange, item.minRange), maxRange: Math.min(combo.maxRange, item.maxRange), needsLos: combo.needsLos || item.needsLos
+		}
+		if (harms(merged, plan.enemyIdx)) continue
+		env.budget.tick(2)
+		const step = stepOf(env, { ...plan, combo: merged, net })
+		if (betterStep(step, base) < 0) (steps ??= []).push(step)
+	}
+	return steps ?? NO_STEPS
 }

@@ -63,11 +63,15 @@ test("shackle-only items enter the book with their shackle; an unread effect (pu
 	assert.equal(bookItemOf({ ...tranquilizer(), features: [feature(47, 45, 4, 2, 1)] }, true), null, "crushing: agility is not read")
 })
 
-test("tranquilizer: chosen over a 30-damage shot when its shackle stops the enemy's shot (magic 200: 2 TP), not at magic 0 (1 TP)", () => {
+test("tranquilizer: cast when its shackle stops the enemy's shot (magic 200: 2 TP), not at magic 0 (1 TP)", () => {
 	// Ennemi à 11 PT, arme à 10 PT : 1 PT ôté (magie 0 : round(0,5 à 0,6)) le laisse tirer, 2 PT (magie 200 : round(1,5 à 1,8)) l'en empêchent.
-	const setup = (magic) => world({ at: [6, 5], foe: [10, 5], tp: 11, magic, weapons: [pistol()], chips: [tranquilizer()] })
-	assert.deepEqual(chosen(setup(200)), ["tranquilizer"], "magic 200: 100 of danger avoided beats 2 pistol shots")
-	assert.deepEqual(chosen(setup(0)), ["pistol", "pistol"], "magic 0: the shackle changes nothing, the shot stays")
+	const setup = (magic, chips = [tranquilizer()]) => world({ at: [6, 5], foe: [10, 5], tp: 11, magic, weapons: [pistol()], chips })
+	// Avec les PT que les deux tirs laissent, l'entrave s'ajoute au plan (`BeamBind.boundSteps`, `tests/bound-shackle.test.mjs`).
+	assert.deepEqual(chosen(setup(200)), ["pistol", "pistol", "tranquilizer"], "magic 200: 100 of danger avoided, and the 2 pistol shots")
+	assert.deepEqual(chosen(setup(0)), ["pistol", "pistol"], "magic 0: the shackle changes nothing, the shots stay alone")
+	// Entrave à 9 PT : elle ne laisse pas de quoi tirer (2 PT), le combo d'entrave seule bat les 30 de dégâts des deux tirs.
+	const heavy = { ...tranquilizer(), cost: 9 }
+	assert.deepEqual(chosen(setup(200, [heavy])), ["tranquilizer"], "a 9-TP shackle alone: 100 of danger avoided beats 2 pistol shots")
 })
 
 test("plutonium bazooka: fired (diagonal, range 8 to 12) when its TP shackle stops the enemy's shot", () => {
