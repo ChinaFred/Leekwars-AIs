@@ -7177,5 +7177,55 @@
   "actor": "ChinaFred",
   "run_id": 50290297903,
   "head_commit": "045fd975913b359eb49dbd582beefb0db633f6af"
+ },
+ {
+  "id": "0f61dbc",
+  "number": 112,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797608222,
+  "published_at_iso": "2026-12-18T15:37:02Z",
+  "commit": "0f61dbc3d7bdd4dc10df6eba66eeba06593a1c21",
+  "committed_at": 1797608040,
+  "subject": "feat(tournoi): règles d'équipe pour les frappeurs en tournoi d'IA (#189)",
+  "message": "feat(tournoi): règles d'équipe pour les frappeurs en tournoi d'IA (#189)\n\nPourquoi : manche Guerre du tournoi d'IA du 18 décembre (304 combats à 8 contre 8, poireaux imposés à 4 cœurs). Le tournoi n'a aucune situation, donc ni la carte réduite aux ennemis qui me visent ni le camp passif n'y jouaient : la carte des 8 ennemis coûtait 0,8 à 1 M d'opérations sur 4 M, le livre était coupé avant la fin de son premier niveau à un tour sur trois, et nos poireaux passaient 28 % de leurs tours sans puce ni tir (top 10 : 4 %), 39 dégâts par tour contre 73 ; gabarit force : 37 % de victoires contre 66 % au top 10.\nVersion: En tournoi d'IA, en équipe et en guerre, nos frappeurs ne comptent plus que les ennemis qui les visent : ils tirent presque à chaque tour au lieu de rester cachés.\nStratégie: nouvelle règle playsTeamRules : hors tournoi d'IA, la situation equipe comme avant (aucun changement au potager) ; en tournoi d'IA de type équipe ou guerre, frappeur, renfort et invocations jouent la carte réduite (aimingAt, AIMED_RANK 2) et le camp passif ; le soigneur garde la carte entière. Rejeu sous plafond d'opérations de 102 combats de la manche (3 111 tours) : dégâts prévus par tour 121 -> 175, tours sans puce ni tir 14,0 % -> 11,2 %, tours sans plan 7,3 % -> 1,9 %, carte de danger 824 k -> 428 k opérations ; gabarit force 124 -> 267 dégâts prévus et 20,5 % -> 3,4 % de tours sans plan ; gabarit agile 168 -> 260 ; tank 135 -> 141 mais moins de boucliers sur lui-même (1,54 -> 1,31 lancer par tour) ; soigneur inchangé.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/situation-profile.test.mjs (règles d'équipe par type, contexte et rôle : échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50327951254,
+  "head_commit": "0f61dbc3d7bdd4dc10df6eba66eeba06593a1c21"
+ },
+ {
+  "id": "0f61dbc",
+  "number": 112,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797608260,
+  "published_at_iso": "2026-12-18T15:37:40Z",
+  "commit": "0f61dbc3d7bdd4dc10df6eba66eeba06593a1c21",
+  "committed_at": 1797608040,
+  "subject": "feat(tournoi): règles d'équipe pour les frappeurs en tournoi d'IA (#189)",
+  "message": "feat(tournoi): règles d'équipe pour les frappeurs en tournoi d'IA (#189)\n\nPourquoi : manche Guerre du tournoi d'IA du 18 décembre (304 combats à 8 contre 8, poireaux imposés à 4 cœurs). Le tournoi n'a aucune situation, donc ni la carte réduite aux ennemis qui me visent ni le camp passif n'y jouaient : la carte des 8 ennemis coûtait 0,8 à 1 M d'opérations sur 4 M, le livre était coupé avant la fin de son premier niveau à un tour sur trois, et nos poireaux passaient 28 % de leurs tours sans puce ni tir (top 10 : 4 %), 39 dégâts par tour contre 73 ; gabarit force : 37 % de victoires contre 66 % au top 10.\nVersion: En tournoi d'IA, en équipe et en guerre, nos frappeurs ne comptent plus que les ennemis qui les visent : ils tirent presque à chaque tour au lieu de rester cachés.\nStratégie: nouvelle règle playsTeamRules : hors tournoi d'IA, la situation equipe comme avant (aucun changement au potager) ; en tournoi d'IA de type équipe ou guerre, frappeur, renfort et invocations jouent la carte réduite (aimingAt, AIMED_RANK 2) et le camp passif ; le soigneur garde la carte entière. Rejeu sous plafond d'opérations de 102 combats de la manche (3 111 tours) : dégâts prévus par tour 121 -> 175, tours sans puce ni tir 14,0 % -> 11,2 %, tours sans plan 7,3 % -> 1,9 %, carte de danger 824 k -> 428 k opérations ; gabarit force 124 -> 267 dégâts prévus et 20,5 % -> 3,4 % de tours sans plan ; gabarit agile 168 -> 260 ; tank 135 -> 141 mais moins de boucliers sur lui-même (1,54 -> 1,31 lancer par tour) ; soigneur inchangé.\nTests: npm run typecheck ; npm test (toute la suite) ; tests/situation-profile.test.mjs (règles d'équipe par type, contexte et rôle : échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50327951254,
+  "head_commit": "0f61dbc3d7bdd4dc10df6eba66eeba06593a1c21"
  }
 ]
