@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 63
+// file version: 64
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -112,6 +112,8 @@ export class EnemyMemory extends EnemyAttribution {
 	/** Lignes de vue redemandées sans le corps du tireur, par ennemi (`GeometricShotCells.visible`) : même péremption que `sightCache`. */
 	private readonly shooterSightCache = new Map<number | string, Map<number, boolean>>()
 	private sightKey: string | null = null
+	/** Règle « qui me vise » case par case de `threatMap` (`ThreatMapOptions.aims`), reprise par `threatMapFor` ; absente : tout ennemi compte. */
+	private threatAims: ThreatMapOptions["aims"] = undefined
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
 	/** Soin attendu d'un bulbe ennemi sur son invocateur (`ownerHealOf`, fiche 142), même mémo que `heals`. */
@@ -428,17 +430,18 @@ export class EnemyMemory extends EnemyAttribution {
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`) ; leurs corps (moi excepté) sont ceux qu'un ennemi peut
 	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210) ; `bodyAllies` les restreint (chasse au colosse : les nôtres seuls,
 	 * `ColossusMode.colossusAllies` ; les autres restent des obstacles en place, comme un rocher). Alliés et ennemis qui jouent entre moi et un tireur sont ses corps partis
-	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent. `scored` : ennemis dont le danger compte (`ThreatTargets.aimingAt` en équipe) ;
+	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent. `scored` : ennemis dont le danger compte (`ThreatTargets.aimingAt` en équipe) ; `aims` : la même règle case par case (tournoi d'IA) ;
 	 * les autres restent obstacles et corps.
 	 */
 	updateThreatMap(
 		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = [],
-		bodyAllies: readonly Entity[] = allies, scored: readonly Entity[] = enemies
+		bodyAllies: readonly Entity[] = allies, scored: readonly Entity[] = enemies, aims?: ThreatMapOptions["aims"]
 	): ThreatUpdate | null {
 		// Une exception plus bas ne doit pas laisser la carte du tour précédent passer pour celle du tour courant.
 		this.threatMap = null
 		this.threatInputs = null
 		this.threatPrepared = null
+		this.threatAims = aims
 		const mine = this.getReachable(me.id)
 		if (mine === null || mine.turn !== turn) {
 			return null
@@ -452,7 +455,7 @@ export class EnemyMemory extends EnemyAttribution {
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
-			enemyCount: livingCount(enemies), bodies, others, prepared
+			enemyCount: livingCount(enemies), bodies, others, prepared, ...(aims === undefined ? {} : { aims })
 		})
 		this.threatMap = map
 		this.threatPrepared = prepared
@@ -582,7 +585,8 @@ export class EnemyMemory extends EnemyAttribution {
 		}
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
 			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies,
-			others: this.threatOthers, ...(this.threatPrepared === null ? {} : { prepared: this.threatPrepared })
+			others: this.threatOthers, ...(this.threatPrepared === null ? {} : { prepared: this.threatPrepared }),
+			...(this.threatAims === undefined ? {} : { aims: this.threatAims })
 		})
 	}
 

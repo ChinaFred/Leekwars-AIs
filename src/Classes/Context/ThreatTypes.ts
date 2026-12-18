@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -349,6 +349,12 @@ export interface ThreatMapOptions {
 	 * cartes d'une autre zone) ; absent : chaque carte prépare ses ennemis. La zone visée ne le lit pas.
 	 */
 	readonly prepared?: PreparedStore
+	/**
+	 * L'ennemi `enemyId` vise-t-il l'entité de la carte sur la case (`x`, `y`) (`ThreatTargets.aimLimits`, tournoi d'IA en équipe et en guerre) ?
+	 * Faux : sa part sur cette case est nulle, sans paire ni ligne de vue. Ne dépend que de la case : les cases reprises de `known` restent justes.
+	 * Absent : tout ennemi compte sur toute case.
+	 */
+	readonly aims?: (enemyId: number, x: number, y: number) => boolean
 }
 
 /**

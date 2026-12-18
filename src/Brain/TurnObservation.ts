@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -15,8 +15,9 @@ import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
 import { isAllySummon, isKin } from "../Team/TeamRoles.js"
 import { colossusAllies } from "../Classes/ColossusMode.js"
+import { isAiTournament } from "../Classes/ImposedProfile.js"
 import { playsTeamRules } from "../Classes/SituationProfile.js"
-import { AIMED_RANK, aimingAt } from "../Classes/Context/ThreatTargets.js"
+import { AIM_EXTRA_REACH, AIMED_RANK, aimingAt, aimingWithin, aimLimits, aimsAt } from "../Classes/Context/ThreatTargets.js"
 
 const FILE = "src/Brain/TurnObservation.ts"
 
@@ -231,9 +232,17 @@ function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void 
 		const team = allies()
 		const foes = living()
 		// Combat d'équipe et guerre, tournoi d'IA compris sauf soigneur (`playsTeamRules`, `ThreatTargets.ts`) : seuls les ennemis dont je suis l'une des deux cibles les plus proches pèsent dans le danger.
-		const scored = playsTeamRules(me) ? aimingAt(me, foes, team) : foes
-		if (scored.length < foes.length) log(() => `[Threat] aimed at me: ${scored.length}/${foes.length} enemies (rank ${AIMED_RANK})`, LOG_CONTEXT.THREAT)
-		const update = enemyMemory.updateThreatMap(me, foes, Fight.turn, aliveChests(), team, colossusAllies(me, team, isKin), scored)
+		// Tournoi d'IA : la règle est lue case par case (`aimLimits`), pour que la case où j'arrive compte les ennemis qui m'y viseraient ; la carte
+		// ne reçoit que ceux qui peuvent me viser sur une case à ma portée du tour (`aimingWithin`), et, comme en chasse au colosse, les alliés
+		// d'un autre éleveur y restent des obstacles en place (corps : les nôtres seuls).
+		const teamRules = playsTeamRules(me)
+		const perCell = teamRules && isAiTournament()
+		const limits = perCell ? aimLimits(me, foes, team) : null
+		const scored = !teamRules ? foes : !perCell ? aimingAt(me, foes, team)
+			: limits === null ? foes : aimingWithin(me, foes, limits, Math.max(0, me.mp) + AIM_EXTRA_REACH)
+		const aims = limits === null ? undefined : (id: number, x: number, y: number): boolean => aimsAt(limits, id, x, y)
+		if (scored.length < foes.length) log(() => `[Threat] aimed at me: ${scored.length}/${foes.length} enemies (rank ${AIMED_RANK}${perCell ? ", per cell" : ""})`, LOG_CONTEXT.THREAT)
+		const update = enemyMemory.updateThreatMap(me, foes, Fight.turn, aliveChests(), team, perCell ? team.filter(isKin) : colossusAllies(me, team, isKin), scored, aims)
 		if (update === null) {
 			log("[Threat] unavailable", LOG_CONTEXT.THREAT)
 			return

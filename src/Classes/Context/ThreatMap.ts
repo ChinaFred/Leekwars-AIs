@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 61
+// file version: 62
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -88,7 +88,11 @@ export function buildThreatMap(
 	const near = start === null ? null : { x: start.x, y: start.y, reach: myReachable.reach }
 	// Préparations du tour (`ThreatMapOptions.prepared`) : celles de cette entité seulement.
 	const store = options.prepared !== undefined && options.prepared.owner === ownerId ? options.prepared : null
+	// Règle « qui me vise » lue case par case (`ThreatMapOptions.aims`) : un ennemi qui ne me vise sur aucune case de la zone n'est pas préparé
+	// (sa part est nulle partout).
+	const aims = options.aims
 	for (const enemy of enemies) {
+		if (aims !== undefined && !aimsSomewhere(aims, enemy.id, myReachable)) continue
 		const item = storedOptions(store, enemy, cuts, me.summoned === true, ownerId, bodies, provider, others, near)
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
 		if (item.length > 0) {
@@ -104,6 +108,8 @@ export function buildThreatMap(
 	let cause = ""
 	const cells = new Map<number, Cell | null>()
 	const known = options.known ?? null
+	// Identifiant de chaque ennemi préparé, lu une fois pour la règle case par case.
+	const preparedIds = aims === undefined ? null : prepared.map((entry) => entry.base[0]!.enemy.id)
 	// Options de chaque ennemi sans des corps (`withoutBodies`), par corps retirés puis par ennemi : bâties au premier besoin.
 	const freedOptions = new Map<string, Map<string, FreedOption[]>>()
 	evaluation:
@@ -135,6 +141,7 @@ export function buildThreatMap(
 				cause = "operations ceiling"
 				break evaluation
 			}
+			if (aims !== undefined && !aims(preparedIds![index]!, tx, ty)) continue
 			const item = prepared[index]!
 			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, tx, ty, provider, budget, cells, ownerId)
 			if (threat === "aborted") {
@@ -187,6 +194,7 @@ export function buildThreatMap(
 		for (const enemy of prepared) {
 			const id = enemy.base[0]!.enemy.id
 			if (gone.some((body) => body.id === id)) continue
+			if (aims !== undefined && !aims(id, tx, ty)) continue
 			// Nombres de cibles de la case (les corps de `gone` y restent comptés : majorant).
 			const options = enemy.at(cell)
 			const optionsKey = `${id}:${options[0]?.countKey ?? ""}`
@@ -230,6 +238,10 @@ export function buildThreatMap(
 		const key = `${keyAt(tx, ty)}:${enemyId}:${less}`
 		let found = fewerParts.get(key)
 		if (found !== undefined) return found
+		if (aims !== undefined && !aims(enemyId, tx, ty)) {
+			fewerParts.set(key, null)
+			return null
+		}
 		const options = enemy.at(cell)
 		const optionsKey = `${enemyId}:${options[0]?.countKey ?? ""}:${less}`
 		let reduced = fewerOptions.get(optionsKey)
@@ -247,6 +259,14 @@ export function buildThreatMap(
 		fewerParts.set(key, found)
 		return found
 	})
+}
+
+/** L'ennemi `enemyId` vise-t-il l'entité de la carte sur au moins une case de la zone (`ThreatMapOptions.aims`) ? */
+function aimsSomewhere(aims: (enemyId: number, x: number, y: number) => boolean, enemyId: number, zone: ReachableCells): boolean {
+	for (const entry of zone.entries()) {
+		if (aims(enemyId, entry.x, entry.y)) return true
+	}
+	return false
 }
 
 /**

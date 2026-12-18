@@ -26,3 +26,28 @@ test("ties count for me; dead allies and summons are not targets; too few target
 	assert.deepEqual(aimingAt(me, [enemy], [me, at(2, 6, 1), at(3, 6, 2, { summoned: true })]).length, 1, "a summon is no target")
 	assert.deepEqual(aimingAt(me, [enemy], [me, at(2, 6, 1)]).length, 1, "one ally only: fewer targets than the rank")
 })
+
+// Tournoi d'IA, manche Guerre du 18 décembre 2026 : lue depuis ma seule case de départ, la règle laissait un frappeur avancer vers des ennemis
+// que la carte ne comptait pas (mort au tour 11 en moyenne, contre 21). La même règle, lue case par case.
+test("per cell: an enemy aims at me on a cell only if it is no farther than its second nearest target of my camp", async () => {
+	const { aimLimits, aimsAt, aimingWithin } = await import("../dist/Classes/Context/ThreatTargets.js")
+	const me = at(1, 0, 0)
+	const camp = [me, at(2, 10, 0), at(3, 12, 0)]
+	const enemy = at(100, 16, 0)
+	const limits = aimLimits(me, [enemy], camp)
+	assert.deepEqual(limits.get(100), { x: 16, y: 0, limit: 6 }, "second nearest ally (10,0) is 6 cells away")
+	assert.equal(aimsAt(limits, 100, 0, 0), false, "from my cell, 16 cells away: two allies are nearer")
+	assert.equal(aimsAt(limits, 100, 10, 1), false, "7 cells")
+	assert.equal(aimsAt(limits, 100, 10, 0), true, "a tie counts for me, like aimingAt")
+	assert.equal(aimsAt(limits, 100, 13, 0), true)
+	assert.equal(aimsAt(limits, 999, 0, 0), true, "an enemy without an entry counts everywhere")
+	// Ennemis préparés : ceux qui me visent sur au moins une case à ma portée du tour.
+	assert.equal(aimingWithin(me, [enemy], limits, 9).length, 0, "16 - 9 = 7 > 6")
+	assert.equal(aimingWithin(me, [enemy], limits, 10).length, 1)
+	assert.equal(aimLimits(me, [enemy], [me, at(2, 10, 0)]), null, "fewer targets than the rank: every enemy counts everywhere")
+	// Même réponse que la règle lue depuis ma case.
+	for (const [x, y] of [[0, 0], [9, 0], [10, 0], [11, 3], [15, 0]]) {
+		const here = at(1, x, y)
+		assert.equal(aimsAt(aimLimits(here, [enemy], [here, ...camp.slice(1)]), 100, x, y), aimingAt(here, [enemy], [here, ...camp.slice(1)]).length === 1, `${x},${y}`)
+	}
+})
