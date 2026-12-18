@@ -34,7 +34,7 @@ async function replayed(round) {
 test("fight 55324908, turn 52 (Kassbi against Radio): same double_gun shots, the retreat ends on the open cell 229, not in the corner 0 (fiche 158)", async () => {
 	// Combat : [35>0 double_gun+double_gun … danger 0], coin 0 (-17,0) d'où mes PM n'atteignent que 12 cases ; mort au tour 55. Le groupe
 	// double_gun x2 + motivation atteint plusieurs cases sans danger : 0 (repli : moindre danger puis moindre coût) et 229 (-9,5), plus loin.
-	// Sortie au tour suivant, Radio avancé vers la case : 134,1 PV attendus depuis 0, 34,8 depuis 229 (149,5 et 38,8 avant que le duel garde
+	// Sortie au tour suivant, Radio avancé vers la case : 133,8 PV attendus depuis 0 (courbe de mort recalée du 18 décembre 2026 ; 134,1 avant), 34,8 depuis 229 (149,5 et 38,8 avant que le duel garde
 	// le danger entier d'une étape sans dégâts, `duelRiskOf` : le rejeu joue autrement les tours 8 (motivation en plus, en duel), 33 (deux tirs
 	// au lieu de tir et invocation) et 45 (en duel : bottes et invocation sans tir), la perte apprise des tours suivants change ;
 	// 135,5 et 35,2 avant la fiche 183 :
@@ -60,7 +60,7 @@ test("fight 55324908, turn 52 (Kassbi against Radio): same double_gun shots, the
 	assert.match(chosen, /^\[Book\] chosen: \[\d+>229 double_gun\+double_gun boost:motivation dmg 42\.9 heal 0\.0 danger 0 s 42\.9\]/, chosen)
 	const exit = turn.lines.filter((line) => line.startsWith("[Book] retreat exit"))
 	assert.equal(exit.length, 1, turn.lines.join("\n"))
-	assert.match(exit[0], /^\[Book\] retreat exit: chosen 229 danger 0\.0 exit loss 34\.8; retreat 0 danger 0\.0 exit loss 134\.1; \d+ groups, \d+ exits read, \d+ ops$/)
+	assert.match(exit[0], /^\[Book\] retreat exit: chosen 229 danger 0\.0 exit loss 34\.8; retreat 0 danger 0\.0 exit loss 133\.8; \d+ groups, \d+ exits read, \d+ ops$/)
 	const corner = turn.lines.filter((line) => /^\[Book\] beam -?[\d.]+: \[\d+>(0|1) /.test(line))
 	assert.deepEqual(corner, [], "no chain of the beam ends its turn 1 in the corner")
 })

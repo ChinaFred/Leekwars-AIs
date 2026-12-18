@@ -736,7 +736,8 @@ test("area weapon, hidden target (fight 55945343): the grenade launcher aims at 
 // pris contre ce soigneur (aucun seuil sur P, décision du 30 novembre), pour une note plus basse que sans soin. Soin plus fort (90 : 327 PV au tour 2, jet maximal 290) : P = 0, tir à distance. Avant (jet
 // minimal seul) : pari refusé, la mise à mort du tour 2 ne gagnait pas et payait tout son danger. Fiche 188 : au tour simulé 2, une mise à
 // mort vaut c_1 × P (sûre : c_1 = 0,79, mesuré) ; sans soin le pari reste pris (210,4 contre 182,4) ; contre le soigneur, 0,79 × 74,8 %
-// = 59,1 % : le pari (127,2) passe derrière les étincelles sans danger (165,8), le score seul tranche (au combat, le pari a perdu).
+// = 59,1 %. Courbe de mort recalée (`LEEK_DEATH`, 18 décembre 2026) : le tour simulé 2, mortel (372,8 sur ~327 PV), paie 0,18 au lieu de
+// 0,41 de chance d'y mourir ; le pari (169,7) repasse devant les étincelles sans danger, le score seul tranche.
 test("enemy heals in simulated turns (fight 55080673 turn 3): against a healer the later kill of the melee bet is worth its roll's chance", () => {
 	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 125, 145)], { minRange: 1, maxRange: 1, maxUses: 2 })
 	const spark = () => chip(31, "spark", 3, 0, [feature(1, 38, 38)], { minRange: 0, maxRange: 10 })
@@ -765,8 +766,8 @@ test("enemy heals in simulated turns (fight 55080673 turn 3): against a healer t
 	assert.ok(turn2?.win !== undefined && !turn2.outcome.won, "tour 2 du pari : mise à mort incertaine, pas de victoire")
 	assert.ok(Math.abs(turn2.win.chance - KILL_CERTAINTY[1] * 0.737) < 0.03, `c_1 × P ${turn2.win.chance} près de 0,79 × 73,7 %`)
 	assert.ok(healer.bet.score < plain.bet.score, `le soin baisse la note du pari : ${healer.bet.score} < ${plain.bet.score}`)
-	assert.deepEqual(healer.names, ["spark", "spark", "spark"], `soigneur : les étincelles sans danger passent devant le pari (${healer.score} > ${healer.bet.score})`)
-	assert.equal(healer.danger, 0)
+	assert.deepEqual(healer.names, ["broadsword", "broadsword"], `soigneur : le pari reste devant les étincelles (${healer.score}, pari ${healer.bet.score})`)
+	assert.ok(Math.abs(healer.score - healer.bet.score) < 1e-9, "the bet is the chain played")
 	const strong = first([cure(70, 80)])
 	assert.ok(strong.names.every((name) => name === "spark"), `soin 90 : jet maximal sous les PV, tir à distance (${strong.names})`)
 	assert.equal(strong.danger, 0)
@@ -1253,7 +1254,7 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 
 // Fiche 150 : la chance de mourir sur une case mortelle, MESURÉE (J6 à J9.2, 128 tours mortels de nos poireaux, 70 morts), est une logistique de
 // x = borne / PV : P = u / (1 + u), u = (x / 1,6)^1,14 ; la fraction de perte apprise de l'ennemi ne la prédit pas mieux hors échantillon.
-const leekDeath = (x) => { const u = Math.pow(x / 1.6, 1.14); return u / (1 + u) }
+const leekDeath = (x) => { const u = Math.pow(x / 2.82, 1.64); return u / (1 + u) }
 
 // Fiche 129 (décision de l'éleveur : le profil décide). Avant : un tour mortel n'était jamais choisi s'il existait un autre plan, quel que
 // soit le poids de survie (rang « non mortel d'abord »). Maintenant, aucun rang : son coût de mort (`deathCost`, survie × (1 000 + excès))
@@ -1299,7 +1300,8 @@ test("Kassbi (survival 1): a lethal shot a little better than a safe one stays b
 })
 
 // Fiche 150 (a) : une case juste au-dessus de mes PV (danger 105 sur 100 PV, x = 1,05) ne coûte plus 1 000 + excès mais sa chance d'y mourir
-// (0,38) × (1 000 + excès), que l'ennemi ait une fraction de perte apprise basse (0,1) ou haute (1). Échouait avant : 1 005 retranchés.
+// (0,17 avec la courbe recalée du 18 décembre 2026) × (1 000 + excès), que l'ennemi ait une fraction de perte apprise basse (0,1) ou haute
+// (1). Échouait avant : 1 005 retranchés.
 test("a lethal turn just above my HP pays its measured chance of dying x (1 000 + excess), not 1 000, whatever the learned fraction (fiche 150)", () => {
 	for (const rate of [0.1, 1]) {
 		const w = world({ life: 100, threats: () => [[2, 105]] })
@@ -1312,7 +1314,7 @@ test("a lethal turn just above my HP pays its measured chance of dying x (1 000 
 			const x = step.outcome.exposed / step.limit
 			assert.ok(Math.abs(x - 1.05) < 1e-9, `x = ${x}`)
 			const cost = leekDeath(x) * (1000 + step.outcome.exposed - step.limit)
-			assert.ok(cost > 370 && cost < 400, `${cost}: about 0.38 x 1 005`)
+			assert.ok(cost > 150 && cost < 180, `${cost}: about 0.17 x 1 005`)
 			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - cost)) < 1e-9, `fraction ${rate}, ${step.key}: ${step.score}`)
 		}
 	}
@@ -1335,20 +1337,28 @@ test("far above my HP (x = 10) the death cost stays close to 1 000 + excess, the
 	assert.ok(!run.result.best.steps[0].lethal, "the safe plan is played")
 })
 
-// Fiche 150, étalonnage : sur les tours mortels de l'archive (rapport x de 20 quantiles), la courbe du poireau redonne la part des morts mesurée
-// (70 sur 128 : 0,547) et celle du bulbe la sienne (270 sur 1 866 : 0,145 ; avant, fiche 132 : 0,24 partout, sur J5.1 et J5.2).
-test("the measured death curves give back the measured death rates over the archived lethal turns (fiche 150)", async () => {
-	const { BULB_DEATH, LEEK_DEATH, deathChance } = await import("../dist/Classes/Plannification/BookObjective.js")
-	assert.deepEqual(LEEK_DEATH, { half: 1.6, slope: 1.14 })
-	const leeks = [1.02, 1.05, 1.13, 1.17, 1.19, 1.26, 1.33, 1.44, 1.54, 1.62, 1.7, 1.86, 1.93, 2.14, 2.54, 2.93, 3.28, 4.08, 4.68, 18.17]
+// Fiche 150, étalonnage du bulbe : sur ses tours mortels de l'archive (rapport x de 20 quantiles), sa courbe redonne la part des morts mesurée
+// (270 sur 1 866 : 0,145). Courbes du poireau recalées sur les combats du 15 au 18 décembre 2026 (`LEEK_DEATH`, `LEEK_DEATH_TEAM`) : logit de la
+// nouvelle chance = −0,93 + 1,44 × logit de l'ancienne (demi 1,6, pente 1,14) hors équipe, −2,03 + 1,38 × logit en équipe et en guerre.
+test("the death curves: the bulb's gives back its archived rate, the leek's are the recalibration of the old curve (fiche 150)", async () => {
+	const { BULB_DEATH, LEEK_DEATH, LEEK_DEATH_TEAM, deathChance } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.deepEqual(LEEK_DEATH, { half: 2.82, slope: 1.64 })
+	assert.deepEqual(LEEK_DEATH_TEAM, { half: 5.8, slope: 1.58 })
 	const bulbs = [1.06, 1.2, 1.3, 1.43, 1.53, 1.62, 1.71, 1.86, 2.03, 2.23, 2.44, 2.7, 2.92, 3.24, 3.59, 3.89, 4.29, 4.86, 6.93, 18.58]
 	const mean = (xs, curve) => xs.reduce((sum, x) => sum + deathChance(x, curve), 0) / xs.length
-	assert.ok(Math.abs(mean(leeks, LEEK_DEATH) - 0.547) < 0.01, `${mean(leeks, LEEK_DEATH)}`)
 	assert.ok(Math.abs(mean(bulbs, BULB_DEATH) - 0.145) < 0.01, `${mean(bulbs, BULB_DEATH)}`)
-	// Sous mes PV, aucune chance (3 morts sur 68 entre 0,9 et 1, aucune sur 4 390 en dessous) ; mes tirs qui me tuent : sûre.
+	const logit = (p) => Math.log(p / (1 - p))
+	const old = { half: 1.6, slope: 1.14 }
+	for (const x of [1, 1.25, 1.6, 2, 3, 5, 10]) {
+		const before = logit(deathChance(x, old))
+		assert.ok(Math.abs(logit(deathChance(x, LEEK_DEATH)) - (-0.93 + 1.44 * before)) < 0.03, `solo at ${x}`)
+		assert.ok(Math.abs(logit(deathChance(x, LEEK_DEATH_TEAM)) - (-2.03 + 1.38 * before)) < 0.05, `team at ${x}`)
+		assert.ok(deathChance(x, LEEK_DEATH_TEAM) < deathChance(x, LEEK_DEATH), `team below solo at ${x}`)
+	}
+	// Sous mes PV, aucune chance ; mes tirs qui me tuent : sûre.
 	assert.equal(deathChance(0.99, LEEK_DEATH), 0)
 	assert.equal(deathChance(Number.POSITIVE_INFINITY, LEEK_DEATH), 1)
-	assert.ok(Math.abs(deathChance(1.6, LEEK_DEATH) - 0.5) < 1e-12, "one chance in two at 1.6 x my HP")
+	assert.ok(Math.abs(deathChance(2.82, LEEK_DEATH) - 0.5) < 1e-12, "one chance in two at 2.82 x my HP")
 })
 
 // Fiche 132. Je suis un bulbe (`summoned`) : ma vie a un prix, ce que je vaux encore pour mon invocateur (`bulbLifeValue`, ses PV manquants
@@ -1421,7 +1431,7 @@ test("a leek's simulated turns weigh its chance of still being alive, the produc
 			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - step.deathCost)) < 1e-9, `each lethal turn pays its death: ${step.key}`)
 		})
 		const [one, two, three] = steps
-		assert.ok(one.death > 0.4 && one.death < 0.5 && two.death > 0.7, `${one.death}, ${two.death}`)
+		assert.ok(one.death > 0.2 && one.death < 0.25 && two.death > 0.7, `${one.death}, ${two.death}`)
 		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - one.death) * two.score +
 			TURN_WEIGHTS[2] * (1 - one.death) * (1 - two.death) * three.score
 		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn k at the chance of being alive at its start: ${node.score} vs ${expected}`)
@@ -2504,14 +2514,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // total relevé de nouveau (−461,9 → −383,6), valeur et enchaînement inchangés. Fiche 181 : les tours 2 et 3 jugent leur mort dans les deux
 // mondes de la phase adverse d'avant : total relevé de nouveau (−383,6 → −385,1), valeur et enchaînement inchangés. Fiche 183 : la prochaine
 // invocation au-delà de l'horizon (case inconnue) compte son caillou un tour plus tard (retard mesuré, `BULB_CONTACT_DELAY`) : total relevé de
-// nouveau (183,65 → 183,48 ; −385,09 → −385,14), valeur et enchaînement inchangés.
+// nouveau (183,65 → 183,48 ; −385,09 → −385,14), valeur et enchaînement inchangés. Courbe de mort recalée (18 décembre 2026) : sous un danger
+// de 200, chaque tour mortel paie une chance plus basse ; total relevé de nouveau (−385,14 → −271,47), valeur et enchaînement inchangés.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
 	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.475413"])
-	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-385.139980"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-271.474410"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,

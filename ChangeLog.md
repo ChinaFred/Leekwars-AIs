@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-18 — Chance de mourir d'un tour risqué recalée sur nos morts réelles (annoncée 2 à 5 fois trop haute, plus encore en équipe) : dégâts prévus +2 % en solo, +4 % en équipe.
 - 2026-12-17 — Libération lancée sur moi contre le poison (40 % retirés), sans boost ni bouclier à perdre ; poison subi par tour 98 → 94 contre KavaLeek2.
 - 2026-12-16 — Boost de PT d'un allié (Fouet) : il vaut le tour rempli de tous ses items, il valait 0 quand son meilleur item ne pouvait pas être relancé (Fouet 0,6 fois par combat, 20 au top).
 - 2026-12-16 — Recherche du livre : une aide à un allié qui ne peut pas entrer parmi les candidats gardés n'est plus construite aux tours simulés (−1,1 % d'opérations, même choix).
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : un tour simulé n'est pas ouvert quand tous ses nœuds ont le même tour 1 (il ne changerait pas le tour joué) ; même tour joué, moins d'opérations.
 - 2026-11-30 — Livre : garde par parent ; un tour simulé arrêté ou coupé en cours est gardé sur ses parents complets (au moins 2) au lieu d'être jeté ; marge du premier parent 0,55 → 1,0.
 - 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).
-- 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).

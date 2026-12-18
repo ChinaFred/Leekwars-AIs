@@ -31,6 +31,12 @@ test("fight 55489057, round 2, bulb #6: the enemy puny bulb #7 that supports Rom
 	let horizon = []
 	const world = installWorld(replay, (text) => { if (text.startsWith("[Book] profile")) searches++; lines.push(text) }, null)
 	const dist = (path) => import(new URL(`../dist/${path}`, import.meta.url).href)
+	// Le tour 1 de GrosPoivreau doit redonner celui du combat (invocation du glacé #6) : courbe de mort de la version jouée (demi 1,6, pente 1,14),
+	// avant son recalage du 18 décembre 2026 (`LEEK_DEATH`), le temps de ce rejeu.
+	const { LEEK_DEATH } = await dist("Classes/Plannification/BookObjective.js")
+	const recalibrated = { ...LEEK_DEATH }
+	Object.assign(LEEK_DEATH, { half: 1.6, slope: 1.14 })
+	try {
 	// Horizon de chaque recherche imposé par le journal du combat, comme le banc.
 	const { BookBudget } = await dist("Classes/Plannification/BookBudget.js")
 	if (typeof BookBudget.prototype.deepenOk === "function") BookBudget.prototype.deepenOk = () => horizon[searches] !== false
@@ -57,4 +63,7 @@ test("fight 55489057, round 2, bulb #6: the enemy puny bulb #7 that supports Rom
 	assert.deepEqual(found.causes, [], "state without known doubt")
 	assert.match(found.lines.find((line) => line.startsWith("[Team] objective #6: ")) ?? assert.fail(found.lines.join("\n")), /^\[Team\] objective #6: attack #7 value /)
 	assert.ok(found.target !== null && found.calls.includes(`ice@${found.target}`), `${found.calls.join(", ")}\n${found.lines.join("\n")}`)
+	} finally {
+		Object.assign(LEEK_DEATH, recalibrated)
+	}
 })

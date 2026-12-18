@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -212,12 +212,21 @@ export interface LifeValue {
 export interface DeathCurve { readonly half: number; readonly slope: number }
 
 /**
- * Poireau, MESURÉ sur l'archive de J6 à J9.2 (fc4719c à d4edf84, 291 combats, tours de nos poireaux dont la case finale est celle du plan ; mort
- * lue dans `fight.json` avant son tour suivant) : 70 morts sur 128 tours mortels ; par x : 1 à 1,25 : 11 sur 33, 1,25 à 2 : 24 sur 50, 2 à 4 :
- * 23 sur 29, au-delà : 12 sur 16. La fraction de perte apprise de l'ennemi (fiche 116) ne prédit pas mieux hors de son échantillon (J6-J8
- * contre J9-J9.2) : elle n'entre pas. Une chance sur deux à 1,6 fois mes PV.
+ * Poireau hors combat d'équipe, RECALÉE sur les combats de HQ du 15 au 18 décembre 2026 (810 combats, tours de nos poireaux où l'étape
+ * choisie est mortelle ; mort lue dans `fight.json` avant sa décision suivante). L'ancienne courbe (demi 1,6, pente 1,14, mesurée sur J6 à
+ * J9.2) annonçait 504 morts pour 186 réelles en solo et en éleveur (2 207 tours) : chance annoncée 0,14 pour 3 % de morts, 0,44 pour 37 %.
+ * Recalage logistique de la chance annoncée (logit réel = −0,93 + 1,44 × logit annoncé), validé d'une moitié des combats sur l'autre (log-
+ * vraisemblance −292 contre −349, et −191 contre −287), puis reporté sur la courbe : pente 1,14 × 1,44, demi 1,6 × e^(0,93 / 1,64). Une chance
+ * sur deux à 2,8 fois mes PV.
  */
-export const LEEK_DEATH: DeathCurve = { half: 1.6, slope: 1.14 }
+export const LEEK_DEATH: DeathCurve = { half: 2.82, slope: 1.64 }
+
+/**
+ * Poireau en combat d'équipe ou en guerre (`isTeamFight`), même recalage sur les mêmes combats (422 tours mortels choisis, 44 morts pour 153
+ * annoncées) : logit réel = −2,03 + 1,38 × logit annoncé (log-vraisemblance −88,6 contre −176,9), soit pente 1,58 et demi 5,8. L'ennemi y
+ * partage ses tirs entre six poireaux : une chance sur deux à 5,8 fois mes PV.
+ */
+export const LEEK_DEATH_TEAM: DeathCurve = { half: 5.8, slope: 1.58 }
 
 /**
  * Bulbe, même archive (tours de nos bulbes, morts avec leur invocateur exclues) : 270 morts sur 1 866 tours mortels (0,145) ; 0,06 à la
