@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import { posedShields } from "./AllyGuard.js"
 import {
-	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
+	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, inPlantZone, plantHeals, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
 import { type AllyAid, type Plan, type SimEnemy, type SimState, type SummonStep, type TurnStep, laterWeight } from "./BeamTypes.js"
@@ -132,7 +132,8 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, { readonly cell: Cell;
  * relativement à ce tour (`laterWeight`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  * Caillou (fiche 309) : compté à partir du premier tour du bulbe où il peut tirer sur un ennemi vivant depuis la case d'invocation
  * (`bulbContactOf`, forme mesurée de la fiche 183 : 0 s'il tire dès ce tour, sinon un tour de retard), net des boucliers de sa cible à chacun de
- * ses tours (fiche 133, `pebblesOf`).
+ * ses tours (fiche 133, `pebblesOf`). Plante enracinée qui soigne (Maïs, `plantHeals`) : posée de préférence dans la zone de ma case finale,
+ * son soin ne compte que si ma case finale est dans sa zone (`SummonFacts.outOfZone`).
  */
 export function summonOf(
 	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number
@@ -162,7 +163,7 @@ export function summonOf(
 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
 			const foes = state.enemies.filter((_, i) => aims[i]! > 0).map((enemy) => enemy.cell)
 			chosen = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
-				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
+				(at) => !option.chip.needsLos || env.lineOfSight(from, at), from)
 		}
 		placed = chosen === null ? null : { cell: chosen, contact: bulbContactOf(option.model, chosen, state.enemies, aims, 0, env) }
 		memo.set(key, placed)
@@ -184,6 +185,7 @@ export function summonOf(
 		missing: Math.max(0, maxLifeOf(env, state) - Math.min(maxLifeOf(env, state), state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
 		contact: contactOf(env, state.enemies, aims, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
 		bulbContact: placed.contact, ...(regained > 0 ? { regained } : {}),
+		...(plantHeals(option.model) && !inPlantZone(from, cell) ? { outOfZone: true } : {}),
 		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, state.enemies[aimed]!.enemy, k) })
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
