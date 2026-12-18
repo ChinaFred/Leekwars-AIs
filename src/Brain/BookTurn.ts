@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 79
+// file version: 80
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -14,7 +14,7 @@ import { fightProfile } from "../Classes/ImposedProfile.js"
 import { noteFightProfile } from "./FightRecord.js"
 import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
-import { SITUATION, situationProfile, situationsOf } from "../Classes/SituationProfile.js"
+import { playsTeamRules, situationProfile } from "../Classes/SituationProfile.js"
 import { profileLine } from "../Classes/ProfileText.js"
 import { campPassiveScale, evenPassiveFactor, leadScale } from "../Classes/Plannification/BookLead.js"
 import { IdleTracker } from "../Classes/Context/EnemyIdle.js"
@@ -196,10 +196,10 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 				// Avance (`BookLead.ts`) : sans poireau allié vivant, mes PV coûtent la part de vie des poireaux ennemis sur la mienne, × le facteur de passivité
 				// (à vie à peu près égale, celui de l'égalité passive, compté plus tard).
 				// Ennemis inertes (`EnemyIdle.ts`) : ce prix fond encore (× 0,5 au 3e tour inerte, 0 au 4e), avec ou sans allié.
-				// Camp passif (`campPassiveScale`) : en équipe et en guerre (situation `equipe`), avec un poireau allié vivant, à camps égaux ou en
+				// Camp passif (`campPassiveScale`) : en équipe et en guerre (`playsTeamRules`), avec un poireau allié vivant, à camps égaux ou en
 				// tête, ce prix fond après 3 tours secs ; en combat d'éleveur avec allié, rien ne change.
 				...leadOption(allies.some((ally) => ally.life > 0)
-					? !situationsOf(me).includes(SITUATION.equipe) ? 1 : campPassiveScale([me, ...allies.filter((ally) => !isTurret(ally))], livingTargets(hitMe).living, stagnation.dryTurns)
+					? !playsTeamRules(me) ? 1 : campPassiveScale([me, ...allies.filter((ally) => !isTurret(ally))], livingTargets(hitMe).living, stagnation.dryTurns)
 					: leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor, evenPassiveFactor(stagnation.passiveTurns)), idle.factor),
 				...(leaderLoss > 0 ? { expectedLossOf: (id: number) => id === leaderId ? leaderLoss : 0 } : {})
 			})

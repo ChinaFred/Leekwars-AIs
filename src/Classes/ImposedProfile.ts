@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
@@ -95,9 +95,21 @@ export function isAiTournament(): boolean {
 /** Profil choisi, par profil d'IA puis par entité (`id`) : calculé une fois, gardé tout le combat (le récit du profil garde son curseur). */
 let chosen = new WeakMap<LeekProfile, Map<number, LeekProfile>>()
 
+/** Rôle du poireau imposé, par entité (`id`) : lu une fois, gardé tout le combat. */
+let roles = new Map<number, ImposedRole>()
+
 /** Tests : chaque IA du jeu a son propre module, les tests les partagent. */
 export function resetFightProfiles(): void {
 	chosen = new WeakMap()
+	roles = new Map()
+}
+
+/** Rôle de `me` en tournoi d'IA (règle en tête de fichier), lu une fois par entité ; null hors tournoi d'IA. */
+export function fightRole(me: Entity): ImposedRole | null {
+	if (!isAiTournament()) return null
+	let role = roles.get(me.id)
+	if (role === undefined) roles.set(me.id, role = imposedRole(readImposed(me)))
+	return role
 }
 
 /**
@@ -113,6 +125,7 @@ export function fightProfile(base: LeekProfile, me: Entity): LeekProfile {
 	if (known !== undefined) return known
 	const reading = readImposed(me)
 	const role = imposedRole(reading)
+	roles.set(me.id, role)
 	const profile = base.withWeights(imposedWeights(base.weights, role))
 	log(`[Profile] imposed leek: role ${role} (strength ${reading.strength}, magic ${reading.magic}, wisdom ${reading.wisdom}, science ${reading.science}, ally heal chips ${reading.healChips}, ally boost chips ${reading.boostChips})`, LOG_CONTEXT.SYSTEM, { essential: true })
 	byEntity.set(me.id, profile)
