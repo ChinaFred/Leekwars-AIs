@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 130
+// file version: 131
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -53,6 +53,7 @@ import {
 import { checkForecast, dangerByEnemy, describe, logBeamInputs, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
+import { appointLine, appointOf } from "./BookAppoint.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
 import { swapsOf } from "./BookSwap.js"
@@ -619,10 +620,14 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		notePlannedDamage(me.id, later.planned)
 		// Fiche 328 : route du tour 2 de l'enchaînement retenu et dégâts que j'y perds case par case, publiées pour mes bulbes (`TeamOrders.publishRoute`).
 		const route = run.routeOf(node)
+		// Entraves d'appoint (`BookAppoint.ts`) : les PT que l'étape retenue laisse, moins celui de l'arme à équiper au tour 1 (`OpeningWeapon.ts`).
+		const appoint = appointOf(catalog.book, first, enemies, Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0),
+			(from, to) => Field.lineOfSight(from, to), Fight.turn === 1 && me.weapon === null && me.weapons.length > 0 ? 1 : 0)
+		if (appoint !== null) log(() => appointLine(appoint, first), LOG_CONTEXT.PLANNING, { essential: true })
 		// Perte attendue de l'étape retenue, la valeur de la ligne `danger by enemy` : annoncée par le chef avec son ordre (`Team/LeaderLoss.ts`).
 		return {
 			...plan, expectedLoss: first.outcome.lossCap ?? run.objective.expectedLoss(first.outcome.exposed, first.outcome.rate),
-			...(route === null ? {} : { route })
+			...(route === null ? {} : { route }), ...(appoint === null ? {} : { appoint })
 		}
 	}
 	return null
