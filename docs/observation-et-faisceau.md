@@ -127,6 +127,7 @@ Contexte `planning`, sauf mention.
 - **`[Book] scout: [<étape>] progress <p> exposed <e>; chain total <t> (chosen <c>)`.** Le sort de l'éclaireur. `dropped at level <n>` : il a été éliminé à ce niveau.
 - **`[Book] retreat exit: chosen <case> … ; retreat <case> …`.** Le tour joué a pris le second repli ; la ligne compare les deux cases.
 - **`[Book] release kept|rejected: …`.** La réduction d'effets a été retenue ou non, et son gain.
+- **`[Book] appoint: <puces> on #<id> (<n> TP left by the plan)`.** Les entraves d'appoint du tour : les puces d'entrave sans dégât que les PT laissés par le plan retenu lanceront après les tirs, et leur cible (`BookAppoint.ts`). Le score ne les juge pas et le plan ne change pas.
 - **`[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N`.** La meilleure invocation possible ce tour, ou la raison pour laquelle elle ne l'était pas : `cooldown N`, `used (once per fight)`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`.
 - **`[Book] fight end: turn <t>/<max>, …; last turn win chance <p>`.** Écrite quand la recherche atteint le dernier tour du combat.
 - **Ce que le livre suppose des ennemis.** `[Book] enemy shields by turn` (leurs boucliers à chaque tour imaginé), `[Book] enemy heal per simulated turn` (leur soin), `[Book] enemy life steal` (leur vol de vie), `[Book] enemy bulbs` (bulbes de soutien et invocations non visées), `[Book] idle enemies` (ennemis inertes).
@@ -157,8 +158,9 @@ Ordre des actions :
 5. Le changement d'arme, au prix de 1 PT.
 6. Les puces offensives, la réduction d'effets en premier.
 7. Les tirs d'arme. Avec deux armes : les tirs de la première, le changement d'arme, les tirs de la seconde. Une arme de zone visée à côté de la cible tire sur sa case (`useWeaponOnCell`), après avoir revérifié que la zone contient la cible et ni moi, ni un allié, ni un coffre ; le journal écrit la case dans `aim` et `cell`. Puis la suite sur une seconde cible, si le plan en a une.
-8. Le déplacement final vers la case de repli.
-9. L'invocation, en dernier : le bulbe ne bouche ainsi ni ma ligne de vue ni mon chemin. Le journal écrit `[Tactical] summon: <puce> on (x,y) -> <code>, …, name "<nom du bulbe>"`.
+8. Les entraves d'appoint, si le plan en a : mes puces d'entrave sans dégât, avec les PT qui restent, sur leur cible encore vivante. Le journal écrit l'action `appoint chip`. Une puce que le jeu refuse est sautée sans ligne.
+9. Le déplacement final vers la case de repli.
+10. L'invocation, en dernier : le bulbe ne bouche ainsi ni ma ligne de vue ni mon chemin. Le journal écrit `[Tactical] summon: <puce> on (x,y) -> <code>, …, name "<nom du bulbe>"`.
 
 Garde-fous :
 

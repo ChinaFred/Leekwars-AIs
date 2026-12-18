@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import type { NextTurnRoute } from "./BookRoute.js"
@@ -156,6 +156,11 @@ export interface TacticalPlan {
 	readonly summon?: { readonly chip: Chip; readonly cell: Cell }
 	/** Livre : suite sur un 2e ennemi après la mise à mort de `target` (`TacticalExecution.ts`) ; absente : tout sur `target`. */
 	readonly followUp?: FollowUpPlan
+	/**
+	 * Livre : entraves d'appoint (`BookAppoint.ts`), lancées de la case de tir après les tirs et la suite, avant le déplacement final, avec les PT
+	 * que le plan laisse ; un élément par lancer. Absentes : aucune.
+	 */
+	readonly appoint?: { readonly target: Entity; readonly chips: readonly Chip[] }
 	/** PT dépensés, boosts compris, boost de PM, suite et invocation compris (les PT gagnés ne sont pas déduits). */
 	readonly tpUsed: number
 	/** Dégâts utiles prévus, suite comprise (`followUp.usefulDamage`). */
