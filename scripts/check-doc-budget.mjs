@@ -10,12 +10,13 @@ export const BUDGETS = [
 	{ file: "docs/repli-gele.md", maxLines: 260, maxLineLength: 400 },
 	{ file: "docs/observation-et-faisceau.md", maxLines: 400, maxLineLength: 400 },
 	{ file: "docs/avant-de-juger.md", maxLines: 60, maxLineLength: 400 },
+	{ file: "docs/paliers-entraves-et-buffs.md", maxLines: 200, maxLineLength: 400 },
 	{ file: "ChangeLog.md", maxLines: 200, maxLineLength: 200 },
 	{ file: "CLAUDE.md", maxLines: 80 },
 ]
 
 /** Documents qui décrivent ce qui est en place : aucun renvoi à une fiche, une PR ou au plan de bataille (skill `doc-light`). */
-export const CURRENT_STATE = ["README.md", "docs/strategies.md", "docs/repli-gele.md", "docs/observation-et-faisceau.md", "docs/avant-de-juger.md"]
+export const CURRENT_STATE = ["README.md", "docs/strategies.md", "docs/repli-gele.md", "docs/observation-et-faisceau.md", "docs/avant-de-juger.md", "docs/paliers-entraves-et-buffs.md"]
 const HISTORY = [
 	[/\bfiches? \d{1,3}\b/i, "renvoi à une fiche"],
 	[/refactoring\//, "renvoi au plan de bataille"],
