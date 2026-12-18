@@ -245,6 +245,7 @@ L'aide aux alliés, dans le livre :
 - **Coffres.** Le danger d'un coffre s'ajoute à celui des ennemis (voir « Coffres »).
 - **Garde-fous.** Le calcul s'arrête à 16 000 paires de cases (`MAX_THREAT_PAIRS`) ou à sa part du budget d'opérations. La carte est alors marquée `truncated`. Le livre joue quand même (`BookCutMap.ts`) : une case non lue prend le danger de la case lue la plus dangereuse autour d'elle.
 - **Exactitude.** Les raccourcis du calcul donnent le même résultat qu'un parcours complet. Les seuls écarts voulus sont les plafonds ci-dessus ; ils sont testés par `tests/threat-map-equivalence.test.mjs`.
+- **Économies.** La recherche du meilleur tir d'un ennemi s'arrête dès qu'une case de tir atteint son plus grand plan possible. Les cartes d'une autre zone du même tour (boost de PM, saut) reprennent la préparation des ennemis de la carte du tour (`PreparedStore`), zones de saut comprises, au lieu de la refaire.
 
 ## Budgets d'opérations
 

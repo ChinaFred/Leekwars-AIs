@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -344,7 +344,18 @@ export interface ThreatMapOptions {
 	 * par le nombre de cibles (`targetCount`). Absent : aucune autre que moi. Lue seulement si un ennemi porte un tel item.
 	 */
 	readonly others?: readonly CountedEntity[]
+	/**
+	 * Préparations des ennemis gardées d'une carte à l'autre du même tour (`PreparedStore`, tenu par `EnemyMemory` : carte du tour, puis
+	 * cartes d'une autre zone) ; absent : chaque carte prépare ses ennemis. La zone visée ne le lit pas.
+	 */
+	readonly prepared?: PreparedStore
 }
+
+/**
+ * Préparations des ennemis d'un tour (`ThreatOptions.storedOptions`), par entrée ennemie : valables pour les cartes de l'entité `owner` bâties
+ * avec les mêmes entrées, les mêmes corps et les mêmes entités comptées (mêmes positions). Contenu propre à `ThreatOptions.ts`.
+ */
+export interface PreparedStore { readonly owner: number; readonly entries: Map<ThreatEnemy, unknown> }
 
 export type TargetZoneOptions = ThreatMapOptions
 
