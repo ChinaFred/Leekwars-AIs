@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
@@ -430,22 +430,41 @@ export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: numbe
 }
 
 /**
+ * Rayon de la zone d'une plante enracinée (Maïs, Piment) : sa zone d'éveil (`Entity.awakeningZone`, 3 dans le moteur) et la zone de son soin
+ * (Pop-corn : cercle de rayon 3 autour d'elle). Elle ne soigne que les alliés qui finissent dans cette zone (`Team/PlantAwakening.ts`).
+ */
+export const PLANT_ZONE = 3
+
+/** Plante enracinée qui soigne : un modèle sans PM (elle ne se déplace pas) qui a un soin pur. */
+export function plantHeals(model: BulbModel): boolean {
+	return model.mp <= 0 && model.aids.some((aid) => aid.kind === "heal")
+}
+
+/** `cell` est-elle dans la zone d'une plante posée sur `plant` (distance de Manhattan au plus `PLANT_ZONE`) ? */
+export function inPlantZone(cell: Cell, plant: Cell): boolean {
+	return Math.abs(cell.x - plant.x) + Math.abs(cell.y - plant.y) <= PLANT_ZONE
+}
+
+/**
  * Case d'invocation, sans simuler le bulbe : une case de `cells` (valides comme le moteur, `summonCells`) NON mortelle pour lui (danger
- * de la case < ses PV) d'abord, puis la plus proche d'un ennemi vivant (`foes` : il frappe plus tôt), puis la première de `cells`.
+ * de la case < ses PV) d'abord ; pour une plante qui soigne (`plantHeals`), puis une case dont ma case finale `from` est dans la zone
+ * (`inPlantZone` : sinon son soin ne me touche pas) ; puis la plus proche d'un ennemi vivant (`foes` : il frappe plus tôt), puis la première de `cells`.
  * `visible` (ligne de vue de l'invocation) n'est demandée que dans cet ordre, jusqu'à la première case visible : même choix que
  * filtrer d'abord. Null sans case. Coordonnées des ennemis et de chaque case (appels au jeu) lues une fois (fiche 161).
  */
 export function chooseSummonCell(
-	cells: readonly Cell[], model: BulbModel, foes: readonly Cell[], danger: (cell: Cell) => number, visible: (cell: Cell) => boolean
+	cells: readonly Cell[], model: BulbModel, foes: readonly Cell[], danger: (cell: Cell) => number, visible: (cell: Cell) => boolean,
+	from?: Cell
 ): Cell | null {
 	const fx = foes.map((foe) => foe.x), fy = foes.map((foe) => foe.y)
+	const zoned = from !== undefined && plantHeals(model)
 	const ranked = cells.map((cell, order) => {
 		const x = cell.x, y = cell.y
 		let reach = Number.POSITIVE_INFINITY
 		for (let i = 0; i < fx.length; i++) reach = Math.min(reach, Math.abs(x - fx[i]!) + Math.abs(y - fy[i]!))
-		return { cell, order, lethal: danger(cell) >= model.life, reach }
+		return { cell, order, lethal: danger(cell) >= model.life, out: zoned && !inPlantZone(cell, from!), reach }
 	})
-	ranked.sort((a, b) => Number(a.lethal) - Number(b.lethal) || a.reach - b.reach || a.order - b.order)
+	ranked.sort((a, b) => Number(a.lethal) - Number(b.lethal) || Number(a.out) - Number(b.out) || a.reach - b.reach || a.order - b.order)
 	for (const entry of ranked) if (visible(entry.cell)) return entry.cell
 	return null
 }

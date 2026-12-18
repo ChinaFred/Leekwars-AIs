@@ -149,7 +149,7 @@ Aux tours 2 et 3, le livre doit deviner ce que font les ennemis. Voici ses hypot
 ### Invocation
 
 - **Une action du plan.** L'invocation est jugée par le score comme toute autre action (`BookSummon.ts`, `BookSummonValue.ts`). C'est la dernière action du tour, depuis ma case finale. Elle n'est jamais proposée sur un tour qui gagne le combat, et jamais par le repli gelé.
-- **Place et case.** Une équipe a au plus 8 invocations vivantes (`Fight.SUMMON_LIMIT`). Le bulbe est posé sur une case où il ne risque pas de mourir tout de suite, la plus proche possible d'un ennemi.
+- **Place et case.** Une équipe a au plus 8 invocations vivantes (`Fight.SUMMON_LIMIT`). Le bulbe est posé sur une case où il ne risque pas de mourir tout de suite, la plus proche possible d'un ennemi. Le Maïs, immobile, ne soigne que dans sa zone (3 cases) : il est posé de préférence près de ma case finale, et son soin ne compte que si j'y finis (`plantHeals`).
 - **Caractéristiques du bulbe.** Elles sont lues dans le jeu (`Chip.bulbStats`, `Chip.bulbChips`) à mon niveau. Le bulbe chétif a trois puces : caillou (dégâts), bandage (soin) et protéine (+90 de force pendant 2 tours).
 - **Valeur d'un bulbe.** Un bulbe qui n'a pas encore joué vaut sa valeur moyenne par tour multipliée par le nombre de tours qu'il devrait vivre, soit environ 3,1 tours sur un horizon de 4 (`SUMMON_HORIZON`, table de survie `BULB_SURVIVAL`). La valeur d'un tour additionne quatre parts, chacune avec mon poids :
   - le **soin** qu'il me donnera (`selfHeal`) : 0,75 fois son bandage, dans la limite de mes PV manquants et de ma perte attendue ;

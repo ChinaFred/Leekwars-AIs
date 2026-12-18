@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -12,7 +12,8 @@ import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
  * Un bulbe déjà sur le terrain, lui, joue son tour simulé (`bulbsRound`) : seul le bulbe invoqué dans l'enchaînement est valorisé ainsi.
  *
  * - Horizon : `N_eff = Σ_{k=1..R} S(k−1)`, S = survie du bulbe après k tours de bulbe (`BULB_SURVIVAL`), R = `SUMMON_HORIZON`.
- * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque), un caillou ; la protéine (+force, `cover` de mes tours) prend
+ * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque ; rien pour une plante enracinée hors de la zone de laquelle je
+ *   finis, `SummonFacts.outOfZone`), un caillou ; la protéine (+force, `cover` de mes tours) prend
  *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
  *   V̄ = leurre + max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour, moins les soins attendus de mes autres bulbes vivants
@@ -286,6 +287,11 @@ export interface SummonFacts {
 	 * l'ennemi) : son caillou ne compte qu'à partir de ce tour. Infini : jamais. Absent : 0.
 	 */
 	readonly bulbContact?: number
+	/**
+	 * Plante enracinée (Maïs) posée assez loin pour que ma case finale soit hors de sa zone (`BookSummon.inPlantZone`) : elle ne se déplace
+	 * pas et ne soigne que les alliés de sa zone, donc son soin ne compte pas. Absent : son soin compte comme celui d'un bulbe.
+	 */
+	readonly outOfZone?: boolean
 }
 
 /** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids, caillou et protéine déjà plafonnés par les PV
@@ -372,7 +378,7 @@ export function summonValue(
 	const turns = effectiveBulbTurns(horizon)
 	const first = facts.bulbs === undefined || facts.bulbs.length === 0
 	const need = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
-	const heal = weights.selfHeal * healPerTurn(worth, facts.bulbs, need)
+	const heal = facts.outOfZone === true ? 0 : weights.selfHeal * healPerTurn(worth, facts.bulbs, need)
 	const lift = proteinLift(worth, facts, horizon)
 	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
 	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
