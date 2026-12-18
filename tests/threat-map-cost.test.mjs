@@ -248,6 +248,43 @@ test("fiche 219: building a danger map reads each cell's obstacle flag at most o
 	assert.ok(worst <= 1, `reads ${reads}, worst ${worst.toFixed(2)} per cell`)
 })
 
+// Règle « qui me vise » lue case par case (`ThreatMapOptions.aims`, tournoi d'IA en équipe et en guerre) : sur une case, un ennemi qui ne m'y
+// vise pas ne pèse rien ; les autres parts sont celles de la carte complète. Un ennemi qui ne me vise sur aucune case n'est pas préparé.
+test("aims per cell: the map keeps exactly the parts of the enemies that aim at me on the cell, and never prepares an enemy that aims nowhere", () => {
+	let kept = 0
+	let dropped = 0
+	let unprepared = 0
+	for (let seed = 1; seed <= 120; seed++) {
+		const { grid, me, myReach, inputs, bodies } = scenario(seed)
+		const full = buildThreatMap(me, myReach, inputs, 1, { bodies })
+		// Chaque ennemi me vise à au plus `limit` cases de lui ; le premier, une graine sur trois, nulle part.
+		const limit = 3 + (seed % 6)
+		const nowhere = seed % 3 === 0 ? inputs[0].id : -1
+		const start = new Map(inputs.map((input) => [input.id, input.reachable.startCell]))
+		const aims = (id, x, y) => id !== nowhere && Math.abs(start.get(id).x - x) + Math.abs(start.get(id).y - y) <= limit
+		const before = grid.stats.obstacle
+		const map = buildThreatMap(me, myReach, inputs, 1, { bodies, aims })
+		const reads = grid.stats.obstacle - before
+		for (const entry of full.entries()) {
+			const parts = entry.breakdown.filter((part) => aims(part.enemyId, entry.cell.x, entry.cell.y))
+			kept += parts.length
+			dropped += entry.breakdown.length - parts.length
+			const mine = map.entryAt(entry.cell)
+			assert.equal(stable(mine.breakdown), stable(parts), `seed ${seed} cell ${entry.cell.x},${entry.cell.y}`)
+			assert.equal(mine.danger, parts.reduce((sum, part) => sum + part.damage, 0), `seed ${seed}`)
+			for (const input of inputs) {
+				if (!aims(input.id, entry.cell.x, entry.cell.y)) assert.equal(map.withFewerMp(entry.cell, input.id, 1) ?? null, null, `seed ${seed}`)
+			}
+		}
+		if (nowhere >= 0) {
+			unprepared++
+			assert.equal(map.reachOf(nowhere), null, `seed ${seed}: an enemy that aims nowhere has no prepared option`)
+			if (inputs.length === 1) assert.equal(reads, 0, `seed ${seed}: nothing read for the only enemy`)
+		}
+	}
+	assert.ok(kept > 300 && dropped > 300 && unprepared >= 40, `${kept} parts kept, ${dropped} dropped, ${unprepared} enemies aiming nowhere`)
+})
+
 /** Options préparées de chaque ennemi de la graine (comme `buildThreatMap` : zone de saut gardée entière, corps de mon camp). */
 function preparedOf(seed) {
 	const { me, inputs, bodies } = scenario(seed)
