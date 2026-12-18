@@ -7227,5 +7227,55 @@
   "actor": "ChinaFred",
   "run_id": 50327951254,
   "head_commit": "0f61dbc3d7bdd4dc10df6eba66eeba06593a1c21"
+ },
+ {
+  "id": "6113fa5",
+  "number": 113,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797630890,
+  "published_at_iso": "2026-12-18T21:54:50Z",
+  "commit": "6113fa50761bc5c7eeba1796a7775b0cb99521ce",
+  "committed_at": 1797630746,
+  "subject": "feat(tournoi): règle « qui me vise » lue case par case",
+  "message": "feat(tournoi): règle « qui me vise » lue case par case\n\nPourquoi : manche Guerre du tournoi d'IA, nuit 3 (190 combats) : avec la règle lue depuis la case de départ, les frappeurs finissent à 7-8 cases de l'ennemi (11-12 avant), meurent au tour 10 ou avant dans 38-40 % des combats (10-14 % avant) et le score ne bouge pas (0,571).\nVersion: En tournoi d'IA, chaque case de la carte de danger compte les ennemis qui m'y viseraient : le frappeur ne s'avance plus seul sous le feu.\nStratégie: tournoi d'IA en équipe et en guerre, frappeur, renfort et invocations : un ennemi pèse sur une case si j'y serais l'une de ses 2 cibles les plus proches (avant : règle lue depuis ma case de départ pour toute la carte). Un ennemi qui ne me vise sur aucune case n'est pas préparé ; les alliés d'un autre éleveur restent des obstacles en place. Hors tournoi d'IA : rien ne change. Rejeu sous plafond de 65 combats de la nuit 3 (1 119 tours) : agile à 4 cases ou moins 24 % -> 20 % des tours, force à 7 cases ou moins 51 % -> 42 %, tours sans plan 13,9 % -> 12,2 %, dégâts prévus par tour 252 -> 248.\nTests: npm run typecheck, npm test ; tests/threat-aimed-targets.test.mjs (règle par case), tests/threat-map-cost.test.mjs (carte avec la règle : parts gardées case par case, ennemi qui ne vise nulle part non préparé).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50396025936,
+  "head_commit": "6113fa50761bc5c7eeba1796a7775b0cb99521ce"
+ },
+ {
+  "id": "6113fa5",
+  "number": 113,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797630929,
+  "published_at_iso": "2026-12-18T21:55:29Z",
+  "commit": "6113fa50761bc5c7eeba1796a7775b0cb99521ce",
+  "committed_at": 1797630746,
+  "subject": "feat(tournoi): règle « qui me vise » lue case par case",
+  "message": "feat(tournoi): règle « qui me vise » lue case par case\n\nPourquoi : manche Guerre du tournoi d'IA, nuit 3 (190 combats) : avec la règle lue depuis la case de départ, les frappeurs finissent à 7-8 cases de l'ennemi (11-12 avant), meurent au tour 10 ou avant dans 38-40 % des combats (10-14 % avant) et le score ne bouge pas (0,571).\nVersion: En tournoi d'IA, chaque case de la carte de danger compte les ennemis qui m'y viseraient : le frappeur ne s'avance plus seul sous le feu.\nStratégie: tournoi d'IA en équipe et en guerre, frappeur, renfort et invocations : un ennemi pèse sur une case si j'y serais l'une de ses 2 cibles les plus proches (avant : règle lue depuis ma case de départ pour toute la carte). Un ennemi qui ne me vise sur aucune case n'est pas préparé ; les alliés d'un autre éleveur restent des obstacles en place. Hors tournoi d'IA : rien ne change. Rejeu sous plafond de 65 combats de la nuit 3 (1 119 tours) : agile à 4 cases ou moins 24 % -> 20 % des tours, force à 7 cases ou moins 51 % -> 42 %, tours sans plan 13,9 % -> 12,2 %, dégâts prévus par tour 252 -> 248.\nTests: npm run typecheck, npm test ; tests/threat-aimed-targets.test.mjs (règle par case), tests/threat-map-cost.test.mjs (carte avec la règle : parts gardées case par case, ennemi qui ne vise nulle part non préparé).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6coWTZojxydc6rfFHA",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50396025936,
+  "head_commit": "6113fa50761bc5c7eeba1796a7775b0cb99521ce"
  }
 ]
