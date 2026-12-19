@@ -1,0 +1,61 @@
+// @version:5.8
+// file version: 1
+import { playBookTurn } from "../Brain/BookTurn.js"
+import type { RoleProfiles } from "../Classes/ImposedProfile.js"
+import { LeekProfile } from "../Classes/LeekProfile.js"
+import { SITUATION } from "../Classes/SituationProfile.js"
+import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
+import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
+import { guarded } from "../Toolbox/Debug.js"
+import { logRole } from "../Team/TeamRoles.js"
+
+// Hooks du jeu : le moteur ne les trouve que sur l'entrée du poireau (`Hook/hooks.ts`).
+export { afterFight, beforeFight } from "../Hook/hooks.js"
+
+/**
+ * IA à inscrire au tournoi d'IA. Le tournoi impose les poireaux : chacun joue le livre de Kassbi (`playBookTurn`) avec les armes et les puces
+ * du poireau imposé, lues à chaque tour. Au tour 1, le rôle du poireau est lu dans ses caractéristiques et ses puces (`ImposedProfile.ts` :
+ * frappeur, soigneur, renfort), puis il joue le profil que ce fichier déclare pour ce rôle. Régler le comportement en tournoi se fait ici,
+ * sans toucher aux IA de nos propres poireaux. Sens de chaque poids : `WeightLevels.ts`.
+ */
+
+/** Frappeur : dégâts par tour, gagner vite ; il ne soigne pas ses alliés. C'est aussi le profil joué hors du tournoi d'IA, et celui que règle un ticket « profil » de HQ. */
+const leekProfile = new LeekProfile({
+	attack: ATTACK.offensif,
+	kill: KILL.fort,
+	defense: DEFENSE.normal,
+	shield: SHIELD.inclus,
+	selfHeal: SELF_HEAL.accessoire,
+	allyHeal: ALLY_HEAL.indifferent,
+	allyBoost: ALLY_BOOST.indifferent,
+	progress: PROGRESS.presse,
+	survival: SURVIVAL.important
+})
+	// Hors du tournoi d'IA (inscrite sur un de nos poireaux), les écarts par situation de nos autres IA (`GrosPoivreau_Book.ts`).
+	.when(SITUATION.chasse, { survival: SURVIVAL.vital })
+	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
+	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
+	.when([SITUATION.battleRoyale, SITUATION.blesse], { defense: DEFENSE.normal, survival: SURVIVAL.important, selfHeal: SELF_HEAL.normal })
+
+/** Soigneur : soigne ses alliés en priorité, se soigne, et frappe avec les PT qui restent. */
+const soigneur = leekProfile.withWeights({ attack: ATTACK.principal, allyHeal: ALLY_HEAL.prioritaire, selfHeal: SELF_HEAL.normal })
+
+/** Renfort : renforce ses alliés en priorité (force, agilité, PT, PM), et frappe avec les PT qui restent. */
+const renfort = leekProfile.withWeights({ attack: ATTACK.principal, allyBoost: ALLY_BOOST.prioritaire })
+
+const roleProfiles: RoleProfiles = {
+	frappeur: leekProfile,
+	soigneur,
+	renfort,
+	"soigneur-renfort": soigneur.withWeights({ allyBoost: ALLY_BOOST.prioritaire })
+}
+
+/** Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`). */
+const bulbProfile = new LeekProfile(BULB_WEIGHTS)
+
+/** Point d'entrée appelé par le jeu à chaque tour. */
+export function turn(): void {
+	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
+	guarded("src/Main/Tournoi_Book.ts", "logRole", () => logRole(Fight.me))
+	playBookTurn(leekProfile, bulbProfile, roleProfiles)
+}

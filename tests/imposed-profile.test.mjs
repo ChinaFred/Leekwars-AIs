@@ -29,6 +29,17 @@ test("imposed leek: role from stats and from the chips that reach an ally", () =
 	assert.equal(read({ magic: 500, wisdom: 300 }, [heal]), "frappeur", "magic counts as hitting power")
 })
 
+test("imposed leek: a healer's wisdom clearly outweighs its hitting power (AI tournament, breeder round, 19 December 2026)", () => {
+	// Gabarits niveau 254 : les trois frappeurs ont autant de sagesse que de frappe ; avec « sagesse ≥ frappe », les quatre soignaient.
+	const heal = chip(Effect.HEAL, 2 | 4)
+	const read = (stats) => imposedRole(readImposed(leek(1, stats, [heal])))
+	assert.equal(read({ strength: 240, magic: 240, wisdom: 362, science: 70 }), "frappeur", "tank")
+	assert.equal(read({ strength: 236, magic: 240, wisdom: 334, science: 100 }), "frappeur", "agile")
+	assert.equal(read({ strength: 264, magic: 349, wisdom: 396, science: 216 }), "frappeur", "mage")
+	assert.equal(read({ strength: 80, magic: 80, wisdom: 654, science: 120 }), "soigneur", "healer of the breeder round")
+	assert.equal(read({ strength: 166, magic: 0, wisdom: 293, science: 258 }), "soigneur", "healer of the war round (18 December)")
+})
+
 test("imposed leek: weights start from the AI profile; only ally heal, ally boost, self heal and attack move", () => {
 	const base = kassbi().weights
 	const hitter = imposedWeights({ ...base, allyHeal: ALLY_HEAL.prioritaire, allyBoost: ALLY_BOOST.prioritaire }, "frappeur")
@@ -59,6 +70,28 @@ test("imposed leek: applied in the AI tournament only, once per fight", () => {
 		resetFightProfiles()
 		delete Fight.Context
 		assert.equal(fightProfile(base, healer).weights.allyHeal, ALLY_HEAL.prioritaire, "engine constant 4 when Fight.Context is missing")
+	} finally {
+		Fight.context = saved.context
+		Fight.Context = saved.Context
+		resetFightProfiles()
+	}
+})
+
+test("imposed leek: a role profile declared by the entry is played as is (tournament entry)", () => {
+	const healer = leek(8, { wisdom: 456, strength: 50 }, [chip(Effect.HEAL, 2)])
+	const hitter = leek(9, { strength: 400, wisdom: 100 }, [chip(Effect.HEAL, 2)])
+	const base = kassbi()
+	const ownHealer = new LeekProfile({ ...base.weights, attack: ATTACK.minime, allyHeal: ALLY_HEAL.prioritaire })
+	const saved = { context: Fight.context, Context: Fight.Context }
+	try {
+		resetFightProfiles()
+		Fight.context = 4
+		Fight.Context = { GARDEN: 2, AI_TOURNAMENT: 4 }
+		assert.equal(fightProfile(base, healer, { soigneur: ownHealer }), ownHealer, "declared healer profile, no adjustment")
+		assert.equal(fightProfile(base, hitter, { soigneur: ownHealer }).weights.attack, ATTACK.offensif, "undeclared role: the rule adjusts the AI profile")
+		Fight.context = 2
+		resetFightProfiles()
+		assert.equal(fightProfile(base, healer, { soigneur: ownHealer }), base, "garden: the AI profile, untouched")
 	} finally {
 		Fight.context = saved.context
 		Fight.Context = saved.Context

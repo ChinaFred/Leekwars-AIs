@@ -26,7 +26,7 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 
 | Dossier | Rôle |
 |---|---|
-| `src/Main/` | Un fichier par poireau (`<Nom>_Book.ts`) et par tourelle d'équipe (`Tourelle_<compte>.ts`). Chaque fichier déclare le profil du poireau, celui de ses bulbes et son récit, puis confie le tour à `Brain/BookTurn.ts`. Tous jouent le même livre ; seuls les poids et le récit changent. |
+| `src/Main/` | Un fichier par poireau (`<Nom>_Book.ts`), par tourelle d'équipe (`Tourelle_<compte>.ts`), et l'IA à inscrire au tournoi d'IA (`Tournoi_Book.ts`, un profil par rôle du poireau imposé). Chaque fichier déclare le profil du poireau, celui de ses bulbes et son récit, puis confie le tour à `Brain/BookTurn.ts`. Tous jouent le même livre ; seuls les poids et le récit changent. |
 | `src/Tests/` | IA de test (`Test_Offensif.ts`, `Test_Soigneur.ts`…) : le même livre avec un profil typé. HQ les propose pour les combats de test. Elles ne sont jamais assignées à un poireau en combat classé. |
 | `src/Hook/` | Hooks du jeu, appelés avant et après le combat : ils tiennent les mémoires entre combats. |
 | `src/Brain/` | Le déroulé du tour : observation (`TurnObservation.ts`), tour du livre (`BookTurn.ts`), repli gelé (`planAct`), arme du premier tour, mémoires entre combats (`FoeMemory.ts`, `FightRecord.ts`). |
