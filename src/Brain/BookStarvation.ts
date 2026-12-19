@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Livre à court d'opérations (13 décembre 2026). Combats d'équipe 55786360 et 55786859 (6 contre 6) : Poireaujectile (un cœur, 1 000 000
@@ -9,6 +9,8 @@
  * tant que la place qu'il aurait (plafond − opérations déjà employées) ne dépasse pas `BOOK_RETRY_ROOM` × celle de cet essai et qu'il reste au
  * moins autant d'ennemis vivants ; le plan B joue alors avec cette place. Un essai qui rend un plan efface la mémoire. Coût de la règle : le tour
  * du premier essai (le tour 1 du combat) et chaque nouvel essai manqué. État du module : remis à zéro à chaque combat (contexte du moteur).
+ * En tournoi d'IA, le livre n'est jamais sauté (`bookSkips`) : ses poireaux imposés ont de 9 à 14 cœurs, un essai manqué ne prédit pas le
+ * suivant, et le plan B y soignait au lieu de frapper (manche Éleveur du 19 décembre 2026 : livre sauté à la moitié des tours de l'agile).
  */
 export const BOOK_RETRY_ROOM = 1.25
 
@@ -31,4 +33,9 @@ export class BookStarvation {
 	get lastRoom(): number | null {
 		return this.last?.room ?? null
 	}
+}
+
+/** Le livre est-il sauté ce tour ? Jamais en tournoi d'IA (`tournament`) ; ailleurs, la règle de `BookStarvation`. */
+export function bookSkips(starvation: BookStarvation, room: number, enemies: number, tournament: boolean): boolean {
+	return !tournament && starvation.skips(room, enemies)
 }
