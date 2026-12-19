@@ -7577,5 +7577,55 @@
   "actor": "ChinaFred",
   "run_id": 50539280431,
   "head_commit": "12a95a7d05edb69b4c49d7b454b52401750bc9cd"
+ },
+ {
+  "id": "2a338cc",
+  "number": 120,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797718170,
+  "published_at_iso": "2026-12-19T22:09:30Z",
+  "commit": "2a338ccb2bb06ffa6fb4fdad07848e731f91fa62",
+  "committed_at": 1797718002,
+  "subject": "feat(tournoi): IA B de l'essai A/B, profil corrigé à chaque tour (#199)",
+  "message": "feat(tournoi): IA B de l'essai A/B, profil corrigé à chaque tour (#199)\n\nVersion: Ajoute l'IA TournoiAdaptatif_Book (Kassbi) : profils de base de Tournoi_Book, corrigés à chaque tour selon la marche du combat.\nStratégie: deux moments nouveaux, allieTombe (un poireau allié mort) et retard (part de vie de notre camp inférieure de 0,15 ou plus à celle d'en face) ; en tournoi d'IA, les moments valent (le type du combat toujours pas). Seule TournoiAdaptatif_Book en déclare : frappeur en retard attaque 1,3 -> 1,6 et mise à mort 1 -> 2, soigneur après un allié tombé soin d'allié 2 -> 3, etc. Aucun changement de comportement pour les autres IA, Tournoi_Book compris. Inscription au tournoi : Kassbi sur TournoiAdaptatif_Book, Kassbinette reste sur Tournoi_Book.\nTests: npm run typecheck, npm test ; tests des deux moments et des moments en tournoi d'IA ; rejeu de 56080547 avec l'IA B (corrections dès les tours 6 à 8, aucune erreur).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50545747404,
+  "head_commit": "2a338ccb2bb06ffa6fb4fdad07848e731f91fa62"
+ },
+ {
+  "id": "2a338cc",
+  "number": 120,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797718208,
+  "published_at_iso": "2026-12-19T22:10:08Z",
+  "commit": "2a338ccb2bb06ffa6fb4fdad07848e731f91fa62",
+  "committed_at": 1797718002,
+  "subject": "feat(tournoi): IA B de l'essai A/B, profil corrigé à chaque tour (#199)",
+  "message": "feat(tournoi): IA B de l'essai A/B, profil corrigé à chaque tour (#199)\n\nVersion: Ajoute l'IA TournoiAdaptatif_Book (Kassbi) : profils de base de Tournoi_Book, corrigés à chaque tour selon la marche du combat.\nStratégie: deux moments nouveaux, allieTombe (un poireau allié mort) et retard (part de vie de notre camp inférieure de 0,15 ou plus à celle d'en face) ; en tournoi d'IA, les moments valent (le type du combat toujours pas). Seule TournoiAdaptatif_Book en déclare : frappeur en retard attaque 1,3 -> 1,6 et mise à mort 1 -> 2, soigneur après un allié tombé soin d'allié 2 -> 3, etc. Aucun changement de comportement pour les autres IA, Tournoi_Book compris. Inscription au tournoi : Kassbi sur TournoiAdaptatif_Book, Kassbinette reste sur Tournoi_Book.\nTests: npm run typecheck, npm test ; tests des deux moments et des moments en tournoi d'IA ; rejeu de 56080547 avec l'IA B (corrections dès les tours 6 à 8, aucune erreur).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50545747404,
+  "head_commit": "2a338ccb2bb06ffa6fb4fdad07848e731f91fa62"
  }
 ]
