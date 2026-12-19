@@ -7477,5 +7477,55 @@
   "actor": "ChinaFred",
   "run_id": 50486641160,
   "head_commit": "e81e2e473b94d1c028f3e797edc7d878c8e12617"
+ },
+ {
+  "id": "531fa06",
+  "number": 118,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797696845,
+  "published_at_iso": "2026-12-19T16:14:05Z",
+  "commit": "531fa066f612c62f95d961c3e2bf0b5f7147f437",
+  "committed_at": 1797696699,
+  "subject": "feat(tournoi): IA du tournoi et profil de soigneur mieux attribué (#196)",
+  "message": "feat(tournoi): IA du tournoi et profil de soigneur mieux attribué (#196)\n\nVersion: Nouvelle IA Tournoi_Book pour le tournoi d'IA, un profil déclaré par rôle ; un poireau imposé n'est soigneur que si sa sagesse domine nettement sa frappe.\nStratégie: soigneur imposé si sagesse ≥ 1,6 × max(force, magie) (avant : ≥ 1 ×) ; manche Éleveur niveau 254 : tank, agile et mage redeviennent frappeurs (attaque 1,3 au lieu de 1, soin d'allié 0 au lieu de 2). Nos poireaux hors tournoi : aucun changement.\nTests: npm run typecheck, npm test ; tests de régression des gabarits et du profil déclaré par l'entrée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50509435875,
+  "head_commit": "531fa066f612c62f95d961c3e2bf0b5f7147f437"
+ },
+ {
+  "id": "531fa06",
+  "number": 118,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797696883,
+  "published_at_iso": "2026-12-19T16:14:43Z",
+  "commit": "531fa066f612c62f95d961c3e2bf0b5f7147f437",
+  "committed_at": 1797696699,
+  "subject": "feat(tournoi): IA du tournoi et profil de soigneur mieux attribué (#196)",
+  "message": "feat(tournoi): IA du tournoi et profil de soigneur mieux attribué (#196)\n\nVersion: Nouvelle IA Tournoi_Book pour le tournoi d'IA, un profil déclaré par rôle ; un poireau imposé n'est soigneur que si sa sagesse domine nettement sa frappe.\nStratégie: soigneur imposé si sagesse ≥ 1,6 × max(force, magie) (avant : ≥ 1 ×) ; manche Éleveur niveau 254 : tank, agile et mage redeviennent frappeurs (attaque 1,3 au lieu de 1, soin d'allié 0 au lieu de 2). Nos poireaux hors tournoi : aucun changement.\nTests: npm run typecheck, npm test ; tests de régression des gabarits et du profil déclaré par l'entrée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50509435875,
+  "head_commit": "531fa066f612c62f95d961c3e2bf0b5f7147f437"
  }
 ]
