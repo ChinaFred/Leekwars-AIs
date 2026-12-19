@@ -265,11 +265,12 @@ Le jeu limite le nombre d'opérations par tour (`System.maxOperations`). Chaque 
 | `TACTICAL_SEARCH`, `RESERVE_SEARCH`, `NEXT_TURN` | 0,60 ; 0,30 ; 0,05 | Parts des recherches du repli gelé (`docs/repli-gele.md`). |
 | `STAGNATION_ROUTE` / `_MAX` | 0,10 / 0,45 | Part de la route de sortie de stagnation du repli gelé. |
 | `THREAT_MAP` | 0,60 | Arrêt de la carte de danger. Pour un bulbe, la part est relevée selon les opérations déjà dépensées avant son tour, jusqu'à 0,95. |
+| `THREAT_MAP_AI_TOURNAMENT` | 0,30 | Arrêt de la carte de danger en tournoi d'IA, pour laisser au livre la place de rendre un plan. Les cases les plus lointaines sont coupées d'abord. |
 | `TARGET_ZONE` | 0,50 | Arrêt de la zone visée (affichage de mise au point seulement). |
 | `EXECUTION_TAIL` | 0,01 | Garde d'exécution : une action n'est lancée que s'il reste plus de 1 % du maximum, plus deux fois la plus grosse action observée. |
 | `TIME_GUARD` (`ExecutionBudget.ts`) | 30 M | Garde de temps : le jeu coupe une IA qui calcule plus de 5 secondes dans un tour. La recherche s'arrête donc après 30 millions d'opérations, au-dessus du maximum de tout poireau. La première recherche d'un combat n'a droit qu'à la moitié, 15 M (`_COLD_SHARE`). Après une coupure du jeu, la garde descend à 4 M (`_AFTER_CUT`). |
 
-- **Livre affamé** (`Brain/BookStarvation.ts`). Si le livre a été coupé sans rendre de plan, il n'est pas retenté tant que la situation n'offre pas nettement plus de place (`BOOK_RETRY_ROOM` = 1,25). Le plan B joue à sa place.
+- **Livre affamé** (`Brain/BookStarvation.ts`). Si le livre a été coupé sans rendre de plan, il n'est pas retenté tant que la situation n'offre pas nettement plus de place (`BOOK_RETRY_ROOM` = 1,25). Le plan B joue à sa place. En tournoi d'IA, le livre n'est jamais sauté : il est retenté à chaque tour (`bookSkips`).
 - **Temps non payé.** Le jeu neutralise jusqu'à la fin du combat une IA qui cumule 15 secondes de calcul non compté en opérations. Pour cette raison, l'IA ne lit jamais `System.usedRAM`.
 - **Où lire les mesures.** Au journal : `Operations:`, `[Book] ops` et `SEARCH CUT`.
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 81
+// file version: 82
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -10,7 +10,7 @@ import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, rec
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
-import { fightProfile, type RoleProfiles } from "../Classes/ImposedProfile.js"
+import { fightProfile, isAiTournament, type RoleProfiles } from "../Classes/ImposedProfile.js"
 import { noteFightProfile } from "./FightRecord.js"
 import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
@@ -22,7 +22,7 @@ import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { alliesBlock } from "../Classes/Plannification/BookRoute.js"
 import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
 import { bookSearchCap, openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
-import { BOOK_RETRY_ROOM, BookStarvation } from "./BookStarvation.js"
+import { BOOK_RETRY_ROOM, BookStarvation, bookSkips } from "./BookStarvation.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { isTurret, livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
@@ -167,7 +167,8 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		const bookCap = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations * bookSearchCap()
 		const bookRoom = bookCap - before
 		const foes = livingTargets(hitMe).living.length
-		const skipped = starvation.skips(bookRoom, foes)
+		// Tournoi d'IA : jamais sauté (`bookSkips`).
+		const skipped = bookSkips(starvation, bookRoom, foes, isAiTournament())
 		if (skipped) {
 			log(() => `[Book] skipped: no plan within its operations at its last try (room ${Math.round(bookRoom)} <= ${BOOK_RETRY_ROOM} x ` +
 				`${Math.round(starvation.lastRoom ?? 0)}, ${foes} enemies); plan B`, LOG_CONTEXT.PLANNING, { essential: true })

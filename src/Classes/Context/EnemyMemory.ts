@@ -1,5 +1,7 @@
 // @version:5.8
-// file version: 64
+// file version: 65
+import { isAiTournament } from "../ImposedProfile.js"
+import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -21,6 +23,12 @@ import {
 } from "./ThreatInputs.js"
 import { EffectChips, effectChipsOf } from "./StatEffects.js"
 import { EnemyAttribution } from "./EnemyAttribution.js"
+
+/** Plafond de la carte de danger du tour : en tournoi d'IA, `OPS_BUDGET.THREAT_MAP_AI_TOURNAMENT` ; ailleurs, celui de `buildThreatMap`. */
+export function tournamentCeiling(): { ceilingFraction?: number } {
+	return isAiTournament() ? { ceilingFraction: OPS_BUDGET.THREAT_MAP_AI_TOURNAMENT } : {}
+}
+
 
 /**
  * Mémoire des ennemis (`EnemyMemory`) et point d'entrée de ses modules (fiche 216) : soin attendu `HealModel.ts` ; attribution des
@@ -455,7 +463,7 @@ export class EnemyMemory extends EnemyAttribution {
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
-			enemyCount: livingCount(enemies), bodies, others, prepared, ...(aims === undefined ? {} : { aims })
+			enemyCount: livingCount(enemies), bodies, others, prepared, ...(aims === undefined ? {} : { aims }), ...tournamentCeiling()
 		})
 		this.threatMap = map
 		this.threatPrepared = prepared
@@ -586,7 +594,7 @@ export class EnemyMemory extends EnemyAttribution {
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
 			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies,
 			others: this.threatOthers, ...(this.threatPrepared === null ? {} : { prepared: this.threatPrepared }),
-			...(this.threatAims === undefined ? {} : { aims: this.threatAims })
+			...(this.threatAims === undefined ? {} : { aims: this.threatAims }), ...tournamentCeiling()
 		})
 	}
 

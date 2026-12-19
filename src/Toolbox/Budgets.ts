@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_AFTER_CUT` (des nombres d'opérations) et
@@ -28,6 +28,12 @@ export const OPS_BUDGET = {
 	 * du chef et des bulbes précédents (combat 55084891 : carte du 3e bulbe coupée à 1 813 824 / 3 000 000).
 	 */
 	THREAT_MAP: 0.60,
+	/**
+	 * Plafond de la carte de danger en tournoi d'IA (poireaux imposés, `ImposedProfile.isAiTournament`). Manche Éleveur du 19 décembre 2026
+	 * (niveau 254, 9 à 14 cœurs, 17 à 20 puces) : à 0,60 la carte prenait 2 à 5 M sur 11 M et le livre, sans place, ne rendait aucun plan à 70 %
+	 * des tours de l'agile. Les cases de la carte sont lues de la plus proche à la plus lointaine : la coupure retire les plus lointaines.
+	 */
+	THREAT_MAP_AI_TOURNAMENT: 0.30,
 	/**
 	 * Plafond absolu du tour : au-delà, ni la recherche tactique, ni le livre, ni le plan B, ni la carte de danger ne continuent.
 	 * 0,80 → 0,95 (demande : « ça ne sert à rien de conserver 20 % de marge ») : la fin de tour reste protégée par la réserve

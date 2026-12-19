@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
@@ -96,8 +96,9 @@ export function imposedWeights(base: PlanWeights, role: ImposedRole): PlanWeight
 	}
 }
 
-/** Combat du tournoi d'IA : poireaux imposés. Lecture absente (mocks, moteur ancien) : faux. */
+/** Combat du tournoi d'IA : poireaux imposés. Lecture absente (mocks, moteur ancien, `Fight` absent) : faux. */
 export function isAiTournament(): boolean {
+	if (typeof Fight === "undefined") return false
 	const context = Fight.context
 	return typeof context === "number" && context === (Fight.Context?.AI_TOURNAMENT ?? AI_TOURNAMENT)
 }
