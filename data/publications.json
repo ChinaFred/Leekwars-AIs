@@ -7427,5 +7427,55 @@
   "actor": "ChinaFred",
   "run_id": 50409771960,
   "head_commit": "71ae9ff181f5547ce8302d1614895d8e0aae07f0"
+ },
+ {
+  "id": "e81e2e4",
+  "number": 117,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797682978,
+  "published_at_iso": "2026-12-19T12:22:58Z",
+  "commit": "e81e2e473b94d1c028f3e797edc7d878c8e12617",
+  "committed_at": 1797675690,
+  "subject": "feat(carte): un ennemi compté par cœur dans la carte de danger (#195)",
+  "message": "feat(carte): un ennemi compté par cœur dans la carte de danger (#195)\n\nPourquoi : en combat d'éleveur, Poireaujectile (1 cœur) laissait 22 % de son budget à la carte de danger, carte tronquée et livre coupé avant le deuxième niveau. Demande de l'éleveur (19 décembre 2026) : proportionner aux cœurs le nombre d'ennemis pris en compte.\nVersion: La carte de danger compte un ennemi par cœur au plus : un petit poireau ne calcule plus que le danger de l'ennemi le plus proche et garde ses opérations pour jouer.\nStratégie: la carte compte au plus un ennemi par million d'opérations du tour (ENEMIES_PER_CORE = 1), au moins un ; les poireaux et tourelles avant les invocations, puis les plus proches. En équipe et en guerre, après la règle « qui me vise ». Le soigneur du tournoi d'IA garde la carte entière. À 6 cœurs et plus, le combat d'éleveur n'est pas touché. Rejeu sous plafond des 23 combats d'éleveur de Poireaujectile (18 et 19 déc., 219 tours) : carte médiane 205 k -> 119 k opérations, cartes tronquées 17 -> 3, tours sans plan 26 -> 16, tours immobiles 25 -> 19, tours à dégâts prévus 12 -> 16.\nTests: npm run typecheck, npm test ; tests/threat-aimed-targets.test.mjs (borne par cœur, nouveau cas) ; tests/cut-threat-map-fight-55360525.test.mjs et tests/map-ceiling-fight-55580286.test.mjs relus à 1 cœur.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6appXnuHUeiB2uh5tp",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50486641160,
+  "head_commit": "e81e2e473b94d1c028f3e797edc7d878c8e12617"
+ },
+ {
+  "id": "e81e2e4",
+  "number": 117,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797683015,
+  "published_at_iso": "2026-12-19T12:23:35Z",
+  "commit": "e81e2e473b94d1c028f3e797edc7d878c8e12617",
+  "committed_at": 1797675690,
+  "subject": "feat(carte): un ennemi compté par cœur dans la carte de danger (#195)",
+  "message": "feat(carte): un ennemi compté par cœur dans la carte de danger (#195)\n\nPourquoi : en combat d'éleveur, Poireaujectile (1 cœur) laissait 22 % de son budget à la carte de danger, carte tronquée et livre coupé avant le deuxième niveau. Demande de l'éleveur (19 décembre 2026) : proportionner aux cœurs le nombre d'ennemis pris en compte.\nVersion: La carte de danger compte un ennemi par cœur au plus : un petit poireau ne calcule plus que le danger de l'ennemi le plus proche et garde ses opérations pour jouer.\nStratégie: la carte compte au plus un ennemi par million d'opérations du tour (ENEMIES_PER_CORE = 1), au moins un ; les poireaux et tourelles avant les invocations, puis les plus proches. En équipe et en guerre, après la règle « qui me vise ». Le soigneur du tournoi d'IA garde la carte entière. À 6 cœurs et plus, le combat d'éleveur n'est pas touché. Rejeu sous plafond des 23 combats d'éleveur de Poireaujectile (18 et 19 déc., 219 tours) : carte médiane 205 k -> 119 k opérations, cartes tronquées 17 -> 3, tours sans plan 26 -> 16, tours immobiles 25 -> 19, tours à dégâts prévus 12 -> 16.\nTests: npm run typecheck, npm test ; tests/threat-aimed-targets.test.mjs (borne par cœur, nouveau cas) ; tests/cut-threat-map-fight-55360525.test.mjs et tests/map-ceiling-fight-55580286.test.mjs relus à 1 cœur.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6appXnuHUeiB2uh5tp",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50486641160,
+  "head_commit": "e81e2e473b94d1c028f3e797edc7d878c8e12617"
  }
 ]
