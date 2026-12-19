@@ -98,7 +98,8 @@ export function wantedAssignments(file = join(dirname(fileURLToPath(import.meta.
 /**
  * Assigne à chaque poireau du compte connecté l'IA de `assignations.json`, si elle diffère de l'IA en place et existe sur le site. Sert à
  * basculer tous les poireaux de tous les comptes d'un coup
- * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Puis la tourelle de l'équipe du compte (`assignTurretAi`).
+ * et à revenir en arrière par un commit. Poireau absent du fichier : laissé tel quel. Puis la tourelle de l'équipe du compte (`assignTurretAi`) et
+ * l'IA inscrite au tournoi d'IA (`assignTournamentAi`).
  * Retourne false si une assignation échoue.
  */
 export async function assignAis(api, wanted, log) {
@@ -121,7 +122,54 @@ export async function assignAis(api, wanted, log) {
 		log(`Assignation ${leek.name} : ${current[leek.id] ?? "?"} -> ${path} ${result.ok ? "Done!" : `FAILED (${result.status})`}`)
 		if (!result.ok) ok = false
 	}
-	return await assignTurretAi(api, wanted, farmer, paths, log) && ok
+	const turret = await assignTurretAi(api, wanted, farmer, paths, log)
+	return await assignTournamentAi(api, wanted, farmer, paths, log) && turret && ok
+}
+
+/** Clé de `assignations.json` pour l'IA qu'un compte inscrit au tournoi d'IA : `Tournoi:<nom de l'éleveur>`. */
+export const tournamentKey = (farmerName) => `Tournoi:${farmerName}`
+
+/** Chemin de l'IA d'une inscription au tournoi d'IA (`tournaments[].registration`), quelle que soit sa forme ; null : inconnu. */
+function registeredPath(registration) {
+	if (typeof registration === "string") return registration
+	return registration?.ai?.path ?? registration?.ai_path ?? registration?.path ?? null
+}
+
+/**
+ * Tournoi d'IA de la semaine en cours : inscrit le compte connecté avec l'IA voulue pour `Tournoi:<éleveur>`, ou change l'IA de son
+ * inscription si elle diffère. Semaine finie, inscriptions fermées ou pas d'entrée : rien. Un refus du site est écrit au journal sans faire
+ * échouer le déploiement (les fichiers sont déjà publiés). Retourne false seulement si l'IA voulue manque sur le site.
+ */
+async function assignTournamentAi(api, wanted, farmer, paths, log) {
+	const name = farmer?.name ?? farmer?.login
+	const path = wanted[tournamentKey(name)]
+	if (typeof path !== "string") return true
+	const week = await api.getAiWeek()
+	const weekId = week?.tournament?.id
+	if (typeof weekId !== "number" || week?.tournament?.finished === true) {
+		log(`Tournoi d'IA de ${name} : aucune semaine en cours (${path} non inscrite)`)
+		return true
+	}
+	if (!paths.has(path)) {
+		log(`Assignation refusée : ${path} absent du site pour le tournoi d'IA`)
+		return false
+	}
+	const rounds = Array.isArray(week?.tournaments) ? week.tournaments : []
+	const registration = rounds.map((round) => round?.registration).find((value) => value !== null && value !== undefined) ?? null
+	if (registration !== null) {
+		const current = registeredPath(registration)
+		if (current === path) return true
+		const result = await api.setAiWeekAi(weekId, path)
+		log(`Tournoi d'IA de ${name} (semaine ${weekId}) : ${current ?? "IA inconnue"} -> ${path} ${result.ok ? "Done!" : `FAILED (${result.status} ${result.body?.error ?? ""})`}`)
+		return true
+	}
+	if (!rounds.some((round) => round?.registration_open === true)) {
+		log(`Tournoi d'IA de ${name} (semaine ${weekId}) : inscriptions fermées (${path} non inscrite)`)
+		return true
+	}
+	const result = await api.registerAiWeek(weekId, path)
+	log(`Tournoi d'IA de ${name} (semaine ${weekId}) : inscription avec ${path} ${result.ok ? "Done!" : `FAILED (${result.status} ${result.body?.error ?? ""})`}`)
+	return true
 }
 
 /** Clé de `assignations.json` pour la tourelle de l'équipe d'un compte : `Tourelle:<nom de l'éleveur>` (aucun poireau ne porte de « : »). */

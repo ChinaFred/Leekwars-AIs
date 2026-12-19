@@ -22,6 +22,9 @@ export const ENDPOINTS = {
 	setLeekAi: "leek/set-ai",
 	getTeam: "team/get/",
 	setTurretAi: "team/set-turret-ai",
+	getAiWeek: "ai-tournament/get-week/0/0",
+	registerAiWeek: "ai-tournament/register-week",
+	setAiWeekAi: "ai-tournament/set-ai",
 }
 /** POST acceptés en lecture seule : ils ne modifient ni les IA ni le compte. */
 export const READ_ONLY_POSTS = new Set([ENDPOINTS.login, ENDPOINTS.readAi])
@@ -306,6 +309,21 @@ export class LeekWarsApi {
 	/** Donne une IA du compte connecté (par chemin) à la tourelle de son équipe (client officiel : PUT `team/set-turret-ai`). */
 	setTurretAi(path) {
 		return this.request("PUT", ENDPOINTS.setTurretAi, { ai_path: path })
+	}
+
+	/** Semaine du tournoi d'IA en cours (session du compte) : `tournament` (id, `finished`), `tournaments` (manches, `registration`, `registration_open`). */
+	async getAiWeek() {
+		return (await this.request("GET", ENDPOINTS.getAiWeek)).body
+	}
+
+	/** Inscrit le compte connecté au tournoi d'IA de la semaine `weekId` avec l'IA `path` (client officiel : POST `ai-tournament/register-week`). */
+	registerAiWeek(weekId, path) {
+		return this.request("POST", ENDPOINTS.registerAiWeek, { id: weekId, ai_path: path, turret_ai_path: "" })
+	}
+
+	/** Change l'IA inscrite du compte connecté au tournoi d'IA de la semaine `weekId` (client officiel : POST `ai-tournament/set-ai`). */
+	setAiWeekAi(weekId, path) {
+		return this.request("POST", ENDPOINTS.setAiWeekAi, { id: weekId, ai_path: path })
 	}
 }
 

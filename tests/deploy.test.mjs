@@ -43,7 +43,7 @@ function leekWars(accounts) {
 	const state = {}
 	for (const [login, account] of Object.entries(accounts)) {
 		state[login] = { password: account.password ?? "pw", apiKey: account.apiKey, refuse: account.refuse ?? false,
-			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis, team: account.team }
+			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis, team: account.team, aiWeek: account.aiWeek }
 	}
 	const tokens = new Map()
 	const calls = []
@@ -71,6 +71,15 @@ function leekWars(accounts) {
 				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
 				state.turretAi = body.ai_path
 				return reply(200, [])
+			case "GET ai-tournament/get-week/0/0": return reply(200, { tournament: { id: 14, finished: false }, tournaments: [{ id: 30, registration: account.aiWeek ? { ai: { path: account.aiWeek } } : null, registration_open: true }] })
+			case "POST ai-tournament/register-week":
+				if (body.id !== 14) return reply(400, { error: "wrong_week" })
+				account.aiWeek = body.ai_path
+				return reply(200, { tournaments: [] })
+			case "POST ai-tournament/set-ai":
+				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
+				account.aiWeek = body.ai_path
+				return reply(200, { tournaments: [] })
 			case "GET ai/get-farmer-tree": return reply(200, { folders: [...account.folders], files: [...account.files.keys()].map((path) => ({ path })), bin: [], leek_ais: account.leekAis ?? {} })
 			case "POST leek/set-ai":
 				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
@@ -518,6 +527,24 @@ test("deploy: each account's leeks are assigned the AI of the assignment map, on
 })
 
 // Tourelle d'équipe : une par équipe, IA prise parmi les fichiers d'un membre (`Tourelle:<éleveur>` dans assignations.json).
+test("deploy: each account enters the AI tournament with the AI wanted for it, or switches its registered AI, only when it differs", async () => {
+	const repo = repository({ "Main/Tournoi_Book.ts": "tournoi" })
+	const server = leekWars({
+		Kassbi: { files: { "Main/Tournoi_Book.ts": "tournoi" }, leeks: {} },
+		B: { files: { "Main/Tournoi_Book.ts": "tournoi" }, leeks: {}, aiWeek: "Main/GrosPoivreau_Book.ts" },
+	})
+	const assignments = { "Tournoi:Kassbi": "Main/Tournoi_Book.ts", "Tournoi:B": "Main/Tournoi_Book.ts" }
+	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]) }
+	const { code, output } = await push(repo, server, environ, { assignments })
+	assert.equal(code, 0, output)
+	assert.equal(server.state.Kassbi.aiWeek, "Main/Tournoi_Book.ts", "not registered yet: registered with the AI")
+	assert.equal(server.state.B.aiWeek, "Main/Tournoi_Book.ts", "registered with another AI: switched")
+	assert.match(output, /inscription avec Main\/Tournoi_Book\.ts Done!/)
+	assert.match(output, /GrosPoivreau_Book\.ts -> Main\/Tournoi_Book\.ts Done!/)
+	const again = await push(repo, server, environ, { assignments })
+	assert.equal(server.writes().filter((call) => call.endpoint.startsWith("ai-tournament/")).length, 2, again.output)
+})
+
 test("deploy: the team turret gets the AI wanted for its account, only when it differs; an account without a team is left alone", async () => {
 	const repo = repository({ "Main/T.ts": "turret" })
 	const server = leekWars({
