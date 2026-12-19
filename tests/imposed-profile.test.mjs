@@ -29,6 +29,17 @@ test("imposed leek: role from stats and from the chips that reach an ally", () =
 	assert.equal(read({ magic: 500, wisdom: 300 }, [heal]), "frappeur", "magic counts as hitting power")
 })
 
+test("imposed leek: a healer's wisdom clearly outweighs its hitting power (AI tournament, breeder round, 19 December 2026)", () => {
+	// Gabarits niveau 254 : les trois frappeurs ont autant de sagesse que de frappe ; avec « sagesse ≥ frappe », les quatre soignaient.
+	const heal = chip(Effect.HEAL, 2 | 4)
+	const read = (stats) => imposedRole(readImposed(leek(1, stats, [heal])))
+	assert.equal(read({ strength: 240, magic: 240, wisdom: 362, science: 70 }), "frappeur", "tank")
+	assert.equal(read({ strength: 236, magic: 240, wisdom: 334, science: 100 }), "frappeur", "agile")
+	assert.equal(read({ strength: 264, magic: 349, wisdom: 396, science: 216 }), "frappeur", "mage")
+	assert.equal(read({ strength: 80, magic: 80, wisdom: 654, science: 120 }), "soigneur", "healer of the breeder round")
+	assert.equal(read({ strength: 166, magic: 0, wisdom: 293, science: 258 }), "soigneur", "healer of the war round (18 December)")
+})
+
 test("imposed leek: weights start from the AI profile; only ally heal, ally boost, self heal and attack move", () => {
 	const base = kassbi().weights
 	const hitter = imposedWeights({ ...base, allyHeal: ALLY_HEAL.prioritaire, allyBoost: ALLY_BOOST.prioritaire }, "frappeur")

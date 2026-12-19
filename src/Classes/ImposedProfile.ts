@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
@@ -12,7 +12,8 @@ import { ALLY_BOOST, ALLY_HEAL, ATTACK, SELF_HEAL } from "./Plannification/Weigh
  * d'après les caractéristiques et les puces du poireau joué, à partir du profil de l'IA ; les gros frappeurs frappent, ils ne soignent pas.
  *
  * Rôle, lu une fois : frappe = max(force, magie).
- * - `soigneur` : une puce de soin qui atteint un allié ET sagesse ≥ frappe.
+ * - `soigneur` : une puce de soin qui atteint un allié ET sagesse ≥ 1,6 × frappe (`HEALER_WISDOM_RATIO`). Au niveau 254, chaque poireau
+ *   imposé a 330 à 400 de sagesse : une égalité suffisait à faire de trois frappeurs des soigneurs (manche Éleveur du 19 décembre 2026).
  * - `renfort` : une puce de boost (force, agilité, PT, PM) qui atteint un allié ET science ≥ frappe.
  * - les deux à la fois : `soigneur-renfort` ; sinon `frappeur`.
  * Poids, depuis ceux de l'IA (les autres poids ne changent pas) :
@@ -27,6 +28,11 @@ export type ImposedRole = "frappeur" | "soigneur" | "renfort" | "soigneur-renfor
 const TARGET_ALLIES = 2
 /** `FIGHT_CONTEXT_AI_TOURNAMENT` du moteur (`State.CONTEXT_AI_TOURNAMENT`), en repli si `Fight.Context` est absent. */
 const AI_TOURNAMENT = 4
+/**
+ * Sagesse d'un soigneur, en multiple de sa frappe. Gabarits imposés vus jusqu'ici : soigneurs 1,76 à 8,2, frappeurs 1,51 au plus
+ * (tank 362 / 240, agile 334 / 240, mage 396 / 349).
+ */
+export const HEALER_WISDOM_RATIO = 1.6
 
 /** Ce que la règle lit du poireau joué. */
 export interface ImposedReading {
@@ -65,7 +71,7 @@ export function readImposed(me: Entity): ImposedReading {
 /** Rôle du poireau joué d'après sa lecture (règle en tête de fichier). */
 export function imposedRole(reading: ImposedReading): ImposedRole {
 	const hit = Math.max(reading.strength, reading.magic)
-	const healer = reading.healChips > 0 && reading.wisdom >= hit
+	const healer = reading.healChips > 0 && reading.wisdom >= HEALER_WISDOM_RATIO * hit
 	const booster = reading.boostChips > 0 && reading.science >= hit
 	return healer && booster ? "soigneur-renfort" : healer ? "soigneur" : booster ? "renfort" : "frappeur"
 }
