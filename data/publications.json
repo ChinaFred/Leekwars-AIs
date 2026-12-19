@@ -7527,5 +7527,55 @@
   "actor": "ChinaFred",
   "run_id": 50509435875,
   "head_commit": "531fa066f612c62f95d961c3e2bf0b5f7147f437"
+ },
+ {
+  "id": "12a95a7",
+  "number": 119,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797714283,
+  "published_at_iso": "2026-12-19T21:04:43Z",
+  "commit": "12a95a7d05edb69b4c49d7b454b52401750bc9cd",
+  "committed_at": 1797714107,
+  "subject": "perf(tournoi): place pour le livre des gros poireaux du tournoi d'IA (#198)",
+  "message": "perf(tournoi): place pour le livre des gros poireaux du tournoi d'IA (#198)\n\nVersion: En tournoi d'IA, la carte de danger s'arrête à 30 % des opérations et le livre est retenté à chaque tour, pour qu'il rende un plan.\nStratégie: tournoi d'IA seulement. Carte de danger : plafond 0,60 -> 0,30 des opérations (cases les plus lointaines coupées) ; livre jamais sauté après un essai sans plan. Rejeu sous plafond de 3 défaites de la manche Éleveur (113 tours) : tours sans plan agile 70 % -> 0 %, mage 26 % -> 4 %, tank et soigneur inchangés ; dégâts prévus par tour agile 147 -> 685, mage 517 -> 1745 ; fin de tour au plus 95 % des opérations.\nTests: npm run typecheck, npm test ; test de régression du plafond et du livre retenté.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50539280431,
+  "head_commit": "12a95a7d05edb69b4c49d7b454b52401750bc9cd"
+ },
+ {
+  "id": "12a95a7",
+  "number": 119,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797714322,
+  "published_at_iso": "2026-12-19T21:05:22Z",
+  "commit": "12a95a7d05edb69b4c49d7b454b52401750bc9cd",
+  "committed_at": 1797714107,
+  "subject": "perf(tournoi): place pour le livre des gros poireaux du tournoi d'IA (#198)",
+  "message": "perf(tournoi): place pour le livre des gros poireaux du tournoi d'IA (#198)\n\nVersion: En tournoi d'IA, la carte de danger s'arrête à 30 % des opérations et le livre est retenté à chaque tour, pour qu'il rende un plan.\nStratégie: tournoi d'IA seulement. Carte de danger : plafond 0,60 -> 0,30 des opérations (cases les plus lointaines coupées) ; livre jamais sauté après un essai sans plan. Rejeu sous plafond de 3 défaites de la manche Éleveur (113 tours) : tours sans plan agile 70 % -> 0 %, mage 26 % -> 4 %, tank et soigneur inchangés ; dégâts prévus par tour agile 147 -> 685, mage 517 -> 1745 ; fin de tour au plus 95 % des opérations.\nTests: npm run typecheck, npm test ; test de régression du plafond et du livre retenté.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dCDTUXfA2386iSLSB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50539280431,
+  "head_commit": "12a95a7d05edb69b4c49d7b454b52401750bc9cd"
  }
 ]
