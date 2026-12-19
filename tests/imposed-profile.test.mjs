@@ -76,3 +76,25 @@ test("imposed leek: applied in the AI tournament only, once per fight", () => {
 		resetFightProfiles()
 	}
 })
+
+test("imposed leek: a role profile declared by the entry is played as is (tournament entry)", () => {
+	const healer = leek(8, { wisdom: 456, strength: 50 }, [chip(Effect.HEAL, 2)])
+	const hitter = leek(9, { strength: 400, wisdom: 100 }, [chip(Effect.HEAL, 2)])
+	const base = kassbi()
+	const ownHealer = new LeekProfile({ ...base.weights, attack: ATTACK.minime, allyHeal: ALLY_HEAL.prioritaire })
+	const saved = { context: Fight.context, Context: Fight.Context }
+	try {
+		resetFightProfiles()
+		Fight.context = 4
+		Fight.Context = { GARDEN: 2, AI_TOURNAMENT: 4 }
+		assert.equal(fightProfile(base, healer, { soigneur: ownHealer }), ownHealer, "declared healer profile, no adjustment")
+		assert.equal(fightProfile(base, hitter, { soigneur: ownHealer }).weights.attack, ATTACK.offensif, "undeclared role: the rule adjusts the AI profile")
+		Fight.context = 2
+		resetFightProfiles()
+		assert.equal(fightProfile(base, healer, { soigneur: ownHealer }), base, "garden: the AI profile, untouched")
+	} finally {
+		Fight.context = saved.context
+		Fight.Context = saved.Context
+		resetFightProfiles()
+	}
+})

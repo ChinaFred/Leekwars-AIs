@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 80
+// file version: 81
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -10,7 +10,7 @@ import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, rec
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
-import { fightProfile } from "../Classes/ImposedProfile.js"
+import { fightProfile, type RoleProfiles } from "../Classes/ImposedProfile.js"
 import { noteFightProfile } from "./FightRecord.js"
 import { noteFoes } from "./FoeMemory.js"
 import { colossusAllies, colossusProfile } from "../Classes/ColossusMode.js"
@@ -81,7 +81,7 @@ function operations(): number {
  * (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304 et 305) : chaque bulbe (`Team/BulbTurn.ts`) et
  * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
-export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile): void {
+export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile, roleProfiles?: RoleProfiles): void {
 	// Journal entier : un tour de bulbe arrêté avant sa fin a pu laisser son journal réduit ouvert (après `too_much_ops`, le moteur
 	// neutralise l'IA et tous ses bulbes jusqu'à la fin du combat, fiche 313 : cette remise ne joue alors plus).
 	setBulbTurnLogging(false)
@@ -93,8 +93,9 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		// avec son IA, se partagent son quota.
 		openJournalTurn(Fight.turn, fightMaxTurns(), members.filter((member) => member.ours && !member.summon).length)
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
-		// Profil du combat (`ImposedProfile.ts`) : après l'ouverture du journal ; celui de l'IA, ou en tournoi d'IA celui que la règle tire du poireau imposé.
-		const imposedProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me)) ?? entryProfile
+		// Profil du combat (`ImposedProfile.ts`) : après l'ouverture du journal ; celui de l'IA, ou en tournoi d'IA celui du rôle du poireau imposé
+		// (déclaré par l'entrée dans `roleProfiles`, sinon tiré par la règle du profil de l'IA).
+		const imposedProfile = guarded(FILE, "fightProfile", () => fightProfile(entryProfile, me, roleProfiles)) ?? entryProfile
 		// Mode colosse (`ColossusMode.ts`) : chasseur du colosse, mon profil joue sans défense, survie au plus téméraire, progrès fonceur.
 		const huntersProfile = guarded(FILE, "colossusProfile", () => colossusProfile(imposedProfile, me)) ?? imposedProfile
 		// Profil par situation (`SituationProfile.ts`) : écarts que l'IA déclare pour la situation du tour (`LeekProfile.when` : type de combat et moment) ; aucun : profil inchangé.
