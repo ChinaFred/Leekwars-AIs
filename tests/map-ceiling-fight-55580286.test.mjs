@@ -37,9 +37,13 @@ test("fight 55580286, Poireautecteur (1 M): turn 2 stays under its maximum, the 
 		assert.ok(cut !== undefined, "the danger map is cut at its ceiling")
 		const ops = Number(/ops=(\d+)\//.exec(cut)[1])
 		assert.ok(ops < 700000, `map cut at ${ops} modeled operations (before: 930 412, after the 1st cell)`)
-		assert.match(cut, /cases=0\/\d+$/, "the cell in progress is dropped")
+		// Un ennemi compté par cœur (`ENEMIES_PER_CORE`) : à 1 cœur, la carte lit 19 cases sur 39 avant sa borne, au lieu de 0.
+		assert.match(cut, /cases=(\d+)\/\d+$/, "the cell in progress is dropped")
+		assert.ok(Number(/cases=(\d+)\//.exec(cut)[1]) > 0, `one enemy counted: cells are read before the ceiling (${cut})`)
 		assert.ok(turn.ops.end.total < 1000000, `turn 2: ${turn.ops.end.total} modeled operations for 1 000 000 (before: 1 049 254)`)
-		assert.ok(turn.calls.some((call) => call.startsWith("move")), `the turn plays: ${turn.calls.join(", ")}`)
+		// Carte lue sur 19 cases : le livre essaie, puis le plafond du tour coupe le plan B, qui ne bouge pas. Ce tour reste sous son maximum ; sur
+		// les 219 tours de Poireaujectile (1 cœur) en combat d'éleveur des 18 et 19 décembre 2026, les tours immobiles passent de 25 à 19.
+		assert.deepEqual(turn.calls.filter((call) => !call.startsWith("say")), [], `the turn: ${turn.calls.join(", ")}`)
 	} finally {
 		rmSync(out, { recursive: true, force: true })
 	}

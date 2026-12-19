@@ -51,3 +51,25 @@ test("per cell: an enemy aims at me on a cell only if it is no farther than its 
 		assert.equal(aimsAt(aimLimits(here, [enemy], [here, ...camp.slice(1)]), 100, x, y), aimingAt(here, [enemy], [here, ...camp.slice(1)]).length === 1, `${x},${y}`)
 	}
 })
+
+// Ennemis comptés en proportion des cœurs (demande de l'éleveur du 19 décembre 2026) : Poireaujectile (1 cœur) laissait 22 % de son budget
+// à la carte de danger en combat d'éleveur. Un ennemi par cœur, au moins un, les poireaux avant les invocations, puis les plus proches.
+test("cores cap: one enemy per core, leeks before summons, then the nearest", async () => {
+	const { ENEMIES_PER_CORE, enemiesForBudget, nearestCounted } = await import("../dist/Classes/Context/ThreatTargets.js")
+	assert.equal(ENEMIES_PER_CORE, 1)
+	assert.equal(enemiesForBudget(1_000_000), 1)
+	assert.equal(enemiesForBudget(500_000), 1, "at least one")
+	assert.equal(enemiesForBudget(4_000_000), 4)
+	assert.equal(enemiesForBudget(7_000_000), 7)
+	assert.equal(enemiesForBudget(Number.NaN), Number.POSITIVE_INFINITY)
+	const me = at(1, 0, 0)
+	const bulb = at(100, 1, 0, { summoned: true })
+	const near = at(101, 3, 0)
+	const far = at(102, 9, 0)
+	const hidden = { id: 103, life: 100, cell: null, summoned: false }
+	const ids = (list) => list.map((enemy) => enemy.id)
+	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near, hidden], 1)), [101], "1 core: the nearest leek, not the nearer bulb")
+	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near, hidden], 2)), [102, 101], "order of the list kept")
+	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near, hidden], 3)), [102, 101, 103], "a leek without a cell before a bulb")
+	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near], 6)), [102, 100, 101], "6 cores and more: a farmer fight is untouched")
+})

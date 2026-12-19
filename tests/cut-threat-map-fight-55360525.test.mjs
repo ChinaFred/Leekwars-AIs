@@ -84,6 +84,7 @@ test("fight 55360525, Poireautecteur: complete map on turn 1, same turn; map cut
 	assert.ok(one !== undefined && two !== undefined, "turns 1 and 2 of Poireautecteur are played")
 	assert.deepEqual(one.causes, [], "turn 1 starts from a certain state")
 	assert.deepEqual(two.causes, [], "turn 2 starts from a certain state")
+	// Poireautecteur avait 1 cœur : sa carte ne compte que l'ennemi le plus proche (`ENEMIES_PER_CORE`), anneau 439,2 -> 415,8.
 	// Garde : carte complète, le tour du combat (boots, puis 6 PM), aucune lecture de carte coupée.
 	assert.ok(!one.lines.some((line) => line.startsWith("[Book] cut threat map")), "complete map: no cut-map reading")
 	assert.equal(one.lines.find((line) => line.startsWith("[Book] chosen")), "[Book] chosen: [321>321 - boost:leather_boots dmg 0.0 heal 0.0 danger 0 s 7.5]")
@@ -96,7 +97,7 @@ test("fight 55360525, Poireautecteur: complete map on turn 1, same turn; map cut
 	assert.ok(lines.includes("[Team] objective #1: protect:helmet #0 value 26.8"), "follower of Kassbi, as in the fight")
 	assert.ok(!lines.some((line) => line.includes("cause=truncated data")), "avant : SEARCH CUT [livre] cause=truncated data (carte de danger), plan B")
 	assert.ok(!lines.some((line) => line.startsWith("[Reserve] start")), "no plan B")
-	assert.ok(lines.includes("[Book] cut threat map: 43/61 cells read; 18 unread read at the ring max 439.2 (13 ring cells)"),
+	assert.ok(lines.includes("[Book] cut threat map: 43/61 cells read; 18 unread read at the ring max 415.8 (13 ring cells)"),
 		lines.filter((line) => line.startsWith("[Book]")).join("\n"))
 	const chosen = /^\[Book\] chosen: \[(\d+)>(\d+) /.exec(lines.find((line) => line.startsWith("[Book] chosen")) ?? "")
 	assert.ok(chosen !== null, "the book chooses a plan")

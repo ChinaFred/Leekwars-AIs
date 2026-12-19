@@ -238,6 +238,7 @@ L'aide aux alliés, dans le livre :
 - **Ce que fait l'ennemi dans ce calcul.** Il se déplace de ses PM, puis tire. La valeur d'une case est le maximum sur toutes les cases d'où il peut tirer, en respectant la portée, la forme de tir et la ligne de vue.
 - **Armes.** L'arme en main et ses autres armes connues, au prix de 1 PT pour en changer. Une seule arme par plan, et au plus 4 armes étudiées par ennemi (`MAX_THREAT_WEAPONS`).
 - **Puces.** Ses puces offensives prêtes à son prochain tour. Le calcul trouve le maximum exact des dégâts arme plus puces dans ses PT (`planShots`).
+- **Ennemis comptés selon les cœurs.** La carte compte au plus un ennemi par cœur, au moins un (`ENEMIES_PER_CORE`) : les poireaux avant les invocations, puis les plus proches. À 1 cœur, seul l'ennemi le plus proche compte ; à 6 cœurs, un combat d'éleveur n'est pas touché. Le soigneur du tournoi d'IA garde la carte entière.
 - **Boosts adverses.** Les puces de force, de PT ou de PM prêtes, lancées avant de tirer. La carte en combine 3 au plus (`MAX_THREAT_BOOSTS`), et 4 pour un poireau qui a droit à 10 millions d'opérations ou plus (`threatBoostsBound`). Sous ce seuil, une quatrième puce alourdirait trop la carte.
 - **Dégâts.** Les dégâts moyens de l'item, multipliés par (1 + force / 100) et par (1 + puissance / 100). Une vulnérabilité posée par un coup augmente les coups suivants.
 - **Poison.** Seul le tick qui tombe avant mon prochain tour compte dans la carte. Les ticks suivants sont transmis au livre.
