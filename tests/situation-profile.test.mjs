@@ -47,7 +47,7 @@ test("battle royale : la finale commence à 4 poireaux adverses vivants, invocat
 	try { assert.deepEqual(situationsOf(me), ["battleRoyale", "finale"]) } finally { undo() }
 })
 
-test("colosse : situation du chasseur seulement ; tournoi d'IA : aucune", () => {
+test("colosse : situation du chasseur seulement ; tournoi d'IA : aucune situation de type", () => {
 	let undo = fight(7, foes(1), [leek(2), leek(3)])
 	try { assert.deepEqual(situationsOf(me), ["colosse"]) } finally { undo() }
 	undo = fight(7, foes(3))
@@ -124,12 +124,13 @@ test("moments : surnombre, infériorité et blessé s'ajoutent au type du combat
 	undo = fight(1, [...foes(3), leek(200, { life: 0 }), leek(201, { summoned: true })], [leek(2), leek(3), leek(4), leek(5, { summoned: true })])
 	try { assert.deepEqual(situationsOf(me), ["eleveur", "surnombre"]) } finally { undo() }
 	undo = fight(2, foes(4), [leek(2), leek(3, { life: 0 })])
-	try { assert.deepEqual(situationsOf(me), ["equipe", "inferiorite"]) } finally { undo() }
+	try { assert.deepEqual(situationsOf(me), ["equipe", "inferiorite", "allieTombe", "retard"]) } finally { undo() }
 	// Type inconnu (aucune situation de type) : les moments valent quand même.
 	undo = fight(9, foes(2))
 	try { assert.deepEqual(situationsOf(me), ["inferiorite"]) } finally { undo() }
 	const hurt = leek(1, { life: 500 })
-	undo = fight(0, foes(1))
+	// Ennemi blessé autant que moi : pas de retard dans la course aux dégâts.
+	undo = fight(0, [leek(100, { life: 500 })])
 	try {
 		assert.deepEqual(situationsOf(hurt), ["solo", "blesse"])
 		assert.deepEqual(situationsOf(leek(1, { life: 501 })), ["solo"])
@@ -139,9 +140,9 @@ test("moments : surnombre, infériorité et blessé s'ajoutent au type du combat
 	try { assert.deepEqual(situationsOf(hurt), ["battleRoyale", "blesse"]) } finally { undo() }
 	undo = fight(7, foes(1), [leek(2), leek(3)])
 	try { assert.deepEqual(situationsOf(me), ["colosse"]) } finally { undo() }
-	// Tournoi d'IA : toujours aucune situation.
+	// Tournoi d'IA : aucune situation de type, les moments seuls (ici, blessé et en retard dans la course aux dégâts).
 	undo = fight(0, foes(1), [], 4)
-	try { assert.deepEqual(situationsOf(hurt), []) } finally { undo() }
+	try { assert.deepEqual(situationsOf(hurt), ["retard", "blesse"]) } finally { undo() }
 })
 
 test("moments : un écart déclaré change en cours de combat ; une déclaration réunie passe après les simples", () => {
@@ -187,4 +188,30 @@ test("règles d'équipe : situation equipe au potager ; en tournoi d'IA, frappeu
 		resetFightProfiles()
 		try { assert.equal(playsTeamRules(who), expected, `type ${type}, contexte ${context}, ${who.id}`) } finally { undo(); resetFightProfiles() }
 	}
+})
+
+// Essai A/B du tournoi d'IA (décision de l'éleveur du 19 décembre 2026) : l'IA B corrige son profil à chaque tour selon la marche du combat.
+test("moments : allié tombé et retard dans la course aux dégâts, relus à chaque tour", () => {
+	// Un allié mort, mais assez de vie de mon camp : allié tombé seul (ma part 2 000 / 3 000 = 0,67, la leur 1 500 / 2 000 = 0,75).
+	let undo = fight(1, [leek(100), leek(101, { life: 500 })], [leek(2), leek(3, { life: 0 })])
+	try { assert.deepEqual(situationsOf(me), ["eleveur", "allieTombe"]) } finally { undo() }
+	// Personne de mort, mais ma part de vie a 0,15 de retard ou plus : retard (0,575 contre 0,75 compte, 0,65 contre 0,75 non).
+	undo = fight(1, [leek(100), leek(101, { life: 500 })], [leek(2, { life: 150 })])
+	try { assert.deepEqual(situationsOf(me), ["eleveur", "retard"]) } finally { undo() }
+	undo = fight(1, [leek(100), leek(101, { life: 500 })], [leek(2, { life: 300 })])
+	try { assert.deepEqual(situationsOf(me), ["eleveur"]) } finally { undo() }
+	// Invocations et tourelles hors de la course (un bulbe adverse à pleine vie ne compte pas).
+	undo = fight(1, [leek(100, { life: 400 }), leek(102, { summoned: true })], [])
+	try { assert.deepEqual(situationsOf(leek(1, { life: 520 })), ["eleveur"]) } finally { undo() }
+})
+
+test("tournoi d'IA : les moments seuls, et seule une entrée qui les déclare change de jeu", () => {
+	const undo = fight(2, foes(4), [leek(2), leek(3, { life: 0 }), leek(4)], 4)
+	try {
+		assert.deepEqual(situationsOf(me), ["inferiorite", "allieTombe", "retard"])
+		const plain = new LeekProfile({ kill: KILL.fort })
+		assert.equal(situationProfile(plain, me), plain)
+		const adaptive = new LeekProfile({ kill: KILL.fort }).when(SITUATION.retard, { kill: KILL.prioritaire })
+		assert.equal(situationProfile(adaptive, me).weights.kill, KILL.prioritaire)
+	} finally { undo() }
 })

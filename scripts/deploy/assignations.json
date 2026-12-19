@@ -8,6 +8,6 @@
 	"Opioleek": "Main/Opioleek_Book.ts",
 	"Tourelle:Kassbi": "Main/Tourelle_Kassbi.ts",
 	"Tourelle:Kassbinette": "Main/Tourelle_Kassbinette.ts",
-	"Tournoi:Kassbi": "Main/Tournoi_Book.ts",
+	"Tournoi:Kassbi": "Main/TournoiAdaptatif_Book.ts",
 	"Tournoi:Kassbinette": "Main/Tournoi_Book.ts"
 }
