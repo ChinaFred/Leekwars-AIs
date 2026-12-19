@@ -43,7 +43,7 @@ function leekWars(accounts) {
 	const state = {}
 	for (const [login, account] of Object.entries(accounts)) {
 		state[login] = { password: account.password ?? "pw", apiKey: account.apiKey, refuse: account.refuse ?? false,
-			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis, team: account.team, aiWeek: account.aiWeek }
+			folders: new Set(account.folders ?? []), files: new Map(Object.entries(account.files ?? {})), leeks: account.leeks, leekAis: account.leekAis, team: account.team, aiWeek: account.aiWeek, aiWeekPast: account.aiWeekPast }
 	}
 	const tokens = new Map()
 	const calls = []
@@ -71,7 +71,7 @@ function leekWars(accounts) {
 				if (account.refuseAssign) return reply(400, { error: "ai_not_found" })
 				state.turretAi = body.ai_path
 				return reply(200, [])
-			case "GET ai-tournament/get-week/0/0": return reply(200, { tournament: { id: 14, finished: false }, tournaments: [{ id: 30, registration: account.aiWeek ? { ai: { path: account.aiWeek } } : null, registration_open: true }] })
+			case "GET ai-tournament/get-week/0/0": return reply(200, { tournament: { id: 14, finished: false }, tournaments: [{ id: 25, registration: account.aiWeekPast ? { ai: { path: account.aiWeekPast } } : null, registration_open: false }, { id: 30, registration: account.aiWeek ? { ai: { path: account.aiWeek } } : null, registration_open: true }] })
 			case "POST ai-tournament/register-week":
 				if (body.id !== 14) return reply(400, { error: "wrong_week" })
 				account.aiWeek = body.ai_path
@@ -532,11 +532,14 @@ test("deploy: each account enters the AI tournament with the AI wanted for it, o
 	const server = leekWars({
 		Kassbi: { files: { "Main/Tournoi_Book.ts": "tournoi" }, leeks: {} },
 		B: { files: { "Main/Tournoi_Book.ts": "tournoi" }, leeks: {}, aiWeek: "Main/GrosPoivreau_Book.ts" },
+		// Manche finie jouée avec une autre IA, manche en cours déjà avec la bonne : rien à changer.
+		C: { files: { "Main/Tournoi_Book.ts": "tournoi" }, leeks: {}, aiWeekPast: "Main/GrosPoivreau_Book.ts", aiWeek: "Main/Tournoi_Book.ts" },
 	})
-	const assignments = { "Tournoi:Kassbi": "Main/Tournoi_Book.ts", "Tournoi:B": "Main/Tournoi_Book.ts" }
-	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }]) }
+	const assignments = { "Tournoi:Kassbi": "Main/Tournoi_Book.ts", "Tournoi:B": "Main/Tournoi_Book.ts", "Tournoi:C": "Main/Tournoi_Book.ts" }
+	const environ = { ...LOGIN, LEEKWARS_ACCOUNTS: JSON.stringify([{ login: "B", password: "pw" }, { login: "C", password: "pw" }]) }
 	const { code, output } = await push(repo, server, environ, { assignments })
 	assert.equal(code, 0, output)
+	assert.doesNotMatch(output, /Tournoi d'IA de C/)
 	assert.equal(server.state.Kassbi.aiWeek, "Main/Tournoi_Book.ts", "not registered yet: registered with the AI")
 	assert.equal(server.state.B.aiWeek, "Main/Tournoi_Book.ts", "registered with another AI: switched")
 	assert.match(output, /inscription avec Main\/Tournoi_Book\.ts Done!/)

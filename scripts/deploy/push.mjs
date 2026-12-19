@@ -155,7 +155,8 @@ async function assignTournamentAi(api, wanted, farmer, paths, log) {
 		return false
 	}
 	const rounds = Array.isArray(week?.tournaments) ? week.tournaments : []
-	const registration = rounds.map((round) => round?.registration).find((value) => value !== null && value !== undefined) ?? null
+	// Chaque manche garde son inscription : celle de la dernière manche inscrite dit l'IA jouée maintenant (les manches finies gardent l'ancienne).
+	const registration = rounds.map((round) => round?.registration).findLast((value) => value !== null && value !== undefined) ?? null
 	if (registration !== null) {
 		const current = registeredPath(registration)
 		if (current === path) return true
