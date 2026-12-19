@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -18,16 +18,19 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  * - `colosse` (7) : chasseur du colosse seulement (`ColossusMode.huntsColossus`) ; quand je suis le colosse, aucune situation ;
  * - `battleRoyale` (3), `chasse` (6) ;
  * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants ; ses écarts s'ajoutent à ceux de `battleRoyale`.
- * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation, profil inchangé.
+ * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation de type ; seuls les moments ci-dessous y valent.
  *
  * MOMENTS du combat (décision de l'éleveur du 15 décembre 2026 : les poids peuvent évoluer en cours de bataille, quel que soit le mode), relus
  * à chaque tour et ajoutés après le type du combat, type inconnu compris :
  * - `surnombre` / `inferiorite` : plus (moins) de poireaux vivants dans mon camp, moi compris, qu'en face (invocations et tourelles à part) ;
  *   jamais en mêlée générale (chacun y est seul dans son camp) ni contre le colosse ;
+ * - `allieTombe` : au moins un poireau de mon camp est mort (invocations et tourelles à part) ;
+ * - `retard` : mon camp perd la course aux dégâts : la part de vie qui reste à ses poireaux (vie restante sur vie maximale, morts compris) est
+ *   inférieure d'au moins `RACE_GAP` à celle des poireaux d'en face ; jamais en mêlée générale ni contre le colosse ;
  * - `blesse` : il me reste au plus `WOUNDED` de ma vie maximale.
  * Une déclaration peut réunir plusieurs situations (`when([SITUATION.battleRoyale, SITUATION.blesse], …)`) : elle ne vaut que si toutes
  * tiennent, et passe après les déclarations d'une seule situation.
- * Les écarts s'appliquent dans cet ordre, le dernier l'emporte : type, `finale`, `surnombre` ou `inferiorite`, `blesse`.
+ * Les écarts s'appliquent dans cet ordre, le dernier l'emporte : type, `finale`, `surnombre` ou `inferiorite`, `allieTombe`, `retard`, `blesse`.
  *
  * Ordre : profil de l'IA, puis la règle du mode colosse (`ColossusMode.ts`), puis les écarts déclarés, qui l'emportent sur elle ; la posture
  * d'assaut (`Team/TeamStance.ts`) s'applique ensuite. Battle royale et chasse aux coffres n'ont aucune règle à part : tout y passe par ces
@@ -44,6 +47,8 @@ export const SITUATION = {
 	finale: "finale",
 	surnombre: "surnombre",
 	inferiorite: "inferiorite",
+	allieTombe: "allieTombe",
+	retard: "retard",
 	blesse: "blesse"
 } as const
 
@@ -58,7 +63,25 @@ const WAR = 5
 /** Situation `blesse` : part de ma vie maximale, au plus. */
 export const WOUNDED = 0.5
 
+/** Situation `retard` : écart de part de vie restante, au moins, entre les poireaux d'en face et ceux de mon camp. */
+export const RACE_GAP = 0.15
+
 const leek = (entity: Entity): boolean => entity.life > 0 && !isSummon(entity) && !isTurret(entity)
+
+/** Poireau, vivant ou mort (ni invocation, ni tourelle, ni coffre). */
+const anyLeek = (entity: Entity): boolean => !isSummon(entity) && !isTurret(entity) && !isChest(entity)
+
+/** Part de vie restante de ces poireaux, morts compris (vie 0) ; null : aucun. */
+function lifeShare(entities: readonly Entity[]): number | null {
+	let life = 0
+	let max = 0
+	for (const entity of entities) {
+		if (!anyLeek(entity)) continue
+		life += Math.max(0, entity.life)
+		max += entity.maxLife
+	}
+	return max > 0 ? life / max : null
+}
 
 /** Poireaux adverses vivants (ni invocation, ni tourelle, ni coffre : `Targets.isChest`). */
 function livingFoes(): number {
@@ -84,6 +107,11 @@ function moments(me: Entity): Situation[] {
 		const mine = Fight.getAllies().filter((ally) => ally.id !== me.id && leek(ally)).length + 1
 		if (foes > 0 && mine > foes) found.push(SITUATION.surnombre)
 		else if (mine < foes) found.push(SITUATION.inferiorite)
+		const allies = Fight.getAllies().filter((ally) => ally.id !== me.id)
+		if (allies.some((ally) => anyLeek(ally) && ally.life <= 0)) found.push(SITUATION.allieTombe)
+		const ours = lifeShare([me, ...allies])
+		const theirs = lifeShare(Fight.getEnemies())
+		if (ours !== null && theirs !== null && ours <= theirs - RACE_GAP) found.push(SITUATION.retard)
 	}
 	if (me.life <= WOUNDED * me.maxLife) found.push(SITUATION.blesse)
 	return found
@@ -115,9 +143,13 @@ export function playsTeamRules(me: Entity): boolean {
 	return role === "frappeur" || role === "renfort"
 }
 
-/** Situations de `me` ce tour : type du combat puis moments, de la plus générale à la plus précise (les écarts de la dernière l'emportent). */
+/**
+ * Situations de `me` ce tour : type du combat puis moments, de la plus générale à la plus précise (les écarts de la dernière l'emportent). En
+ * tournoi d'IA, les moments seuls : le type y est imposé, et seule une entrée qui déclare des écarts pour un moment change de jeu.
+ */
 export function situationsOf(me: Entity): Situation[] {
-	if (typeof Fight === "undefined" || isAiTournament()) return []
+	if (typeof Fight === "undefined") return []
+	if (isAiTournament()) return moments(me)
 	const type = Fight.type
 	if (typeof type !== "number") return []
 	return [...modeSituations(me, type), ...moments(me)]
