@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isSummon, isTurret } from "./Targets.js"
 
 /**
@@ -91,4 +91,39 @@ export function aimingWithin(me: Entity, enemies: readonly Entity[], limits: Rea
 		const found = limits.get(enemy.id)
 		return found === undefined || Math.abs(mx - found.x) + Math.abs(my - found.y) - reach <= found.limit
 	})
+}
+
+/**
+ * Ennemis comptés en proportion des cœurs (demande de l'éleveur du 19 décembre 2026). Un cœur donne un million d'opérations par tour, et
+ * la carte de danger coûte de 100 000 à 250 000 opérations par ennemi compté (combats des 18 et 19 décembre). En combat d'éleveur,
+ * Poireaujectile (1 cœur) y laissait 22 % de son budget, sa carte était tronquée et son livre coupé avant le deuxième niveau. La carte compte
+ * donc au plus `ENEMIES_PER_CORE` ennemi par cœur, au moins un : elle reste vers un dixième du budget. À 6 cœurs et plus, un combat
+ * d'éleveur (4 ennemis) n'est pas touché.
+ */
+export const ENEMIES_PER_CORE = 1
+
+/** Opérations par tour que donne un cœur. */
+export const OPERATIONS_PER_CORE = 1_000_000
+
+/** Nombre d'ennemis que la carte peut compter avec `maxOperations` opérations par tour (un cœur : un million) ; budget inconnu : sans borne. */
+export function enemiesForBudget(maxOperations: number): number {
+	if (!Number.isFinite(maxOperations) || maxOperations <= 0) return Number.POSITIVE_INFINITY
+	return Math.max(1, Math.floor((maxOperations / OPERATIONS_PER_CORE) * ENEMIES_PER_CORE))
+}
+
+/**
+ * Les `cap` ennemis de `enemies` que la carte compte : les poireaux et tourelles avant les invocations, puis les plus proches de moi (distance
+ * de Manhattan ; sans case : en dernier). L'ordre de `enemies` est gardé. Les autres restent observés mais ne pèsent pas dans le danger.
+ */
+export function nearestCounted(me: Entity, enemies: readonly Entity[], cap: number): Entity[] {
+	if (enemies.length <= cap) return [...enemies]
+	const mine = me.cell
+	const rank = (enemy: Entity): number => {
+		const cell = enemy.cell
+		const far = mine === null || mine === undefined || cell === null || cell === undefined ? 10_000
+			: Math.abs(mine.x - cell.x) + Math.abs(mine.y - cell.y)
+		return (isSummon(enemy) && !isTurret(enemy) ? 100_000 : 0) + far
+	}
+	const kept = new Set(enemies.map((enemy, i) => ({ enemy, i, r: rank(enemy) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, cap).map((e) => e.enemy))
+	return enemies.filter((enemy) => kept.has(enemy))
 }

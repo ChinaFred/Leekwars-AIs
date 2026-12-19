@@ -42,7 +42,7 @@ Si les cases atteignables ou la carte de danger sont absentes, le livre ne joue 
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>[, healed <h>]); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | PV perdus pendant la phase adverse. Pour chaque ennemi : le danger qu'il représentait (`announced`), la part de la perte qui lui revient (`share`) et sa fraction apprise (`fraction`). |
 | `[Team] aid share #<id>: guard <g> (…), damage <d> (…), tp <t> (…)` | memory | Part des aides reçues qui m'ont vraiment servi (« Part servie »). |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | Nombre de cases atteignables par entité. Un `+` après le nombre : la liste est tronquée. |
-| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. `[Threat] aimed at me: k/n` : en équipe et en guerre, seuls k ennemis sur n me visent et comptent ; `per cell` : en tournoi d'IA, k ennemis peuvent me viser sur une case à ma portée. |
+| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. `[Threat] aimed at me: k/n` : en équipe et en guerre, seuls k ennemis sur n me visent et comptent ; `per cell` : sur une case à ma portée. `cores cap: k/n` : un ennemi compté par cœur. |
 | `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | Coût de l'observation en opérations. |
 
 ## 2. Recherche du plan par le faisceau
