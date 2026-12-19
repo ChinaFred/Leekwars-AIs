@@ -17,7 +17,7 @@ Les dossiers de bibliothèque (`Brain/`, `Classes/`, `Team/`, `Toolbox/`) sont e
 
 Après les fichiers, le déploiement assigne à chaque poireau de chaque compte l'IA de `scripts/deploy/assignations.json` (nom du poireau ->
 chemin), seulement si elle diffère de l'IA en place. Changer l'IA jouée par un poireau (ou revenir en arrière) = modifier ce fichier, fusionner,
-déployer. Les six poireaux pointent vers leur livre `Main/<Nom>_Book.ts`. Tourelle d'équipe : clé `Tourelle:<éleveur>` (une tourelle par équipe ; compte sans équipe : ignoré ; deux de nos comptes dans la même équipe : le premier déployé garde la sienne), posée par `team/set-turret-ai`. Retirer une IA assignée : d'abord déployer la nouvelle assignation sans la case « supprimer », puis redéployer avec (la mise à la corbeille passe avant l'assignation).
+déployer. Les six poireaux pointent vers leur livre `Main/<Nom>_Book.ts`. Tourelle d'équipe : clé `Tourelle:<éleveur>` (une tourelle par équipe ; compte sans équipe : ignoré ; deux de nos comptes dans la même équipe : le premier déployé garde la sienne), posée par `team/set-turret-ai`. Tournoi d'IA : clé `Tournoi:<éleveur>` ; le compte est inscrit au tournoi de la semaine en cours avec cette IA, ou l'IA de son inscription est changée (`ai-tournament/register-week`, `ai-tournament/set-ai`) ; un refus du site est écrit au journal sans faire échouer le déploiement. Retirer une IA assignée : d'abord déployer la nouvelle assignation sans la case « supprimer », puis redéployer avec (la mise à la corbeille passe avant l'assignation).
 
 ## Avant de lancer
 
