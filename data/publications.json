@@ -7927,5 +7927,55 @@
   "actor": "ChinaFred",
   "run_id": 50647618978,
   "head_commit": "b12f4ad06b015d1e65bdad36597c8a65ffd45155"
+ },
+ {
+  "id": "98cf7e1",
+  "number": 126,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797783381,
+  "published_at_iso": "2026-12-20T16:16:21Z",
+  "commit": "98cf7e1de903aaacb8db2a79c73b82ec2e4a8b7e",
+  "committed_at": 1797783238,
+  "subject": "feat(plan-b): concentrer la suite des tirs sur une cible (#208)",
+  "message": "feat(plan-b): concentrer la suite des tirs sur une cible (#208)\n\nPourquoi : la suite des tirs du plan B répartissait ses coups sur plusieurs ennemis (rejeu du colosse du 20 décembre : 3 ennemis touchés, aucun achevé) ; demande de l'éleveur : concentrer.\nVersion: Quand le livre n'a pas de plan, les PT restants vont d'abord à la cible du premier coup, puis à l'ennemi le plus près de mourir.\nStratégie: suite des tirs du plan B : cible du coup principal d'abord tant qu'un item l'atteint, puis l'ennemi qui a le moins de vie ; à cible égale, le moins de PM puis les plus grands dégâts nets par PT (avant : plus grands dégâts nets par PT, toutes cibles confondues). Les cases de tir lues incluent toujours la cible du coup.\nTests: npm run typecheck, npm test (reserve-follow-up : ordre de concentration, PT des supports gardés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dGomf7ZJSBVvKNa6g\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50648820433,
+  "head_commit": "98cf7e1de903aaacb8db2a79c73b82ec2e4a8b7e"
+ },
+ {
+  "id": "98cf7e1",
+  "number": 126,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797783421,
+  "published_at_iso": "2026-12-20T16:17:01Z",
+  "commit": "98cf7e1de903aaacb8db2a79c73b82ec2e4a8b7e",
+  "committed_at": 1797783238,
+  "subject": "feat(plan-b): concentrer la suite des tirs sur une cible (#208)",
+  "message": "feat(plan-b): concentrer la suite des tirs sur une cible (#208)\n\nPourquoi : la suite des tirs du plan B répartissait ses coups sur plusieurs ennemis (rejeu du colosse du 20 décembre : 3 ennemis touchés, aucun achevé) ; demande de l'éleveur : concentrer.\nVersion: Quand le livre n'a pas de plan, les PT restants vont d'abord à la cible du premier coup, puis à l'ennemi le plus près de mourir.\nStratégie: suite des tirs du plan B : cible du coup principal d'abord tant qu'un item l'atteint, puis l'ennemi qui a le moins de vie ; à cible égale, le moins de PM puis les plus grands dégâts nets par PT (avant : plus grands dégâts nets par PT, toutes cibles confondues). Les cases de tir lues incluent toujours la cible du coup.\nTests: npm run typecheck, npm test (reserve-follow-up : ordre de concentration, PT des supports gardés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dGomf7ZJSBVvKNa6g\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50648820433,
+  "head_commit": "98cf7e1de903aaacb8db2a79c73b82ec2e4a8b7e"
  }
 ]
