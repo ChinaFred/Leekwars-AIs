@@ -6,7 +6,7 @@ import test from "node:test"
 
 import { SURVIVAL } from "../dist/Classes/Plannification/WeightLevels.js"
 
-const LEEKS = ["Alcoleek", "GrosPoivreau", "Kassbi", "Opioleek", "Poireaujectile", "Poireautecteur", "Psykedeleek"]
+const LEEKS = ["Alcoleek", "GrosPoivreau", "Kassbi", "Opioleek", "Poireaudige", "Poireaujectile", "Poireautecteur", "Psykedeleek"]
 
 test("every leek book declares the reckless survival weight in team fights", () => {
 	assert.equal(SURVIVAL.temeraire, 0.5)

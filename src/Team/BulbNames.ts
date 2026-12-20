@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 /**
  * Noms des bulbes invoqués (demande de l'éleveur du 15 décembre 2026). `Me.summon(chip, cell, callback, name?)` prend un nom
  * (doc officielle `leekwars.d.ts` ; moteur leek-wars-generator `Bulb.create` : nom vide ignoré, coupé à `BULB_NAME_MAX` = 20
@@ -32,6 +32,9 @@ export const BULB_NAMES_PSYKEDELEEK = ["Spore", "Mirage", "Kaléidoscope", "Cham
 /** Opioleek : le pavot et l'ordonnance. */
 export const BULB_NAMES_OPIOLEEK = ["Pavot", "Gélule", "Cachet", "Ordonnance", "Posologie", "Coquelicot", "Sirop", "Comprimé",
 	"Somnifère", "Marchand de Sable", "Abonnement", "Dose", "Goutte", "Flacon", "Oreiller", "Sieste"]
+/** Poireaudige : l'école et les bons points. */
+export const BULB_NAMES_POIREAUDIGE = ["Bon Point", "Image", "Cartable", "Taille-crayon", "Gomme", "Premier Rang", "Tableau d'Honneur",
+	"Dictée", "Compas", "Règle Graduée", "Bulletin", "Récréation", "Cahier de Brouillon", "Petit Génie", "Médaille", "Sixième Sens"]
 /** Équipe « Les Poireaux Anonymes » : le groupe de parole. */
 export const BULB_NAMES_TEAM = ["Parrain", "Marraine", "Jour Un", "Rechute", "Bonjour Bulbe", "Abstinent", "Sevrage", "Jeton",
 	"Douze Étapes", "Anonyme", "Thérapie", "Sobriété", "Promis J'arrête", "Dernière Fois", "Cercle", "Témoignage", "Tisane",
@@ -47,7 +50,8 @@ const NAMES_BY_LEEK: ReadonlyMap<string, readonly string[]> = new Map([
 	["aicoleek", BULB_NAMES_ALCOLEEK],
 	["psykedeleek", BULB_NAMES_PSYKEDELEEK],
 	["psykedileek", BULB_NAMES_PSYKEDELEEK],
-	["opioleek", BULB_NAMES_OPIOLEEK]
+	["opioleek", BULB_NAMES_OPIOLEEK],
+	["poireaudige", BULB_NAMES_POIREAUDIGE]
 ])
 
 /** `FIGHT_TYPE_TEAM` du moteur (`State.java`), en repli si `Fight.Type` est absent. */

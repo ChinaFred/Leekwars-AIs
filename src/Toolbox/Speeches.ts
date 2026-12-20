@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -227,6 +227,38 @@ export const SPEECH_OPIOLEEK_LIFE = [
   "Encore une victoire ; je sens que je deviens accro."
 ];
 
+/** Récit de Poireaudige : l'enfant prodige du potager, premier de la classe, qui a tout appris trop tôt et le fait savoir. */
+export const SPEECH_POIREAUDIGE_LIFE = [
+  "J'ai poussé en une nuit ; les autres poireaux mettent une saison, eux.",
+  "À trois jours, je récitais déjà la table des dégâts par cœur.",
+  "Mon premier mot était « critique » ; mes parents ont cru que je les jugeais.",
+  "J'ai sauté trois classes ; et toi, je vais te sauter dessus.",
+  "Je ne suis pas petit ; je suis en avance sur ma taille.",
+  "Mon pistolet est un jouet d'éveil ; tu vas voir ce qu'il éveille.",
+  "J'ai résolu ta stratégie pendant la sieste ; elle tenait en une ligne.",
+  "Mon professeur m'a demandé de l'aide ; je lui ai mis un bon point.",
+  "Les adultes parlent de patience ; moi, je gagne au tour suivant.",
+  "Je compte tes PV plus vite que toi ; il en reste moins que tu crois.",
+  "On m'a offert un échiquier ; je l'ai battu.",
+  "Je joue Mozart à quatre feuilles ; et ta défaite à deux mains.",
+  "Ne me prends pas de haut ; j'ai déjà calculé ta chute.",
+  "J'ai lu le livre de Kassbi en entier ; j'ai corrigé les fautes au crayon.",
+  "Mes PT, je les dépense tous ; c'est le privilège de l'intelligence.",
+  "Range ton manuel ; je l'ai écrit l'an dernier, au jardin d'enfants.",
+  "Tu recules ; j'avais prévu la case, et celle d'après aussi.",
+  "On dit que les génies sont seuls ; moi, j'ai mon public : toi, à genoux.",
+  "Je finis toujours mes devoirs avant le tour un ; ce soir, le devoir, c'est toi.",
+  "Ma mère dit que je suis précoce ; tu vas trouver que c'est précoce aussi.",
+  "Trop jeune pour gagner ; c'est ce qu'ils disaient tous, avant.",
+  "J'ai inventé une puce ; elle s'appelle « fin de partie ».",
+  "Je n'ai pas peur de toi ; j'ai déjà étudié ton espèce en sciences.",
+  "Mon bulletin dit « dissipé » ; c'est surtout l'ennemi qui se dissipe.",
+  "Quand je serai grand, je serai Kassbi ; en mieux, sans vouloir le vexer.",
+  "Je suis le petit dernier ; et le premier à la remise des prix.",
+  "On m'appelle Poireaudige parce qu'un poireau aussi doué, ça tient du prodige.",
+  "Encore une victoire ; je la range avec les autres, sur l'étagère des médailles."
+];
+
 /** Récit de la tourelle du compte Kassbi (`Main/Tourelle_Kassbi.ts`, `LeekProfile.tells`) : le vigile insomniaque, accro au café, vissé au sol. */
 export const SPEECH_TOURELLE_KASSBI_LIFE = [
   "Je n'ai pas bougé depuis ma pose ; douze cafés par tour, et pourtant.",
@@ -292,12 +324,13 @@ const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["psykedileek", SPEECH_PSYKEDELEEK_LIFE], // nom réel sur le site : « PsyKeDiLeek »
 	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE],
 	["poireaujectile", SPEECH_POIREAUJECTILE_LIFE],
-	["opioleek", SPEECH_OPIOLEEK_LIFE]
+	["opioleek", SPEECH_OPIOLEEK_LIFE],
+	["poireaudige", SPEECH_POIREAUDIGE_LIFE]
 ])
 
 /**
  * Récit du poireau qui parle, choisi par son NOM (sans tenir compte des majuscules) et non par le fichier d'IA exécuté (un test ou une
- * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek, GrosPoivreau, Poireaujectile et Opioleek ont le leur,
+ * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek, GrosPoivreau, Poireaujectile, Opioleek et Poireaudige ont le leur,
  * Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
  */
 export function lifeLinesOf(leekName: string): readonly string[] {

@@ -10,9 +10,10 @@ const psykedeleek = await import("../dist/Main/Psykedeleek_Book.js")
 const grosPoivreau = await import("../dist/Main/GrosPoivreau_Book.js")
 const poireaujectile = await import("../dist/Main/Poireaujectile_Book.js")
 const opioleek = await import("../dist/Main/Opioleek_Book.js")
+const poireaudige = await import("../dist/Main/Poireaudige_Book.js")
 const {
 	SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE, SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE,
-	SPEECH_POIREAUJECTILE_LIFE, SPEECH_OPIOLEEK_LIFE,
+	SPEECH_POIREAUJECTILE_LIFE, SPEECH_OPIOLEEK_LIFE, SPEECH_POIREAUDIGE_LIFE,
 	lifeLinesOf
 } = await import("../dist/Toolbox/Speeches.js")
 const orders = await import("../dist/Team/TeamOrders.js")
@@ -97,6 +98,18 @@ test("Opioleek plays his turn and tells his own story, whichever AI file plays h
 	assert.ok(SPEECH_OPIOLEEK_LIFE.length >= 24, `${SPEECH_OPIOLEEK_LIFE.length} lignes`)
 	assert.equal(new Set(SPEECH_OPIOLEEK_LIFE).size, SPEECH_OPIOLEEK_LIFE.length)
 	for (const line of SPEECH_OPIOLEEK_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
+})
+
+// Poireaudige (demande de l'éleveur, 20 décembre 2026) : son IA joue le tour et il dit son récit d'enfant prodige, sous son IA ou une autre.
+// Échoue si son nom retombe sur le récit de Kassbi.
+test("Poireaudige plays his turn and tells his own story, whichever AI file plays him", () => {
+	const turn = play(poireaudige, 18, "Poireaudige")
+	assert.deepEqual(turn.actions, ["shoot", "shoot"])
+	assert.deepEqual(turn.said, SPEECH_POIREAUDIGE_LIFE.slice(0, 1))
+	assert.deepEqual(play(kassbi, 19, "poireauDige").said, SPEECH_POIREAUDIGE_LIFE.slice(0, 1))
+	assert.ok(SPEECH_POIREAUDIGE_LIFE.length >= 24, `${SPEECH_POIREAUDIGE_LIFE.length} lignes`)
+	assert.equal(new Set(SPEECH_POIREAUDIGE_LIFE).size, SPEECH_POIREAUDIGE_LIFE.length)
+	for (const line of SPEECH_POIREAUDIGE_LIFE) assert.ok(line.trim().length > 0 && line.length <= 200)
 })
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
