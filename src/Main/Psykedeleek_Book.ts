@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -13,8 +13,7 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
 
 /**
  * IA de Psykedeleek, booster. Il joue le livre de Kassbi (`playBookTurn`) avec ses propres armes et puces, lues à chaque tour : boost
- * d'allié prioritaire (1,5 : un point de dégât que l'allié gagne passe devant un tir), attaque d'appoint (0,4), le reste comme Kassbi (sens :
- * `WeightLevels.ts`). Armure, sa passion : ses boucliers et gains de vie max se posent aussi sur un allié ou un bulbe, notés par la perte qu'ils lui
+ * d'allié accessoire (0,5), attaque principale (1) et coup de grâce prioritaire (2), le reste comme Kassbi (sens : `WeightLevels.ts`). Armure, sa passion : ses boucliers et gains de vie max se posent aussi sur un allié ou un bulbe, notés par la perte qu'ils lui
  * évitent (fiche 146, `AllyGuard.ts`) au poids prioritaire du soin d'un allié (2 : une armure utile passe devant un tir), et 1,5 fois plus sur le
  * chef (`favorLeaderGuard`, `LEADER_GUARD`) ; ses boosts d'allié valent le gain de dégâts estimé de l'allié (`AllySupport.ts`). En équipe, le chef est élu à chaque
  * tour (`TeamRoles.ts` : Kassbi s'il est là, sinon le plus petit identifiant).
@@ -31,10 +30,9 @@ const leekProfile = new LeekProfile({
 	progress: PROGRESS.normal,
 	survival: SURVIVAL.important
 }).when(SITUATION.chasse, { survival: SURVIVAL.vital })
-	// Combat d'équipe (type 2) : la carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui n'arrive pas à six
-	// contre six. PsyKeDiLeek (663 PV) y joue sans coût de mort (décision de l'éleveur du 16 décembre 2026, combat 55948640 : ses tirs étaient
-	// refusés comme « mortels » à 0,4-0,67 de chance annoncée, alors qu'en équipe on meurt 3 à 4 fois moins que la chance annoncée).
-	.when(SITUATION.equipe, { survival: SURVIVAL.kamikaze })
+	// Combat d'équipe (type 2) : survie téméraire, comme les autres poireaux (décision de l'éleveur du 20 décembre 2026). En équipe, la chance de
+	// mort annoncée n'exagère plus le risque (annoncée 0,1 à 0,25, réelle environ 0,1) : il ne joue plus sans coût de mort.
+	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
 	// Battle royale : tous les autres sont ennemis et sources de danger ; seul le dernier vivant gagne, donc on frappe tant qu'on est en forme
 	// (coup de grâce prioritaire, danger pesé léger, survie téméraire) et on revient aux poids prudents une fois blessé (moitié de la vie).
 	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
