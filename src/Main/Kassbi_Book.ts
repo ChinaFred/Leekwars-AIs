@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -41,6 +41,11 @@ const leekProfile = new LeekProfile({
 	// Solo (décision de l'éleveur du 16 décembre 2026) : contre un tank qui se soigne, se soigner et s'abriter fait perdre la course ; soin de soi
 	// accessoire et survie téméraire (rejeu des 7 combats contre Pomdeter : 141 -> 170 dégâts prévus par tour ; 12 solos gagnés : +4 %).
 	.when(SITUATION.solo, { selfHeal: SELF_HEAL.accessoire, survival: SURVIVAL.temeraire })
+	// Solo contre un ennemi sous gros bouclier absolu (décision de l'éleveur du 20 décembre 2026) : un PV perdu y vaut de nouveau un point de dégât,
+	// pour ne pas sauter au contact pour un coup amoindri et lui offrir sa rafale ; on attend que le bouclier tombe. Contre LeekWaled (7 défaites),
+	// Kassbi sautait sous 204 de bouclier pour 280 dégâts et en recevait 920. Rejeu sous la limite d'opérations de 45 solos : dégâts prévus par
+	// tour 294 -> 287, danger 437 -> 407 ; seul le prix du danger compte, l'envie d'avancer ne change aucun choix.
+	.when([SITUATION.solo, SITUATION.protege], { defense: DEFENSE.normal })
 	// Battle royale : tous les autres sont ennemis et sources de danger ; seul le dernier vivant gagne, donc on frappe tant qu'on est en forme
 	// (coup de grâce prioritaire, danger pesé léger, survie téméraire) et on revient aux poids prudents une fois blessé (moitié de la vie).
 	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
