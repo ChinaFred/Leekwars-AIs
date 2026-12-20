@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-20 — IA de Poireaudige (futur 4e poireau du compte Kassbi, poids de combattant) : `Main/Poireaudige_Book.ts`, son récit d'enfant prodige et ses noms de bulbes.
 - 2026-12-18 — Chance de mourir d'un tour risqué recalée sur nos morts réelles (annoncée 2 à 5 fois trop haute, plus encore en équipe) : dégâts prévus +2 % en solo, +4 % en équipe.
 - 2026-12-17 — Libération lancée sur moi contre le poison (40 % retirés), sans boost ni bouclier à perdre ; poison subi par tour 98 → 94 contre KavaLeek2.
 - 2026-12-16 — Boost de PT d'un allié (Fouet) : il vaut le tour rempli de tous ses items, il valait 0 quand son meilleur item ne pouvait pas être relancé (Fouet 0,6 fois par combat, 20 au top).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Équipe : le soutien d'allié prévu par le chef n'est plus le seul permis au livre d'un bulbe ; il soigne ou booste qui le score désigne, sur les PV réels.
 - 2026-11-30 — Équipe : chef élu parmi les poireaux de notre éleveur ; réserve, plans, ordres et profils limités aux nôtres (`farmerID`, invocateur pour un bulbe).
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.
-- 2026-11-30 — Livre : marge absolue de 100 000 opérations sous le maximum (plafond 0,90 à 1 M, 0,95 inchangé à 2 et 3 M) ; le repli gelé garde son plafond.
-- 2026-11-30 — Livre : un tour simulé n'est pas ouvert quand tous ses nœuds ont le même tour 1 (il ne changerait pas le tour joué) ; même tour joué, moins d'opérations.
+- 2026-11-30 — Livre : marge de 100 000 opérations sous le maximum ; un tour simulé dont tous les nœuds ont le même tour 1 n'est plus ouvert.
 - 2026-11-30 — Livre : garde par parent ; un tour simulé arrêté ou coupé en cours est gardé sur ses parents complets (au moins 2) au lieu d'être jeté ; marge du premier parent 0,55 → 1,0.
 - 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).

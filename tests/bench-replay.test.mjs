@@ -184,5 +184,6 @@ test("entriesOf: each leek is replayed with its own AI first, then Kassbi_Book",
 	assert.deepEqual(entriesOf("AIcoleek"), ["Alcoleek_Book", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("Poireaujectile"), ["Poireaujectile_Book", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("Opioleek"), ["Opioleek_Book", "Kassbi_Book"])
+	assert.deepEqual(entriesOf("Poireaudige"), ["Poireaudige_Book", "Kassbi_Book"])
 	assert.deepEqual(entriesOf("Inconnu"), ["Kassbi_Book"])
 })

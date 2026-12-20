@@ -13,7 +13,7 @@ const withFight = (fight, run) => {
 const leek = (name, life = 300) => ({ name, life, cell: { x: 2, y: 3 } })
 
 test("bulb names: every list is non-empty, without duplicate, within the engine's 20 characters; no name sits in two lists", () => {
-	assert.equal(LISTS.length, 8)
+	assert.equal(LISTS.length, 9)
 	const seen = new Map()
 	for (const [key, list] of LISTS) {
 		assert.ok(list.length >= 12, key)
@@ -33,6 +33,7 @@ test("bulb names: list of the summoner by name (site spellings included), Kassbi
 	assert.equal(names.bulbNamesOf("GrosPoivreau", undefined), names.BULB_NAMES_GROSPOIVREAU)
 	assert.equal(names.bulbNamesOf("constructor", 0), names.BULB_NAMES_KASSBI)
 	assert.equal(names.bulbNamesOf("Opioleek", 2), names.BULB_NAMES_TEAM)
+	assert.equal(names.bulbNamesOf("Poireaudige", 0), names.BULB_NAMES_POIREAUDIGE)
 })
 
 test("bulb names: each summon takes the next name, the whole list before any repeat, then the same order again", () => {
