@@ -330,7 +330,7 @@ test("reserve provider exception is reported and interrupts the sequence", () =>
 })
 
 test("plan B casts an offensive chip without base cooldown as often as TP allow, a cooldown chip once", () => {
-	for (const [cooldown, casts] of [[0, 3], [2, 1]]) {
+	for (const [cooldown, casts, shots] of [[0, 3, 0], [2, 1, 1]]) {
 		const spark = { name: "spark", cost: 3, cooldown, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1,
 			features: [{ type: 1, minValue: 20, maxValue: 20 }] }
 		// Arme hors de portée sans approche (ennemi à 7, portée 6) : la puce, utilisable sur place, coûte 0 PM.
@@ -343,8 +343,9 @@ test("plan B casts an offensive chip without base cooldown as often as TP allow,
 		}
 		w.run()
 		assert.equal(w.events.filter(event => event === "spark").length, casts, `cooldown ${cooldown}`)
-		assert.equal(w.enemies[0].life, 153 - 20 * casts, `cooldown ${cooldown}`)
-		assert.ok(!w.events.includes("shoot"))
+		// Suite des tirs : avec la puce en recharge, les 7 PT restants vont au pistolet, après 1 PM d'approche (ennemi à 7, portée 6).
+		assert.equal(w.events.filter(event => event === "shoot").length, shots, `cooldown ${cooldown}: ${JSON.stringify(w.events)}`)
+		assert.equal(w.enemies[0].life, 153 - 20 * casts - 30 * shots, `cooldown ${cooldown}`)
 	}
 })
 
@@ -377,7 +378,7 @@ test("plan B chooses between two items on their net damage: absorbed spark loses
 	w.me.strength = 160 // étincelle 12 × 2,6 = 31 brut, flash 33,5 × 2,6 = 87 brut
 	w.enemies[0].absoluteShield = 70
 	w.me.canUseChip = (chip, target) => target !== w.me && target.life > 0
-	w.me.useChip = (chip, target) => { w.events.push(chip.name); w.me.tp -= chip.cost; return 1 }
+	w.me.useChip = (chip, target) => { w.events.push(chip.name); w.me.tp -= chip.cost; chip.currentCooldown = chip.cooldown; return 1 }
 	w.run()
 	// Brut : étincelle 3 lancers (93) battait flash (87). Net : étincelle 0, flash 17.
 	assert.deepEqual(w.events.filter(event => event === "spark" || event === "flash"), ["flash"])

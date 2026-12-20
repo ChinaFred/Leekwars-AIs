@@ -77,6 +77,8 @@ test("after any walk, the map of the turn start covers every reachable cell and 
 function afterWalk({ startThreat = true, tweak = () => {} } = {}) {
 	const w = world({ turn: 16, k: 82, e: ENEMY_CORNER, enemyLife: 60 })
 	w.me.moveAwayFrom = (target, limit) => { w.me.events.push(`away:${limit}`); return 0 }
+	// Une puce lancée coûte ses PT, comme dans le jeu (la suite des tirs du plan B lit les PT restants).
+	w.me.useChip = function (item) { this.tp -= item.cost; this.events.push(`chip:${item.name}`); return 1 }
 	const state = { turn: 16, enemies: [{ enemy: w.enemy, cell: w.enemy.cell }] }
 	w.me.moveToward(cells[48], 2)
 	tweak(w, state)
