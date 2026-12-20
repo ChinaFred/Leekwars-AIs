@@ -7677,5 +7677,55 @@
   "actor": "ChinaFred",
   "run_id": 50612622705,
   "head_commit": "96fb8a682be3dd9d7422bd14fd719ddc075843ad"
+ },
+ {
+  "id": "2d5c6c2",
+  "number": 121,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797763183,
+  "published_at_iso": "2026-12-20T10:39:43Z",
+  "commit": "2d5c6c2a29aef47adf20c2240ccfe0299f483f52",
+  "committed_at": 1797763013,
+  "subject": "feat(danger): en équipe, la carte voit l'ennemi qui vise le plus fragile (#202)",
+  "message": "feat(danger): en équipe, la carte voit l'ennemi qui vise le plus fragile (#202)\n\nVersion: En équipe et en guerre, le poireau le plus fragile voit le danger de l'ennemi qui peut l'achever, et la case où il avance compte les ennemis qui l'y viseraient.\nStratégie: règle « qui me vise » lue case par case dans tous les combats d'équipe et de guerre (avant : tournoi d'IA seul, ailleurs depuis la case de départ) ; un ennemi pèse aussi sur toute case à sa portée (PM + plus longue portée de frappe) quand je suis le poireau de mon camp qui a le moins de vie parmi ceux qu'il peut toucher. Morts d'équipe et de guerre du 17 au 20 déc. : tueur compté dans 37 morts sur 67 avant, 64 après (PsyKeDiLeek : 12 sur 22, puis 21). Coût modélisé (4 combats d'équipe, 67 tours, sans plafond) : carte de danger +47 % (351 k -> 517 k opérations par tour), tour entier +5,5 %.\nTests: npm run typecheck et npm test passent ; tests/threat-aimed-targets.test.mjs (le test du plus fragile échoue sans le changement) ; npm run bench:exact sur 4 combats d'équipe.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6deVFkrBywD8Uh5sXq\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50614278734,
+  "head_commit": "2d5c6c2a29aef47adf20c2240ccfe0299f483f52"
+ },
+ {
+  "id": "2d5c6c2",
+  "number": 121,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797763224,
+  "published_at_iso": "2026-12-20T10:40:24Z",
+  "commit": "2d5c6c2a29aef47adf20c2240ccfe0299f483f52",
+  "committed_at": 1797763013,
+  "subject": "feat(danger): en équipe, la carte voit l'ennemi qui vise le plus fragile (#202)",
+  "message": "feat(danger): en équipe, la carte voit l'ennemi qui vise le plus fragile (#202)\n\nVersion: En équipe et en guerre, le poireau le plus fragile voit le danger de l'ennemi qui peut l'achever, et la case où il avance compte les ennemis qui l'y viseraient.\nStratégie: règle « qui me vise » lue case par case dans tous les combats d'équipe et de guerre (avant : tournoi d'IA seul, ailleurs depuis la case de départ) ; un ennemi pèse aussi sur toute case à sa portée (PM + plus longue portée de frappe) quand je suis le poireau de mon camp qui a le moins de vie parmi ceux qu'il peut toucher. Morts d'équipe et de guerre du 17 au 20 déc. : tueur compté dans 37 morts sur 67 avant, 64 après (PsyKeDiLeek : 12 sur 22, puis 21). Coût modélisé (4 combats d'équipe, 67 tours, sans plafond) : carte de danger +47 % (351 k -> 517 k opérations par tour), tour entier +5,5 %.\nTests: npm run typecheck et npm test passent ; tests/threat-aimed-targets.test.mjs (le test du plus fragile échoue sans le changement) ; npm run bench:exact sur 4 combats d'équipe.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6deVFkrBywD8Uh5sXq\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50614278734,
+  "head_commit": "2d5c6c2a29aef47adf20c2240ccfe0299f483f52"
  }
 ]
