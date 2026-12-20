@@ -7727,5 +7727,55 @@
   "actor": "ChinaFred",
   "run_id": 50614278734,
   "head_commit": "2d5c6c2a29aef47adf20c2240ccfe0299f483f52"
+ },
+ {
+  "id": "0530782",
+  "number": 122,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797763559,
+  "published_at_iso": "2026-12-20T10:45:59Z",
+  "commit": "0530782329a336695e5ac30ca24d5dd904e17070",
+  "committed_at": 1797763365,
+  "subject": "feat(livre): tirer l'arme de vulnérabilité sans dégât (Électriseur) (#203)",
+  "message": "feat(livre): tirer l'arme de vulnérabilité sans dégât (Électriseur) (#203)\n\nVersion: Le livre tire l'Électriseur mystérieux : seul quand mes tirs suivants profiteront de la vulnérabilité, ou avant l'autre arme\nStratégie: une arme qui pose une vulnérabilité sans faire de dégât (Électriseur mystérieux, J-Laser) n'était jamais tirée ; elle devient candidate seule (notée par mes tirs des tours simulés suivants) et est essayée avant l'autre arme du tour ; aucun changement pour les équipements actuels (aucun poireau ne porte une telle arme)\nTests: tests/vulnerability-only-weapon.test.mjs (échoue sans le changement), npm test complet, npm run typecheck, npm run compat -- --check\n\n\nClaude-Session: https://claude.ai/code/session_014ees6csAE9Gg2pVxvXZpBY\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50614842171,
+  "head_commit": "0530782329a336695e5ac30ca24d5dd904e17070"
+ },
+ {
+  "id": "0530782",
+  "number": 122,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797763597,
+  "published_at_iso": "2026-12-20T10:46:37Z",
+  "commit": "0530782329a336695e5ac30ca24d5dd904e17070",
+  "committed_at": 1797763365,
+  "subject": "feat(livre): tirer l'arme de vulnérabilité sans dégât (Électriseur) (#203)",
+  "message": "feat(livre): tirer l'arme de vulnérabilité sans dégât (Électriseur) (#203)\n\nVersion: Le livre tire l'Électriseur mystérieux : seul quand mes tirs suivants profiteront de la vulnérabilité, ou avant l'autre arme\nStratégie: une arme qui pose une vulnérabilité sans faire de dégât (Électriseur mystérieux, J-Laser) n'était jamais tirée ; elle devient candidate seule (notée par mes tirs des tours simulés suivants) et est essayée avant l'autre arme du tour ; aucun changement pour les équipements actuels (aucun poireau ne porte une telle arme)\nTests: tests/vulnerability-only-weapon.test.mjs (échoue sans le changement), npm test complet, npm run typecheck, npm run compat -- --check\n\n\nClaude-Session: https://claude.ai/code/session_014ees6csAE9Gg2pVxvXZpBY\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50614842171,
+  "head_commit": "0530782329a336695e5ac30ca24d5dd904e17070"
  }
 ]
