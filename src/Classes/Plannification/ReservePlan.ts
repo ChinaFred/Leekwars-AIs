@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -724,7 +724,7 @@ export function executeReservePlan(
 		const followUpBudget = (): boolean => globalBudget() && budget()
 		if (attackComplete && followUpBudget()) {
 			const keepTp = supportSteps.reduce((sum, step) => sum + (step.selected ? step.chip.cost : 0), 0)
-			const extra = spendLeftoverTp(me, targets, keepTp, followUpBudget, (name, details) => phase(me, name, details), message)
+			const extra = spendLeftoverTp(me, targets, keepTp, followUpBudget, shot?.target ?? null, (name, details) => phase(me, name, details), message)
 			if (extra > 0) message(() => `follow-up: ${extra} actions; PT ${me.tp}`)
 		}
 		if (me.life <= 0) return true

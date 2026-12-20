@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isLaser } from "../Context/LaserLine.js"
 import { selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -29,9 +29,10 @@ const distance = (a: Cell, b: Cell): number => Math.abs(a.x - b.x) + Math.abs(a.
  * SUITE DES TIRS DU PLAN B. Le plan de secours (`ReservePlan.ts`) choisit un seul coup : une arme jusqu'à son maximum d'utilisations, ou
  * une puce. Avec beaucoup de PT, il en laissait la plupart : GrosPoivreau, colosse du 20 décembre 2026 (48 à 80 PT, 17 ennemis, carte de
  * danger coupée à presque chaque tour, donc plan B), dépensait 12 PT sur 48 à 64. La suite dépense les PT restants sur les ennemis : à
- * chaque passage, le coup de plus grands dégâts nets par PT (changement d'arme compris) parmi toutes mes armes et puces offensives, depuis
- * ma case ; si rien ne porte d'ici et qu'il me reste des PM, le coup le moins cher en PM parmi les cases de tir lues pour les ennemis les
- * plus proches (`FOLLOW_UP_CELL_READS` lectures au plus), puis je m'y rends. Elle s'arrête quand aucun coup n'est possible et garde
+ * chaque passage, un coup parmi toutes mes armes et puces offensives (changement d'arme compris), depuis ma case ; si rien ne porte d'ici
+ * et qu'il me reste des PM, parmi les cases de tir lues pour la cible du coup principal et les ennemis les plus proches
+ * (`FOLLOW_UP_CELL_READS` lectures au plus), puis je m'y rends. Les tirs sont concentrés : la cible du coup principal (`focus`) d'abord,
+ * puis l'ennemi qui a le moins de vie ; à cible égale, le moins de PM puis les plus grands dégâts nets par PT. Elle s'arrête quand aucun coup n'est possible et garde
  * `keepTp` PT pour les soins et boucliers que le plan B a déjà retenus ; les PM qu'elle laisse servent au repli du plan B. Comme le coup
  * principal du plan B, elle ne mesure pas les alliés pris dans une zone ; elle écarte le laser (son bilan d'alliés est propre au coup
  * principal) et une zone qui me toucherait. Un refus du jeu écarte l'item pour le tour. `targets` : cibles du livre (sans les invocations
@@ -39,7 +40,7 @@ const distance = (a: Cell, b: Cell): number => Math.abs(a.x - b.x) + Math.abs(a.
  * action avant de la jouer. Le plan B ne la lance que si son coup choisi a été joué jusqu'au bout, sans refus ni déplacement subi. Rend le
  * nombre d'actions jouées.
  */
-export function spendLeftoverTp(me: Me, targets: readonly Entity[], keepTp: number, budget: () => boolean,
+export function spendLeftoverTp(me: Me, targets: readonly Entity[], keepTp: number, budget: () => boolean, focus: Entity | null,
 	announce: (phase: string, details: () => unknown) => void = () => {}, note: (text: () => string) => void = () => {}): number {
 	const refused = new Set<Weapon | Chip>()
 	let played = 0
@@ -47,6 +48,10 @@ export function spendLeftoverTp(me: Me, targets: readonly Entity[], keepTp: numb
 		const candidate = toCandidate(item, !weapon, me.strength)
 		return candidate === null ? 0 : Math.min(target.life, netDamage(candidate, target))
 	}
+	// Concentration (demande de l'éleveur du 20 décembre 2026) : la cible du coup principal d'abord, puis l'ennemi qui a le moins de vie.
+	const rank = (target: Entity): number => target === focus ? -1 : target.life
+	const before = (a: FollowUpShot, b: FollowUpShot | null): boolean => b === null || rank(a.target) < rank(b.target) ||
+		(rank(a.target) === rank(b.target) && (a.mp < b.mp || (a.mp === b.mp && a.perTp > b.perTp)))
 	const costOf = (item: Weapon | Chip, weapon: boolean): number => item.cost + (weapon && me.weapon !== item ? 1 : 0)
 	const usable = (item: Weapon | Chip, weapon: boolean, free: number): boolean => !refused.has(item) && item.cost > 0 &&
 		costOf(item, weapon) <= free && (weapon ? !isLaser(item as Weapon) : (item as Chip).currentCooldown === 0)
@@ -64,16 +69,18 @@ export function spendLeftoverTp(me: Me, targets: readonly Entity[], keepTp: numb
 				if (away <= selfHitRadius(item as Chip)) continue
 				if (weapon ? !me.canUseWeapon(target, item as Weapon) : !me.canUseChip(item as Chip, target)) continue
 				const perTp = offensive(item, weapon, target) / costOf(item, weapon)
-				if (perTp > 0 && (best === null || perTp > best.perTp)) best = { item, weapon, target, cell: null, mp: 0, perTp }
+				const shot: FollowUpShot = { item, weapon, target, cell: null, mp: 0, perTp }
+				if (perTp > 0 && before(shot, best)) best = shot
 			}
 		}
 		// Rien ne porte d'ici : les cases de tir des ennemis les plus proches, les coups les plus rentables d'abord.
 		if (best === null && me.mp > 0 && budget()) {
 			const reachable = computeReachableCells(me, me.mp)
-			const near = [...living].sort((a, b) => distance(me.cell, a.cell) - distance(me.cell, b.cell)).slice(0, FOLLOW_UP_MOVE_TARGETS)
+			const near = [...living].sort((a, b) => (a === focus ? -1 : 0) - (b === focus ? -1 : 0) ||
+				distance(me.cell, a.cell) - distance(me.cell, b.cell)).slice(0, FOLLOW_UP_MOVE_TARGETS)
 			const pairs = near.flatMap((target) => items.map(({ item, weapon }) =>
 				({ item, weapon, target, perTp: offensive(item, weapon, target) / costOf(item, weapon) })))
-				.filter((pair) => pair.perTp > 0).sort((a, b) => b.perTp - a.perTp).slice(0, FOLLOW_UP_CELL_READS)
+				.filter((pair) => pair.perTp > 0).sort((a, b) => rank(a.target) - rank(b.target) || b.perTp - a.perTp).slice(0, FOLLOW_UP_CELL_READS)
 			for (const pair of pairs) {
 				if (!budget()) break
 				const cells = pair.weapon ? Fight.weaponCells(pair.target, pair.item as Weapon) : me.chipCells(pair.item as Chip, pair.target)
@@ -85,9 +92,9 @@ export function spendLeftoverTp(me: Me, targets: readonly Entity[], keepTp: numb
 					cell = candidate
 					mp = cost
 				}
-				if (cell !== null && (best === null || mp < best.mp || (mp === best.mp && pair.perTp > best.perTp))) {
-					best = { ...pair, cell, mp }
-				}
+				if (cell === null) continue
+				const shot: FollowUpShot = { ...pair, cell, mp }
+				if (before(shot, best)) best = shot
 			}
 		}
 		const shot = best as FollowUpShot | null

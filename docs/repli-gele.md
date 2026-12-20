@@ -178,9 +178,9 @@ Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou 
 3. Sans attaque : progression ou couvert si `G − w × danger` bat le score de rester ; danger inconnu → seul un progrès strictement
    positif.
 4. Suite des tirs (`ReserveFollowUp.ts`), seulement si l'attaque a été jouée jusqu'au bout, sans refus ni déplacement subi : les PT
-   qui restent, moins ceux des supports retenus, vont aux ennemis. À chaque passage, le coup de plus grands dégâts nets par PT parmi
-   toutes mes armes et puces offensives (changement d'arme compris), depuis ma case ; si rien ne porte d'ici, la case de tir la moins
-   chère en PM pour les 3 ennemis les plus proches (6 lectures au plus). Ni laser, ni zone qui me toucherait ; 12 actions au plus.
+   qui restent, moins ceux des supports retenus, vont aux ennemis, tirs concentrés : la cible du coup d'abord, puis l'ennemi qui a le
+   moins de vie, avec toutes mes armes et puces offensives (à cible égale, moins de PM puis plus de dégâts nets par PT). Depuis ma case ;
+   si rien ne porte d'ici, une case de tir pour la cible du coup et les ennemis les plus proches (6 lectures au plus). Ni laser, ni zone qui me toucherait ; 12 actions au plus.
 5. Supports (soin, bouclier) avec les PT restants, aux seuils de « Seuils du comportement ».
 6. Repli final vers une case de danger connu strictement inférieur ; sans carte valide, `moveAwayFrom` l'ennemi le plus proche.
 
