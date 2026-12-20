@@ -13,7 +13,7 @@ Les règles, les seuils et le vocabulaire (tour joué, tour simulé, étape, dan
 1. **Ennemis.** Un ennemi vu pour la première fois est identifié : nom, niveau, PV max, armes et puces. À chaque tour, la mémoire (`EnemyMemory.ts`) note ce qu'il vient de montrer : les items utilisés, son déplacement, et les PV qu'il m'a pris. Le détail est dans « Mémoire de l'adversaire ».
 2. **Coffres.** Les coffres vivants sont suivis à part. Voir « Coffres ».
 3. **Cases atteignables.** Les miennes avec mes PM du tour ; celles de chaque allié et de chaque ennemi avec les PM de son prochain tour.
-4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. En équipe et en guerre, seuls comptent les ennemis dont je suis l'une des deux cibles les plus proches ; les autres restent observés. En tournoi d'IA, la règle est lue case par case et le soigneur compte tous les ennemis. Voir « Carte de danger ».
+4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. En équipe et en guerre, un ennemi ne compte sur une case que s'il m'y viserait : j'y suis l'une de ses deux cibles les plus proches, ou le plus fragile de nos poireaux à sa portée. Le soigneur du tournoi d'IA compte tous les ennemis. Voir « Carte de danger ».
 5. **Tours passifs.** L'IA compte les tours de suite où je n'ai infligé aucun dégât.
 6. **Historique.** L'IA ouvre la ligne `[History]` du tour, qui notera chaque action réellement faite.
 

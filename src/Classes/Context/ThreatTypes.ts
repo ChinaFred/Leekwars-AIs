@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -350,7 +350,7 @@ export interface ThreatMapOptions {
 	 */
 	readonly prepared?: PreparedStore
 	/**
-	 * L'ennemi `enemyId` vise-t-il l'entité de la carte sur la case (`x`, `y`) (`ThreatTargets.aimLimits`, tournoi d'IA en équipe et en guerre) ?
+	 * L'ennemi `enemyId` vise-t-il l'entité de la carte sur la case (`x`, `y`) (`ThreatTargets.aimLimits`, en équipe et en guerre) ?
 	 * Faux : sa part sur cette case est nulle, sans paire ni ligne de vue. Ne dépend que de la case : les cases reprises de `known` restent justes.
 	 * Absent : tout ennemi compte sur toute case.
 	 */
