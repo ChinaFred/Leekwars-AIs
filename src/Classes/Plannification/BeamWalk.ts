@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -71,7 +71,17 @@ interface WalkMemo {
 	/** Meilleur tir sur chaque ennemi au tour réel (`bestShotOn` à l'état de départ), par identifiant ; null avant le premier besoin. */
 	shots: Map<number, number> | null
 	readonly states: WeakMap<SimState, Walk | null>
+	/** Opérations déjà dépensées par les zones de tir de cette recherche (`firingCells`) : borne la visée d'éclaboussure (`WALK_SPLASH_SHARE`). */
+	firingSpent: number
 }
+
+/**
+ * Part des opérations du tour que les zones de tir de la marche peuvent dépenser avec la visée d'éclaboussure (case qui touche l'ennemi par la
+ * zone d'une puce ou d'une arme, `BookAim.ts`). Au-delà, une zone de tir ne compte que les tirs directs. Colosse du 20 décembre 2026
+ * (GrosPoivreau, portée 12, 17 ennemis) : 1 million d'opérations par ennemi visé avec la visée, 64 000 sans ; les quatre zones prenaient au
+ * livre les 4 millions qui lui restaient, avant qu'il lise une seule case. Hors du jeu (pas de maximum) : toujours la visée.
+ */
+export const WALK_SPLASH_SHARE = 0.03
 const walkMemos = new WeakMap<BeamEnv, WalkMemo>()
 /** Marche de repli (`walkOf`) : même mémoire sur une grille où les poireaux alliés ne bouchent pas. */
 const looseMemos = new WeakMap<BeamEnv, WalkMemo>()
@@ -86,11 +96,11 @@ const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progre
  * les items utilisables. Ni PT ni recharges : c'est la géométrie de l'équipement, la même à chaque tour simulé (une puce en recharge au tour 2
  * sera prête plus tard ; le tir de chaque tour, lui, lit les items prêts). Les cases des autres ennemis visés sont retirées par `supportField`.
  */
-function firingCells(env: BeamEnv, grid: WalkGrid, target: Cell): SupportCells {
+function firingCells(env: BeamEnv, grid: WalkGrid, target: Cell, splashing = true): SupportCells {
 	const book = env.catalog.book
 	// Une entrave seule (`BeamBind.ts`) ne fait aucun dégât : elle n'ouvre pas de case de tir.
 	const mask = book.maskOf(() => true) & ~(book.bindLeek & book.bindSummon)
-	const splash = book.splashMaskOf(() => true)
+	const splash = splashing ? book.splashMaskOf(() => true) : 0
 	const reach = book.maxDistance
 	const cells: Cell[] = []
 	const ids: number[] = []
@@ -325,7 +335,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 	if (memo === undefined) {
 		walkMemos.set(env, memo = {
 			grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), root: state, fire: new Map(), supports: null, support: new Map(),
-			healed: new Map(), order: undefined, shots: null, states: new WeakMap()
+			healed: new Map(), order: undefined, shots: null, states: new WeakMap(), firingSpent: 0
 		})
 	}
 	const known = memo.states.get(state)
@@ -342,7 +352,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 			for (const ally of Fight.getAllies()) if (ally.id !== env.me.id && ally.life > 0 && !isTurret(ally) && !isSummon(ally)) mobile.add(ally.id)
 			looseMemos.set(env, loose = {
 				grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget, (entity) => mobile.has(entity.id)), root: memo.root, fire: new Map(),
-				supports: null, support: new Map(), healed: new Map(), order: undefined, shots: null, states: new WeakMap()
+				supports: null, support: new Map(), healed: new Map(), order: undefined, shots: null, states: new WeakMap(), firingSpent: 0
 			})
 		}
 		const through = walkIn(loose, env, state, k)
@@ -377,7 +387,13 @@ function walkIn(memo: WalkMemo, env: BeamEnv, state: SimState, k: number): Walk 
 			if (enemy.support === true) continue
 			const cell = enemy.cell
 			let cells = memo.fire.get(cell.id)
-			if (cells === undefined) memo.fire.set(cell.id, cells = firingCells(env, grid, cell))
+			if (cells === undefined) {
+				const before = env.budget.ops()
+				const maximum = typeof System === "undefined" ? Number.NaN : System.maxOperations
+				const splashing = !(Number.isFinite(maximum) && maximum > 0) || memo.firingSpent < WALK_SPLASH_SHARE * maximum
+				memo.fire.set(cell.id, cells = firingCells(env, grid, cell, splashing))
+				memo.firingSpent += env.budget.ops() - before
+			}
 			const found = supportField(memo, cells, ids)
 			if (found === null) continue
 			fields.push(found)
