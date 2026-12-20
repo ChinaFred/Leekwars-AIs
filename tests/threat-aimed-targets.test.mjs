@@ -73,3 +73,24 @@ test("cores cap: one enemy per core, leeks before summons, then the nearest", as
 	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near, hidden], 3)), [102, 101, 103], "a leek without a cell before a bulb")
 	assert.deepEqual(ids(nearestCounted(me, [far, bulb, near], 6)), [102, 100, 101], "6 cores and more: a farmer fight is untouched")
 })
+
+// Le plus fragile (décision de l'éleveur du 20 décembre 2026) : un ennemi qui peut toucher plusieurs de nos poireaux vise souvent celui qui a le
+// moins de vie. PsyKeDiLeek (684 PV) mourait sur des cases annoncées « danger 0 », tué par un ennemi qui avait deux alliés plus près de lui.
+test("the frailest: an enemy aims at me anywhere in its reach when I have the least life of the leeks it can reach", async () => {
+	const { aimLimits, aimsAt, strikeReach } = await import("../dist/Classes/Context/ThreatTargets.js")
+	const gun = { maxRange: 7 }
+	const enemy = at(100, 16, 0, { mp: 5, weapons: [gun], chips: [] })
+	assert.equal(strikeReach(enemy), 12, "5 MP + range 7")
+	assert.equal(strikeReach(at(101, 0, 0, { mp: 5, weapons: [], chips: [{ maxRange: 9, features: [{ type: 3 }] }] })), 0, "a buff chip does not strike")
+	assert.equal(strikeReach(at(101, 0, 0, { mp: 5, weapons: [], chips: [{ maxRange: 9, features: [{ type: 1 }] }] })), 14)
+	const frail = at(1, 0, 0, { life: 300 })
+	const sturdy = [at(2, 10, 0, { life: 1200 }), at(3, 12, 0, { life: 1100 })]
+	const limits = aimLimits(frail, [enemy], [frail, ...sturdy])
+	assert.equal(limits.get(100).limit, 12, "I am the frailest: its reach, not its second nearest target (6)")
+	assert.equal(aimsAt(limits, 100, 4, 0), true, "12 cells away")
+	assert.equal(aimsAt(limits, 100, 3, 0), false, "13 cells: out of its reach")
+	const weaker = [at(2, 10, 0, { life: 200 }), at(3, 12, 0, { life: 1100 })]
+	assert.equal(aimLimits(frail, [enemy], [frail, ...weaker]).get(100).limit, 6, "a frailer ally in its reach: the two nearest rule")
+	const farWeaker = [at(2, 10, 0, { life: 1200 }), at(3, 12, 0, { life: 1100 }), at(4, 40, 0, { life: 100 })]
+	assert.equal(aimLimits(frail, [enemy], [frail, ...farWeaker]).get(100).limit, 12, "a frailer ally out of its reach does not count")
+})

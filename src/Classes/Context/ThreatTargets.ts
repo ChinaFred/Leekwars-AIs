@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { isSummon, isTurret } from "./Targets.js"
 
 /**
@@ -54,6 +54,11 @@ export interface AimLimit { readonly x: number; readonly y: number; readonly lim
  * ennemi, la distance de sa `rank`e cible la plus proche parmi mes alliés (`camp`, moi exclu) : sur une case, il me vise si elle est au plus
  * à cette distance de lui (égalité pour moi, comme `aimingAt`). Null : moins de `rank` cibles dans mon camp, tout ennemi compte partout. Un ennemi
  * sans case n'a pas d'entrée : il compte partout.
+ *
+ * Le plus fragile (décision de l'éleveur du 20 décembre 2026) : beaucoup d'IA tirent sur le poireau qui a le moins de vie, pas sur le plus
+ * proche. Si, parmi les poireaux de mon camp que l'ennemi peut toucher au prochain tour (`strikeReach` : ses PM et sa plus longue portée), c'est
+ * moi qui ai le moins de vie, il me vise sur toute case de sa portée : la limite devient sa portée si elle est plus grande. Combats d'équipe et
+ * de guerre du 17 au 20 décembre : la règle des deux plus proches comptait le tueur dans 54 de nos 67 morts, avec le plus fragile dans 64.
  */
 export function aimLimits(me: Entity, enemies: readonly Entity[], camp: readonly Entity[], rank = AIMED_RANK): Map<number, AimLimit> | null {
 	const targets: Array<{ readonly x: number; readonly y: number }> = []
@@ -63,6 +68,13 @@ export function aimLimits(me: Entity, enemies: readonly Entity[], camp: readonly
 		if (cell !== null && cell !== undefined) targets.push({ x: cell.x, y: cell.y })
 	}
 	if (targets.length < rank) return null
+	// Poireaux de mon camp plus fragiles que moi (moins de vie), pour la règle du plus fragile : tourelle et invocations n'en sont pas.
+	const frailer: Array<{ readonly x: number; readonly y: number }> = []
+	for (const ally of camp) {
+		if (ally.id === me.id || !(ally.life > 0) || isSummon(ally) || isTurret(ally) || ally.life >= me.life) continue
+		const cell = ally.cell
+		if (cell !== null && cell !== undefined) frailer.push({ x: cell.x, y: cell.y })
+	}
 	const limits = new Map<number, AimLimit>()
 	for (const enemy of enemies) {
 		const cell = enemy.cell
@@ -70,9 +82,29 @@ export function aimLimits(me: Entity, enemies: readonly Entity[], camp: readonly
 		const ex = cell.x
 		const ey = cell.y
 		const distances = targets.map((target) => Math.abs(target.x - ex) + Math.abs(target.y - ey)).sort((a, b) => a - b)
-		limits.set(enemy.id, { x: ex, y: ey, limit: distances[rank - 1]! })
+		let limit = distances[rank - 1]!
+		const reach = strikeReach(enemy)
+		if (reach > limit && !frailer.some((ally) => Math.abs(ally.x - ex) + Math.abs(ally.y - ey) <= reach)) limit = reach
+		limits.set(enemy.id, { x: ex, y: ey, limit })
 	}
 	return limits
+}
+
+/** Effets qui ôtent de la vie (`Effect.java` : `EFFECT_DAMAGE`, `EFFECT_POISON`) : les puces qui en portent comptent dans la portée de frappe. */
+const STRIKE_EFFECTS: readonly number[] = [1, 13]
+
+/**
+ * Distance (Manhattan) à laquelle un ennemi peut me frapper au prochain tour : ses PM plus la plus longue portée de ses armes et de ses puces qui
+ * ôtent de la vie. Ni ligne de vue, ni saut, ni recharge : une borne simple. Sans arme ni puce lisible : 0, la règle du plus fragile ne joue pas.
+ */
+export function strikeReach(enemy: Entity): number {
+	let range = 0
+	for (const weapon of enemy.weapons ?? []) if (weapon.maxRange > range) range = weapon.maxRange
+	for (const chip of enemy.chips ?? []) {
+		if (chip.maxRange <= range) continue
+		if ((chip.features ?? []).some((feature) => STRIKE_EFFECTS.includes(feature.type))) range = chip.maxRange
+	}
+	return range > 0 ? Math.max(0, enemy.mp) + range : 0
 }
 
 /** L'ennemi `id` me vise-t-il sur la case (`x`, `y`) ? Sans entrée dans `limits` : oui. */
