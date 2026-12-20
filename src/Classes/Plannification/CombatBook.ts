@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget, peakOf } from "./BookDamage.js"
@@ -136,8 +136,9 @@ export class CombatBook {
 	readonly inertLeek: number
 	readonly inertSummon: number
 	/**
-	 * Items d'entrave seule ou de vie max ôtée seule (`BookItem.shackles`, `nova`, sans dégâts, vulnérabilité ni mise à mort), contre un poireau,
-	 * contre une invocation, bits : inertes pour la table, lancés par leur propre candidat (`BeamBind.ts`). 0 : aucun (rien de plus n'est lu).
+	 * Items d'entrave seule, de vie max ôtée seule ou de vulnérabilité sans dégâts (`BookItem.shackles`, `nova`, `poses`, sans dégâts ni mise à
+	 * mort), contre un poireau, contre une invocation, bits : lancés par leur propre candidat (`BeamBind.ts`) ; inertes pour la table, sauf une
+	 * vulnérabilité, qu'elle lit avant un tir du même tour. 0 : aucun (rien de plus n'est lu).
 	 */
 	readonly bindLeek: number
 	readonly bindSummon: number
@@ -184,8 +185,11 @@ export class CombatBook {
 		this.contagious = all.some((item) => item.shackles?.some((step) => step.stat === "contagion") === true)
 		this.inertLeek = inert(items)
 		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
-		const binding = (list: readonly BookItem[]): number => list.reduce((bits, item, i) => (item.shackles !== undefined || item.nova !== undefined) &&
-			item.splash === undefined && item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
+		// Vulnérabilité sans dégâts (Électriseur mystérieux, J-Laser) : aussi candidate seule, sa valeur se lit aux tours simulés suivants
+		// (`BeamNext.exposedAfter`) ; la table ne la retient qu'avant un tir du même tour.
+		const binding = (list: readonly BookItem[]): number => list.reduce((bits, item, i) =>
+			(item.shackles !== undefined || item.nova !== undefined || item.poses !== undefined) &&
+			item.splash === undefined && item.hits.length === 0 && item.kill !== true ? bits | (1 << i) : bits, 0)
 		this.bindLeek = binding(items)
 		this.bindSummon = this.summonItems === undefined ? this.bindLeek : binding(this.summonItems)
 		// Fiche 145 : contre une cible invincible, seuls les items qui la tuent (`BookItem.kill`) agissent.
@@ -677,7 +681,14 @@ export class CombatTable {
 					const second = weapons[b]!
 					// Tir direct et tir sur une case voisine d'une même arme (`splash`) : la même arme, jamais une paire.
 					if (book.rootOf(first) === book.rootOf(second)) continue
-					if (repel === 0) { options.push(book.rootOf(second) === held ? [second, first] : [first, second]); continue }
+					if (repel === 0) {
+						const pair = book.rootOf(second) === held ? [second, first] : [first, second]
+						options.push(pair)
+						// Arme qui pose une vulnérabilité (`posing`, Électriseur mystérieux, J-Laser) en 2e : ses tirs ne servent pas l'autre arme du
+						// tour. L'ordre inverse est aussi essayé (1 PT de changement d'arme de plus si elle n'est pas en main) ; le total le départage.
+						if ((book.posing & (1 << book.rootOf(pair[1]!))) !== 0) options.push([pair[1]!, pair[0]!])
+						continue
+					}
 					const late = (repel & (1 << first)) !== 0
 					if (late && (repel & (1 << second)) !== 0) continue
 					options.push(late ? [second, first] : (repel & (1 << second)) !== 0 || book.rootOf(second) !== held ? [first, second] : [second, first])
