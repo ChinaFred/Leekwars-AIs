@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -16,6 +16,7 @@ import { netDamage, riskWeight, shouldHeal, shouldHealWithThreat, shouldShield }
 import { track } from "../Context/StagnationTracker.js"
 import { cutOperations, log, LOG_CONTEXT, LogText, getLogConfig, logSearchCut } from "../../Toolbox/Logger.js"
 import { ExecutionBudget, EXECUTION_BUDGET_POLICY, searchGlobalCap, hasExecutionRoom } from "./ExecutionBudget.js"
+import { spendLeftoverTp } from "./ReserveFollowUp.js"
 
 const key = (cell: Cell): number => cell.x * 4096 + cell.y
 const same = (a: Cell, b: Cell): boolean => key(a) === key(b)
@@ -537,7 +538,7 @@ export function executeReservePlan(
 		message(() => {
 			return `plan before execution ${JSON.stringify({
 				mode: "bounded sequence with explicit conditional branches; native checks may cancel",
-				order: shot ? ["approach", "boost", "equipment if needed", "conditional attack", "planned support", "planned retreat"]
+				order: shot ? ["approach", "boost", "equipment if needed", "conditional attack", "follow-up shots with leftover TP if the attack completed", "planned support", "planned retreat"]
 					: ["boost", "planned progress/hold", "planned support"],
 				target: { id: (shot?.target ?? enemies[0]!).id,
 					position: { x: (shot?.target ?? enemies[0]!).cell.x, y: (shot?.target ?? enemies[0]!).cell.y } },
@@ -660,6 +661,8 @@ export function executeReservePlan(
 			return true
 		}
 		if (!budget()) { message("hard operations reserve; no action"); return true }
+		// Coup choisi joué jusqu'au bout, sans refus ni déplacement subi : seule condition de la suite des tirs.
+		let attackComplete = false
 		if (!shot && !castBoosts()) return true
 		if (shot && unchanged() && shot.target.life > 0) {
 			if (!move(shot.cell, shot.cost, "approach")) return true
@@ -702,6 +705,8 @@ export function executeReservePlan(
 					attacks++
 				}
 			}
+			const planned = shot.chip ? shot.casts : weapon && weapon === me.weapon ? Math.min(shotsAtMost, maxUsesOf(weapon)) : -1
+			attackComplete = attacks > 0 && attacks >= planned && same(me.cell, shot.cell)
 			message(() => `attack: ${attacks}${attacks === 0 ? "; native refusal/weapon unavailable" : ""}; ` +
 				`PT ${me.tp}, PM ${me.mp}`)
 		} else if (progressDecision) {
@@ -711,6 +716,16 @@ export function executeReservePlan(
 		} else if (!shot) {
 			message(() => `no attack selected; movement unavailable: ${!searchBudget()
 				? "search stopped; no evaluated improving candidate" : "no improving candidate"}`)
+		}
+		if (me.life <= 0) return true
+		// Suite des tirs (`ReserveFollowUp.ts`) : les PT que le coup choisi laisse vont aux ennemis à portée de la case atteinte, moins ceux
+		// des soins et boucliers retenus ci-dessous.
+		// Nouvelle recherche : elle s'arrête au plafond global, comme la sélection du coup, et à la réserve d'exécution.
+		const followUpBudget = (): boolean => globalBudget() && budget()
+		if (attackComplete && followUpBudget()) {
+			const keepTp = supportSteps.reduce((sum, step) => sum + (step.selected ? step.chip.cost : 0), 0)
+			const extra = spendLeftoverTp(me, targets, keepTp, followUpBudget, (name, details) => phase(me, name, details), message)
+			if (extra > 0) message(() => `follow-up: ${extra} actions; PT ${me.tp}`)
 		}
 		if (me.life <= 0) return true
 		// Exécuter uniquement les supports/alternatives énumérés AVANT la première action.

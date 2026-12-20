@@ -172,13 +172,17 @@ Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou 
 1. Bornes `RESERVE_LIMITS` ; recherche limitée à `OPS_BUDGET.RESERVE_SEARCH` (0,30) des opérations depuis son entrée et à
    `searchGlobalCap()`.
 2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts nets × tirs) − w × danger` (dégâts nets des boucliers de la cible : un item
-   entièrement absorbé n'est pas un tir candidat). Un seul item offensif ; une puce offensive seulement si elle est utilisable depuis la case actuelle, hors de sa zone d'effet (`selfHitRadius`),
+   entièrement absorbé n'est pas un tir candidat). Un seul item offensif choisi (la suite des tirs vient après) ; une puce offensive seulement si elle est utilisable depuis la case actuelle, hors de sa zone d'effet (`selfHitRadius`),
    relancée tant que les PT le permettent si son cooldown de base est nul. Boost décidé ensuite, annoncé dans le plan et lancé avant
    l'attaque (voir « Boosts »).
 3. Sans attaque : progression ou couvert si `G − w × danger` bat le score de rester ; danger inconnu → seul un progrès strictement
    positif.
-4. Supports (soin, bouclier) avec les PT restants, aux seuils de « Seuils du comportement ».
-5. Repli final vers une case de danger connu strictement inférieur ; sans carte valide, `moveAwayFrom` l'ennemi le plus proche.
+4. Suite des tirs (`ReserveFollowUp.ts`), seulement si l'attaque a été jouée jusqu'au bout, sans refus ni déplacement subi : les PT
+   qui restent, moins ceux des supports retenus, vont aux ennemis. À chaque passage, le coup de plus grands dégâts nets par PT parmi
+   toutes mes armes et puces offensives (changement d'arme compris), depuis ma case ; si rien ne porte d'ici, la case de tir la moins
+   chère en PM pour les 3 ennemis les plus proches (6 lectures au plus). Ni laser, ni zone qui me toucherait ; 12 actions au plus.
+5. Supports (soin, bouclier) avec les PT restants, aux seuils de « Seuils du comportement ».
+6. Repli final vers une case de danger connu strictement inférieur ; sans carte valide, `moveAwayFrom` l'ennemi le plus proche.
 
 - **Après une marche** (`TacticalContext.startThreat` ; aucun code ne l'appelle aujourd'hui) : le plan B
   reçoit la carte de danger du début du tour avec l'état (tour, ennemis et leurs cases) où la marche l'a vue, recalcule MES cases
