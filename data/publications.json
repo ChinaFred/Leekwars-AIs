@@ -7827,5 +7827,55 @@
   "actor": "ChinaFred",
   "run_id": 50615862317,
   "head_commit": "f94ffa80c7a0778ca2dc2df6e4cf13dc684ae621"
+ },
+ {
+  "id": "234d3b2",
+  "number": 124,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797780287,
+  "published_at_iso": "2026-12-20T15:24:47Z",
+  "commit": "234d3b23aba106a5226a27affdeae27438bf86ff",
+  "committed_at": 1797780121,
+  "subject": "feat(kassbi): attendre la chute d'un gros bouclier ennemi en solo (#206)",
+  "message": "feat(kassbi): attendre la chute d'un gros bouclier ennemi en solo (#206)\n\nVersion: Kassbi n'engage plus le combat sous un gros bouclier ennemi en solo : il attend que le bouclier tombe.\nStratégie: nouveau moment « protégé » (un poireau ennemi porte 150 de bouclier absolu ou plus) ; en solo, défense léger 0,5 -> normal 1 pendant ce moment. Contre LeekWaled, le saut au contact du tour 2 (280 dégâts sous 204 de bouclier, 938 de danger) devient une attente (danger 250). Rejeu sous la limite d'opérations de 45 solos : dégâts prévus par tour 294 -> 287, danger 437 -> 407.\nTests: npm run typecheck, npm test (moment protégé et déclaration de Kassbi ajoutés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ec7uGsYN63QAUZTHM\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50643263924,
+  "head_commit": "234d3b23aba106a5226a27affdeae27438bf86ff"
+ },
+ {
+  "id": "234d3b2",
+  "number": 124,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797780325,
+  "published_at_iso": "2026-12-20T15:25:25Z",
+  "commit": "234d3b23aba106a5226a27affdeae27438bf86ff",
+  "committed_at": 1797780121,
+  "subject": "feat(kassbi): attendre la chute d'un gros bouclier ennemi en solo (#206)",
+  "message": "feat(kassbi): attendre la chute d'un gros bouclier ennemi en solo (#206)\n\nVersion: Kassbi n'engage plus le combat sous un gros bouclier ennemi en solo : il attend que le bouclier tombe.\nStratégie: nouveau moment « protégé » (un poireau ennemi porte 150 de bouclier absolu ou plus) ; en solo, défense léger 0,5 -> normal 1 pendant ce moment. Contre LeekWaled, le saut au contact du tour 2 (280 dégâts sous 204 de bouclier, 938 de danger) devient une attente (danger 250). Rejeu sous la limite d'opérations de 45 solos : dégâts prévus par tour 294 -> 287, danger 437 -> 407.\nTests: npm run typecheck, npm test (moment protégé et déclaration de Kassbi ajoutés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ec7uGsYN63QAUZTHM\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50643263924,
+  "head_commit": "234d3b23aba106a5226a27affdeae27438bf86ff"
  }
 ]
