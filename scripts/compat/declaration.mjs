@@ -60,7 +60,7 @@ export const DECLARATION = {
 	},
 	26: {
 		niveau: "partiel", sauf: ["exasperation"],
-		detail: "Vulnérabilité posée comptée pour les coups suivants (Inversion : seulement pour achever sa cible, voir l'échange) ; Exaspération a un coût nul (objet spécial) : jamais lancée."
+		detail: "Vulnérabilité posée comptée pour les coups suivants, du même tour et des tours simulés suivants ; arme sans dégâts (Électriseur mystérieux) : lancée seule, ou avant l'autre arme du tour, quand ce gain bat ses PT (Inversion : seulement pour achever sa cible, voir l'échange) ; Exaspération a un coût nul (objet spécial) : jamais lancée."
 	},
 	29: { niveau: "ignore", detail: "Lu seulement pour les boucliers d'un ennemi ; sur mon J-Laser, le bouclier volé n'est pas compté (sa vulnérabilité l'est)." },
 	30: {

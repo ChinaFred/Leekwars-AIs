@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type Combo, type CombatBook, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Plan, Reread, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
@@ -14,7 +14,8 @@ import { betterStep } from "./BeamRank.js"
  * PT, PM, force, magie réduits ; moteur `EffectShackle*` : round(valeur × (1 + max(0, magie) / 100) × critique)). Le score tranche contre les
  * tirs : à magie faible, l'entrave ôte peu et un tir utile l'emporte. Vie max ôtée seule (Altération, Désintégration : `BookItem.nova`) : même
  * candidat, noté par le soin adverse qu'elle plafonne (`BeamNext.nextState` : au plus les PV manquants de la cible, moteur `EffectNovaDamage`) ;
- * rien contre une cible à PV pleins ou qui ne se soigne pas.
+ * rien contre une cible à PV pleins ou qui ne se soigne pas. Vulnérabilité sans dégâts (Électriseur mystérieux, J-Laser : `BookItem.poses`) :
+ * même candidat, noté par mes coups des tours simulés suivants sur la cible vulnérable (`BeamNext.exposedAfter`).
  */
 
 const NONE: readonly Combo[] = []
@@ -39,8 +40,8 @@ export function bindCombosOf(book: CombatBook, summoned: boolean, usable: number
 	items.forEach((item, i) => {
 		if ((bits & (1 << i)) === 0) return
 		const equip = item.isWeapon && i !== held ? 1 : 0
-		// Vie max ôtée : instantanée, chaque lancer s'ajoute.
-		const stacks = item.nova !== undefined || item.shackles!.some((step) => step.stacks)
+		// Vie max ôtée : instantanée, chaque lancer s'ajoute ; vulnérabilité ou entrave : si elle se cumule.
+		const stacks = item.nova !== undefined || item.poses?.some((step) => step.stacks) === true || item.shackles?.some((step) => step.stacks) === true
 		const casts = Math.min(item.uses, stacks ? Math.floor((budget - equip) / item.cost) : 1)
 		if (casts < 1 || equip + item.cost > budget) return
 		list.push({
