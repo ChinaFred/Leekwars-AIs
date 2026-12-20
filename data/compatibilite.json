@@ -575,6 +575,12 @@
 			"id": 64,
 			"nom": "EFFECT_SUPERINFECTION",
 			"niveau": "ignore"
+		},
+		{
+			"id": 66,
+			"nom": "EFFECT_DAMAGE_TO_VITALITY",
+			"niveau": "ignore",
+			"passif": true
 		}
 	],
 	"objetsExclus": [
