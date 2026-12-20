@@ -7627,5 +7627,55 @@
   "actor": "ChinaFred",
   "run_id": 50545747404,
   "head_commit": "2a338ccb2bb06ffa6fb4fdad07848e731f91fa62"
+ },
+ {
+  "id": "96fb8a6",
+  "number": 120,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797762163,
+  "published_at_iso": "2026-12-20T10:22:43Z",
+  "commit": "96fb8a682be3dd9d7422bd14fd719ddc075843ad",
+  "committed_at": 1797761989,
+  "subject": "feat(profil): PsyKeDiLeek, survie téméraire en combat d'équipe (#201)",
+  "message": "feat(profil): PsyKeDiLeek, survie téméraire en combat d'équipe (#201)\n\nVersion: En combat d'équipe et en guerre, PsyKeDiLeek tient de nouveau compte du risque de mourir, comme les autres poireaux.\nStratégie: survie de PsyKeDiLeek en situation `equipe` kamikaze 0 -> téméraire 0,5 ; autres poireaux inchangés. Depuis le 16 déc., il meurt dans la moitié des combats d'équipe (14 % avant), et la chance de mort annoncée n'exagère plus le risque (annoncée 0,1 à 0,25, réelle environ 0,1).\nTests: npm run typecheck et npm test passent ; tests/team-survival-level.test.mjs (échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6deVFkrBywD8Uh5sXq\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50612622705,
+  "head_commit": "96fb8a682be3dd9d7422bd14fd719ddc075843ad"
+ },
+ {
+  "id": "96fb8a6",
+  "number": 120,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797762201,
+  "published_at_iso": "2026-12-20T10:23:21Z",
+  "commit": "96fb8a682be3dd9d7422bd14fd719ddc075843ad",
+  "committed_at": 1797761989,
+  "subject": "feat(profil): PsyKeDiLeek, survie téméraire en combat d'équipe (#201)",
+  "message": "feat(profil): PsyKeDiLeek, survie téméraire en combat d'équipe (#201)\n\nVersion: En combat d'équipe et en guerre, PsyKeDiLeek tient de nouveau compte du risque de mourir, comme les autres poireaux.\nStratégie: survie de PsyKeDiLeek en situation `equipe` kamikaze 0 -> téméraire 0,5 ; autres poireaux inchangés. Depuis le 16 déc., il meurt dans la moitié des combats d'équipe (14 % avant), et la chance de mort annoncée n'exagère plus le risque (annoncée 0,1 à 0,25, réelle environ 0,1).\nTests: npm run typecheck et npm test passent ; tests/team-survival-level.test.mjs (échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6deVFkrBywD8Uh5sXq\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50612622705,
+  "head_commit": "96fb8a682be3dd9d7422bd14fd719ddc075843ad"
  }
 ]
