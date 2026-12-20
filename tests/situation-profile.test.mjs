@@ -215,3 +215,21 @@ test("tournoi d'IA : les moments seuls, et seule une entrée qui les déclare ch
 		assert.equal(situationProfile(adaptive, me).weights.kill, KILL.prioritaire)
 	} finally { undo() }
 })
+
+// Décision de l'éleveur (20 décembre 2026) : contre LeekWaled, Kassbi sautait au contact sous 204 de bouclier absolu frais, pour 280 dégâts et
+// 920 reçus ensuite. Le moment `protege` vaut dès qu'un poireau ennemi vivant porte `PROTECTED_SHIELD` de bouclier absolu, invocations à part.
+test("moment protégé : un poireau ennemi sous gros bouclier absolu, relu à chaque tour", async () => {
+	const { PROTECTED_SHIELD } = await import("../dist/Classes/SituationProfile.js")
+	assert.equal(PROTECTED_SHIELD, 150)
+	let undo = fight(0, [leek(100, { absoluteShield: 204 })])
+	try { assert.deepEqual(situationsOf(me), ["solo", "protege"]) } finally { undo() }
+	undo = fight(0, [leek(100, { absoluteShield: 149 }), leek(101, { summoned: true, absoluteShield: 300 })])
+	try { assert.deepEqual(situationsOf(me), ["solo"]) } finally { undo() }
+	undo = fight(0, [leek(100, { absoluteShield: 204, life: 0 })])
+	try { assert.deepEqual(situationsOf(me), ["solo"]) } finally { undo() }
+	const profile = new LeekProfile({ defense: DEFENSE.leger }).when(["solo", "protege"], { defense: DEFENSE.normal })
+	undo = fight(0, [leek(100, { absoluteShield: 204 })])
+	try { assert.equal(situationProfile(profile, me).weights.defense, DEFENSE.normal) } finally { undo() }
+	undo = fight(0, [leek(100, { absoluteShield: 0 })])
+	try { assert.equal(situationProfile(profile, me).weights.defense, DEFENSE.leger) } finally { undo() }
+})
