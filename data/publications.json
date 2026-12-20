@@ -7977,5 +7977,55 @@
   "actor": "ChinaFred",
   "run_id": 50648820433,
   "head_commit": "98cf7e1de903aaacb8db2a79c73b82ec2e4a8b7e"
+ },
+ {
+  "id": "62ee291",
+  "number": 127,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797805873,
+  "published_at_iso": "2026-12-20T22:31:13Z",
+  "commit": "62ee291e9f9bb98a6e360bf55964355260d7cb4e",
+  "committed_at": 1797805700,
+  "subject": "feat(livre): lire d'abord les cases de tir quand les opérations manquent (#209)",
+  "message": "feat(livre): lire d'abord les cases de tir quand les opérations manquent (#209)\n\nPourquoi : colosse du 20 décembre (GrosPoivreau colosse, 17 ennemis, 18 PM, portée 12) : le livre ne rendait aucun plan. Ses zones de marche coûtaient 1 million d'opérations par cible (visée de zone), puis la lecture coupée par la réserve n'avait lu que des cases sans tir.\nVersion: Quand les opérations manquent, le livre lit d'abord les cases d'où ses armes portent et rend un plan au lieu de passer la main au plan de secours.\nStratégie: tour joué : cases lues d'abord celles d'où le plus d'items portent sur une cible (firingFirst), puis l'ordre de la zone ; une lecture complète choisit pareil (80 mondes : seul l'ordre des groupes change dans 3). Zones de tir de la marche : visée de zone tant qu'elles ont coûté moins de 3 % du maximum d'opérations (WALK_SPLASH_SHARE), tirs directs ensuite. Rejeu compté du colosse : tour 1, marche 4,3 M -> 1,3 M d'opérations, plan du livre (5 724 dégâts prévus) au lieu d'aucun ; tours 2 à 8 rejoués : un plan à chaque tour.\nTests: npm run typecheck, npm test (book-firing-first ajouté ; deux empreintes relevées : ordre des groupes seul, meilleur plan, faisceau et travail inchangés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dGomf7ZJSBVvKNa6g\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50688624442,
+  "head_commit": "62ee291e9f9bb98a6e360bf55964355260d7cb4e"
+ },
+ {
+  "id": "62ee291",
+  "number": 127,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797805913,
+  "published_at_iso": "2026-12-20T22:31:53Z",
+  "commit": "62ee291e9f9bb98a6e360bf55964355260d7cb4e",
+  "committed_at": 1797805700,
+  "subject": "feat(livre): lire d'abord les cases de tir quand les opérations manquent (#209)",
+  "message": "feat(livre): lire d'abord les cases de tir quand les opérations manquent (#209)\n\nPourquoi : colosse du 20 décembre (GrosPoivreau colosse, 17 ennemis, 18 PM, portée 12) : le livre ne rendait aucun plan. Ses zones de marche coûtaient 1 million d'opérations par cible (visée de zone), puis la lecture coupée par la réserve n'avait lu que des cases sans tir.\nVersion: Quand les opérations manquent, le livre lit d'abord les cases d'où ses armes portent et rend un plan au lieu de passer la main au plan de secours.\nStratégie: tour joué : cases lues d'abord celles d'où le plus d'items portent sur une cible (firingFirst), puis l'ordre de la zone ; une lecture complète choisit pareil (80 mondes : seul l'ordre des groupes change dans 3). Zones de tir de la marche : visée de zone tant qu'elles ont coûté moins de 3 % du maximum d'opérations (WALK_SPLASH_SHARE), tirs directs ensuite. Rejeu compté du colosse : tour 1, marche 4,3 M -> 1,3 M d'opérations, plan du livre (5 724 dégâts prévus) au lieu d'aucun ; tours 2 à 8 rejoués : un plan à chaque tour.\nTests: npm run typecheck, npm test (book-firing-first ajouté ; deux empreintes relevées : ordre des groupes seul, meilleur plan, faisceau et travail inchangés).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dGomf7ZJSBVvKNa6g\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50688624442,
+  "head_commit": "62ee291e9f9bb98a6e360bf55964355260d7cb4e"
  }
 ]
