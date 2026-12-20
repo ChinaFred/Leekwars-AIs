@@ -345,6 +345,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Arme de zone tirée sur une case voisine de la cible (16 décembre 2026) : 567 241 → 593 102 (+4,6 %, items d'éclaboussure des armes de zone).
 	// Courbe de mort du poireau recalée (18 décembre 2026, `LEEK_DEATH`) : empreinte relevée de nouveau (scores des tours mortels), comptes et
 	// travail inchangés.
+	// Cases du tour joué lues celles d'où le plus d'items portent d'abord (20 décembre 2026, `BeamExpand.firingFirst`) : empreinte relevée de
+	// nouveau, monde par monde contre la version d'avant : seul l'ordre d'apparition des groupes change, dans 3 mondes sur 80 ; meilleur
+	// enchaînement, faisceau, candidats, comptes et travail inchangés.
 	assert.equal(work, 593102)
-	assert.equal(hash.digest("hex").slice(0, 16), "fd0c0966aea1130f")
+	assert.equal(hash.digest("hex").slice(0, 16), "045bc844831203fc")
 })

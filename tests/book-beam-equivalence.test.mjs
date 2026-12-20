@@ -708,7 +708,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    "count": 769,
    "hash": "5b7fd05e51325c8c"
   },
-  "groups": "ba65cedcea379e17"
+  "groups": "b0b1fc5eebb45327"
  },
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,

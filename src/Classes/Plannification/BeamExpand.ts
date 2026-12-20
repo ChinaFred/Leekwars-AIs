@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { CareStats } from "../Context/ItemCare.js"
-import type { ClassRead, Group, Pending, Plan, PreparedVariant, SimState, TurnStep, ZoneCell } from "./BeamTypes.js"
+import type { ClassRead, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, Zone, ZoneCell } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import {
 	careStatsOf, castsAny, deathAt, fallenWith, freedGain, poisonDueOf, returnedDamage, returnedOf, shieldedExposure, openingShareOf, signatureOf,
@@ -34,33 +34,31 @@ const NO_OPTIONS: readonly number[] = []
 const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 
 /**
- * Étapes candidates du tour simulé `k` depuis `state`, ajoutées à `sink` : un candidat par (case atteignable, cible, variante de
- * boost) dont la table donne un tir, et un sans tir par (case, variante) contre l'ennemi le plus proche. La table est lue une fois
- * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
- * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
- * par classe de case des deux ennemis), en concurrence avec le tir ordinaire : le score tranche. Pas de suite avec un soutien d'allié.
- * Aucun ennemi achevable : aucune lecture de plus.
- *
- * Sans `keep`, ou au tour joué avec `env.everyCandidate` (tests, diagnostic complet) : chaque candidat est construit en étape dès sa lecture.
- *
- * Avec `keep` (largeur du faisceau) : chaque candidat est noté en scalaires (même calcul que `stepOf` sans soin ni bouclier lancé ; sans
- * tir, une note par case, car l'objectif ne lit ni `tpSpent` ni `boostsCast`, laissés à 0) et seuls ceux que `selectTop` ou le raffinement
- * peuvent lire sont construits, à leur rang d'arrivée dans `sink` : les `keep` meilleurs (la 2e passe de `selectTop` ne prend que les
- * premiers), le meilleur des `keep` meilleurs groupes (la 1re passe ne prend qu'un meilleur de groupe) et le meilleur des groupes raffinés.
- * Clés distinctes : `selectTop` rend le même résultat (tri stable). Le budget compte tous les candidats, construits ou non. Tours
- * simulés : une coupure abandonne le nœud en cours (`runBeam` ne garde que les parents complets).
- *
- * Tour joué (fiche 139 : niveau 1 jusqu'à 1,4 M d'opérations quand chaque tir sur des invocations presque mortes et chaque suite étaient
- * construits en étape) : aussi noté sans étape, avec ce que lisent en plus `runBeam` et le journal.
- * Versés au puits quels qu'ils soient (`Pending.direct`) : les candidats sans dégâts (pénalité de fuite `penalizeFleeNoShot`, éclaireur
- * `scoutOf`), sauf un tir sur un bulbe de soutien (fiche 160), et ceux qui gagnent (rang de victoire de `betterPlayedStep`). `flee.lost` reçoit les dégâts du meilleur candidat non létal,
- * construit ou non (plancher de la pénalité). Crédit de l'ordre de tir et collatéral (fiche 308) notés comme `stepOf`. Le candidat noté le
- * plus riche en dégâts (puis en score) est construit pour `unchosen` (`env.trace`). Une coupure construit et verse au puits les candidats
- * retenus de ce qui est lu : le tour 1 coupé choisit parmi eux comme parmi toutes les étapes lues.
- *
- * Rend vrai si le tour joué lit une réduction d'effets (fiche 152, `releaseVariants`) : elle a une place de plus dans le faisceau (`runBeam`),
- * que `keep` compte ici.
+ * Ordre de lecture des cases du tour joué (demande de l'éleveur du 20 décembre 2026) : d'abord les cases d'où le plus d'items du livre portent
+ * sur une cible vivante (`usable` : items utilisables à cette distance et dans cette forme, ligne de vue supposée ; le plus grand nombre sur
+ * les cibles), puis à égalité l'ordre de la zone (coût croissant) ; les cases d'où rien ne porte en dernier. Une lecture complète note les
+ * mêmes candidats ; seule une lecture coupée par la réserve (`BookBudget.readRoom`) change : elle garde des tirs. Au colosse du 20 décembre
+ * (GrosPoivreau, 18 PM, 235 cases, ennemis à 12 cases et plus), les 109 premières cases de la zone n'en avaient aucun et le livre jouait un
+ * boost et un bulbe là où le plan B tirait deux grenades. Indices de `zone.cells`.
  */
+export function firingFirst(zone: Pick<Zone, "cells">, alive: readonly Pick<SimEnemy, "cell" | "life">[], usable: (distance: number, shape: number) => number): number[] {
+	const counts = zone.cells.map((entry) => {
+		const cell = entry.cell
+		let best = 0
+		for (const enemy of alive) {
+			if (enemy.life <= 0) continue
+			const dx = cell.x - enemy.cell.x
+			const dy = cell.y - enemy.cell.y
+			let bits = usable(Math.abs(dx) + Math.abs(dy), shapeOf(dx, dy))
+			let count = 0
+			while (bits !== 0) { bits &= bits - 1; count++ }
+			if (count > best) best = count
+		}
+		return best
+	})
+	return counts.map((_count, index) => index).sort((a, b) => counts[b]! - counts[a]! || a - b)
+}
+
 export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep?: number, flee?: { lost: number }): boolean {
 	const { catalog, budget } = env
 	const book = catalog.book
@@ -240,15 +238,22 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// est comptée jusqu'à elle, pas le raffinement du nœud coupé (total du niveau exact).
 	const meter = env.meter
 	let mark = budget.ops()
+	// Tour joué, noté ou construit (même ordre, même choix à égalité) : les cases d'où je peux tirer d'abord (`firingFirst`), pour qu'une lecture
+	// coupée par la réserve garde des tirs.
+	const order = k === 0 ? firingFirst(zone, alive, (distance, shape) => book.usableAt(distance, true, shape) & mask) : null
 	try {
-		for (let cellIdx = 0; cellIdx < zone.cells.length; cellIdx++) {
+		for (let at = 0; at < zone.cells.length; at++) {
+			const cellIdx = order === null ? at : order[at]!
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
 			// Réserve du raffinement (tour joué, `BookBudget.READ_RESERVE`) : la lecture s'arrête ici, les cases non lues gardent leur danger
 			// (relu par le repli) et ce qui est lu est raffiné comme un niveau complet.
-			if (played && cellIdx > 0 && !budget.readRoom()) {
-				for (let rest = cellIdx; rest < zone.cells.length; rest++) dangers[rest] = stateDanger(env, facts, zone.cells[rest]!.cell, k)
-				logSearchCut("livre", "read reserve", `cases=${cellIdx}/${zone.cells.length}`)
+			if (played && at > 0 && !budget.readRoom()) {
+				for (let rest = at; rest < zone.cells.length; rest++) {
+					const idx = order === null ? rest : order[rest]!
+					dangers[idx] = stateDanger(env, facts, zone.cells[idx]!.cell, k)
+				}
+				logSearchCut("livre", "read reserve", `cases=${at}/${zone.cells.length}`)
 				break
 			}
 			const cell = entry.cell
