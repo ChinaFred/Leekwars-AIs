@@ -7777,5 +7777,55 @@
   "actor": "ChinaFred",
   "run_id": 50614842171,
   "head_commit": "0530782329a336695e5ac30ca24d5dd904e17070"
+ },
+ {
+  "id": "f94ffa8",
+  "number": 123,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797764149,
+  "published_at_iso": "2026-12-20T10:55:49Z",
+  "commit": "f94ffa80c7a0778ca2dc2df6e4cf13dc684ae621",
+  "committed_at": 1797764013,
+  "subject": "feat(poireaudige): IA du futur 4e poireau du compte Kassbi (#204)",
+  "message": "feat(poireaudige): IA du futur 4e poireau du compte Kassbi (#204)\n\nVersion: Introduit l'IA de Poireaudige, l'enfant prodige : il joue le livre de Kassbi avec ses propres armes et puces, en combattant.\nStratégie: aucun changement pour les poireaux existants ; Poireaudige joue les poids de combattant d'Opioleek (attaque offensive, mise à mort forte, approche pressée, soin perso accessoire, alliés indifférents), téméraire en équipe, vital en chasse aux coffres.\nTests: npm run typecheck, npm test (entrée et récit de Poireaudige, noms de bulbes, banc de rejeu).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dBcjuuWsK17uG7k48\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50615862317,
+  "head_commit": "f94ffa80c7a0778ca2dc2df6e4cf13dc684ae621"
+ },
+ {
+  "id": "f94ffa8",
+  "number": 123,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797764187,
+  "published_at_iso": "2026-12-20T10:56:27Z",
+  "commit": "f94ffa80c7a0778ca2dc2df6e4cf13dc684ae621",
+  "committed_at": 1797764013,
+  "subject": "feat(poireaudige): IA du futur 4e poireau du compte Kassbi (#204)",
+  "message": "feat(poireaudige): IA du futur 4e poireau du compte Kassbi (#204)\n\nVersion: Introduit l'IA de Poireaudige, l'enfant prodige : il joue le livre de Kassbi avec ses propres armes et puces, en combattant.\nStratégie: aucun changement pour les poireaux existants ; Poireaudige joue les poids de combattant d'Opioleek (attaque offensive, mise à mort forte, approche pressée, soin perso accessoire, alliés indifférents), téméraire en équipe, vital en chasse aux coffres.\nTests: npm run typecheck, npm test (entrée et récit de Poireaudige, noms de bulbes, banc de rejeu).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dBcjuuWsK17uG7k48\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50615862317,
+  "head_commit": "f94ffa80c7a0778ca2dc2df6e4cf13dc684ae621"
  }
 ]
