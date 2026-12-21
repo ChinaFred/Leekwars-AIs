@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * Mêlées générales du jeu, lues sur le type du combat (`Fight.type`, pont `objects.js` : `getFightType` ; valeurs de `State.java` du moteur
@@ -10,6 +10,7 @@
  *   coup de grâce (`State.onEntityDie`, `giveBRPower`). Tous les autres sont des ennemis : cibles et sources de danger.
  * - chasse aux coffres : tous les vivants gagnent quand le dernier coffre s'ouvre (`Fight.computeWinner`), personne sinon. Les coffres sont
  *   les cibles (`Targets.livingTargets`) ; les autres joueurs ne sont que des sources de danger.
+ * Capture du drapeau (type 8) n'est pas une mêlée : deux camps, chacun avec son drapeau (`CaptureFlag.ts`).
  * Type absent (objet factice, ancien moteur) : aucun mode, jeu inchangé.
  */
 const BATTLE_ROYALE = 3
@@ -17,6 +18,9 @@ const CHEST_HUNT = 6
 /** Types complets du moteur (`State.FULL_TYPE_BATTLE_ROYALE` ; `FULL_TYPE_CHEST_HUNT_GARDEN`, `_AUTO`) : acceptés aussi, aucun type court ne les vaut. */
 const FULL_BATTLE_ROYALE = 15
 const FULL_CHEST_HUNT: readonly number[] = [22, 23]
+/** Capture du drapeau (`State.TYPE_CAPTURE_FLAG` = 8 ; types complets `FULL_TYPE_CAPTURE_FLAG_GARDEN` 26 et `_AUTO` 27). */
+const CAPTURE_FLAG = 8
+const FULL_CAPTURE_FLAG: readonly number[] = [26, 27]
 
 function fightType(): number | null {
 	if (typeof Fight === "undefined") return null
@@ -35,6 +39,16 @@ export function isBattleRoyale(): boolean {
 /** Chasse aux coffres (`FIGHT_TYPE_CHEST_HUNT`). */
 export function isChestHunt(): boolean {
 	return hunt(fightType())
+}
+
+/**
+ * Capture du drapeau (`FIGHT_TYPE_CAPTURE_FLAG`, mise à jour 3.07) : deux équipes, un drapeau invincible par équipe posé au centre de sa zone
+ * (13 cases) ; gagne l'équipe qui fait s'arrêter le drapeau adverse dans sa propre zone, sinon nul au bout de 64 tours. Un poireau tué revient
+ * dans sa zone 2 tours plus tard avec toute sa vie (`State.respawnDeadLeeks`).
+ */
+export function isCaptureFlag(): boolean {
+	const type = fightType()
+	return type !== null && (type === (Fight.Type?.CAPTURE_FLAG ?? CAPTURE_FLAG) || FULL_CAPTURE_FLAG.includes(type))
 }
 
 /** Mêlée générale : battle royale ou chasse aux coffres. */

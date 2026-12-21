@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
-import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
-import { isChest, isSummon, isTurret } from "./Context/Targets.js"
+import { isBattleRoyale, isCaptureFlag, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
+import { isChest, isFlag, isSummon, isTurret } from "./Context/Targets.js"
 import { fightRole, isAiTournament } from "./ImposedProfile.js"
 import type { LeekProfile } from "./LeekProfile.js"
 import type { PlanWeights } from "./Plannification/BookObjective.js"
@@ -15,6 +15,8 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  *
  * Situations, lues sur le type du combat (`Fight.type`, valeurs de `Context/FightMode.ts`) :
  * - `solo` (0), `eleveur` (1), `equipe` (2) et guerre (5) : deux camps de poireaux, comme en équipe ;
+ * - `drapeau` : Capture du drapeau (8), deux camps qui jouent aussi les règles de l'équipe : ses écarts s'ajoutent à ceux d'`equipe`. Un poireau
+ *   tué y revient 2 tours plus tard avec toute sa vie, et tuer ne gagne pas : seul le drapeau compte (`Brain/CaptureFlag.ts`) ;
  * - `colosse` (7) : chasseur du colosse seulement (`ColossusMode.huntsColossus`) ; quand je suis le colosse, aucune situation ;
  * - `battleRoyale` (3), `chasse` (6) ;
  * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants ; ses écarts s'ajoutent à ceux de `battleRoyale`.
@@ -52,6 +54,7 @@ export const SITUATION = {
 	colosse: "colosse",
 	battleRoyale: "battleRoyale",
 	chasse: "chasse",
+	drapeau: "drapeau",
 	finale: "finale",
 	surnombre: "surnombre",
 	inferiorite: "inferiorite",
@@ -109,13 +112,14 @@ function quietTurns(me: Entity): number | null {
 /** Un poireau ennemi vivant porte un bouclier, ou une invocation ennemie est vivante. */
 function foesReinforced(): boolean {
 	return Fight.getEnemies().some((enemy) => enemy.life > 0 && !isChest(enemy) && !isTurret(enemy) &&
-		(isSummon(enemy) || (enemy.absoluteShield ?? 0) > 0 || (enemy.relativeShield ?? 0) > 0))
+		!isFlag(enemy) && (isSummon(enemy) || (enemy.absoluteShield ?? 0) > 0 || (enemy.relativeShield ?? 0) > 0))
 }
 
-const leek = (entity: Entity): boolean => entity.life > 0 && !isSummon(entity) && !isTurret(entity)
+/** Poireau vivant (ni invocation, ni tourelle, ni drapeau). */
+const leek = (entity: Entity): boolean => entity.life > 0 && !isSummon(entity) && !isTurret(entity) && !isFlag(entity)
 
-/** Poireau, vivant ou mort (ni invocation, ni tourelle, ni coffre). */
-const anyLeek = (entity: Entity): boolean => !isSummon(entity) && !isTurret(entity) && !isChest(entity)
+/** Poireau, vivant ou mort (ni invocation, ni tourelle, ni coffre, ni drapeau). */
+const anyLeek = (entity: Entity): boolean => !isSummon(entity) && !isTurret(entity) && !isChest(entity) && !isFlag(entity)
 
 /** Part de vie restante de ces poireaux, morts compris (vie 0) ; null : aucun. */
 function lifeShare(entities: readonly Entity[]): number | null {
@@ -139,6 +143,7 @@ function modeSituations(me: Entity, type: number): Situation[] {
 	if (isColossusFight()) return huntsColossus(me) ? [SITUATION.colosse] : []
 	if (isBattleRoyale()) return livingFoes() <= MELEE_DUEL ? [SITUATION.battleRoyale, SITUATION.finale] : [SITUATION.battleRoyale]
 	if (isChestHunt()) return [SITUATION.chasse]
+	if (isCaptureFlag()) return [SITUATION.equipe, SITUATION.drapeau]
 	if (type === (Fight.Type?.SOLO ?? SOLO)) return [SITUATION.solo]
 	if (type === (Fight.Type?.FARMER ?? FARMER)) return [SITUATION.eleveur]
 	if (type === (Fight.Type?.TEAM ?? TEAM) || type === (Fight.Type?.WAR ?? WAR)) return [SITUATION.equipe]
@@ -167,13 +172,13 @@ function moments(me: Entity): Situation[] {
 }
 
 /**
- * Combat d'équipe ou guerre (types 2 et 5), tournoi d'IA compris : l'ennemi partage ses tirs entre plusieurs poireaux de mon camp. Lu par la
+ * Combat d'équipe, guerre ou Capture du drapeau (types 2, 5 et 8), tournoi d'IA compris : l'ennemi partage ses tirs entre plusieurs poireaux de mon camp. Lu par la
  * courbe de mort du livre (`LEEK_DEATH_TEAM`, `BookPlanner.ts`).
  */
 export function isTeamFight(): boolean {
 	if (typeof Fight === "undefined") return false
 	const type = Fight.type
-	return type === (Fight.Type?.TEAM ?? TEAM) || type === (Fight.Type?.WAR ?? WAR)
+	return type === (Fight.Type?.TEAM ?? TEAM) || type === (Fight.Type?.WAR ?? WAR) || isCaptureFlag()
 }
 
 /**

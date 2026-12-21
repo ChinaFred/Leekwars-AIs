@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 82
+// file version: 83
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
+import { playCaptureFlag } from "./CaptureFlag.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
@@ -24,7 +25,7 @@ import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
 import { bookSearchCap, openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { BOOK_RETRY_ROOM, BookStarvation, bookSkips } from "./BookStarvation.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
-import { isTurret, livingTargets } from "../Classes/Context/Targets.js"
+import { isFlag, isTurret, livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
@@ -116,6 +117,9 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		const leading = leaderId === null || leaderId === me.id
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
 		const dealtLastTurn = actionHistory.lastDealt
+		// Capture du drapeau (`CaptureFlag.ts`) : avec un Grappin, un Gant de boxe ou une Inversion, je tire d'abord le drapeau adverse vers notre
+		// zone (ou je marche vers une case d'où le faire) ; l'observation part ensuite de ma case, avec les PT et PM qui restent au livre.
+		guarded(FILE, "playCaptureFlag", () => playCaptureFlag(me))
 		observeTurn(me)
 		// PM du tour avant toute dépense, et plan du livre : lus en fin de tour par `equipOpeningWeapon`.
 		const mpStart = me.mp
@@ -144,7 +148,7 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
 		// Ennemis inertes (`EnemyIdle.ts`) : aucun n'a bougé, ne s'est soigné ni n'a touché mon camp depuis plusieurs tours.
 		guarded(FILE, "idle", () => {
-			idle.observe(Fight.turn, Fight.getEnemies().filter((enemy) => enemy.life > 0), Fight.getAllies().filter((ally) => ally.life > 0))
+			idle.observe(Fight.turn, Fight.getEnemies().filter((enemy) => enemy.life > 0 && !isFlag(enemy)), Fight.getAllies().filter((ally) => ally.life > 0 && !isFlag(ally)))
 			if (idle.factor < 1) log(() => `[Book] idle enemies: ${idle.turns} turns, expected loss x${idle.factor}`, LOG_CONTEXT.PLANNING)
 		})
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
@@ -175,7 +179,7 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 		}
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
 		plan = skipped ? null : guarded(FILE, "planWithBook", () => {
-			allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally) && !isFlag(ally))
 			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
 			const leeks = teamLeeks(me, allies)
 			// Suiveur : objectif du tour, même règle que les bulbes (fiche 312), avec l'ordre du chef sur mon tableau ; le chef n'en a pas. Protection

@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 10
-import { isChestHunt } from "./FightMode.js"
+// file version: 11
+import { isCaptureFlag, isChestHunt } from "./FightMode.js"
 
 /** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
 const sides = new Map<number, number>()
@@ -24,14 +24,37 @@ export function isChest(entity: Entity): boolean {
 	return typeof Chest !== "undefined" && entity instanceof Chest
 }
 
+/** Identifiants des deux drapeaux du combat, lus une fois (ils ne changent pas) ; vide hors de la Capture du drapeau. */
+let flagIds: Set<number> | null = null
+
+/** Tests : chaque combat a ses drapeaux. */
+export function resetFlags(): void {
+	flagIds = null
+}
+
 /**
- * Ennemis vivants hors coffres : seule liste à utiliser pour cibler et évaluer le danger. Battle royale et chasse aux coffres (`FightMode.ts`) :
+ * Drapeau de la Capture du drapeau (`FightMode.isCaptureFlag`) : invincible, sans tour ni arme, le moteur le range parmi les alliés ou les
+ * ennemis comme une tourelle (`State.getTeamEntitiesForAI`). Ni cible, ni source de danger, ni allié à soigner : seul `CaptureFlag.ts` le lit
+ * (combats 56119235, 56130750, 56146573 : le drapeau adverse comptait parmi les ennemis « sans qui pas de victoire »).
+ */
+export function isFlag(entity: Entity): boolean {
+	if (flagIds === null) {
+		flagIds = new Set()
+		if (isCaptureFlag()) {
+			for (const flag of [Fight.getAlliedFlag?.() ?? null, Fight.getEnemyFlag?.() ?? null]) if (flag !== null) flagIds.add(flag.id)
+		}
+	}
+	return flagIds.size > 0 && flagIds.has(entity.id)
+}
+
+/**
+ * Ennemis vivants hors coffres et drapeaux : seule liste à utiliser pour cibler et évaluer le danger. Battle royale et chasse aux coffres (`FightMode.ts`) :
  * tous les joueurs, sans tri (décision de l'éleveur du 15 décembre 2026 : pas d'heuristique, les poids du livre tranchent, déclarés par
  * situation dans `Main/` ; combat 55900313 : 1 joueur retenu sur 19 au tour 1, mort au tour 4 sous 5 joueurs ; battle royale 55902310 : 2
  * retenus sur 16 au tour 2, tué au tour 3 par un poireau non retenu).
  */
 export function aliveEnemies(): Entity[] {
-	return Fight.getAliveEnemies().filter((enemy) => !isChest(enemy))
+	return Fight.getAliveEnemies().filter((enemy) => !isChest(enemy) && !isFlag(enemy))
 }
 
 /**
@@ -86,10 +109,10 @@ export function aliveChests(): Entity[] {
 	return Fight.getAliveEnemies().filter((enemy) => isChest(enemy))
 }
 
-/** Ennemi le plus proche hors coffres ; null s'il n'en reste aucun. */
+/** Ennemi le plus proche hors coffres et drapeaux ; null s'il n'en reste aucun. */
 export function nearestEnemy(): Entity | null {
 	const nearest = Fight.getNearestEnemy()
-	if (nearest === null || !isChest(nearest)) {
+	if (nearest === null || (!isChest(nearest) && !isFlag(nearest))) {
 		return nearest
 	}
 	const me = Fight.me

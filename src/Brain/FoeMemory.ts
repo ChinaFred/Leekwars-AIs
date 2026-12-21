@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 2
-import { isChest, isSummon, isTurret } from "../Classes/Context/Targets.js"
+// file version: 3
+import { isChest, isFlag, isSummon, isTurret } from "../Classes/Context/Targets.js"
 import { reportError } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
@@ -208,7 +208,7 @@ export function recordResult(value: unknown, enemies: readonly EnemyLeek[], resu
 }
 
 function isLeek(entity: Entity): boolean {
-	return !(isSummon(entity) || isTurret(entity) || isChest(entity) || entity.summoned === true)
+	return !(isSummon(entity) || isTurret(entity) || isChest(entity) || isFlag(entity) || entity.summoned === true)
 }
 
 /** Poireaux parmi ces entités (ni invocation, ni tourelle, ni coffre), avec leur id de poireau. */
