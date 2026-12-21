@@ -8077,5 +8077,55 @@
   "actor": "ChinaFred",
   "run_id": 50791603717,
   "head_commit": "1c92ae147ae5bbc1aab09fe9b46632287c2fd58a"
+ },
+ {
+  "id": "ea2d9d2",
+  "number": 129,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797863482,
+  "published_at_iso": "2026-12-21T14:31:22Z",
+  "commit": "ea2d9d2ccc2c96e6e35240e37737c9cd9c521976",
+  "committed_at": 1797863326,
+  "subject": "feat(profil): Poireaujectile va chercher l'ennemi qui se renforce (#212)",
+  "message": "feat(profil): Poireaujectile va chercher l'ennemi qui se renforce (#212)\n\nVersion: En solo, Poireaujectile va chercher l'adversaire qui se protège et invoque sans tirer, au lieu d'attendre hors de portée.\nStratégie: nouveau moment `renforce` (aucun PV perdu par mon camp depuis 3 tours, et un poireau ennemi sous bouclier ou avec une invocation vivante) ; Poireaujectile y déclare en solo défense normal (1) -> indifférent (0), survie téméraire inchangée. Rejeu tour par tour : défaite 56185523 (BernardLeSuperPoireau), il attaque dès le tour 3 au lieu du tour 11 (tours 3 à 10 changés) ; nul 56185520, 24 tours changés, dégâts prévus 200 -> 350 ; nul 56185515 (sans ligne de vue) presque inchangé ; 8 solos gagnés : 5 inchangés, 3 à ±1 % ou mieux (56185522 : 756 -> 960).\nTests: npm run typecheck, npm test (tests/situation-profile.test.mjs : moment renforcé, échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6fBS88nTDG4MrJcULJ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50822492208,
+  "head_commit": "ea2d9d2ccc2c96e6e35240e37737c9cd9c521976"
+ },
+ {
+  "id": "ea2d9d2",
+  "number": 129,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797863522,
+  "published_at_iso": "2026-12-21T14:32:02Z",
+  "commit": "ea2d9d2ccc2c96e6e35240e37737c9cd9c521976",
+  "committed_at": 1797863326,
+  "subject": "feat(profil): Poireaujectile va chercher l'ennemi qui se renforce (#212)",
+  "message": "feat(profil): Poireaujectile va chercher l'ennemi qui se renforce (#212)\n\nVersion: En solo, Poireaujectile va chercher l'adversaire qui se protège et invoque sans tirer, au lieu d'attendre hors de portée.\nStratégie: nouveau moment `renforce` (aucun PV perdu par mon camp depuis 3 tours, et un poireau ennemi sous bouclier ou avec une invocation vivante) ; Poireaujectile y déclare en solo défense normal (1) -> indifférent (0), survie téméraire inchangée. Rejeu tour par tour : défaite 56185523 (BernardLeSuperPoireau), il attaque dès le tour 3 au lieu du tour 11 (tours 3 à 10 changés) ; nul 56185520, 24 tours changés, dégâts prévus 200 -> 350 ; nul 56185515 (sans ligne de vue) presque inchangé ; 8 solos gagnés : 5 inchangés, 3 à ±1 % ou mieux (56185522 : 756 -> 960).\nTests: npm run typecheck, npm test (tests/situation-profile.test.mjs : moment renforcé, échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6fBS88nTDG4MrJcULJ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50822492208,
+  "head_commit": "ea2d9d2ccc2c96e6e35240e37737c9cd9c521976"
  }
 ]
