@@ -8127,5 +8127,55 @@
   "actor": "ChinaFred",
   "run_id": 50822492208,
   "head_commit": "ea2d9d2ccc2c96e6e35240e37737c9cd9c521976"
+ },
+ {
+  "id": "42ffb6a",
+  "number": 130,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797864729,
+  "published_at_iso": "2026-12-21T14:52:09Z",
+  "commit": "42ffb6a6cca8ed8a48cb4f9043992405d6319619",
+  "committed_at": 1797864587,
+  "subject": "feat(drapeau): jouer la Capture du drapeau (tirer le drapeau adverse) (#213)",
+  "message": "feat(drapeau): jouer la Capture du drapeau (tirer le drapeau adverse) (#213)\n\nPourquoi : 3 combats Capture du drapeau (type 8) de GrosPoivreau, 3 nuls en 64 tours ; aucun drapeau déplacé, le drapeau adverse compté parmi les ennemis.\nVersion: En Capture du drapeau, le poireau tire le drapeau adverse vers notre zone avec Grappin, Gant de boxe ou Inversion, et ne prend plus les drapeaux pour des ennemis.\nStratégie: nouveau mode (type 8, 26, 27) : drapeaux exclus des ennemis, des alliés soutenus et des décomptes de poireaux ; situations `equipe` puis `drapeau` (règles d'équipe) ; avant l'observation, lancer qui rapproche le plus le drapeau adverse de notre zone (capture d'abord), répété tant qu'il gagne des cases, sinon marche vers une case d'appel. Hors de ce mode : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/capture-flag.test.mjs : 8 tests, échouent sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6b6ReCTVXji8jMFx4a\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50826556726,
+  "head_commit": "42ffb6a6cca8ed8a48cb4f9043992405d6319619"
+ },
+ {
+  "id": "42ffb6a",
+  "number": 130,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797864769,
+  "published_at_iso": "2026-12-21T14:52:49Z",
+  "commit": "42ffb6a6cca8ed8a48cb4f9043992405d6319619",
+  "committed_at": 1797864587,
+  "subject": "feat(drapeau): jouer la Capture du drapeau (tirer le drapeau adverse) (#213)",
+  "message": "feat(drapeau): jouer la Capture du drapeau (tirer le drapeau adverse) (#213)\n\nPourquoi : 3 combats Capture du drapeau (type 8) de GrosPoivreau, 3 nuls en 64 tours ; aucun drapeau déplacé, le drapeau adverse compté parmi les ennemis.\nVersion: En Capture du drapeau, le poireau tire le drapeau adverse vers notre zone avec Grappin, Gant de boxe ou Inversion, et ne prend plus les drapeaux pour des ennemis.\nStratégie: nouveau mode (type 8, 26, 27) : drapeaux exclus des ennemis, des alliés soutenus et des décomptes de poireaux ; situations `equipe` puis `drapeau` (règles d'équipe) ; avant l'observation, lancer qui rapproche le plus le drapeau adverse de notre zone (capture d'abord), répété tant qu'il gagne des cases, sinon marche vers une case d'appel. Hors de ce mode : aucun changement de comportement.\nTests: npm run typecheck, npm test (tests/capture-flag.test.mjs : 8 tests, échouent sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6b6ReCTVXji8jMFx4a\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50826556726,
+  "head_commit": "42ffb6a6cca8ed8a48cb4f9043992405d6319619"
  }
 ]
