@@ -233,3 +233,42 @@ test("moment protégé : un poireau ennemi sous gros bouclier absolu, relu à ch
 	undo = fight(0, [leek(100, { absoluteShield: 0 })])
 	try { assert.equal(situationProfile(profile, me).weights.defense, DEFENSE.leger) } finally { undo() }
 })
+
+// Décision de l'éleveur (21 décembre 2026), combat 56185523 : Poireaujectile attend 11 tours hors de portée pendant que BernardLeSuperPoireau,
+// qui ne tire pas, pose ses boucliers et invoque deux bulbes soigneurs. Le moment `renforce` vaut quand mon camp n'a perdu aucun PV depuis
+// `QUIET_TURNS` de mes tours et qu'un poireau ennemi porte un bouclier ou a une invocation vivante ; le premier PV perdu l'arrête.
+test("moment renforcé : ennemi sous bouclier ou avec bulbe, mon camp intact depuis 3 tours", async () => {
+	const { QUIET_TURNS } = await import("../dist/Classes/SituationProfile.js")
+	assert.equal(QUIET_TURNS, 3)
+	const shielded = leek(100, { relativeShield: 10 })
+	const undo = fight(0, [shielded])
+	const savedTurn = Fight.turn
+	const mine = { ...me }
+	try {
+		const at = (turn) => { Fight.turn = turn; return situationsOf(mine) }
+		assert.deepEqual(at(1), ["solo"])
+		assert.deepEqual(at(2), ["solo"])
+		assert.deepEqual(at(3), ["solo", "renforce"])
+		// Le premier PV perdu par mon camp l'arrête pour 3 tours.
+		mine.life = 990
+		assert.deepEqual(at(4), ["solo"])
+		assert.deepEqual(at(6), ["solo"])
+		assert.deepEqual(at(7), ["solo", "renforce"])
+		// Sans bouclier ni invocation ennemie : rien.
+		shielded.relativeShield = 0
+		assert.deepEqual(at(8), ["solo"])
+	} finally { Fight.turn = savedTurn; undo() }
+})
+
+test("Poireaujectile : en solo face à un ennemi qui se renforce, le danger ne compte plus", async () => {
+	const { DEFENSE: levelsDefense } = levels
+	const profile = new LeekProfile({ defense: DEFENSE.normal }).when(["solo", "renforce"], { defense: levelsDefense.indifferent })
+	const undo = fight(0, [leek(100, { summoned: true }), leek(101)])
+	const savedTurn = Fight.turn
+	try {
+		Fight.turn = 1
+		assert.equal(situationProfile(profile, me).weights.defense, DEFENSE.normal)
+		Fight.turn = 3
+		assert.equal(situationProfile(profile, me).weights.defense, DEFENSE.indifferent)
+	} finally { Fight.turn = savedTurn; undo() }
+})
