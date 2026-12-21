@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isAllySummon } from "../../Team/TeamRoles.js"
+import { isFlag } from "../Context/Targets.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BeamEnv } from "./BeamEnv.js"
 import { type SimEnemy, laterWeight } from "./BeamTypes.js"
@@ -30,7 +31,7 @@ export interface TeamMate { readonly cell: Cell; readonly life: number; readonly
 export function teamOf(me: { readonly id: number }, objective: BookObjective): readonly TeamMate[] {
 	const price = Math.max(0, objective.score({ damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0, allyHeal: 1 }))
 	if (!(price > 0)) return []
-	return Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && !isAllySummon(ally)).map((ally) => ({ cell: ally.cell, life: ally.life, price }))
+	return Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && !isAllySummon(ally) && !isFlag(ally)).map((ally) => ({ cell: ally.cell, life: ally.life, price }))
 }
 
 /** Crédit par ennemi, par recherche, par tableau d'ennemis de l'état et tour. */

@@ -15,18 +15,16 @@ Le déroulé détaillé d'un tour et les lignes du journal sont dans [`docs/obse
 - **Danger** d'une case : les dégâts que les ennemis pourraient m'y infliger à leur prochain tour s'ils faisaient tous de leur mieux. La **carte de danger** donne cette valeur pour chaque case que je peux atteindre.
 - **Part** d'un ennemi : ce que cet ennemi apporte, à lui seul, au danger d'une case.
 - **Perte attendue** : les PV que je m'attends vraiment à perdre sur une case. Elle vaut le danger multiplié par une fraction apprise en combat, parce que les ennemis font rarement le maximum.
-- **Phase adverse** : le moment, entre deux de mes tours, où les ennemis jouent.
-- **Tour mortel** : une étape qui finit sur une case où le danger peut me tuer.
+- **Phase adverse** : le moment, entre deux de mes tours, où les ennemis jouent. **Tour mortel** : une étape qui finit sur une case où le danger peut me tuer.
 - **Poids** et **profil** : chaque poireau règle neuf poids (attaque, défense, soin…) qui disent ce qui compte pour lui. L'ensemble forme son profil.
-- **Bulbe** : une invocation. **Chef** : le poireau de notre équipe qui désigne la cible commune.
-- **Repli gelé** : l'ancienne stratégie, gardée en secours. Elle ne joue que si le livre ne rend aucun plan.
+- **Bulbe** : une invocation. **Chef** : le poireau de notre équipe qui désigne la cible commune. **Repli gelé** : l'ancienne stratégie, gardée en secours. Elle ne joue que si le livre ne rend aucun plan.
 
 ## Chaîne de décision
 
 Le livre de combos est la stratégie principale (`Kassbi_Book.ts`, `BookTurn.ts`). Le repli gelé (`planAct`) ne sert que si le livre ne rend aucun plan ; il ne reçoit que des corrections de bug et des baisses de coût qui ne changent pas son résultat. Un tour se déroule ainsi :
 
 1. **Observer** (`observeTurn`, `src/Brain/TurnObservation.ts`). L'IA met à jour ce qu'elle sait des ennemis, des coffres, des cases atteignables et du danger (voir « Observation »). Une erreur pendant une collecte est écrite au journal (`ERROR`) sans interrompre le tour.
-2. **Piège du coffre** (`springChestTrap`). Voir « Coffres ».
+2. **Piège du coffre** (`springChestTrap`). Voir « Coffres ». En Capture du drapeau, le drapeau joue avant même l'observation : voir « Cibles et invocations ennemies ».
 3. **Chercher un plan avec le livre** (`planWithBook`, `BookPlanner.ts`). Le livre lit le profil du poireau (`leekProfile`, déclaré dans son fichier de `Main/`). Aucune règle à part ne décide d'approcher ou de reculer : c'est le score du livre qui juge. La seule garde est le coût d'un tour mortel (poids `survival`).
 4. **Exécuter le premier tour** du meilleur enchaînement (`executeTacticalPlan`). Un plan vide est exécuté aussi : attendre sur place est un choix du score.
 5. **Repli gelé**, seulement si le livre n'a rendu aucun plan (données absentes ou tronquées, budget coupé, erreur, tous les plans au laser écartés). Il joue le plan conjoint si les cartes du tour sont complètes, sinon le plan B (`docs/repli-gele.md`). Si l'API du jeu ne donne pas les fonctions de base, l'IA ne fait rien et l'écrit au journal.
@@ -214,6 +212,8 @@ L'aide aux alliés, dans le livre :
 - **Plafond du livre** (`BookTargetCap.ts`). Le livre vise au plus 4 cibles. Au-delà, les invocations les moins dangereuses, puis la tourelle, restent de simples sources de danger. Tuer la tourelle ennemie donne la victoire.
 - **Bulbe de soutien** (`BookSupportBulbs.ts`). Une invocation écartée redevient intéressante si elle a posé sur une cible un bouclier ou un boost encore actif. La tuer retire ces effets : le livre le simule. Mes coups sur elle ne rapportent ni dégâts ni prime ; seul compte le retrait de ses effets.
 - **Battle royale.** Tous les joueurs vivants sont des ennemis, sans règle à part. Le comportement vient des poids que chaque IA déclare pour ce mode.
+- **Capture du drapeau** (`FightMode.isCaptureFlag`). On gagne en posant le drapeau adverse, invincible, dans notre zone ; sinon nul au bout de 64 tours. Un poireau tué revient 2 tours plus tard. Les drapeaux ne sont ni cibles, ni dangers, ni alliés (`isFlag`). Le poireau joue les règles d'équipe et ses poids des situations `equipe` puis `drapeau`.
+- **Tirer le drapeau** (`Brain/CaptureFlag.ts`). Avec un Grappin, un Gant de boxe ou une Inversion, le poireau ouvre son tour par le lancer qui rapproche le plus le drapeau adverse de notre zone, et recommence tant qu'il gagne des cases ; une capture passe avant tout. Sinon il marche vers la case la plus proche d'où tirer au tour suivant. Le livre joue avec le reste. Journal : `[Flag]`.
 
 ### Coffres
 

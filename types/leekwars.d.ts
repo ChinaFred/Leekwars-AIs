@@ -248,8 +248,18 @@ interface FightApi {
 	 * `Classes/ColossusMode.ts`.
 	 */
 	readonly type?: number
-	readonly Type?: { readonly SOLO?: number; readonly FARMER?: number; readonly TEAM?: number; readonly BATTLE_ROYALE?: number; readonly BOSS?: number; readonly WAR?: number; readonly CHEST_HUNT?: number; readonly COLOSSUS?: number }
+	readonly Type?: { readonly SOLO?: number; readonly FARMER?: number; readonly TEAM?: number; readonly BATTLE_ROYALE?: number; readonly BOSS?: number; readonly WAR?: number; readonly CHEST_HUNT?: number; readonly COLOSSUS?: number; readonly CAPTURE_FLAG?: number }
 	readonly Context?: { readonly TEST?: number; readonly CHALLENGE?: number; readonly GARDEN?: number; readonly TOURNAMENT?: number; readonly AI_TOURNAMENT?: number; readonly BATTLE_ROYALE?: number }
+	/**
+	 * Capture du drapeau (pont `objects.js` du moteur : `getAlliedFlag`, `getEnemyFlag`, `getAlliedFlagZone`, `getEnemyFlagZone`) : drapeau de
+	 * mon équipe ou de l'adverse (null hors du mode), cases de la zone de chaque équipe (vide hors du mode). Le drapeau est une entité ordinaire
+	 * (classe `Entity`), rangée par le moteur parmi les alliés ou les ennemis comme une tourelle. Optionnels : absents des mocks et des moteurs
+	 * antérieurs à la mise à jour 3.07.
+	 */
+	getAlliedFlag?(): Entity | null
+	getEnemyFlag?(): Entity | null
+	getAlliedFlagZone?(): Cell[]
+	getEnemyFlagZone?(): Cell[]
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]

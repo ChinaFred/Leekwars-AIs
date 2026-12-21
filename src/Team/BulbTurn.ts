@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
-import { aliveEnemies, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
+import { aliveEnemies, isFlag, isSummon, targetEnemies } from "../Classes/Context/Targets.js"
 import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
@@ -71,7 +71,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 			// Ordre du chef sur le tableau (null : aucun) et sa cible désignée : premier candidat du tir de l'objectif (fiche 324), aucun filtre du livre (302).
 			const designated = leaderId === null ? null : guarded(FILE, "designatedOf", () => designatedOf(me, leaderId)) ?? null
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${designated?.focus?.id ?? "none"}`, LOG_CONTEXT.STRATEGY, { essential: true })
-			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally) && !isFlag(ally))
 			// L'objectif se combine avec le profil : son action vaut `orderFactor` fois son poids ce tour, le livre la juge avec les autres. Protection
 			// d'un allié (fiche 146) : danger de sa case sur ma carte du tour.
 			const threat = context.threat
