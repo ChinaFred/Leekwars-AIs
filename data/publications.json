@@ -8027,5 +8027,55 @@
   "actor": "ChinaFred",
   "run_id": 50688624442,
   "head_commit": "62ee291e9f9bb98a6e360bf55964355260d7cb4e"
+ },
+ {
+  "id": "1c92ae1",
+  "number": 128,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1797853008,
+  "published_at_iso": "2026-12-21T11:36:48Z",
+  "commit": "1c92ae147ae5bbc1aab09fe9b46632287c2fd58a",
+  "committed_at": 1797852767,
+  "subject": "fix(livre): ajouter l'arme d'entrave aux tirs du tour (plutonium) (#211)",
+  "message": "fix(livre): ajouter l'arme d'entrave aux tirs du tour (plutonium) (#211)\n\nPourquoi : un poireau imposé de tournoi d'IA qui porte le Bazooka au plutonium ne le lançait que seul : à 20 PT et magie 200, il choisissait le bazooka seul (9 PT perdus) ou ses autres tirs seuls, jamais les deux. L'ajout d'entrave aux tirs du plan écartait toute arme.\nVersion: Le Bazooka au plutonium s'ajoute aux autres tirs du tour quand les PT le permettent, au lieu d'être lancé seul.\nStratégie: tour joué, groupes raffinés (BeamBind.boundSteps) : une arme d'entrave sans dégât est essayée comme les puces d'entrave, si le combo tire avec au plus une autre arme ; en main, elle tire la première, sinon après l'autre arme et coûte 1 PT de plus pour l'équiper. Le score tranche toujours (danger retiré de la cible au poids defense). Exemples testés, magie 200, ennemi à 12 PT : 20 PT avec 3 Étincelles : bazooka seul ou étincelles seules -> bazooka + 3 étincelles ; arme à 3 PT en main : bazooka seul -> 2 tirs + bazooka (18 PT) ; 17 PT : 1 tir + bazooka. Magie 0 : inchangé.\nTests: npm run typecheck, npm test (cas ajouté à shackle-only, il échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bq1xhgsT9Xrm1xe6U\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50791603717,
+  "head_commit": "1c92ae147ae5bbc1aab09fe9b46632287c2fd58a"
+ },
+ {
+  "id": "1c92ae1",
+  "number": 128,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1797853048,
+  "published_at_iso": "2026-12-21T11:37:28Z",
+  "commit": "1c92ae147ae5bbc1aab09fe9b46632287c2fd58a",
+  "committed_at": 1797852767,
+  "subject": "fix(livre): ajouter l'arme d'entrave aux tirs du tour (plutonium) (#211)",
+  "message": "fix(livre): ajouter l'arme d'entrave aux tirs du tour (plutonium) (#211)\n\nPourquoi : un poireau imposé de tournoi d'IA qui porte le Bazooka au plutonium ne le lançait que seul : à 20 PT et magie 200, il choisissait le bazooka seul (9 PT perdus) ou ses autres tirs seuls, jamais les deux. L'ajout d'entrave aux tirs du plan écartait toute arme.\nVersion: Le Bazooka au plutonium s'ajoute aux autres tirs du tour quand les PT le permettent, au lieu d'être lancé seul.\nStratégie: tour joué, groupes raffinés (BeamBind.boundSteps) : une arme d'entrave sans dégât est essayée comme les puces d'entrave, si le combo tire avec au plus une autre arme ; en main, elle tire la première, sinon après l'autre arme et coûte 1 PT de plus pour l'équiper. Le score tranche toujours (danger retiré de la cible au poids defense). Exemples testés, magie 200, ennemi à 12 PT : 20 PT avec 3 Étincelles : bazooka seul ou étincelles seules -> bazooka + 3 étincelles ; arme à 3 PT en main : bazooka seul -> 2 tirs + bazooka (18 PT) ; 17 PT : 1 tir + bazooka. Magie 0 : inchangé.\nTests: npm run typecheck, npm test (cas ajouté à shackle-only, il échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6bq1xhgsT9Xrm1xe6U\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 50791603717,
+  "head_commit": "1c92ae147ae5bbc1aab09fe9b46632287c2fd58a"
  }
 ]
