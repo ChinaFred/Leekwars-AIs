@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -32,6 +32,10 @@ const leekProfile = new LeekProfile({
 	// Solo (décision de l'éleveur du 21 décembre 2026) : contre un poireau de son niveau qui avance, rester à portée d'Étincelle fait perdre la
 	// course aux dégâts ; un tour à la Mitrailleuse jugé « mortel » à 30 % y coûte la moitié (5 défaites du 15 au 20 décembre, aucun tir d'arme).
 	.when(SITUATION.solo, { survival: SURVIVAL.temeraire })
+	// Solo face à un adversaire qui se renforce sans le toucher (décision de l'éleveur du 21 décembre 2026, combat 56185523) : attendre hors de
+	// portée lui laisse poser ses boucliers et invoquer ses bulbes soigneurs ; le danger de l'approche pèse alors moitié moins. Le premier PV
+	// perdu rend les poids du solo.
+	.when([SITUATION.solo, SITUATION.renforce], { defense: DEFENSE.indifferent })
 	// Combat d'équipe (type 2) : la carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui n'arrive pas à six
 	// contre six ; un tour « mortel » y coûte donc la moitié (combat 55917259 : toute l'équipe se cachait derrière la tourelle).
 	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })

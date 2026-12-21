@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -29,10 +29,16 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  *   inférieure d'au moins `RACE_GAP` à celle des poireaux d'en face ; jamais en mêlée générale ni contre le colosse ;
  * - `protege` : un poireau ennemi vivant porte au moins `PROTECTED_SHIELD` de bouclier absolu (décision de l'éleveur du 20 décembre 2026 :
  *   contre LeekWaled, 7 défaites sur 7, Kassbi sautait au contact sous un bouclier frais de 204, pour 280 dégâts et 920 reçus ensuite) ;
+ * - `renforce` : l'adversaire se renforce sans me toucher. Aucun vivant de mon camp (moi, alliés, invocations) n'a perdu de PV ni disparu depuis
+ *   au moins `QUIET_TURNS` de mes tours, et un poireau ennemi vivant porte un bouclier (absolu ou relatif) ou a une invocation vivante
+ *   (décision de l'éleveur du 21 décembre 2026, combat 56185523 : Poireaujectile attend 11 tours hors de portée pendant que
+ *   BernardLeSuperPoireau, qui ne tire pas, pose Mur et Solidification et invoque deux bulbes qui le soignent). Le premier PV perdu par mon
+ *   camp l'arrête ; jamais en mêlée générale ni contre le colosse ;
  * - `blesse` : il me reste au plus `WOUNDED` de ma vie maximale.
  * Une déclaration peut réunir plusieurs situations (`when([SITUATION.battleRoyale, SITUATION.blesse], …)`) : elle ne vaut que si toutes
  * tiennent, et passe après les déclarations d'une seule situation.
- * Les écarts s'appliquent dans cet ordre, le dernier l'emporte : type, `finale`, `surnombre` ou `inferiorite`, `allieTombe`, `retard`, `protege`, `blesse`.
+ * Les écarts s'appliquent dans cet ordre, le dernier l'emporte : type, `finale`, `surnombre` ou `inferiorite`, `allieTombe`, `retard`, `renforce`, `protege`,
+ * `blesse`.
  *
  * Ordre : profil de l'IA, puis la règle du mode colosse (`ColossusMode.ts`), puis les écarts déclarés, qui l'emportent sur elle ; la posture
  * d'assaut (`Team/TeamStance.ts`) s'applique ensuite. Battle royale et chasse aux coffres n'ont aucune règle à part : tout y passe par ces
@@ -51,6 +57,7 @@ export const SITUATION = {
 	inferiorite: "inferiorite",
 	allieTombe: "allieTombe",
 	retard: "retard",
+	renforce: "renforce",
 	protege: "protege",
 	blesse: "blesse"
 } as const
@@ -71,6 +78,39 @@ export const PROTECTED_SHIELD = 150
 
 /** Situation `retard` : écart de part de vie restante, au moins, entre les poireaux d'en face et ceux de mon camp. */
 export const RACE_GAP = 0.15
+
+/** Situation `renforce` : nombre de mes tours, au moins, depuis la dernière perte de PV de mon camp (le début du combat compte comme une perte). */
+export const QUIET_TURNS = 3
+
+/** Vie de mon camp au dernier tour observé, tour de cette observation et tour de la dernière perte (`renforce`). */
+let campLife = new Map<number, number>()
+let campSeenTurn = -1
+let campHurtTurn = 0
+
+/** Tours depuis la dernière perte de PV ou disparition d'un vivant de mon camp ; observé une fois par tour (idempotent). null : tour inconnu. */
+function quietTurns(me: Entity): number | null {
+	const turn = Fight.turn
+	if (typeof turn !== "number") return null
+	if (turn !== campSeenTurn) {
+		const camp = new Map<number, number>()
+		for (const entity of [...Fight.getAllies(), me]) if (entity.life > 0) camp.set(entity.id, entity.life)
+		if (campSeenTurn >= 0) {
+			for (const [id, life] of campLife) {
+				const now = camp.get(id)
+				if (now === undefined || now < life) campHurtTurn = turn
+			}
+		}
+		campLife = camp
+		campSeenTurn = turn
+	}
+	return turn - campHurtTurn
+}
+
+/** Un poireau ennemi vivant porte un bouclier, ou une invocation ennemie est vivante. */
+function foesReinforced(): boolean {
+	return Fight.getEnemies().some((enemy) => enemy.life > 0 && !isChest(enemy) && !isTurret(enemy) &&
+		(isSummon(enemy) || (enemy.absoluteShield ?? 0) > 0 || (enemy.relativeShield ?? 0) > 0))
+}
 
 const leek = (entity: Entity): boolean => entity.life > 0 && !isSummon(entity) && !isTurret(entity)
 
@@ -105,7 +145,7 @@ function modeSituations(me: Entity, type: number): Situation[] {
 	return []
 }
 
-/** Moments du combat ce tour (nombres des deux camps, boucliers ennemis, ma vie), dans l'ordre d'application. */
+/** Moments du combat ce tour (nombres des deux camps, pertes de mon camp, boucliers ennemis, ma vie), dans l'ordre d'application. */
 function moments(me: Entity): Situation[] {
 	const found: Situation[] = []
 	if (!isFreeForAll() && !isColossusFight()) {
@@ -118,6 +158,8 @@ function moments(me: Entity): Situation[] {
 		const ours = lifeShare([me, ...allies])
 		const theirs = lifeShare(Fight.getEnemies())
 		if (ours !== null && theirs !== null && ours <= theirs - RACE_GAP) found.push(SITUATION.retard)
+		const quiet = quietTurns(me)
+		if (quiet !== null && quiet >= QUIET_TURNS && foesReinforced()) found.push(SITUATION.renforce)
 	}
 	if (Fight.getEnemies().some((enemy) => leek(enemy) && !isChest(enemy) && (enemy.absoluteShield ?? 0) >= PROTECTED_SHIELD)) found.push(SITUATION.protege)
 	if (me.life <= WOUNDED * me.maxLife) found.push(SITUATION.blesse)
@@ -189,6 +231,9 @@ let told = new Map<number, string>()
 export function resetSituationProfiles(): void {
 	played = new WeakMap()
 	told = new Map()
+	campLife = new Map()
+	campSeenTurn = -1
+	campHurtTurn = 0
 }
 
 /**
