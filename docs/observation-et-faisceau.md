@@ -66,7 +66,7 @@ Pour chaque tour (le tour joué, puis les deux tours simulés), et à partir de 
    S'y ajoutent les candidats sans tir, les aides à un allié, la suite sur une seconde cible et, au tour joué, le saut, l'Inversion et la réduction d'effets (« Candidats et combos »).
 2. **Évaluer chaque candidat** (`stepOf`). L'IA calcule ses dégâts utiles, la chance de tuer, le danger de la case finale (sans la part des ennemis tués), ce que mes boucliers en retirent, et s'il s'agit d'un tour mortel.
 3. **Noter.** Le score est la somme des termes, chacun multiplié par son poids (« Score et poids »).
-4. **Compléter les meilleurs** (raffinement). Les candidats sont regroupés par ensemble d'actions : même cible, même combo, même boost. Pour les 12 meilleurs groupes, l'IA cherche la meilleure case de repli après le tir, le meilleur soin ou bouclier, et la meilleure invocation. Au tour joué, elle essaie aussi d'ajouter au combo chaque puce d'entrave sans dégât, gardée si l'étape y gagne.
+4. **Compléter les meilleurs** (raffinement). Les candidats sont regroupés par ensemble d'actions : même cible, même combo, même boost. Pour les 12 meilleurs groupes, l'IA cherche la meilleure case de repli après le tir, le meilleur soin ou bouclier, et la meilleure invocation. Au tour joué, elle essaie aussi d'ajouter au combo chaque puce ou arme d'entrave sans dégât, gardée si l'étape y gagne.
 5. **Sélectionner.** Les 5 meilleurs sont gardés, en prenant d'abord le meilleur de chaque groupe. Ainsi, un plan qui investit dans un boost n'est pas éliminé avant d'avoir pu rapporter. Au tour joué, l'éclaireur et le second repli sont gardés en plus (« Candidats et combos »).
 
 ### Passage au tour suivant

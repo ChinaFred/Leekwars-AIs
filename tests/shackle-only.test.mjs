@@ -28,13 +28,13 @@ const pistol = () => ({ id: 37, name: "pistol", cost: 3, minRange: 1, maxRange: 
 const gun = { id: 71, name: "gun", cost: 10, minRange: 1, maxRange: 12, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 100, 0, 0, 0)] }
 
 /** Grille ouverte 25 x 11, moi en `at` (0 PM), un ennemi immobile en `foe` de `tp` PT qui tire `gun` (carte du jeu). */
-function world({ at, foe, tp, magic, weapons = [], chips = [] }) {
+function world({ at, foe, tp, magic, weapons = [], chips = [], myTp = 11 }) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
 	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
 	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
-	const me = { id: 1, name: "me", level: 200, life: 1000, maxLife: 1000, mp: 0, tp: 11, strength: 0, magic, agility: 0, wisdom: 0, science: 0, resistance: 0,
+	const me = { id: 1, name: "me", level: 200, life: 1000, maxLife: 1000, mp: 0, tp: myTp, strength: 0, magic, agility: 0, wisdom: 0, science: 0, resistance: 0,
 		absoluteShield: 0, relativeShield: 0, weapon: weapons[0] ?? null, weapons, chips, effects: [], launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
 		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
 	me.cell.entity = me
@@ -77,4 +77,18 @@ test("tranquilizer: cast when its shackle stops the enemy's shot (magic 200: 2 T
 test("plutonium bazooka: fired (diagonal, range 8 to 12) when its TP shackle stops the enemy's shot", () => {
 	// Diagonale de 10 cases ; 1 à 1,3 PT à magie 0 : 1 PT, l'ennemi à 10 PT ne tire plus ses 10 PT.
 	assert.deepEqual(chosen(world({ at: [6, 0], foe: [11, 5], tp: 10, magic: 0, weapons: [bazooka()] })), ["plutonium_bazooka"])
+})
+
+test("plutonium bazooka: added to the shots of a plan, held first, or after the held weapon for 1 TP more", () => {
+	// Magie 200 : 3 PT ôtés (round(3 à 3,9)), l'ennemi à 12 PT ne tire plus ses 10 PT. 20 PT : avant, l'arme d'entrave n'était lancée que seule.
+	const at = [6, 0], foe = [11, 5]
+	const spark = { id: 18, name: "spark", cost: 3, minRange: 0, maxRange: 12, launchType: 7, area: 1, needsLos: false, maxUses: 3, cooldown: 0,
+		currentCooldown: 0, features: [feature(1, 20, 0, 0, 0)] }
+	assert.deepEqual(chosen(world({ at, foe, tp: 12, magic: 200, myTp: 20, weapons: [bazooka()], chips: [spark] })),
+		["plutonium_bazooka", "spark", "spark", "spark"], "in hand: 11 + 9 PT")
+	const rifle = { ...pistol(), name: "rifle", maxRange: 12 }
+	assert.deepEqual(chosen(world({ at, foe, tp: 12, magic: 200, myTp: 20, weapons: [rifle, bazooka()] })),
+		["rifle", "rifle", "plutonium_bazooka"], "after the rifle in hand: 6 + 1 + 11 PT")
+	assert.deepEqual(chosen(world({ at, foe, tp: 12, magic: 200, myTp: 17, weapons: [rifle, bazooka()] })),
+		["rifle", "plutonium_bazooka"], "17 PT: one rifle shot less pays for the shackle (3 + 1 + 11 PT)")
 })
