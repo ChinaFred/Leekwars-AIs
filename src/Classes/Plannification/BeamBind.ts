@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { type Combo, type CombatBook, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Plan, Reread, TurnStep } from "./BeamTypes.js"
 import type { BeamEnv } from "./BeamEnv.js"
@@ -65,9 +65,12 @@ const NO_STEPS: readonly TurnStep[] = []
  * adverse qui suit (`BeamShackle.phaseEnemiesOf`). Elle n'est rendue que si elle bat l'étape sans entrave (`betterStep` : score, puis moindre
  * danger de la case, puis moins de PT) : une entrave qui ne change ni l'un ni l'autre n'est pas lancée. Rien à essayer, donc, quand la case
  * finale est sans danger ou que la cible n'y a aucune part (`BeamEnv.partAt`) : l'entrave ne relit que la part de sa cible.
+ * Une arme d'entrave (Bazooka au plutonium) s'ajoute de la même façon si le combo tire avec au plus une autre arme (2 armes au plus par
+ * combo) : en main, elle tire avant l'autre arme ; sinon, après elle, et l'équiper coûte 1 PT de plus (`TacticalExecution` équipe chaque arme
+ * au début de ses tirs, dans l'ordre du combo).
  * Rien pour un plan sans tir (l'entrave seule y est déjà candidate, `bindCombosOf`), un combo qui entrave déjà, une suite, une réduction
- * d'effets, un tour qui gagne ; une arme d'entrave n'est pas ajoutée (elle serait une arme de plus dans le combo). Une puce qui n'ôte que de la
- * vie max (Altération) non plus : sa valeur, le soin adverse plafonné, ne se lit qu'aux tours simulés suivants ; elle reste candidate seule.
+ * d'effets, un tour qui gagne. Une puce qui n'ôte que de la vie max (Altération) non plus : sa valeur, le soin adverse plafonné, ne se lit
+ * qu'aux tours simulés suivants ; elle reste candidate seule.
  * Mesure (tournoi d'IA, manche Guerre du 18 décembre 2026, 478 combats à 8 contre 8, chaque tour entravé comparé aux tours voisins du même
  * poireau) : 2 PT ôtés coûtent 15 à 25 % des dégâts du tour d'un tank ou d'un poireau de force et jusqu'à la moitié des soins d'un soigneur ;
  * 1 PT ôté ne se voit pas. Avant : une entrave sans dégât n'était lancée que seule, jamais avec un tir.
@@ -101,23 +104,36 @@ export function boundSteps(
 	let steps: TurnStep[] | null = null
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i]!
-		if ((bits & (1 << i)) === 0 || item.isWeapon || item.uses < 1 || item.shackles === undefined) continue
+		if ((bits & (1 << i)) === 0 || item.uses < 1 || item.shackles === undefined) continue
+		const held = item.isWeapon && i === plan.state.held
+		// Arme d'entrave : 1 PT pour l'équiper si elle n'est pas en main.
+		const equip = item.isWeapon && !held ? 1 : 0
 		const cost = item.cost
 		let combo = plan.combo
 		let net = plan.net
 		let casts = 1
-		if (left >= cost) {
+		if (left >= cost + equip) {
 			// Entrave non cumulable : un lancer du même item remplacerait le premier.
-			if (item.shackles.some((step) => step.stacks)) casts = Math.min(item.uses, Math.floor(left / cost))
+			if (item.shackles.some((step) => step.stacks)) casts = Math.min(item.uses, Math.floor((left - equip) / cost))
 		} else {
-			if (!(tp > cost)) continue
-			const next = reread(plan, tp - cost)
+			if (!(tp > cost + equip)) continue
+			const next = reread(plan, tp - cost - equip)
 			if (next.combo.items.length === 0 || next.follow !== undefined) continue
 			combo = next.combo
 			net = next.net
 		}
+		const added = new Array<number>(casts).fill(i)
+		let order = [...combo.items, ...added]
+		if (item.isWeapon) {
+			const weapons = new Set(combo.items.filter((index) => items[index]!.isWeapon))
+			if (weapons.size > 1) continue
+			// Ordre joué : armes, puis puces ; l'arme en main tire la première.
+			const firstChip = combo.items.findIndex((index) => !items[index]!.isWeapon)
+			const at = held ? 0 : firstChip < 0 ? combo.items.length : firstChip
+			order = [...combo.items.slice(0, at), ...added, ...combo.items.slice(at)]
+		}
 		const merged: Combo = {
-			...combo, items: [...combo.items, ...new Array<number>(casts).fill(i)], tp: combo.tp + casts * cost,
+			...combo, items: order, tp: combo.tp + casts * cost + equip, weaponShots: combo.weaponShots + (item.isWeapon ? casts : 0),
 			minRange: Math.max(combo.minRange, item.minRange), maxRange: Math.min(combo.maxRange, item.maxRange), needsLos: combo.needsLos || item.needsLos
 		}
 		if (harms(merged, plan.enemyIdx)) continue
