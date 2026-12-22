@@ -172,7 +172,7 @@ test("moments : un écart déclaré change en cours de combat ; une déclaration
 
 // Manche Guerre du tournoi d'IA (18 décembre 2026, 304 combats à 8 contre 8) : hors situation `equipe`, la carte comptait les 8 ennemis
 // (0,8 à 1 M d'opérations sur 4 M) et nos frappeurs passaient 28 % de leurs tours sans puce ni tir, contre 4 % au top 10.
-test("règles d'équipe : situation equipe au potager ; en tournoi d'IA, frappeur, renfort et invocations, pas le soigneur", async () => {
+test("règles d'équipe : situations equipe et eleveur au potager ; en tournoi d'IA, frappeur, renfort et invocations, pas le soigneur", async () => {
 	const { playsTeamRules } = await import("../dist/Classes/SituationProfile.js")
 	const { resetFightProfiles } = await import("../dist/Classes/ImposedProfile.js")
 	const heal = { id: 1, name: "heal", features: [{ type: Effect.HEAL, targets: 2, minValue: 1, maxValue: 1, turns: 0, modifiers: 0 }] }
@@ -180,7 +180,7 @@ test("règles d'équipe : situation equipe au potager ; en tournoi d'IA, frappeu
 	const healer = leek(2, { strength: 166, magic: 0, wisdom: 293, science: 258, chips: [heal] })
 	const bulb = leek(3, { summoned: true, strength: 0, magic: 0, wisdom: 100, science: 0, chips: [heal] })
 	const cases = [
-		[5, 2, hitter, true], [2, 2, healer, true], [1, 2, hitter, false], [0, 2, hitter, false],
+		[5, 2, hitter, true], [2, 2, healer, true], [1, 2, hitter, true], [1, 2, healer, true], [0, 2, hitter, false],
 		[5, 4, hitter, true], [2, 4, hitter, true], [5, 4, bulb, true], [5, 4, healer, false], [1, 4, hitter, false], [0, 4, hitter, false]
 	]
 	for (const [type, context, who, expected] of cases) {

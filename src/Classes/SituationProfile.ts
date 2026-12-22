@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isCaptureFlag, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -183,13 +183,17 @@ export function isTeamFight(): boolean {
 
 /**
  * `me` joue-t-il les règles du combat d'équipe : carte de danger réduite aux ennemis qui me visent (`Context/ThreatTargets.ts`) et camp passif
- * (`BookLead.campPassiveScale`) ? Hors tournoi d'IA : la situation `equipe`. En tournoi d'IA (manches Équipe et Guerre, 18 décembre 2026 : 304
+ * (`BookLead.campPassiveScale`) ? Hors tournoi d'IA : les situations `equipe` et `eleveur`. En tournoi d'IA (manches Équipe et Guerre, 18 décembre 2026 : 304
  * combats de guerre à 8 contre 8, poireaux à 4 cœurs), la carte des 8 ennemis coûtait 0,8 à 1 M d'opérations sur 4 M et le livre était coupé avant
  * la fin de son premier niveau à un tour sur trois : 28 % de tours sans puce ni tir, contre 4 % au top 10. Les frappeurs et les renforts
  * (`ImposedProfile.fightRole`) et les invocations y jouent donc ces règles ; le soigneur garde la carte entière (il reste à l'abri et soigne :
  * au rejeu, la carte réduite lui faisait soigner moins et sauter plus). Les écarts de poids par situation restent hors du tournoi d'IA.
  */
 export function playsTeamRules(me: Entity): boolean {
+	// Combat d'éleveur (quatre contre quatre, contre l'équipe d'EdRawaled, 22 décembre 2026) : l'adversaire concentre ses coups sur notre
+	// frappeur, mais la carte de nos soutiens comptait tous ses poireaux ; ils posaient un bouclier dans 40 % de leurs tours, suivi d'un coup reçu
+	// une fois sur dix. Hors tournoi d'IA, la situation `eleveur` joue donc aussi ces règles.
+	if (!isAiTournament() && situationsOf(me).includes(SITUATION.eleveur)) return true
 	if (!isTeamFight()) return false
 	if (!isAiTournament()) return situationsOf(me).includes(SITUATION.equipe)
 	if (isSummon(me)) return true

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -231,7 +231,7 @@ function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void 
 		// carte à 4,5 M d'opérations au tour 1 (1,9 M sans eux, même danger sur chaque case lue) et coupée à 20 cases sur 64.
 		const team = allies()
 		const foes = living()
-		// Combat d'équipe et guerre, tournoi d'IA compris sauf soigneur (`playsTeamRules`, `ThreatTargets.ts`) : seuls les ennemis dont je suis l'une des deux cibles les plus proches pèsent dans le danger.
+		// Combat d'équipe, guerre et combat d'éleveur, tournoi d'IA compris sauf soigneur (`playsTeamRules`, `ThreatTargets.ts`) : seuls les ennemis dont je suis l'une des deux cibles les plus proches pèsent dans le danger.
 		// La règle est lue case par case (`aimLimits`), pour que la case où j'arrive compte les ennemis qui m'y viseraient, et elle compte aussi
 		// l'ennemi dont je suis le plus fragile à sa portée ; la carte ne reçoit que ceux qui peuvent me viser sur une case à ma portée du tour
 		// (`aimingWithin`). Tournoi d'IA : comme en chasse au colosse, les alliés d'un autre éleveur y restent des obstacles en place (corps : les
