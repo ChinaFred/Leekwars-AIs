@@ -9,7 +9,7 @@ installGlobals()
 const { isCaptureFlag } = await import("../dist/Classes/Context/FightMode.js")
 const { aliveEnemies, isFlag, resetFlags } = await import("../dist/Classes/Context/Targets.js")
 const { situationsOf, isTeamFight, resetSituationProfiles } = await import("../dist/Classes/SituationProfile.js")
-const { bestCast, castsFrom, flagCasts, flagTools, playCaptureFlag, stagingCell, zoneDistance } = await import("../dist/Brain/CaptureFlag.js")
+const { bestCast, castsFrom, flagCasts, flagTools, playCaptureFlag, resetFlagAnnounce, stagingCell, zoneDistance } = await import("../dist/Brain/CaptureFlag.js")
 
 // Grille 30 x 9 ; notre zone autour de (2,4), le drapeau adverse part du centre de la sienne, en (27,4).
 function grid() {
@@ -176,7 +176,16 @@ test("hors Capture du drapeau, ou sans objet qui déplace le drapeau : rien", ()
 		Fight.type = 8
 		Fight.getEnemyFlag = () => ({ id: 20, cell: { id: 1, x: 1, y: 1 } })
 		Fight.getAlliedFlagZone = () => [{ id: 2, x: 5, y: 5 }]
-		assert.equal(playCaptureFlag({ chips: [] }), false)
+		const lines = []
+		const savedLog = console.log
+		console.log = (...args) => lines.push(args.join(" "))
+		try {
+			resetFlagAnnounce()
+			assert.equal(playCaptureFlag({ chips: [] }), false)
+			assert.equal(playCaptureFlag({ chips: [] }), false)
+		} finally { console.log = savedLog }
+		// Combat 56199297 : mode reconnu mais rien au journal ; une ligne par combat le dit désormais.
+		assert.equal(lines.filter((line) => line.includes("[Flag] capture the flag") && line.includes("no grapple")).length, 1, lines.join("\n"))
 	} finally {
 		for (const key of Object.keys(Fight)) delete Fight[key]
 		Object.assign(Fight, saved)

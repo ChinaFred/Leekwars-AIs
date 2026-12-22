@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isCaptureFlag } from "../Classes/Context/FightMode.js"
 import { reportError } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -30,6 +30,13 @@ const AREA_FIRST_IN_LINE = 13
 /** Cibles d'un effet (`Effect.TARGET_*`) : ennemis 1, non invoqués 8 ; le drapeau adverse est un ennemi non invoqué (Rempotage ne le vise pas). */
 const TARGET_ENEMIES = 1
 const TARGET_NON_SUMMONS = 8
+/** Ligne `[Flag] capture the flag` déjà écrite dans ce combat (module rechargé à chaque combat ; tests : `resetFlagAnnounce`). */
+let announced = false
+
+export function resetFlagAnnounce(): void {
+	announced = false
+}
+
 /** Lancers d'un tour au plus (garde-fou de la boucle : le Grappin et le Gant se lancent 4 fois par tour). */
 const MAX_CASTS = 8
 
@@ -235,6 +242,15 @@ export function playCaptureFlag(me: Me): boolean {
 		const zone = Fight.getAlliedFlagZone?.() ?? []
 		if (enemyFlag === null || zone.length === 0) return false
 		const tools = flagTools(me)
+		// Une ligne par combat, même sans objet : le rapport des combats y lit que le mode a été reconnu.
+		if (!announced) {
+			announced = true
+			const names = flagTools(me).map((tool) => tool.chip.name)
+			const owned = (me.chips ?? []).filter((chip) => names.includes(chip.name) || chip.features?.some((f) => f.type === SWAP_EFFECT || f.type === ATTRACT_EFFECT || f.type === PUSH_EFFECT))
+			log(`[Flag] capture the flag: enemy flag at ${enemyFlag.cell.id}, ${zoneDistance(enemyFlag.cell, zone)} cells from our zone; ` +
+				(owned.length === 0 ? "no grapple, boxing glove nor inversion: the book plays a team fight" : `tools ${owned.map((chip) => chip.name).join(", ")}`),
+				LOG_CONTEXT.STRATEGY, { essential: true })
+		}
 		if (tools.length === 0) return false
 		let acted = false
 		for (let round = 0; round < MAX_CASTS; round++) {
