@@ -8227,5 +8227,55 @@
   "actor": "ChinaFred",
   "run_id": 50987999512,
   "head_commit": "8bb4a73bf27d0054f809aff5938c74a4fddf58f9"
+ },
+ {
+  "id": "546991c",
+  "number": 131,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797953662,
+  "published_at_iso": "2026-12-22T15:34:22Z",
+  "commit": "546991ceb085e6a86750c51cde20bc9e7973b0af",
+  "committed_at": 1797953475,
+  "subject": "feat(grospoivreau): attendre ses alliés en combat d'éleveur (#215)",
+  "message": "feat(grospoivreau): attendre ses alliés en combat d'éleveur (#215)\n\nPourquoi : contre l'équipe d'EdRawaled, GrosPoivreau saute seul au contact (56175029 : tour 1, danger 1 080 pour 1 533 PV, alliés à 9-12 cases), est visé par trois ennemis et meurt au tour 4 ; nous perdons chaque combat d'éleveur où il tombe le premier.\nVersion: En combat d'éleveur, GrosPoivreau attend ses alliés au lieu de partir seul au contact quand l'adversaire peut le tuer.\nStratégie: survie de GrosPoivreau en combat d'éleveur 1 (importante) → 2 (prudente). Rejeu sous plafond de 40 combats d'éleveur récents : tours dont le plan accepte un risque de mort 78 → 66, dégâts prévus −3,4 %, danger −2,7 %, tours sans tir 200 → 214 sur 693 ; 10 % des tours changent dans les défaites, 7 % dans les victoires.\nTests: npm run typecheck, npm test (tests/grospoivreau-breeder-survival.test.mjs, échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eXFi2rmLzQm6fp6mV",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51096724703,
+  "head_commit": "546991ceb085e6a86750c51cde20bc9e7973b0af"
+ },
+ {
+  "id": "546991c",
+  "number": 131,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797953702,
+  "published_at_iso": "2026-12-22T15:35:02Z",
+  "commit": "546991ceb085e6a86750c51cde20bc9e7973b0af",
+  "committed_at": 1797953475,
+  "subject": "feat(grospoivreau): attendre ses alliés en combat d'éleveur (#215)",
+  "message": "feat(grospoivreau): attendre ses alliés en combat d'éleveur (#215)\n\nPourquoi : contre l'équipe d'EdRawaled, GrosPoivreau saute seul au contact (56175029 : tour 1, danger 1 080 pour 1 533 PV, alliés à 9-12 cases), est visé par trois ennemis et meurt au tour 4 ; nous perdons chaque combat d'éleveur où il tombe le premier.\nVersion: En combat d'éleveur, GrosPoivreau attend ses alliés au lieu de partir seul au contact quand l'adversaire peut le tuer.\nStratégie: survie de GrosPoivreau en combat d'éleveur 1 (importante) → 2 (prudente). Rejeu sous plafond de 40 combats d'éleveur récents : tours dont le plan accepte un risque de mort 78 → 66, dégâts prévus −3,4 %, danger −2,7 %, tours sans tir 200 → 214 sur 693 ; 10 % des tours changent dans les défaites, 7 % dans les victoires.\nTests: npm run typecheck, npm test (tests/grospoivreau-breeder-survival.test.mjs, échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eXFi2rmLzQm6fp6mV",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51096724703,
+  "head_commit": "546991ceb085e6a86750c51cde20bc9e7973b0af"
  }
 ]
