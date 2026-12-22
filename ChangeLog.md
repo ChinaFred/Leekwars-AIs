@@ -198,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.
 - 2026-11-30 — Livre : marge de 100 000 opérations sous le maximum ; un tour simulé dont tous les nœuds ont le même tour 1 n'est plus ouvert.
 - 2026-11-30 — Livre : garde par parent ; un tour simulé arrêté ou coupé en cours est gardé sur ses parents complets (au moins 2) au lieu d'être jeté ; marge du premier parent 0,55 → 1,0.
-- 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).
