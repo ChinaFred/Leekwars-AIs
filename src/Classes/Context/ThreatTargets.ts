@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isSummon, isTurret } from "./Targets.js"
 
 /**
  * Ennemis qui me visent (idée de l'éleveur du 17 décembre 2026, guerre nulle de la veille à 23h15 : GrosPoivreau 54 tours sur 64 sans dégât,
- * souvent immobile à 21 cases, la carte additionnant le danger de 10 ennemis comme s'ils le visaient tous). En combat d'équipe et en guerre
- * (situation `equipe`, lue par `TurnObservation`), la carte de danger ne compte un ennemi que si je suis parmi ses `AIMED_RANK` cibles les plus
+ * souvent immobile à 21 cases, la carte additionnant le danger de 10 ennemis comme s'ils le visaient tous). En combat d'équipe, en guerre et en
+ * combat d'éleveur (situations `equipe` et `eleveur`, `playsTeamRules`, lue par `TurnObservation`), la carte de danger ne compte un ennemi que si je suis parmi ses `AIMED_RANK` cibles les plus
  * proches : poireaux vivants et tourelle de mon camp, moi compris, à la distance de Manhattan de sa case (une égalité compte pour moi). Les
  * autres restent observés (mémoire, portée, obstacles, corps) mais ne pèsent ni dans le danger ni dans la chance de mort. Invocations de mon
  * camp : pas des cibles. Hypothèse assumée : un ennemi tire sur l'une de ses deux cibles les plus proches ; une zone qui me touche en visant
