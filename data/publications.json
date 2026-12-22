@@ -8327,5 +8327,55 @@
   "actor": "ChinaFred",
   "run_id": 51114587760,
   "head_commit": "86fac734a4104fb99246e1cbb34cdbb30846d7fc"
+ },
+ {
+  "id": "d5c0607",
+  "number": 132,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1797960671,
+  "published_at_iso": "2026-12-22T17:31:11Z",
+  "commit": "d5c0607fd6bb245e9f65e320dc97f7502e40357a",
+  "committed_at": 1797960523,
+  "subject": "feat(tournoi): en équipe, le poireau imposé soigne et protège ses alliés (#217)",
+  "message": "feat(tournoi): en équipe, le poireau imposé soigne et protège ses alliés (#217)\n\nVersion: En tournoi d'IA d'équipe et de guerre, notre poireau soigne et protège ses alliés\nStratégie: manches Équipe et Guerre seulement : soin d'allié (boucliers et vie max d'allié compris) du frappeur 0 -> au moins 0,5, du renfort 0 -> au moins 1 ; soigneur et autres modes inchangés. Rejeu de 48 combats du 22 déc. : protections d'allié par tour 0 -> 0,14 à 0,29, tours sans puce du gabarit mixte 16 % -> 2 %, dégâts prévus -7 % au mixte, inchangés ailleurs.\nTests: npm run typecheck, npm test ; nouveau tests/tournament-team-profiles.test.mjs (échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6eLxSdwBzbACQCgYn\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51123305177,
+  "head_commit": "d5c0607fd6bb245e9f65e320dc97f7502e40357a"
+ },
+ {
+  "id": "d5c0607",
+  "number": 132,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1797960728,
+  "published_at_iso": "2026-12-22T17:32:08Z",
+  "commit": "d5c0607fd6bb245e9f65e320dc97f7502e40357a",
+  "committed_at": 1797960523,
+  "subject": "feat(tournoi): en équipe, le poireau imposé soigne et protège ses alliés (#217)",
+  "message": "feat(tournoi): en équipe, le poireau imposé soigne et protège ses alliés (#217)\n\nVersion: En tournoi d'IA d'équipe et de guerre, notre poireau soigne et protège ses alliés\nStratégie: manches Équipe et Guerre seulement : soin d'allié (boucliers et vie max d'allié compris) du frappeur 0 -> au moins 0,5, du renfort 0 -> au moins 1 ; soigneur et autres modes inchangés. Rejeu de 48 combats du 22 déc. : protections d'allié par tour 0 -> 0,14 à 0,29, tours sans puce du gabarit mixte 16 % -> 2 %, dégâts prévus -7 % au mixte, inchangés ailleurs.\nTests: npm run typecheck, npm test ; nouveau tests/tournament-team-profiles.test.mjs (échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6eLxSdwBzbACQCgYn\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51123305177,
+  "head_commit": "d5c0607fd6bb245e9f65e320dc97f7502e40357a"
  }
 ]
