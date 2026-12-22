@@ -10,6 +10,7 @@ const TOURELLE = { ...SOIGNEUR, allyBoost: "ALLY_BOOST.prioritaire", progress: "
 export const REFERENCE_PROFILES = {
 	Tourelle_Kassbi: TOURELLE, Tourelle_Kassbinette: TOURELLE,
 	Kassbi_Book: COMBATTANT, GrosPoivreau_Book: COMBATTANT, Poireaujectile_Book: COMBATTANT, Opioleek_Book: COMBATTANT, Poireaudige_Book: COMBATTANT,
+	Tournoi_Book: { ...COMBATTANT, allyHeal: "ALLY_HEAL.indifferent", allyBoost: "ALLY_BOOST.indifferent" },
 	Poireautecteur_Book: SOIGNEUR, Alcoleek_Book: SOIGNEUR, Psykedeleek_Book: BOOSTER
 }
 

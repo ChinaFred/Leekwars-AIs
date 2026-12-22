@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { playBookTurn } from "../Brain/BookTurn.js"
 import type { RoleProfiles } from "../Classes/ImposedProfile.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
-import { SITUATION } from "../Classes/SituationProfile.js"
+import { isTeamFight, SITUATION } from "../Classes/SituationProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -50,6 +50,20 @@ const roleProfiles: RoleProfiles = {
 	"soigneur-renfort": soigneur.withWeights({ allyBoost: ALLY_BOOST.prioritaire })
 }
 
+/**
+ * Manches Équipe et Guerre (combat d'équipe ou de guerre, `isTeamFight`) : notre poireau est le seul des six de son camp à jouer notre IA, et le
+ * jeu se décide en aidant les alliés. Manche Équipe du 22 décembre 2026 (339 combats) : le top 10 soignait les alliés trois fois plus que nous
+ * (40 PV par tour contre 13) et posait ses boucliers sur eux à chaque combat, nous presque jamais. Le soin d'un allié pèse aussi ses boucliers
+ * et ses gains de vie (`AllyGuard.ts`) : le frappeur les compte au moins à moitié (`accessoire`), le renfort au moins en entier (`normal`), le soigneur garde son
+ * profil. Le tournoi d'IA ne lit pas les écarts par type de combat (`SituationProfile.situationsOf`) : l'entrée choisit donc ici ses profils.
+ */
+const teamRoleProfiles: RoleProfiles = {
+	frappeur: leekProfile.withWeights({ allyHeal: Math.max(leekProfile.weights.allyHeal, ALLY_HEAL.accessoire) }),
+	soigneur,
+	renfort: renfort.withWeights({ allyHeal: Math.max(renfort.weights.allyHeal, ALLY_HEAL.normal) }),
+	"soigneur-renfort": roleProfiles["soigneur-renfort"]
+}
+
 /** Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`). */
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
@@ -57,5 +71,5 @@ const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 export function turn(): void {
 	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
 	guarded("src/Main/Tournoi_Book.ts", "logRole", () => logRole(Fight.me))
-	playBookTurn(leekProfile, bulbProfile, roleProfiles)
+	playBookTurn(leekProfile, bulbProfile, isTeamFight() ? teamRoleProfiles : roleProfiles)
 }
