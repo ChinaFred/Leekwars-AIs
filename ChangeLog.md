@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-22 — Combat d'éleveur : GrosPoivreau, visé en premier, attend ses alliés au lieu de sauter seul au contact (survie prudente) ; tours jugés mortels −15 %, dégâts prévus −3 %.
 - 2026-12-20 — IA de Poireaudige (futur 4e poireau du compte Kassbi, poids de combattant) : `Main/Poireaudige_Book.ts`, son récit d'enfant prodige et ses noms de bulbes.
 - 2026-12-18 — Chance de mourir d'un tour risqué recalée sur nos morts réelles (annoncée 2 à 5 fois trop haute, plus encore en équipe) : dégâts prévus +2 % en solo, +4 % en équipe.
 - 2026-12-17 — Libération lancée sur moi contre le poison (40 % retirés), sans boost ni bouclier à perdre ; poison subi par tour 98 → 94 contre KavaLeek2.
