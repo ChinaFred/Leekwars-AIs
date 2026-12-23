@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { playBookTurn } from "../Brain/BookTurn.js"
 import type { RoleProfiles } from "../Classes/ImposedProfile.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
@@ -8,6 +8,8 @@ import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { logRole } from "../Team/TeamRoles.js"
+import { readingLine, readingWeights, readTeams } from "../Team/TeamReading.js"
+import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 // Hooks du jeu : le moteur ne les trouve que sur l'entrée du poireau (`Hook/hooks.ts`).
 export { afterFight, beforeFight } from "../Hook/hooks.js"
@@ -64,6 +66,33 @@ const teamRoleProfiles: RoleProfiles = {
 	"soigneur-renfort": roleProfiles["soigneur-renfort"]
 }
 
+/**
+ * Combats sans règle d'équipe (éleveur, solo) : au tour 1, une lecture des deux camps (`Team/TeamReading.ts`) désigne le plus fragile de nos
+ * poireaux, celui qui tiendrait le moins de tours sous le feu de tout le camp d'en face. Il se garde (défense et survie `prudent`), chacun
+ * des autres soigne et protège ses alliés (soin d'allié `normal`). Manche Éleveur du 23 décembre 2026 : dans 13 défaites sur 14, notre
+ * premier mort ouvrait la défaite, le mage 9 fois. Lu une fois par poireau, gardé tout le combat.
+ */
+const readRoles = new Map<number, RoleProfiles>()
+
+/** Tests : chaque IA du jeu a son propre module, les tests les partagent. */
+export function resetTeamReading(): void {
+	readRoles.clear()
+}
+
+function readRoleProfiles(me: Entity): RoleProfiles {
+	const known = readRoles.get(me.id)
+	if (known !== undefined) return known
+	const mates = Fight.getAllies()
+	const reading = readTeams(mates.some((mate) => mate.id === me.id) ? mates : [me, ...mates], Fight.getEnemies())
+	log(() => readingLine(reading, new Map([me, ...mates].map((leek) => [leek.id, leek.name]))), LOG_CONTEXT.SYSTEM, { essential: true })
+	const adapted: Partial<Record<keyof RoleProfiles, LeekProfile>> = {}
+	for (const [role, profile] of Object.entries(roleProfiles) as Array<[keyof RoleProfiles, LeekProfile]>) {
+		adapted[role] = profile.withWeights(readingWeights(profile.weights, me.id, reading))
+	}
+	readRoles.set(me.id, adapted)
+	return adapted
+}
+
 /** Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`). */
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
@@ -71,5 +100,7 @@ const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 export function turn(): void {
 	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
 	guarded("src/Main/Tournoi_Book.ts", "logRole", () => logRole(Fight.me))
-	playBookTurn(leekProfile, bulbProfile, isTeamFight() ? teamRoleProfiles : roleProfiles)
+	const me = Fight.me
+	playBookTurn(leekProfile, bulbProfile, isTeamFight() ? teamRoleProfiles
+		: guarded("src/Main/Tournoi_Book.ts", "readRoleProfiles", () => readRoleProfiles(me)) ?? roleProfiles)
 }
