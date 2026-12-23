@@ -8377,5 +8377,55 @@
   "actor": "ChinaFred",
   "run_id": 51123305177,
   "head_commit": "d5c0607fd6bb245e9f65e320dc97f7502e40357a"
+ },
+ {
+  "id": "76fec44",
+  "number": 132,
+  "build": 2,
+  "account": "Kassbi",
+  "published_at": 1798025805,
+  "published_at_iso": "2026-12-23T11:36:45Z",
+  "commit": "76fec445cd7d2e23ae9aba0986d744b4fa148136",
+  "committed_at": 1798025671,
+  "subject": "feat(opioleek): attaquer au lieu de se cacher (défense légère) (#218)",
+  "message": "feat(opioleek): attaquer au lieu de se cacher (défense légère) (#218)\n\nPourquoi : Opioleek (525 PV) passait la plupart de ses tours caché à se soigner : 0 victoire sur ses 5 derniers solos (4 contre TheCésar, 693 PV), tours de Bandage seul avec 14 PT inutilisés ; en éleveur, 89 % de ses tours sans dégât.\nVersion: Opioleek attaque plus souvent au lieu de se cacher : un bon tir vaut quelques coups reçus.\nStratégie: défense d'Opioleek normale (1) → légère (0,5), survie importante (1) → téméraire (0,5), dans tous les modes (la chasse aux coffres et la battle royale blessée gardent leurs poids). Rejeu tour par tour de 12 combats récents (6 solos, 6 éleveurs) : tours avec dégâts 33 → 38 sur 97, dégâts prévus 5 597 → 6 471 (+16 %) ; en éleveur, il avance plus souvent sous le danger mais reste rarement à portée.\nTests: npm run typecheck, npm test (tests/opioleek-bold-weights.test.mjs, échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eTBPi4V39bd5MhJix",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51322160959,
+  "head_commit": "76fec445cd7d2e23ae9aba0986d744b4fa148136"
+ },
+ {
+  "id": "76fec44",
+  "number": 132,
+  "build": 2,
+  "account": "Kassbinette",
+  "published_at": 1798025847,
+  "published_at_iso": "2026-12-23T11:37:27Z",
+  "commit": "76fec445cd7d2e23ae9aba0986d744b4fa148136",
+  "committed_at": 1798025671,
+  "subject": "feat(opioleek): attaquer au lieu de se cacher (défense légère) (#218)",
+  "message": "feat(opioleek): attaquer au lieu de se cacher (défense légère) (#218)\n\nPourquoi : Opioleek (525 PV) passait la plupart de ses tours caché à se soigner : 0 victoire sur ses 5 derniers solos (4 contre TheCésar, 693 PV), tours de Bandage seul avec 14 PT inutilisés ; en éleveur, 89 % de ses tours sans dégât.\nVersion: Opioleek attaque plus souvent au lieu de se cacher : un bon tir vaut quelques coups reçus.\nStratégie: défense d'Opioleek normale (1) → légère (0,5), survie importante (1) → téméraire (0,5), dans tous les modes (la chasse aux coffres et la battle royale blessée gardent leurs poids). Rejeu tour par tour de 12 combats récents (6 solos, 6 éleveurs) : tours avec dégâts 33 → 38 sur 97, dégâts prévus 5 597 → 6 471 (+16 %) ; en éleveur, il avance plus souvent sous le danger mais reste rarement à portée.\nTests: npm run typecheck, npm test (tests/opioleek-bold-weights.test.mjs, échoue sans le changement).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eTBPi4V39bd5MhJix",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51322160959,
+  "head_commit": "76fec445cd7d2e23ae9aba0986d744b4fa148136"
  }
 ]
