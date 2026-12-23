@@ -8427,5 +8427,55 @@
   "actor": "ChinaFred",
   "run_id": 51322160959,
   "head_commit": "76fec445cd7d2e23ae9aba0986d744b4fa148136"
+ },
+ {
+  "id": "30b4240",
+  "number": 133,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798067284,
+  "published_at_iso": "2026-12-23T23:08:04Z",
+  "commit": "30b424029ee55d6d9bdfde44ad2f27a448bebafd",
+  "committed_at": 1798067134,
+  "subject": "feat(tournoi): au tour 1, protéger notre poireau le plus fragile (#219)",
+  "message": "feat(tournoi): au tour 1, protéger notre poireau le plus fragile (#219)\n\nPourquoi : série de 20h de la manche Éleveur du tournoi d'IA (23 déc.), 14 victoires et 14 défaites ; dans 13 défaites, notre premier mort ouvre la défaite, le mage (2 017 PV, résistance 0) 9 fois. Nos frappeurs ne soignaient ni ne protégeaient leurs alliés.\nVersion: Au tournoi d'IA, chaque poireau repère au tour 1 notre poireau le plus fragile : il se garde, les autres le soignent et le protègent.\nStratégie: hors équipe et guerre, lecture des deux camps au tour 1 (tours tenus sous le feu de tout le camp d'en face) ; le plus fragile (≤ 0,9 × médiane des autres, 3 poireaux au moins) passe défense et survie à « prudent », les autres soin d'allié ≥ « normal ». Rejeu des 14 défaites (635 tours, 4 poireaux) : aides aux alliés des deux frappeurs 4 → 38 (dont 16 sur le mage), danger choisi par le mage −17 %, dégâts prévus du mage −13 %, du frappeur −7 %, du tank +2 %, soigneur inchangé.\nTests: npm run typecheck, npm test (tests/team-reading.test.mjs, échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6b7F1TXbdZ5zymXNPJ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51459862098,
+  "head_commit": "30b424029ee55d6d9bdfde44ad2f27a448bebafd"
+ },
+ {
+  "id": "30b4240",
+  "number": 133,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798067323,
+  "published_at_iso": "2026-12-23T23:08:43Z",
+  "commit": "30b424029ee55d6d9bdfde44ad2f27a448bebafd",
+  "committed_at": 1798067134,
+  "subject": "feat(tournoi): au tour 1, protéger notre poireau le plus fragile (#219)",
+  "message": "feat(tournoi): au tour 1, protéger notre poireau le plus fragile (#219)\n\nPourquoi : série de 20h de la manche Éleveur du tournoi d'IA (23 déc.), 14 victoires et 14 défaites ; dans 13 défaites, notre premier mort ouvre la défaite, le mage (2 017 PV, résistance 0) 9 fois. Nos frappeurs ne soignaient ni ne protégeaient leurs alliés.\nVersion: Au tournoi d'IA, chaque poireau repère au tour 1 notre poireau le plus fragile : il se garde, les autres le soignent et le protègent.\nStratégie: hors équipe et guerre, lecture des deux camps au tour 1 (tours tenus sous le feu de tout le camp d'en face) ; le plus fragile (≤ 0,9 × médiane des autres, 3 poireaux au moins) passe défense et survie à « prudent », les autres soin d'allié ≥ « normal ». Rejeu des 14 défaites (635 tours, 4 poireaux) : aides aux alliés des deux frappeurs 4 → 38 (dont 16 sur le mage), danger choisi par le mage −17 %, dégâts prévus du mage −13 %, du frappeur −7 %, du tank +2 %, soigneur inchangé.\nTests: npm run typecheck, npm test (tests/team-reading.test.mjs, échoue sans le changement).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6b7F1TXbdZ5zymXNPJ\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51459862098,
+  "head_commit": "30b424029ee55d6d9bdfde44ad2f27a448bebafd"
  }
 ]
