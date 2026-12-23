@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { SITUATION } from "../Classes/SituationProfile.js"
@@ -18,17 +18,20 @@ export { afterFight, beforeFight } from "../Hook/hooks.js"
  * `WeightLevels.ts`). En équipe, le chef est élu à chaque tour (`TeamRoles.ts`). Son récit de fin de tour (le pavot, la dose et le manque)
  * suit le nom du poireau (`lifeLinesOf`, `Toolbox/Speeches.ts`).
  */
+// Opioleek n'a que 525 PV : avec une défense « normale » et une survie « importante », presque toute case d'où il peut tirer lui coûtait
+// plus que ses coups ne rapportaient, et il passait ses tours caché à se soigner (solos perdus contre TheCésar, 693 PV). Défense « légère »
+// et survie « téméraire » : un bon tir vaut quelques coups reçus.
 // Chasse aux coffres (décision de l'éleveur du 15 décembre 2026) : tout survivant gagne le butin ; la survie d'abord, sans autre règle.
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.fort,
-	defense: DEFENSE.normal,
+	defense: DEFENSE.leger,
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.accessoire,
 	allyHeal: ALLY_HEAL.indifferent,
 	allyBoost: ALLY_BOOST.indifferent,
 	progress: PROGRESS.presse,
-	survival: SURVIVAL.important
+	survival: SURVIVAL.temeraire
 }).when(SITUATION.chasse, { survival: SURVIVAL.vital })
 	// Combat d'équipe (type 2) : la carte additionne le danger de tous les ennemis comme s'ils me visaient tous, ce qui n'arrive pas à six
 	// contre six ; un tour « mortel » y coûte donc la moitié (combat 55917259 : toute l'équipe se cachait derrière la tourelle).
