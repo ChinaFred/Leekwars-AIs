@@ -8477,5 +8477,55 @@
   "actor": "ChinaFred",
   "run_id": 51459862098,
   "head_commit": "30b424029ee55d6d9bdfde44ad2f27a448bebafd"
+ },
+ {
+  "id": "c545cb9",
+  "number": 134,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798125989,
+  "published_at_iso": "2026-12-24T15:26:29Z",
+  "commit": "c545cb9072ae66d5dd02a9dd459f896a6e987e87",
+  "committed_at": 1798125849,
+  "subject": "fix(danger): compter le saut d'un ennemi après son boost de PM (#220)",
+  "message": "fix(danger): compter le saut d'un ennemi après son boost de PM (#220)\n\nPourquoi : 9 défaites d'éleveur sur 11 contre Padamm (23 déc.) ; il lance les Bottes (+2 PM), marche 7, saute 3 et tire au lance-grenades à 7 : il touche à 17 cases. La carte de danger ne combinait le saut qu'avec les configurations sans gain de PM : PsyKeDiLeek et Opioleek finissaient sur des cases notées « danger 0 » et mouraient aux tours 3 à 5.\nVersion: La carte de danger voit l'ennemi qui met ses Bottes, marche, puis saute avant de tirer.\nStratégie: chaque saut prêt d'un ennemi est essayé avec chacun de ses gains de PM (marche à PM + gain, saut, tir) ; une attraction reste sans gain de PM. Rejeu des 11 combats contre Padamm (291 tours de nos 4 poireaux) : 80 tours changent d'actions, danger moyen de la case choisie 702 → 746. Paires lues par la carte +0,2 % sur le banc aléatoire.\nTests: npm run typecheck, npm test (tests/movement-effects.test.mjs : nouveau test, échoue sans le changement ; empreinte de tests/threat-map-cost.test.mjs refaite ; tests/bulb-contact-fight-55489062.test.mjs : la case 40 n'est plus sûre, le chef lance soin + rocheux depuis 110).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dptatHxua4krwDWdb\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51614190486,
+  "head_commit": "c545cb9072ae66d5dd02a9dd459f896a6e987e87"
+ },
+ {
+  "id": "c545cb9",
+  "number": 134,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798126028,
+  "published_at_iso": "2026-12-24T15:27:08Z",
+  "commit": "c545cb9072ae66d5dd02a9dd459f896a6e987e87",
+  "committed_at": 1798125849,
+  "subject": "fix(danger): compter le saut d'un ennemi après son boost de PM (#220)",
+  "message": "fix(danger): compter le saut d'un ennemi après son boost de PM (#220)\n\nPourquoi : 9 défaites d'éleveur sur 11 contre Padamm (23 déc.) ; il lance les Bottes (+2 PM), marche 7, saute 3 et tire au lance-grenades à 7 : il touche à 17 cases. La carte de danger ne combinait le saut qu'avec les configurations sans gain de PM : PsyKeDiLeek et Opioleek finissaient sur des cases notées « danger 0 » et mouraient aux tours 3 à 5.\nVersion: La carte de danger voit l'ennemi qui met ses Bottes, marche, puis saute avant de tirer.\nStratégie: chaque saut prêt d'un ennemi est essayé avec chacun de ses gains de PM (marche à PM + gain, saut, tir) ; une attraction reste sans gain de PM. Rejeu des 11 combats contre Padamm (291 tours de nos 4 poireaux) : 80 tours changent d'actions, danger moyen de la case choisie 702 → 746. Paires lues par la carte +0,2 % sur le banc aléatoire.\nTests: npm run typecheck, npm test (tests/movement-effects.test.mjs : nouveau test, échoue sans le changement ; empreinte de tests/threat-map-cost.test.mjs refaite ; tests/bulb-contact-fight-55489062.test.mjs : la case 40 n'est plus sûre, le chef lance soin + rocheux depuis 110).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6dptatHxua4krwDWdb\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51614190486,
+  "head_commit": "c545cb9072ae66d5dd02a9dd459f896a6e987e87"
  }
 ]
