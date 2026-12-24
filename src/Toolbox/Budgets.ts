@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_AFTER_CUT` (des nombres d'opérations) et
@@ -44,12 +44,19 @@ export const OPS_BUDGET = {
 	/**
 	 * Plancher ABSOLU (opérations, pas une part) de la marge gardée sous le maximum par le livre seul (`bookSearchCap()` de
 	 * `ExecutionBudget.ts`), à partir d'un maximum de 1 000 000 : marge max(`BOOK_END_MARGIN` ; maximum × `BOOK_END_SHARE`), plafond de
-	 * base min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,90 à 1 M, 0,9167 à 2 M et 3 M. Pire tour mesuré à 1 M : 61 958 (combat
-	 * 55031486 : 29 685 de dépassement + 32 273 jusqu'à la ligne `Operations:`), plus la garde d'exécution (1 % + deux segments, environ
-	 * 20 000). Paramètre de budget, pas une règle tactique. Décision de l'éleveur (fiche 107) : le repli gelé, la carte de danger et le
-	 * boost de PM gardent `searchGlobalCap()`.
+	 * base min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,80 à 1 M, 0,90 à 2 M et 0,9167 à partir de 2,4 M. Manche Guerre du tournoi
+	 * d'IA du 24 décembre 2026 : le tank imposé n'a qu'un cœur (1 M) ; avec 100 000, le livre coupé à 900 000 laissait le plan B et la fin du
+	 * tour finir au-delà du maximum, et l'IA s'arrêtait dans 88 combats sur 95 (82 tours perdus). Rejeu sous plafond de 40 de ces combats
+	 * (512 tours) : tours modélisés à 96,5 % du maximum ou plus 101 → 3, tours où il joue une puce ou une arme 69 → 81 %. Paramètre de budget,
+	 * pas une règle tactique. Décision de l'éleveur (fiche 107) : le repli gelé, la carte de danger et le boost de PM gardent `searchGlobalCap()`.
 	 */
-	BOOK_END_MARGIN: 100000,
+	BOOK_END_MARGIN: 200000,
+	/**
+	 * Marge ABSOLUE (opérations) que toute recherche (`searchGlobalCap()` : plan B, carte de danger, repli) laisse sous le maximum, à partir
+	 * de 1 000 000 : plafond min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,87 à 1 M, 0,935 à 2 M et 0,95 à partir de 2,6 M. Même mesure
+	 * que `BOOK_END_MARGIN` : quand le livre ne rend aucun plan, le plan B jusqu'à 0,95 laissait trop peu à la fin du tour d'un poireau à un cœur.
+	 */
+	SEARCH_END_MARGIN: 130000,
 	/**
 	 * Part du maximum gardée par le livre quand elle dépasse `BOOK_END_MARGIN` (fiche 135 : au-delà de 1,2 M). À 3 M, 100 000 ne
 	 * couvraient pas la fin d'un tour coupé (combat 55167566, tour 17 : tri du niveau 1 coupé 95 326, journal 11 000 à 17 000, garde

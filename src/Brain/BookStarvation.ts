@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * Livre à court d'opérations (13 décembre 2026). Combats d'équipe 55786360 et 55786859 (6 contre 6) : Poireaujectile (un cœur, 1 000 000
  * d'opérations) n'emploie aucun PT en 21 tours. La carte de danger à 7 ou 8 ennemis armés prend 250 000 à 560 000 opérations, le livre brûle le
- * reste jusqu'à son plafond (900 000) sans finir son premier niveau (`plan none`), et le plan B, lancé avec 50 000 opérations, s'arrête sur
+ * reste jusqu’à son plafond sans finir son premier niveau (`plan none`), et le plan B, lancé avec 50 000 opérations, s'arrête sur
  * `hard operations reserve; no action`. Règle : quand le livre n'a rendu aucun plan en s'arrêtant à son plafond, il est sauté aux tours suivants
  * tant que la place qu'il aurait (plafond − opérations déjà employées) ne dépasse pas `BOOK_RETRY_ROOM` × celle de cet essai et qu'il reste au
  * moins autant d'ennemis vivants ; le plan B joue alors avec cette place. Un essai qui rend un plan efface la mémoire. Coût de la règle : le tour

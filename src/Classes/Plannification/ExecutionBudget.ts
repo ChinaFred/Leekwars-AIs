@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { isBulbTurnLogging, log, LOG_CONTEXT, readableNumber, setCutLimitNote } from "../../Toolbox/Logger.js"
 
@@ -18,7 +18,7 @@ export const SEARCH_GLOBAL_FRACTION = OPS_BUDGET.SEARCH_GLOBAL
 
 /**
  * Plafond de la recherche (plan conjoint, plan B, carte de danger, boost de PM, route de stagnation ; le livre lit `bookSearchCap()`) :
- * `SEARCH_GLOBAL_FRACTION`, et en jeu au plus la garde de temps de l'exécution (fiche 147 : `timeGuardCeiling()` / maximum). Le repli gelé
+ * `SEARCH_GLOBAL_FRACTION`, à partir de 1 000 000 au plus 1 − `OPS_BUDGET.SEARCH_END_MARGIN` / maximum (0,87 à 1 M), et en jeu au plus la garde de temps de l'exécution (fiche 147 : `timeGuardCeiling()` / maximum). Le repli gelé
  * le lit sans changement de code : quand le livre n'a pas de plan, sa recherche s'arrête aussi à la garde (combat 55317939 tour 3 rejoué,
  * garde sur le livre seul : livre coupé au niveau 1, repli jusqu'à 3,56 M d'opérations modélisées ; avec ce plafond, 3,05 M). La réserve des
  * plans d'alliés qui s'en retirait est supprimée (fiche 305, aucun plan d'allié depuis la fiche 304).
@@ -27,15 +27,16 @@ export function searchGlobalCap(): number {
 	if (typeof System === "undefined") return SEARCH_GLOBAL_FRACTION
 	const maximum = System.maxOperations
 	if (!Number.isFinite(maximum) || maximum <= 0) return SEARCH_GLOBAL_FRACTION
-	return Math.min(SEARCH_GLOBAL_FRACTION, timeGuardCeiling(1) / maximum)
+	const ended = maximum < BOOK_END_MARGIN_FROM ? SEARCH_GLOBAL_FRACTION : 1 - OPS_BUDGET.SEARCH_END_MARGIN / maximum
+	return Math.min(SEARCH_GLOBAL_FRACTION, ended, timeGuardCeiling(1) / maximum)
 }
 
-/** Plus petit maximum réel (un cœur) : en dessous (tests à 100 ou 1 000 opérations), la marge absolue mangerait tout le tour. */
+/** Plus petit maximum réel (un cœur) : en dessous (tests à 100 ou 1 000 opérations), les marges absolues mangeraient tout le tour. */
 const BOOK_END_MARGIN_FROM = 1000000
 
 /**
  * Plafond du livre (`BookBudget`, poireau comme bulbe) : 1 − marge / maximum, au plus `SEARCH_GLOBAL_FRACTION`, à partir de 1 000 000
- * d'opérations ; marge max(`OPS_BUDGET.BOOK_END_MARGIN` ; maximum × `OPS_BUDGET.BOOK_END_SHARE`) (0,90 à 1 M ; 0,9167 à 2 M et 3 M).
+ * d'opérations ; marge max(`OPS_BUDGET.BOOK_END_MARGIN` ; maximum × `OPS_BUDGET.BOOK_END_SHARE`) (0,80 à 1 M ; 0,90 à 2 M ; 0,9167 dès 2,4 M).
  * Sous 1 M, hors jeu ou maximum non fini : `SEARCH_GLOBAL_FRACTION`.
  */
 export function bookSearchCap(): number {

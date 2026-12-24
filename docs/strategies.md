@@ -263,8 +263,8 @@ Le jeu limite le nombre d'opérations par tour (`System.maxOperations`). Chaque 
 
 | Constante | Valeur | Rôle |
 |---|---|---|
-| `SEARCH_GLOBAL_FRACTION` (`ExecutionBudget.ts`) | 0,95 | Plafond de toute recherche. |
-| `BOOK_END_MARGIN` / `BOOK_END_SHARE` | 100 000 / 1/12 | Réserve que le livre laisse pour finir le tour : la plus grande des deux valeurs (100 000 opérations, ou 1/12 du maximum). |
+| `SEARCH_GLOBAL_FRACTION` (`ExecutionBudget.ts`) / `SEARCH_END_MARGIN` | 0,95 / 130 000 | Plafond de toute recherche : 95 % du maximum, et au moins 130 000 opérations laissées pour finir le tour (0,87 pour un poireau à un cœur, 1 000 000 d'opérations). |
+| `BOOK_END_MARGIN` / `BOOK_END_SHARE` | 200 000 / 1/12 | Réserve que le livre laisse pour finir le tour : la plus grande des deux valeurs (200 000 opérations, ou 1/12 du maximum). Le livre d'un poireau à un cœur s'arrête donc à 80 % ; sans ces marges, le plan B et la fin du tour dépassaient le maximum et le jeu arrêtait l'IA pour le tour. |
 | `BOOK_SEARCH_FRACTION` (`BookBudget.ts`) | 0,95 | Part du faisceau. |
 | `TACTICAL_SEARCH`, `RESERVE_SEARCH`, `NEXT_TURN` | 0,60 ; 0,30 ; 0,05 | Parts des recherches du repli gelé (`docs/repli-gele.md`). |
 | `STAGNATION_ROUTE` / `_MAX` | 0,10 / 0,45 | Part de la route de sortie de stagnation du repli gelé. |

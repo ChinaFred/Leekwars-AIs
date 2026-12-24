@@ -26,41 +26,47 @@ test("search cap: 95 %", () => {
 	assert.equal(SEARCH_GLOBAL_FRACTION, OPS_BUDGET.SEARCH_GLOBAL)
 })
 
-// À 1 M, le livre s'arrête à 0,90 (marge absolue de 100 000 opérations, fiche 107) ; la recherche tactique et le boost de PM gardent
-// 0,95 (décision de l'éleveur : la marge ne vaut que pour le livre).
+// À 1 M, le livre s'arrête à 0,80 (marge absolue de 200 000 opérations) ; la recherche tactique et le boost de PM à 0,87 (marge absolue de
+// 130 000, `searchGlobalCap()`). Manche Guerre du 24 décembre 2026 : à 0,90 et 0,95, le tank imposé à un cœur finissait ses tours au-delà du
+// maximum et l'IA s'arrêtait dans 88 combats sur 95.
 test("search cap: the guards of the book, the tactical search and the PM boost stop at their cap", () => {
-	for (const [name, stopsAt, guard] of [["book", 900000, () => cuts(() => new BookBudget().guard())],
-		["tactical search", 950000, () => cuts(() => new Budget().check())], ["PM boost", 950000, () => !hasSearchRoom()]]) {
+	for (const [name, stopsAt, guard] of [["book", 800000, () => cuts(() => new BookBudget().guard())],
+		["tactical search", 870000, () => cuts(() => new Budget().check())], ["PM boost", 870000, () => !hasSearchRoom()]]) {
 		for (const [ops, stops] of [[stopsAt - 1, false], [stopsAt, true], [OPS_BUDGET.SEARCH_GLOBAL * MAX_OPS + 1, true]]) {
 			at(ops, () => assert.equal(guard(), stops, `${name}, ops ${ops}`))
 		}
 	}
 })
 
-// Fiche 107 : le dépassement à la détection d'une coupure et la fin de tour coûtent un nombre d'opérations à peu près fixe (pire tour
-// mesuré : 61 958), que 5 % ne couvrent pas à 1 M. Le livre garde 100 000 opérations sous le maximum, à partir de 1 000 000.
-// Fiche 135 (comportement attendu changé : 0,95 → 0,9167 à 2 M et 3 M) : la marge est max(100 000 ; maximum / 12). À 3 M, 100 000 ne
-// couvraient pas la fin d'un tour coupé (combat 55167566, tour 17 : tri du niveau 1 coupé 95 326, journal 11 000 à 17 000, garde
-// d'exécution 1 % + deux segments) : dépassement de la limite du tour.
-test("book cap: max(100 000, maximum / 12) below the maximum from 1 M (0.90 at 1 M, 0.9167 at 2 M and 3 M); relative cap below 1 M or out of the game", async () => {
+// Fiche 107 : le dépassement à la détection d'une coupure et la fin de tour coûtent un nombre d'opérations à peu près fixe, que 5 % ne couvrent
+// pas à 1 M. Fiche 135 : à 3 M, une marge de 100 000 ne couvrait pas la fin d'un tour coupé ; la marge du livre est max(absolue ; maximum / 12).
+// Manche Guerre du 24 décembre 2026 (tank imposé à un cœur) : avec 100 000 pour le livre et 0,95 pour le plan B, l'IA s'arrêtait dans 88 combats
+// sur 95. Marges absolues : 200 000 pour le livre, 130 000 pour les autres recherches, à partir de 1 000 000.
+test("end margins from 1 M: book max(200 000, maximum / 12) (0.80 at 1 M, 0.90 at 2 M, 0.9167 from 2.4 M); searches 130 000 (0.87 at 1 M, 0.95 from 2.6 M)", async () => {
 	const { bookSearchCap } = await import("../dist/Classes/Plannification/ExecutionBudget.js")
-	const capAt = (maxOperations) => {
+	const capsAt = (maxOperations) => {
 		globalThis.System = { operations: 0, maxOperations }
-		try { return bookSearchCap() } finally { delete globalThis.System }
+		try { return { book: bookSearchCap(), search: searchGlobalCap() } } finally { delete globalThis.System }
 	}
-	assert.equal(OPS_BUDGET.BOOK_END_MARGIN, 100000)
+	assert.equal(OPS_BUDGET.BOOK_END_MARGIN, 200000)
+	assert.equal(OPS_BUDGET.SEARCH_END_MARGIN, 130000)
 	assert.equal(OPS_BUDGET.BOOK_END_SHARE, 1 / 12)
-	assert.equal(capAt(1000000), 0.90)
-	assert.ok(Math.abs(capAt(1100000) - (1 - 1 / 11)) < 1e-12, "100 000 still binds under 1.2 M")
-	for (const maximum of [1200000, 1500000, 2000000, 3000000]) assert.ok(Math.abs(capAt(maximum) - 11 / 12) < 1e-12, String(maximum))
-	assert.equal(capAt(3000000).toFixed(4), "0.9167")
-	for (const small of [100, 1000, 999999, Number.POSITIVE_INFINITY, Number.NaN]) assert.equal(capAt(small), SEARCH_GLOBAL_FRACTION, String(small))
+	const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-12, `${label}: ${actual} != ${expected}`)
+	near(capsAt(1000000).book, 0.80, "book 1 M")
+	near(capsAt(1000000).search, 0.87, "search 1 M")
+	near(capsAt(2000000).book, 0.90, "book 2 M")
+	near(capsAt(2000000).search, 0.935, "search 2 M")
+	for (const maximum of [2400000, 3000000, 4000000]) near(capsAt(maximum).book, 11 / 12, `book ${maximum}`)
+	for (const maximum of [2600000, 3000000, 4000000, 20000000]) near(capsAt(maximum).search, SEARCH_GLOBAL_FRACTION, `search ${maximum}`)
+	for (const small of [100, 1000, 999999, Number.POSITIVE_INFINITY, Number.NaN]) {
+		assert.equal(capsAt(small).book, SEARCH_GLOBAL_FRACTION, `book ${small}`)
+		assert.equal(capsAt(small).search, SEARCH_GLOBAL_FRACTION, `search ${small}`)
+	}
 	assert.equal(bookSearchCap(), SEARCH_GLOBAL_FRACTION, "out of the game")
-	// Livre d'un poireau à 1 M : coupé à 900 000, pas à 899 999 ; les autres recherches lisent toujours `searchGlobalCap()`, 0,95.
-	at(899999, () => assert.equal(cuts(() => new BookBudget().guard()), false))
-	at(900000, () => {
+	// Livre d'un poireau à 1 M : coupé à 800 000, pas à 799 999.
+	at(799999, () => assert.equal(cuts(() => new BookBudget().guard()), false))
+	at(800000, () => {
 		assert.equal(cuts(() => new BookBudget().guard()), true)
-		assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION)
 		assert.equal(new BookBudget().remainingOps(), 0)
 	})
 })

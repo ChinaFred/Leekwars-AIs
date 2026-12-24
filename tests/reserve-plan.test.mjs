@@ -198,16 +198,17 @@ test("multiple enemies: retreat uses aggregate danger, not distance from the cho
 	assert.deepEqual(w.events, ["shoot", "shoot", ["move", 0, 1, 1]])
 })
 
-test("plan B search ceiling is 95 percent (before 80): full search at 800000 and 949999, no search movement from 950000", () => {
-	// Même plafond que la recherche tactique (SEARCH_GLOBAL_FRACTION). À 70 % (700 000) le plan B était dégradé :
+test("plan B search ceiling at 1 M is 0.87 (130 000 kept for the end of the turn): full search at 800000 and 869999, no search movement from 870000", () => {
+	// Même plafond que la recherche tactique (`searchGlobalCap()`). Manche Guerre du 24 décembre 2026 : à 0,95, le plan B d'un tank à un cœur
+	// finissait le tour au-delà du maximum et l'IA s'arrêtait. À 70 % (700 000) le plan B était dégradé :
 	// ses 8 premières cases natives seulement, aucune approche, aucun tir.
 	const fullPlan = [["move", 1, 0, 1], "shoot", "shoot", ["move", -2, 0, 3]]
-	for (const ops of [700000, 800000, 949999]) {
+	for (const ops of [700000, 800000, 869999]) {
 		const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
 		assert.deepEqual(w.events, fullPlan, `plan B starting at ${ops}`)
 		assert.equal(w.me.tp, 2)
 	}
-	for (const ops of [950000, 950001]) {
+	for (const ops of [870000, 870001]) {
 		const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
 		assert.deepEqual(w.events, [], `plan B starting at ${ops}`)
 	}
