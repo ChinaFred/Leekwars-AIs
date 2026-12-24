@@ -8527,5 +8527,55 @@
   "actor": "ChinaFred",
   "run_id": 51614190486,
   "head_commit": "c545cb9072ae66d5dd02a9dd459f896a6e987e87"
+ },
+ {
+  "id": "1467ca1",
+  "number": 135,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798126187,
+  "published_at_iso": "2026-12-24T15:29:47Z",
+  "commit": "1467ca12805420fdcd2b16c45b6b96cd5795687b",
+  "committed_at": 1798126009,
+  "subject": "fix(budget): garder de quoi finir le tour d'un poireau à un cœur (#221)",
+  "message": "fix(budget): garder de quoi finir le tour d'un poireau à un cœur (#221)\n\nVersion: Le poireau à un seul cœur ne dépasse plus ses opérations : il garde de quoi finir chaque tour au lieu de perdre son tour sur une erreur.\nStratégie: à 1 M d'opérations, le livre s'arrête à 80 % (avant 90 %) et le plan B, la carte de danger et les autres recherches à 87 % (avant 95 %) ; marges absolues de 200 000 (livre) et 130 000 (recherches), sans effet à partir de 2,6 M. Manche Guerre du 24 déc. : le tank imposé (1 cœur) s'arrêtait sur erreur dans 88 combats sur 95 ; rejeu sous plafond de 40 combats (512 tours) : tours à 96,5 % du maximum ou plus 101 → 3, tours où il tire ou lance une puce 69 → 81 %. Touche aussi Poireaujectile (1 cœur).\nTests: npm run typecheck, npm test ; search-reserve (plafonds à 1 M, 2 M, 2,4 M, 2,6 M) et les tests des plafonds de recherche recalés à 0,87.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d4Ud2sRqV6Jp1K33E",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51614653616,
+  "head_commit": "1467ca12805420fdcd2b16c45b6b96cd5795687b"
+ },
+ {
+  "id": "1467ca1",
+  "number": 135,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798126227,
+  "published_at_iso": "2026-12-24T15:30:27Z",
+  "commit": "1467ca12805420fdcd2b16c45b6b96cd5795687b",
+  "committed_at": 1798126009,
+  "subject": "fix(budget): garder de quoi finir le tour d'un poireau à un cœur (#221)",
+  "message": "fix(budget): garder de quoi finir le tour d'un poireau à un cœur (#221)\n\nVersion: Le poireau à un seul cœur ne dépasse plus ses opérations : il garde de quoi finir chaque tour au lieu de perdre son tour sur une erreur.\nStratégie: à 1 M d'opérations, le livre s'arrête à 80 % (avant 90 %) et le plan B, la carte de danger et les autres recherches à 87 % (avant 95 %) ; marges absolues de 200 000 (livre) et 130 000 (recherches), sans effet à partir de 2,6 M. Manche Guerre du 24 déc. : le tank imposé (1 cœur) s'arrêtait sur erreur dans 88 combats sur 95 ; rejeu sous plafond de 40 combats (512 tours) : tours à 96,5 % du maximum ou plus 101 → 3, tours où il tire ou lance une puce 69 → 81 %. Touche aussi Poireaujectile (1 cœur).\nTests: npm run typecheck, npm test ; search-reserve (plafonds à 1 M, 2 M, 2,4 M, 2,6 M) et les tests des plafonds de recherche recalés à 0,87.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d4Ud2sRqV6Jp1K33E",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51614653616,
+  "head_commit": "1467ca12805420fdcd2b16c45b6b96cd5795687b"
  }
 ]
