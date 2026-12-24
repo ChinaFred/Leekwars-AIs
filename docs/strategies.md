@@ -250,7 +250,7 @@ L'aide aux alliés, dans le livre :
 - **Dégâts.** Les dégâts moyens de l'item, multipliés par (1 + force / 100) et par (1 + puissance / 100). Une vulnérabilité posée par un coup augmente les coups suivants.
 - **Poison.** Seul le tick qui tombe avant mon prochain tour compte dans la carte. Les ticks suivants sont transmis au livre.
 - **Zone d'effet.** Un item de zone menace ma case même sans la viser : il peut viser une case voisine. Les dégâts baissent de 20 % par case d'écart. **Laser.** Il touche toute sa ligne. Un obstacle l'arrête, pas un corps.
-- **Saut et attraction.** Un ennemi qui a un saut prêt peut tirer depuis plus de cases. Un Grappin peut m'amener à lui.
+- **Saut et attraction.** Un ennemi qui a un saut prêt peut tirer depuis plus de cases. Il peut aussi lancer d'abord un boost de PM (les Bottes), marcher plus loin, puis sauter : la carte compte cette combinaison. Un Grappin peut m'amener à lui.
 - **Corps qui bougent.** Une entité qui joue avant le tireur aura bougé : elle ne bouche ni son chemin ni sa vue (`departureOf`). Un allié ou un bulbe que l'ennemi peut tuer d'un seul item ne me protège pas non plus (`bodyOption`).
 - **Coffres.** Le danger d'un coffre s'ajoute à celui des ennemis (voir « Coffres »).
 - **Garde-fous.** Le calcul s'arrête à 16 000 paires de cases (`MAX_THREAT_PAIRS`) ou à sa part du budget d'opérations. La carte est alors marquée `truncated`. Le livre joue quand même (`BookCutMap.ts`) : une case non lue prend le danger de la case lue la plus dangereuse autour d'elle.

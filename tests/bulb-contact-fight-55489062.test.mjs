@@ -34,7 +34,7 @@ const leekProfile = new LeekProfile({
 })
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
-test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 (fiche 183); cure + vaccine is played, as in the fight", () => {
+test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 (fiche 183); cure and the rocky bulb are played, 40 being reachable by a boots + jump enemy", () => {
 	const real = fight.turns.find((turn) => turn.start === CHIEF_TURN)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen: [40>40 - support:cure+vaccine ")), "the fight: cure + vaccine")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
@@ -60,12 +60,11 @@ test("fight 55489062, round 6, chief: rocky bulb on cell 94 valued at contact 2 
 	assert.deepEqual([found.entity, found.round], [0, 6], "GrosPoivreau, round 6")
 	assert.deepEqual(found.causes, [], "state without known doubt")
 	const chosen = found.lines.findLast((line) => line.startsWith("[Book] chosen: ")) ?? assert.fail(found.lines.join("\n"))
-	// Courbe de mort recalée (18 décembre 2026) : la suite cure + vaccine, drip, puis b_laser + rockfall au tour simulé 3 (danger 1 015) paie une
-	// chance de mort plus basse et passe devant (400,3) : le rejeu joue cure + vaccine en 40, comme le combat.
-	assert.match(chosen, /^\[Book\] chosen: \[40>40 - support:cure\+vaccine /, chosen)
-	const beam = found.lines.filter((line) => line.startsWith("[Book] beam "))
-	assert.match(beam[0], /^\[Book\] beam 400\.3: \[40>40 - support:cure\+vaccine /, beam[0])
-	// Fiche 183 : caillou du rocheux en 94 au contact 2 (11,3), valeur inchangée dans sa suite.
-	assert.ok(beam.some((line) => /^\[Book\] beam 346\.3: \[40>40 - support:cure summon:rocky_bulb@94 bulb 35\.4 \(3\.14 x 11\.3: heal 0\.0, boost 0\.0, pebble 11\.3, decoy 0\.0\) .*\] \[144>144 - support:drip\+vaccine /.test(line)), beam.join("\n"))
-	assert.deepEqual(found.calls.filter((call) => !call.startsWith("move>") && call !== "say"), ["cure@40", "vaccine@40"])
+	// Saut combiné à un boost de PM (défaites contre Padamm du 23 décembre 2026) : Plouar peut marcher plus loin puis sauter, la case 40 n'est
+	// plus sûre. Le chef reste en 110 (danger 139, part de Plouar avec saut), lance cure et le rocheux en 94, le vaccin attend.
+	assert.match(chosen, /^\[Book\] chosen: \[110>110 - support:cure summon:rocky_bulb@94 /, chosen)
+	assert.ok(found.lines.some((line) => /^\[Book\] danger by enemy at 110: Plouar #3 leek [\d.]+ leap/.test(line)), found.lines.join("\n"))
+	// Fiche 183 : caillou du rocheux en 94 au contact 2 (11,3), valeur inchangée.
+	assert.match(chosen, /summon:rocky_bulb@94 bulb 35\.4 \(3\.14 x 11\.3: heal 0\.0, boost 0\.0, pebble 11\.3, decoy 0\.0\)/, chosen)
+	assert.deepEqual(found.calls.filter((call) => !call.startsWith("move>") && call !== "say"), ["cure@110", "rocky_bulb@94"])
 })

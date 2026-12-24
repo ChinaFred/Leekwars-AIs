@@ -40,14 +40,14 @@ function grid({ walls = [], bodies = [] } = {}) {
 }
 
 /** Carte de danger de moi (`at`, 0 PM) contre l'ennemi #2 en `foe`, avec ses puces de déplacement prêtes. */
-function dangerMap({ at = [5, 5], foe = [0, 5], mp = 1, tp = 10, leaps = [], pulls = [], walls = [], bodies = [], myMp = 0 } = {}) {
+function dangerMap({ at = [5, 5], foe = [0, 5], mp = 1, tp = 10, leaps = [], pulls = [], boosts = [], walls = [], bodies = [], myMp = 0 } = {}) {
 	const cells = grid({ walls, bodies })
 	const me = { id: 1, cell: cells.get(`${at[0]},${at[1]}`) }
 	me.cell.entity = me
 	const enemy = { id: 2, cell: cells.get(`${foe[0]},${foe[1]}`) }
 	enemy.cell.entity = enemy
 	const map = buildThreatMap(me, computeReachableCells(me, myMp, 1), [{
-		id: 2, name: "enemy", strength: 0, tp, weapon: fist(), otherWeapons: [], chips: [], boosts: [], ...(leaps.length === 0 ? {} : { leaps }),
+		id: 2, name: "enemy", strength: 0, tp, weapon: fist(), otherWeapons: [], chips: [], boosts, ...(leaps.length === 0 ? {} : { leaps }),
 		...(pulls.length === 0 ? {} : { pulls }), reachable: computeReachableCells(enemy, mp, 1, { ignoreEntityId: me.id })
 	}], 1)
 	return { map, me, cells }
@@ -100,6 +100,23 @@ test("enemy with a jump ready: danger of a cell out of its walk but within its j
 	// Capacité des tours simulés (`reachOf`) : à 5 cases, ses PM et son saut l'amènent au contact.
 	assert.equal(map.reachOf(2)(5)?.damage, 100)
 	assert.equal(dangerMap({}).map.reachOf(2)(5), null, "without a jump: out of reach")
+})
+
+test("enemy with boots and a jump ready: it casts the boots, walks its MP + 2, jumps, then hits; without the boots or the jump: 0", () => {
+	// Padamm (23 déc.) : Bottes de cuir (+2 PM, 3 PT), marche, Saut (3 cases, 4 PT), tir. Ennemi en (0,5), 1 PM, 11 PT ; moi en (7,5) :
+	// 3 PM + 3 de saut + portée 1 = 7 ; 11 − 3 − 4 = 4 PT, un coup. Sans les Bottes, marche 1 + saut 3 + portée 1 = 5 < 7.
+	const boots = { id: 14, name: "leather_boots", cost: 3, cooldown: 5, minRange: 0, maxRange: 5, launchType: 7, needsLos: false, area: 1, maxUses: -1,
+		features: [{ type: 31, minValue: 2, maxValue: 2, turns: 2, targets: 31, modifiers: 0 }] }
+	const both = dangerMap({ at: [7, 5], tp: 11, leaps: [jump()], boosts: [boots] })
+	assert.equal(both.map.dangerAt(both.me.cell), 100, "before: 0, the jump was only combined with configurations without MP gain")
+	const part = both.map.breakdownAt(both.me.cell)[0]
+	assert.equal(part.leap, 144)
+	assert.equal(part.mpGain, 2)
+	const noBoots = dangerMap({ at: [7, 5], tp: 11, leaps: [jump()] })
+	assert.equal(noBoots.map.dangerAt(noBoots.me.cell), 0)
+	const noJump = dangerMap({ at: [7, 5], tp: 11, boosts: [boots] })
+	assert.equal(noJump.map.dangerAt(noJump.me.cell), 0)
+	assert.equal(dangerMap({ at: [7, 5], tp: 10, leaps: [jump()], boosts: [boots] }).map.dangerAt(both.me.cell), 0, "10 − 7 TP: no hit left")
 })
 
 test("enemy grapple ready: it pulls me along its line next to it, then hits my arrival cell (3 TP paid first)", () => {
