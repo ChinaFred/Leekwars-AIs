@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -329,29 +329,34 @@ export function prepareOptions(
 	if (variants.length === 0) {
 		return []
 	}
-	// Saut et attraction prêts (fiche 144) : les configurations sans gain de PM, le coût de la puce payé en plus (lancée après les boosts).
-	const castVariants = (cast: MoveCast): PreparedVariant[] => {
+	// Saut et attraction prêts (fiche 144) : les configurations d'un même gain de PM, le coût de la puce payé en plus (lancée après les
+	// boosts). Un saut se combine avec un boost de PM (Bottes puis marche, saut et tir) ; une attraction, seulement sans gain de PM.
+	const castVariants = (cast: MoveCast, mpGain: number): PreparedVariant[] => {
 		const found: PreparedVariant[] = []
 		for (const config of configs) {
-			if (config.mpGain !== 0) continue
+			if (config.mpGain !== mpGain) continue
 			const variant = prepareVariant(enemy, { ...config, cost: config.cost + cast.cost }, tp, indexOf, cuts, summoned, targets.counts)
 			if (variant !== null) found.push(variant)
 		}
 		return found
 	}
-	const moves = (chips: readonly Chip[] | undefined, read: (chip: Chip) => MoveCast | null): Array<{ cast: MoveCast; own: PreparedVariant[] }> => {
-		const found: Array<{ cast: MoveCast; own: PreparedVariant[] }> = []
+	const configGains = [...new Set(configs.map((config) => config.mpGain))].sort((a, b) => a - b)
+	const moves = (chips: readonly Chip[] | undefined, read: (chip: Chip) => MoveCast | null, gains: readonly number[]):
+		Array<{ cast: MoveCast; mpGain: number; own: PreparedVariant[] }> => {
+		const found: Array<{ cast: MoveCast; mpGain: number; own: PreparedVariant[] }> = []
 		if (!withSplashLevels) return found
 		for (const chip of chips ?? []) {
 			const cast = read(chip)
 			if (cast === null || cast.cost > tp) continue
-			const own = castVariants(cast)
-			if (own.length > 0) found.push({ cast, own })
+			for (const mpGain of gains) {
+				const own = castVariants(cast, mpGain)
+				if (own.length > 0) found.push({ cast, mpGain, own })
+			}
 		}
 		return found
 	}
-	const leaps = moves(enemy.leaps, leapOf)
-	const pulls = moves(enemy.pulls, pullOf)
+	const leaps = moves(enemy.leaps, leapOf, configGains)
+	const pulls = moves(enemy.pulls, pullOf, [0])
 	// Niveaux d'éclaboussure des items de zone, numérotés après les items directs.
 	const splash: PreparedSplash[] = []
 	let slots = items.length
@@ -412,9 +417,10 @@ export function prepareOptions(
 	})
 	// Fiche 144 : saut (zone du saut, seules ses cases hors de la zone de base : les configurations de base, plus riches en PT, y font au moins
 	// autant) et attraction (zone de base, tir direct seul).
-	const fresh = (zone: ReachableCells, own: PreparedVariant[], leap: MoveCast | null, pull: MoveCast | null, keep: ((entry: ReachableCell) => boolean) | null): PreparedEnemy => {
+	const fresh = (zone: ReachableCells, own: PreparedVariant[], leap: MoveCast | null, pull: MoveCast | null, keep: ((entry: ReachableCell) => boolean) | null,
+		mpGain = 0): PreparedEnemy => {
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain: 0, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: {},
+			enemy, shooter, mpGain, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: {},
 			variants: pull === null && splash.length > 0 ? own.map((variant) => withSplash(variant, splash)) : own, items, infos, splash: pull === null ? splash : [],
 			minRange, maxRange, ...shotsOf(zone, keep),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(), heads: [],
@@ -423,10 +429,14 @@ export function prepareOptions(
 		return option
 	}
 	const known = base as PreparedEnemy | null
-	for (const { cast, own } of leaps) {
-		const zone = computeLeapCells({ id: enemy.id, cell: start }, enemy.reachable.mp, enemy.reachable.turn, cast,
-			gone.length === 0 ? { ignoreEntityId: ownerId } : { ignoreEntityId: ownerId, ignoreEntityIds: gone }, enemy.reachable)
-		const option = fresh(zone, own, cast, null, leapKeep(known, near, maxRange))
+	for (const { cast, mpGain, own } of leaps) {
+		// Avec un gain de PM : la marche à PM + gain (celle de l'option de ce gain), puis le saut ; seules les cases hors de cette marche.
+		const walked = mpGain === 0 ? known : options.find((option) => option.mpGain === mpGain && option.leap === null) ?? null
+		const ignore = gone.length === 0 ? { ignoreEntityId: ownerId } : { ignoreEntityId: ownerId, ignoreEntityIds: gone }
+		const walk = walked?.zone ?? (mpGain === 0 ? enemy.reachable
+			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, ignore))
+		const zone = computeLeapCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, cast, ignore, walk)
+		const option = fresh(zone, own, cast, null, leapKeep(walked, near, maxRange), mpGain)
 		// Gardée même sans case de tir près de la carte : la capacité des tours simulés (`reachOf`) lit sa portée.
 		options.push(option)
 	}

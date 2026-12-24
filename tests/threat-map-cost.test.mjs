@@ -188,9 +188,10 @@ test("fiche 219: on random worlds the danger map and its rereads are identical c
 	// Le jeu d'essai exerce réellement ce que la carte sait lire (sinon l'égalité ne prouverait rien).
 	assert.ok(counts.cells > 1500 && counts.threatened > 800, JSON.stringify(counts))
 	assert.ok(counts.killed > 10 && counts.mpGain > 100 && counts.leap > 100 && counts.pull > 5 && counts.lineOfSight > 5000, JSON.stringify(counts))
-	assert.equal(fnv(text), "49a856a3", JSON.stringify(counts))
+	// Saut combiné à un boost de PM (Bottes, marche, saut, tir ; défaites contre Padamm du 23 décembre 2026) : empreinte refaite.
+	assert.equal(fnv(text), "6a112e33", JSON.stringify(counts))
 	// Arrêt dès qu'une paire atteint le plus grand plan de l'option (`bestThreat`) : 9 348 paires et 6 964 lignes de vue sans lui, même carte.
-	assert.deepEqual([counts.pairs, counts.sights], [8995, 6715])
+	assert.deepEqual([counts.pairs, counts.sights], [9013, 6723])
 })
 
 // Préparations gardées d'une carte à l'autre du tour (`ThreatMapOptions.prepared`, tenu par `EnemyMemory`) : la carte d'une zone plus large
