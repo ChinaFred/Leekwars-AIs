@@ -22,7 +22,7 @@ const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
 const MAX = 1000000
-/** Compteur du jeu figé à `operations` (plafond de la carte : 600 000 ; recherche : 950 000). */
+/** Compteur du jeu figé à `operations` (plafond de la carte : 600 000 ; recherche : 870 000). */
 function counterAt(operations) {
 	globalThis.System = { operations, maxOperations: MAX }
 }
@@ -169,7 +169,7 @@ test("counter-tests: a map the book would keep is still built", () => {
 	// contrôlée, carte complète gardée par le livre.
 	const walled = world({ walls: [[1, 5], [2, 4], [2, 6], [3, 4], [3, 6], [4, 4], [4, 6], [5, 5]] })
 	assert.equal(enemyMemory.getThreatMap().size, 3)
-	counterAt(900000)
+	counterAt(860000)
 	const closed = spied(() => mpZoneFor(walled.me)(2))
 	assert.equal(closed.calls, 1)
 	assert.equal(kept(closed.result), true)

@@ -482,10 +482,10 @@ test("entry without context remains effective and never invents known danger", (
 	} finally { delete globalThis.System }
 })
 
-test("complete main incumbent survives research95% (before 80%) and executes shots plus retreat beyond it", () => {
+test("complete main incumbent survives the search cap (0.87 at 1 M) and executes shots plus retreat beyond it", () => {
 	const w = arena({ turn: 7, distance: 1, life: 160, equipped: true, // 160/333 = 0,48 : soin sous menace (≤ 0,50)
 		
-		initialOps: 900000, danger: c => c.x <= -2 ? 60.3 : 100 })
+		initialOps: 820000, danger: c => c.x <= -2 ? 60.3 : 100 })
 	try {
 		const t = w.run(), actions = t.trace.filter(e => e.kind === "action")
 		const index = t.trace.findIndex(e => e.text?.startsWith("[Tactical] plan before execution "))
@@ -494,7 +494,7 @@ test("complete main incumbent survives research95% (before 80%) and executes sho
 		assert.match(plan.searchStatus, /bounded search.*complete incumbent/)
 		assert.equal(actions.filter(e => e.name === "shot").length, 2)
 		assert.ok(actions.some(e => e.name === "move"), "reachable modeled retreat must still execute")
-		assert.ok(actions.every(e => e.ops > 950000 && e.ops < 1000000))
+		assert.ok(actions.every(e => e.ops > 870000 && e.ops < 1000000))
 		assert.deepEqual({ x: w.me.cell.x, y: w.me.cell.y }, plan.destination)
 		assert.ok(!t.trace.some(e => e.text?.includes("[Reserve]")), "never launch a second sequence")
 		assert.equal(w.stats.providers.size, 1, "no new native provider after research stops")

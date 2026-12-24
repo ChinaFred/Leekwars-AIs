@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { bookSearchCap, timeGuardBookCap } from "./ExecutionBudget.js"
 
 /**
  * Part du total d'opérations que le faisceau peut consommer depuis sa création (0,75 → 0,95) : seul le plafond absolu du livre la borne
- * en pratique (`bookSearchCap()`, qui garde la fin du tour depuis la fiche 135 : 0,90 à 1 M, 0,9167 à 2 M et 3 M). Politique, non mesurée.
+ * en pratique (`bookSearchCap()`, qui garde la fin du tour depuis la fiche 135 : 0,80 à 1 M, 0,90 à 2 M, 0,9167 dès 2,4 M). Politique, non mesurée.
  */
 export const BOOK_SEARCH_FRACTION = 0.95
 
@@ -42,7 +42,7 @@ export class BookBudget {
 	private readonly start = this.clock.operations
 	readonly fraction: number
 	/**
-	 * Plafond absolu du tour, en opérations : min(maximum × `bookSearchCap()` (0,90 à 1 M, 0,9167 à 2 M et 3 M) ; garde de temps
+	 * Plafond absolu du tour, en opérations : min(maximum × `bookSearchCap()` (0,80 à 1 M, 0,90 à 2 M, 0,9167 dès 2,4 M) ; garde de temps
 	 * `timeGuardBookCap()`, fiche 147) ; Infinity hors jeu.
 	 */
 	private readonly capOps: number

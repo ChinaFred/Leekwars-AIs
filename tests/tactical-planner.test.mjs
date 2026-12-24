@@ -396,10 +396,10 @@ test("provider interruption retains only a complete incumbent when the execution
 	}
 })
 
-test("global search ceiling is exactly 95 % (before 80 %): 949 999 completes, 950 000 stops (shared with the plan B)", () => {
-	for (const [after, stopped] of [[949999, false], [950000, true], [950001, true]]) {
+test("global search ceiling at 1 M is exactly 0.87 (1 - 130 000 / 1 000 000): 869 999 completes, 870 000 stops (shared with the plan B)", () => {
+	for (const [after, stopped] of [[869999, false], [870000, true], [870001, true]]) {
 		const w = world()
-		let operations = 550000 // départ + 249 999 < plafond relatif de 300 000 : seul le plafond global joue
+		let operations = 600000 // départ + 269 999 < plafond relatif de 300 000 : seul le plafond global joue
 		globalThis.System = { get operations() { return operations }, maxOperations: 1000000 }
 		const nativeWeaponCells = Fight.weaponCells
 		Fight.weaponCells = (...args) => {

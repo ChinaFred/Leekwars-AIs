@@ -54,7 +54,7 @@ test("time guard: 30 M (breeder, 16 December); the book stops at 13 750 000 on t
 	assert.equal(bookLimit(3000000), 2750000, "warm, maximum 3 M: its own cap")
 	assert.ok(Math.abs(bookLimit(7000000) - kassbi) < 1e-6, "warm, maximum 7 M: its own cap")
 	assert.ok(Math.abs(bookLimit(20000000) - leek20) < 1e-6, "warm, maximum 20 M: its own cap, the guard no longer bounds it")
-	assert.equal(bookLimit(1000000), 900000, "maximum 1 M: the global cap of the book (0.90)")
+	assert.equal(bookLimit(1000000), 800000, "maximum 1 M: the global cap of the book (0.80)")
 	assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => timeGuardCeiling(OPS_BUDGET.THREAT_MAP)), 18000000, "threat map")
 	// Tour d'un bulbe : la garde part de son compteur d'entrée (report hôte de l'invocateur) ; à 30 M, le maximum du poireau reste le plus bas.
 	openTimeGuard(1200000)
@@ -166,7 +166,7 @@ test("time guard: a context reloaded after turn 1 falls back to TIME_GUARD_AFTER
 	withSystem(leek(), () => {
 		cut.openTurnGuard(0, 7)
 		assert.equal(cut.timeGuardCeiling(), fallback * OPS_BUDGET.TIME_GUARD_COLD_SHARE, "reloading execution: cold share of the fallback, 2 M")
-		assert.ok(Math.abs(cut.timeGuardBookCap() - (2000000 - 2000000 / 12)) < 1e-6, "book cap of the reloading execution")
+		assert.ok(Math.abs(cut.timeGuardBookCap() - (2000000 - OPS_BUDGET.BOOK_END_MARGIN)) < 1e-6, "book cap of the reloading execution (200 000 > 2 M / 12)")
 		cut.openTurnGuard(0, 8)
 		assert.equal(cut.timeGuardCeiling(), fallback, "next turn of the leek: 4 M")
 		assert.ok(Math.abs(cut.timeGuardBookCap() - (fallback - fallback / 12)) < 1e-6, "book cap of the next turn")

@@ -157,17 +157,17 @@ test("chief exit (fiche 317), budget guard: below the opening cost the bulb pays
 	const map = mapOf(chief.id, around(at, chief.cell, 4).map((cell) => [cell, cell === chief.cell ? 100 : 0]))
 	try {
 		initLeekLogging(errors)
-		// Livre : 0,95 du maximum depuis maintenant, sous 0,90 du maximum (`bookSearchCap`, 1 M) : reste 900 000 - compteur.
+		// Livre : 0,95 du maximum depuis maintenant, sous 0,80 du maximum (`bookSearchCap`, 1 M) : reste 800 000 - compteur.
 		const MAX = 1000000
 		let result
-		globalThis.System = { operations: 900000 - CHIEF_EXIT_OPENING + 1, maxOperations: MAX }
+		globalThis.System = { operations: 800000 - CHIEF_EXIT_OPENING + 1, maxOperations: MAX }
 		const lines = captureLines(() => { result = openChiefExit(me, chief, map, null, HALF) })
 		assert.equal(result, null)
 		const cuts = lines.filter((line) => line.startsWith("COUPURE"))
 		assert.equal(cuts.length, 1, lines.join("\n"))
 		assert.ok(cuts[0].startsWith("COUPURE [sortie du chef] : plus assez d'opérations pour lire la sortie que le bulbe fermerait à son chef — "), cuts[0])
 		assert.ok(cuts[0].endsWith(` ; reste ${CHIEF_EXIT_OPENING - 1} < ouverture ${CHIEF_EXIT_OPENING} ; le bulbe ne paie aucune sortie ce tour`), cuts[0])
-		globalThis.System = { operations: 900000 - CHIEF_EXIT_OPENING, maxOperations: MAX }
+		globalThis.System = { operations: 800000 - CHIEF_EXIT_OPENING, maxOperations: MAX }
 		const read = captureLines(() => { result = openChiefExit(me, chief, map, null, HALF) })
 		assert.equal(result.closed(at(6, 5)), 50, "the rest covers the opening: read")
 		assert.deepEqual(read.filter((line) => line.startsWith("COUPURE")), [])
