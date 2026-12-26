@@ -191,3 +191,87 @@ test("hors Capture du drapeau, ou sans objet qui déplace le drapeau : rien", ()
 		Object.assign(Fight, saved)
 	}
 })
+
+// Combat 56477619 : l'adversaire a traîné notre drapeau hors de notre zone pendant six tours avant de le capturer ; au 6e tour j'étais à côté
+// avec un Gant de boxe et je ne l'ai pas repoussé chez nous. Notre drapeau sorti de notre zone passe désormais avant le drapeau adverse.
+function pusher(at, place, extra) {
+	return {
+		id: 1, name: "me", mp: 0, tp: 12, chips: [GLOVE],
+		moveToward() { assert.fail("aucune marche attendue") },
+		useChipOnCell(chip, target) {
+			// Poussée du moteur : le premier corps sur la ligne glisse vers la case visée, jusqu'au premier obstacle ou corps.
+			const dx = Math.sign(target.x - this.cell.x), dy = Math.sign(target.y - this.cell.y)
+			let cell = at(this.cell.x + dx, this.cell.y + dy)
+			while (cell.entity === null) cell = at(cell.x + dx, cell.y + dy)
+			const body = cell.entity
+			let next = at(body.cell.x + dx, body.cell.y + dy)
+			while (body.cell.id !== target.id && next !== null && next.entity === null && !next.obstacle) {
+				place(body, next.x, next.y)
+				next = at(body.cell.x + dx, body.cell.y + dy)
+			}
+			this.tp -= chip.cost
+			return 1
+		},
+		...extra
+	}
+}
+
+function withFlagFight(at, zone, enemyFlag, alliedFlag, run) {
+	const saved = { ...Fight }
+	const savedField = globalThis.Field
+	const lines = []
+	const savedLog = console.log
+	try {
+		Fight.type = 8
+		Fight.getEnemyFlag = () => enemyFlag
+		Fight.getAlliedFlag = () => alliedFlag
+		Fight.getAlliedFlagZone = () => zone
+		globalThis.Field = { cellFromXY: at }
+		resetFlagAnnounce()
+		console.log = (...args) => lines.push(args.join(" "))
+		run(lines)
+	} finally {
+		console.log = savedLog
+		for (const key of Object.keys(Fight)) delete Fight[key]
+		Object.assign(Fight, saved)
+		globalThis.Field = savedField
+	}
+}
+
+test("défense : notre drapeau sorti de notre zone, le Gant le repousse chez nous avant de s'occuper du drapeau adverse", () => {
+	const { at, zone, place } = grid()
+	const enemyFlag = place({ id: 20, name: "flag", life: 1 }, 27, 4)
+	const alliedFlag = place({ id: 19, name: "flag", life: 1 }, 8, 4)
+	const me = place(pusher(at, place), 12, 4)
+	withFlagFight(at, zone, enemyFlag, alliedFlag, (lines) => {
+		assert.equal(playCaptureFlag(me), true)
+		assert.equal(zoneDistance(alliedFlag.cell, zone), 0, `notre drapeau en (${alliedFlag.cell.x},${alliedFlag.cell.y})`)
+		assert.ok(lines.some((line) => line.includes("OUR flag") && line.includes("4 -> 0")), lines.join("\n"))
+	})
+})
+
+test("défense : une capture du drapeau adverse passe encore avant notre drapeau à ramener", () => {
+	const { at, zone, place } = grid()
+	// Drapeau adverse juste devant notre zone, notre drapeau dehors : la poussée qui capture d'abord.
+	const enemyFlag = place({ id: 20, name: "flag", life: 1 }, 6, 4)
+	const alliedFlag = place({ id: 19, name: "flag", life: 1 }, 2, 8)
+	const me = place(pusher(at, place), 9, 4)
+	withFlagFight(at, zone, enemyFlag, alliedFlag, (lines) => {
+		assert.equal(playCaptureFlag(me), true)
+		assert.equal(zoneDistance(enemyFlag.cell, zone), 0)
+		assert.ok(lines.some((line) => line.includes("CAPTURED")), lines.join("\n"))
+	})
+})
+
+test("case d'appel à plus de deux tours de marche : je ne marche pas, le livre joue le tour entier", () => {
+	const { at, zone, place } = grid()
+	// Combat 56477619 : case d'appel du Gant à 16-23 cases ; la marche vidait mes PM avant le livre.
+	const enemyFlag = place({ id: 20, name: "flag", life: 1 }, 27, 4)
+	const alliedFlag = place({ id: 19, name: "flag", life: 1 }, 2, 4)
+	const me = place(pusher(at, place, { mp: 5 }), 6, 4)
+	withFlagFight(at, zone, enemyFlag, alliedFlag, (lines) => {
+		assert.equal(playCaptureFlag(me), false)
+		assert.equal(me.cell.x, 6)
+		assert.ok(lines.some((line) => line.includes("no staging walk")), lines.join("\n"))
+	})
+})

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isCaptureFlag } from "../Classes/Context/FightMode.js"
 import { reportError } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -14,9 +14,12 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  *   s'arrête sur le premier obstacle ou corps. L'Inversion échange ma case et celle du drapeau.
  *
  * Le livre ne sait pas déplacer un corps : ce module joue AVANT lui, comme le piège du coffre. Avec un de ces objets, je cherche parmi les cases
- * que mes PM atteignent le lancer qui rapproche le plus le drapeau adverse de notre zone (en cases), le joue, et recommence tant qu'il en reste ;
- * une capture (drapeau posé dans notre zone) gagne le combat et passe avant tout. Sans lancer utile ce tour, je marche vers la case la plus
- * proche d'où un lancer tirera le drapeau vers nous au tour suivant. Le livre joue ensuite le reste du tour (PT et PM restants).
+ * que mes PM atteignent un lancer, le joue, et recommence tant qu'il en reste. Une capture (drapeau adverse posé dans notre zone) gagne le combat
+ * et passe avant tout. Ensuite vient la défense : quand notre drapeau est sorti de notre zone, le lancer qui l'y ramène le plus (combat 56477619 :
+ * l'adversaire a traîné notre drapeau six tours, puis l'a capturé, alors que j'étais à côté avec un Gant). Sinon, le lancer qui rapproche le plus
+ * le drapeau adverse de notre zone. Sans lancer utile ce tour, je marche vers la case la plus proche d'où un lancer tirera le drapeau adverse
+ * vers nous, si elle est à deux tours de marche au plus ; plus loin, le drapeau aura bougé avant mon arrivée, et la marche viderait mes PM pour
+ * rien : le livre joue le tour entier. Le livre joue ensuite le reste du tour (PT et PM restants).
  * Sans aucun de ces objets : rien ici, le livre combat comme en équipe (situations `equipe` et `drapeau`, `SituationProfile.ts`).
  * Journal : lignes `[Flag] …`.
  */
@@ -36,6 +39,9 @@ let announced = false
 export function resetFlagAnnounce(): void {
 	announced = false
 }
+
+/** Case d'appel au plus à ce nombre de tours de marche (mes PM du tour par tour), sinon je ne marche pas vers elle. */
+export const MAX_STAGING_TURNS = 2
 
 /** Lancers d'un tour au plus (garde-fou de la boucle : le Grappin et le Gant se lancent 4 fois par tour). */
 const MAX_CASTS = 8
@@ -221,6 +227,18 @@ export function stagingCell(board: FlagBoard, me: Cell, flag: Cell, tools: reado
 	return best
 }
 
+/**
+ * Défense : notre drapeau est sorti de notre zone ; le lancer de ce tour qui l'y ramène le plus (capture comprise), ou null. Notre drapeau est un
+ * corps comme un autre pour le Grappin, le Gant et l'Inversion (cibles : tous).
+ */
+export function defenseCast(board: FlagBoard, me: Me, alliedFlag: Entity | null, tools: readonly FlagTool[], zone: readonly Cell[]): FlagCast | null {
+	const cell = alliedFlag?.cell ?? null
+	if (cell === null) return null
+	const home = zoneDistance(cell, zone)
+	if (home === 0) return null
+	return bestCast(flagCasts(board, me.cell, me.mp, me.tp, cell, tools, zone), home)
+}
+
 /** Carte du jeu : `Field.cellFromXY`, obstacle et corps lus sur la case ; ma case de départ compte libre (je la quitte en marchant). */
 function gameBoard(me: Me): FlagBoard {
 	const start = me.cell.id
@@ -252,13 +270,20 @@ export function playCaptureFlag(me: Me): boolean {
 				LOG_CONTEXT.STRATEGY, { essential: true })
 		}
 		if (tools.length === 0) return false
+		const alliedFlag = Fight.getAlliedFlag?.() ?? null
 		let acted = false
 		for (let round = 0; round < MAX_CASTS; round++) {
 			const flag = enemyFlag.cell
 			const flagDistance = zoneDistance(flag, zone)
 			if (flagDistance === 0) return acted
-			const cast = bestCast(flagCasts(gameBoard(me), me.cell, me.mp, me.tp, flag, tools, zone), flagDistance)
+			const board = gameBoard(me)
+			const attack = bestCast(flagCasts(board, me.cell, me.mp, me.tp, flag, tools, zone), flagDistance)
+			const defense = attack !== null && attack.distance === 0 ? null : defenseCast(board, me, alliedFlag, tools, zone)
+			const cast = defense ?? attack
 			if (cast === null) break
+			const moved = defense !== null && alliedFlag !== null ? alliedFlag : enemyFlag
+			const from = moved.cell
+			const before = zoneDistance(from, zone)
 			if (cast.from.id !== me.cell.id) {
 				me.moveToward(cast.from, cast.mpCost)
 				if (me.cell.id !== cast.from.id) {
@@ -270,17 +295,22 @@ export function playCaptureFlag(me: Me): boolean {
 			const used = me.useChipOnCell(cast.tool.chip, cast.target)
 			acted = true
 			cast.tool.uses--
-			const landed = enemyFlag.cell
-			log(`[Flag] ${cast.tool.chip.name} from ${cast.from.id} on ${cast.target.id}: flag ${flag.id} -> ${landed.id}, ` +
-				`${flagDistance} -> ${zoneDistance(landed, zone)} cells from our zone${zoneDistance(landed, zone) === 0 ? " CAPTURED" : ""} (result ${used})`,
+			const landed = moved.cell
+			const after = zoneDistance(landed, zone)
+			log(`[Flag] ${cast.tool.chip.name} from ${cast.from.id} on ${cast.target.id}: ${moved === enemyFlag ? "flag" : "OUR flag"} ${from.id} -> ${landed.id}, ` +
+				`${before} -> ${after} cells from our zone${moved === enemyFlag && after === 0 ? " CAPTURED" : ""} (result ${used})`,
 				LOG_CONTEXT.STRATEGY, { essential: true })
-			if (!(used > 0) || landed.id === flag.id) break
+			if (!(used > 0) || landed.id === from.id) break
 		}
 		if (!acted && me.mp > 0) {
 			const flag = enemyFlag.cell
 			if (zoneDistance(flag, zone) === 0) return false
 			const goal = stagingCell(gameBoard(me), me.cell, flag, tools, zone)
-			if (goal !== null && goal.id !== me.cell.id) {
+			const gap = goal === null ? 0 : manhattan(me.cell, goal)
+			if (goal === null || gap > me.mp * MAX_STAGING_TURNS) {
+				log(() => `[Flag] no staging walk (flag ${flag.id}, ${zoneDistance(flag, zone)} cells from our zone): ` +
+					(goal === null ? "no aligned cell" : `cell ${goal.id} is ${gap} cells away`) + ", the book plays the turn", LOG_CONTEXT.STRATEGY)
+			} else if (goal.id !== me.cell.id) {
 				const before = me.cell.id
 				me.moveToward(goal, me.mp)
 				acted = me.cell.id !== before
