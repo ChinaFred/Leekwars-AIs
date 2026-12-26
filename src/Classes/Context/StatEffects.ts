@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { CRITICAL_FACTOR } from "./ItemCare.js"
 import { featureReaches, reachesTarget, selfBits } from "./ItemReach.js"
 
@@ -65,16 +65,38 @@ export function signedValueOf(effect: Pick<Effect, "type" | "value">): number {
 	return line === undefined || !Number.isFinite(effect.value) ? 0 : line.sign * effect.value
 }
 
+/**
+ * Espérances déjà calculées par `expectedRound`, par borne basse puis haute. La carte de danger et le livre redemandent sans cesse les mêmes
+ * bornes : dans un combat de battle royale à 10 poireaux identiques, 290 000 appels par tour pour 92 couples de bornes en tout, et la boucle
+ * pesait un dixième des opérations du tour. Borné à `ROUND_MEMO_MAX` couples : au-delà, la mémoire repart de zéro.
+ */
+const roundMemo = new Map<number, Map<number, number>>()
+let roundMemoSize = 0
+export const ROUND_MEMO_MAX = 2000
+
 /** Espérance de `Math.round(x)` (Java : arrondi au plus proche, moitié vers le haut) pour x uniforme sur [`low`, `high`]. */
 export function expectedRound(low: number, high: number): number {
 	if (!(high > low)) return Math.round(low)
+	let byHigh = roundMemo.get(low)
+	if (byHigh === undefined) {
+		if (roundMemoSize >= ROUND_MEMO_MAX) {
+			roundMemo.clear()
+			roundMemoSize = 0
+		}
+		roundMemo.set(low, byHigh = new Map())
+	}
+	const known = byHigh.get(high)
+	if (known !== undefined) return known
 	let total = 0
 	for (let n = Math.round(low); n <= Math.round(high); n++) {
 		const from = Math.max(low, n - 0.5)
 		const to = Math.min(high, n + 0.5)
 		if (to > from) total += n * (to - from)
 	}
-	return total / (high - low)
+	const value = total / (high - low)
+	byHigh.set(high, value)
+	roundMemoSize++
+	return value
 }
 
 /**

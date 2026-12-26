@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 65
+// file version: 66
 import { isAiTournament } from "../ImposedProfile.js"
+import { isBattleRoyale, MELEE_DUEL } from "./FightMode.js"
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
@@ -25,6 +26,19 @@ import { EffectChips, effectChipsOf } from "./StatEffects.js"
 import { EnemyAttribution } from "./EnemyAttribution.js"
 
 /** Plafond de la carte de danger du tour : en tournoi d'IA, `OPS_BUDGET.THREAT_MAP_AI_TOURNAMENT` ; ailleurs, celui de `buildThreatMap`. */
+/**
+ * Battle royale encore peuplée : la carte compte plus de `MELEE_DUEL` poireaux ennemis. Elle n'y prépare ni le saut ni l'attraction des ennemis
+ * (`ThreatEnemy.leaps`, `pulls`). Manche Battle royale du tournoi d'IA du 26 décembre 2026 (9 adversaires à 27 puces, Téléportation comprise) :
+ * la zone de saut de chaque ennemi coûtait environ 190 000 opérations et s'arrêtait à sa borne de paires ; la carte atteignait son plafond avant
+ * d'avoir lu une case sur dix. Les adversaires y lancent Téléportation 2 à 6 fois pour 100 tours, le plus souvent pour fuir.
+ */
+export function crowdedMelee(enemies: readonly Entity[]): boolean {
+	if (!isBattleRoyale()) return false
+	let leeks = 0
+	for (const enemy of enemies) if (enemy.life > 0 && enemy.summoned !== true && ++leeks > MELEE_DUEL) return true
+	return false
+}
+
 export function tournamentCeiling(): { ceilingFraction?: number } {
 	return isAiTournament() ? { ceilingFraction: OPS_BUDGET.THREAT_MAP_AI_TOURNAMENT } : {}
 }
@@ -490,6 +504,7 @@ export class EnemyMemory extends EnemyAttribution {
 	private enemyInputs(me: Entity, enemies: readonly Entity[], turn: number, departed: Departure = () => NO_DEPARTED): ThreatEnemy[] {
 		const inputs: ThreatEnemy[] = []
 		const seen = new Set<number>()
+		const crowded = crowdedMelee(enemies)
 		for (const enemy of enemies) {
 			const life = enemy.life
 			if (seen.has(enemy.id) || !(life > 0)) {
@@ -509,8 +524,8 @@ export class EnemyMemory extends EnemyAttribution {
 			})
 			// Saut et attraction prêts (fiche 144, `Movement.ts`) : ses cases de tir s'élargissent de celles qu'un saut lui ouvre ; une attraction
 			// m'amène vers lui avant qu'il tire (`ThreatEnemy.leaps`, `pulls`).
-			const leaps = profile.knownChips.filter((chip) => leapOf(chip) !== null && readyNextTurn(chip, enemy, profile))
-			const pulls = profile.knownChips.filter((chip) => pullOf(chip) !== null && readyNextTurn(chip, enemy, profile))
+			const leaps = crowded ? [] : profile.knownChips.filter((chip) => leapOf(chip) !== null && readyNextTurn(chip, enemy, profile))
+			const pulls = crowded ? [] : profile.knownChips.filter((chip) => pullOf(chip) !== null && readyNextTurn(chip, enemy, profile))
 			// PT de son prochain tour, armé ou non : ils bornent son soin attendu (`healModel`, fiche 211).
 			const stats = nextTurnStats(enemy)
 			this.nextTp.set(enemy.id, stats.tp)

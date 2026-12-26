@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isSummon, isTurret } from "./Targets.js"
 
 /**
@@ -86,6 +86,47 @@ export function aimLimits(me: Entity, enemies: readonly Entity[], camp: readonly
 		const reach = strikeReach(enemy)
 		if (reach > limit && !frailer.some((ally) => Math.abs(ally.x - ex) + Math.abs(ally.y - ey) <= reach)) limit = reach
 		limits.set(enemy.id, { x: ex, y: ey, limit })
+	}
+	return limits
+}
+
+/**
+ * La règle « qui me vise », case par case, en BATTLE ROYALE (chacun pour soi : mon camp, c'est moi seul). Les cibles d'un ennemi sont alors
+ * tous les autres poireaux vivants, moi compris : sur une case, il me vise si elle est au plus à la distance de sa `rank`e cible la plus
+ * proche parmi les autres poireaux (lui, son invocateur et moi exclus), le même rang qu'en équipe (`AIMED_RANK`). Le plus fragile à sa portée
+ * ne compte pas ici, à la différence de `aimLimits`. Un ennemi qui a moins de `rank` autres cibles n'a pas d'entrée : il me vise partout,
+ * comme en duel.
+ *
+ * Mesure de la manche Battle royale du tournoi d'IA du 26 décembre 2026 (123 combats à 10 poireaux identiques, 15 000 coups) : la victime d'un
+ * coup est l'un des 2 poireaux les plus proches du tireur au début de son tour 85 fois sur 100 (75 avec 10 vivants), et le poireau le moins en
+ * vie à 15 cases du tireur une fois sur deux seulement. Un poireau qu'aucun adversaire n'a parmi ses 2 plus proches reçoit dix fois moins de
+ * dégâts que celui que deux adversaires ont parmi les leurs. Avec la clause du plus fragile, un seul coup reçu avant mon premier tour faisait de
+ * moi la cible de tous les ennemis sur toutes les cases. Sans la règle, la carte comptait les 9 adversaires sur chaque case (27 puces et 8 PM
+ * chacun) : elle atteignait son plafond d'opérations 96 fois sur 100 tant qu'il restait 8 poireaux ou plus, ne lisait que 12 % des cases, et
+ * une fois sur deux aucune ; le livre voyait le même danger partout, ou ne jouait pas du tout (plan B).
+ */
+export function meleeAimLimits(enemies: readonly Entity[], rank = AIMED_RANK): Map<number, AimLimit> {
+	const leeks: Array<{ readonly id: number; readonly x: number; readonly y: number }> = []
+	for (const enemy of enemies) {
+		if (!(enemy.life > 0) || isSummon(enemy) || isTurret(enemy)) continue
+		const cell = enemy.cell
+		if (cell !== null && cell !== undefined) leeks.push({ id: enemy.id, x: cell.x, y: cell.y })
+	}
+	const limits = new Map<number, AimLimit>()
+	for (const enemy of enemies) {
+		const cell = enemy.cell
+		if (cell === null || cell === undefined) continue
+		const ex = cell.x
+		const ey = cell.y
+		// Une invocation ne tire pas sur son invocateur.
+		const ownerId = isSummon(enemy) ? enemy.summoner?.id ?? -1 : -1
+		const distances: number[] = []
+		for (const leek of leeks) {
+			if (leek.id !== enemy.id && leek.id !== ownerId) distances.push(Math.abs(leek.x - ex) + Math.abs(leek.y - ey))
+		}
+		if (distances.length < rank) continue
+		distances.sort((a, b) => a - b)
+		limits.set(enemy.id, { x: ex, y: ey, limit: distances[rank - 1]! })
 	}
 	return limits
 }

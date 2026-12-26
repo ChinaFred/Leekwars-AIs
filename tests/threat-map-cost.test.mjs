@@ -286,6 +286,39 @@ test("aims per cell: the map keeps exactly the parts of the enemies that aim at 
 	assert.ok(kept > 300 && dropped > 300 && unprepared >= 40, `${kept} parts kept, ${dropped} dropped, ${unprepared} enemies aiming nowhere`)
 })
 
+// Carte coupée et règle « qui me vise » lue case par case (manche Battle royale du tournoi d'IA, 26 décembre 2026) : la carte lisait les cases
+// par coût croissant et s'arrêtait à son plafond avant les cases loin de tous, celles où personne ne me vise. Elles sont lues quand même, sans
+// aucune paire, à la valeur de la carte complète ; `aimersAt` dit quels ennemis préparés visent une case, lue ou non.
+test("aims per cell, cut map: the cells no enemy aims at are still read; aimersAt lists the enemies that aim at a cell", () => {
+	let cut = 0
+	let free = 0
+	let unread = 0
+	for (let seed = 1; seed <= 120; seed++) {
+		const { me, myReach, inputs, bodies } = scenario(seed)
+		const limit = 2 + (seed % 4)
+		const start = new Map(inputs.map((input) => [input.id, input.reachable.startCell]))
+		const aims = (id, x, y) => Math.abs(start.get(id).x - x) + Math.abs(start.get(id).y - y) <= limit
+		const full = buildThreatMap(me, myReach, inputs, 1, { bodies, aims })
+		const map = buildThreatMap(me, myReach, inputs, 1, { bodies, aims, maxPairs: 1 })
+		assert.equal(buildThreatMap(me, myReach, inputs, 1, { bodies }).aimersAt(myReach.startCell), null, "no per-cell rule: no list")
+		if (full.truncated || !map.truncated) continue
+		cut++
+		for (const entry of full.entries()) {
+			const aimers = map.aimersAt(entry.cell)
+			assert.ok(aimers.every((id) => aims(id, entry.cell.x, entry.cell.y)), `seed ${seed}`)
+			assert.ok(entry.breakdown.every((part) => aimers.includes(part.enemyId)), `seed ${seed}: every part comes from an aimer`)
+			const mine = map.entryAt(entry.cell)
+			if (aimers.length === 0) {
+				free++
+				assert.ok(mine !== null, `seed ${seed} cell ${entry.cell.x},${entry.cell.y}: read although the map is cut`)
+				assert.deepEqual([mine.danger, mine.breakdown.length], [entry.danger, 0], `seed ${seed}`)
+			} else if (mine === null) unread++
+			else assert.equal(stable(mine.breakdown), stable(entry.breakdown), `seed ${seed}: a cell read before the cut`)
+		}
+	}
+	assert.ok(cut >= 40 && free > 300 && unread > 300, `${cut} cut maps, ${free} cells without an aimer, ${unread} unread cells`)
+})
+
 /** Options préparées de chaque ennemi de la graine (comme `buildThreatMap` : zone de saut gardée entière, corps de mon camp). */
 function preparedOf(seed) {
 	const { me, inputs, bodies } = scenario(seed)

@@ -4381,3 +4381,18 @@ test("fire zone per target (fiche 140), guard: a single target, decision, work u
 		assert.deepEqual([run.result.best.steps[0].key, run.work], frozen[depth], `depth ${depth}`)
 	}
 })
+
+// Manche Battle royale du tournoi d'IA (26 décembre 2026, 10 poireaux) : coupée par la réserve, la lecture du tour joué ne gardait que des cases
+// de tir (4 sur 142) et le livre ne pouvait pas s'écarter. La case la moins dangereuse de la zone est lue en deuxième (`shelterSecond`).
+test("played turn: the least dangerous cell of the zone is read second, right after the first firing cell", () => {
+	// Moi en (6,5), 3 PM ; l'ennemi en (13,5). Le danger croît vers lui : la seule case sans danger est (3,5), la plus loin de lui.
+	const w = world({ enemies: [[13, 5, 1000]], threats: (cell) => [[2, 100 * Math.max(0, cell.x - 3) + 10 * Math.abs(cell.y - 5)]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
+	const order = []
+	for (const step of run.trace.candidates) {
+		const key = `${step.shotCell.x},${step.shotCell.y}`
+		if (!order.includes(key)) order.push(key)
+	}
+	assert.equal(order[1], "3,5", order.join(" "))
+	assert.notEqual(order[0], "3,5")
+})

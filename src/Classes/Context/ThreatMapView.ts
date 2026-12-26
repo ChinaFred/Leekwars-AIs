@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { ShotPlan } from "./ShotPlan.js"
 import { BodyRef, cellKey, EnemyPart, EnemyReach, EnemyThreat, FriendHit, ThreatCell } from "./ThreatTypes.js"
 
@@ -44,6 +44,8 @@ export class ThreatMap {
 	private readonly hobbled: ((cell: Cell, enemyId: number, less: number) => EnemyThreat | null | undefined) | null
 	/** Collatéral déjà calculé, par case. */
 	private readonly collaterals = new Map<number, readonly FriendHit[]>()
+	/** Ennemis préparés qui me visent sur une case (`ThreatMapOptions.aims`) ; null : carte sans la règle case par case. */
+	private readonly aimers: ((cell: Cell) => readonly number[]) | null
 
 	constructor(
 		entityId: number,
@@ -63,9 +65,11 @@ export class ThreatMap {
 		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null,
 		reach?: (enemyId: number) => EnemyReach | null,
 		collateral?: (cell: Cell) => readonly FriendHit[],
-		hobbled?: (cell: Cell, enemyId: number, less: number) => EnemyThreat | null | undefined
+		hobbled?: (cell: Cell, enemyId: number, less: number) => EnemyThreat | null | undefined,
+		aimers?: (cell: Cell) => readonly number[]
 	) {
 		this.hobbled = hobbled ?? null
+		this.aimers = aimers ?? null
 		this.replan = replan ?? null
 		this.freed = freed ?? null
 		this.reach = reach ?? null
@@ -105,6 +109,14 @@ export class ThreatMap {
 	/** Danger de la case ; null si elle n'est pas dans la carte (non atteignable ou non évaluée). */
 	dangerAt(cell: Cell): number | null {
 		return this.byKey.get(cellKey(cell))?.danger ?? null
+	}
+
+	/**
+	 * Ennemis préparés qui me visent sur cette case, lue ou non (règle « qui me vise » case par case, `ThreatMapOptions.aims`) : les seuls dont
+	 * la part peut y être non nulle. Null : carte sans cette règle (tous les ennemis comptent partout).
+	 */
+	aimersAt(cell: Cell): readonly number[] | null {
+		return this.aimers === null ? null : this.aimers(cell)
 	}
 
 	/** Détail par ennemi (dégâts > 0 seulement) ; vide si la case est inconnue ou sans danger. */

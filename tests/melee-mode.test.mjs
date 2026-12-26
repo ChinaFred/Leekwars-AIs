@@ -178,7 +178,8 @@ test("chest hunt: no chest trap, the book aims at the chest itself", () => {
 
 test("battle royale: no mode rule, each book declares its weights; they turn careful again once wounded", async () => {
 	const { readFileSync, readdirSync } = await import("node:fs")
-	const books = readdirSync(new URL("../src/Main/", import.meta.url)).filter((name) => name.endsWith("_Book.ts"))
+	// L'entrée du tournoi d'IA déclare ses propres poids de battle royale (`tests/tournament-team-profiles.test.mjs`).
+	const books = readdirSync(new URL("../src/Main/", import.meta.url)).filter((name) => name.endsWith("_Book.ts") && name !== "Tournoi_Book.ts")
 	for (const book of books) {
 		const source = readFileSync(new URL(`../src/Main/${book}`, import.meta.url), "utf8")
 		assert.match(source, /\.when\(SITUATION\.battleRoyale, \{ kill: KILL\.prioritaire, defense: DEFENSE\.leger, survival: SURVIVAL\.temeraire \}\)/, book)
@@ -208,4 +209,19 @@ test("battle royale: no mode rule, each book declares its weights; they turn car
 	me.life = 300
 	undo = fight(0, me, [entity(1, 3, 0)])
 	try { assert.equal(situationProfile(book, me), book) } finally { undo(); me.life = 1000 }
+})
+
+// Battle royale à plus de 4 poireaux adverses (26 décembre 2026, tournoi d'IA à 10) : la zone de saut de chaque ennemi coûtait 190 000 opérations
+// à la carte de danger et atteignait sa borne ; la carte ne prépare alors ni saut ni attraction ennemis.
+test("battle royale: enemy leaps and pulls are left out of the danger map while more than four enemy leeks live", async () => {
+	const { crowdedMelee } = await import("../dist/Classes/Context/EnemyMemory.js")
+	const me = entity(0, 0, 0)
+	const bulb = entity(9, 5, 5, { summoned: true })
+	let undo = fight(3, me, crowd())
+	try {
+		assert.equal(crowdedMelee(crowd()), true, "six enemy leeks")
+		assert.equal(crowdedMelee([...crowd().slice(0, 4), bulb, entity(8, 9, 9, { life: 0 })]), false, "four living leeks: summons and dead leeks are not counted")
+	} finally { undo() }
+	undo = fight(0, me, crowd())
+	try { assert.equal(crowdedMelee(crowd()), false, "not a battle royale") } finally { undo() }
 })
