@@ -214,7 +214,7 @@ L'aide aux alliés, dans le livre :
 - **Bulbe de soutien** (`BookSupportBulbs.ts`). Une invocation écartée redevient intéressante si elle a posé sur une cible un bouclier ou un boost encore actif. La tuer retire ces effets : le livre le simule. Mes coups sur elle ne rapportent ni dégâts ni prime ; seul compte le retrait de ses effets.
 - **Battle royale.** Tous les joueurs vivants sont des ennemis, sans règle à part. Le comportement vient des poids que chaque IA déclare pour ce mode.
 - **Capture du drapeau** (`FightMode.isCaptureFlag`). On gagne en posant le drapeau adverse, invincible, dans notre zone ; sinon nul au bout de 64 tours. Un poireau tué revient 2 tours plus tard. Les drapeaux ne sont ni cibles, ni dangers, ni alliés (`isFlag`). Le poireau joue les règles d'équipe et ses poids des situations `equipe` puis `drapeau`.
-- **Tirer le drapeau** (`Brain/CaptureFlag.ts`). Avec un Grappin, un Gant de boxe ou une Inversion, le poireau ouvre son tour par le lancer qui rapproche le plus le drapeau adverse de notre zone, et recommence tant qu'il gagne des cases ; une capture passe avant tout. Sinon il marche vers la case la plus proche d'où tirer au tour suivant. Le livre joue avec le reste. Journal : `[Flag]`.
+- **Tirer le drapeau** (`Brain/CaptureFlag.ts`). Avec un Grappin, un Gant ou une Inversion, le poireau lance d'abord ce qui capture, puis ce qui ramène chez nous notre drapeau sorti de notre zone, sinon ce qui rapproche le drapeau adverse. Sans lancer, il marche vers une case d'où tirer si elle est à deux tours au plus (`MAX_STAGING_TURNS`). Journal : `[Flag]`.
 
 ### Coffres
 
