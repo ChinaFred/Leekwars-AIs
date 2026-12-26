@@ -8727,5 +8727,55 @@
   "actor": "ChinaFred",
   "run_id": 51949106502,
   "head_commit": "7a6d5ae4be88eaa36a4999193be1463dc78c14ee"
+ },
+ {
+  "id": "04a1660",
+  "number": 139,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798298501,
+  "published_at_iso": "2026-12-26T15:21:41Z",
+  "commit": "04a166013cf8357f075db4b709d12fa66e6e8ec7",
+  "committed_at": 1798298308,
+  "subject": "feat(battle-royale): abri, soins et survie au tournoi d'IA (#225)",
+  "message": "feat(battle-royale): abri, soins et survie au tournoi d'IA (#225)\n\nPourquoi : manche Battle royale du tournoi d'IA (10 poireaux imposés identiques, magie 541). Nuit 1 : 17 victoires sur 100, 42e sur 149, notre\npoireau parmi les deux premiers morts dans 37 % des combats (6 % pour les dix premiers). À 8 à 10 poireaux vivants, la carte de danger s'arrêtait\nà son plafond 96 % des tours, le livre ne trouvait aucun plan 52 % des tours, et le plan B tirait des armes de force à force nulle.\nVersion: Battle royale du tournoi : le poireau se met à l'abri, se soigne et laisse les autres s'entretuer, puis attaque quand il reste 4 adversaires ou moins.\nStratégie: en battle royale la carte de danger ne compte un adversaire que sur les cases où je serais l'un de ses 2 poireaux les plus proches, ne\nprépare plus les sauts ni les attractions à plus de 4 adversaires, lit les cases que personne ne vise même quand elle s'arrête, et le livre lit la\ncase la moins dangereuse en second. Poids de l'entrée du tournoi en battle royale : attaque 0,7, mise à mort 0,5, défense 2, soin de soi 2,\nprogression 0, survie 4 ; à 4 adversaires ou moins : attaque 1, mise à mort 1, défense 1,5, progression 1,25, survie 2. Le livre n'échoue plus\nsur une cible que son poison tue déjà. Rejeu des 111 combats de la nuit 1 (1 433 tours), à 8 à 10 vivants : carte arrêtée 96 % -> 15 % des tours,\ntours sans plan 52 % -> 0 %, soins pour 100 tours 40 -> 138, tirs d'arme 182 -> 47, danger de la case choisie 3 441 -> 1 002, adversaires\nqui m'ont parmi leurs 2 plus proches en fin de tour 2,27 -> 1,58.\nTests: npm run typecheck, npm test ; nouveau test sur le combat 56503663 rejoué (échoue sans la correction du livre), tests de la règle de visée,\nde la carte arrêtée, de l'ordre de lecture et des poids de l'entrée du tournoi.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6czG7eBi8J8fEhV7Gr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51967089454,
+  "head_commit": "04a166013cf8357f075db4b709d12fa66e6e8ec7"
+ },
+ {
+  "id": "04a1660",
+  "number": 139,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798298543,
+  "published_at_iso": "2026-12-26T15:22:23Z",
+  "commit": "04a166013cf8357f075db4b709d12fa66e6e8ec7",
+  "committed_at": 1798298308,
+  "subject": "feat(battle-royale): abri, soins et survie au tournoi d'IA (#225)",
+  "message": "feat(battle-royale): abri, soins et survie au tournoi d'IA (#225)\n\nPourquoi : manche Battle royale du tournoi d'IA (10 poireaux imposés identiques, magie 541). Nuit 1 : 17 victoires sur 100, 42e sur 149, notre\npoireau parmi les deux premiers morts dans 37 % des combats (6 % pour les dix premiers). À 8 à 10 poireaux vivants, la carte de danger s'arrêtait\nà son plafond 96 % des tours, le livre ne trouvait aucun plan 52 % des tours, et le plan B tirait des armes de force à force nulle.\nVersion: Battle royale du tournoi : le poireau se met à l'abri, se soigne et laisse les autres s'entretuer, puis attaque quand il reste 4 adversaires ou moins.\nStratégie: en battle royale la carte de danger ne compte un adversaire que sur les cases où je serais l'un de ses 2 poireaux les plus proches, ne\nprépare plus les sauts ni les attractions à plus de 4 adversaires, lit les cases que personne ne vise même quand elle s'arrête, et le livre lit la\ncase la moins dangereuse en second. Poids de l'entrée du tournoi en battle royale : attaque 0,7, mise à mort 0,5, défense 2, soin de soi 2,\nprogression 0, survie 4 ; à 4 adversaires ou moins : attaque 1, mise à mort 1, défense 1,5, progression 1,25, survie 2. Le livre n'échoue plus\nsur une cible que son poison tue déjà. Rejeu des 111 combats de la nuit 1 (1 433 tours), à 8 à 10 vivants : carte arrêtée 96 % -> 15 % des tours,\ntours sans plan 52 % -> 0 %, soins pour 100 tours 40 -> 138, tirs d'arme 182 -> 47, danger de la case choisie 3 441 -> 1 002, adversaires\nqui m'ont parmi leurs 2 plus proches en fin de tour 2,27 -> 1,58.\nTests: npm run typecheck, npm test ; nouveau test sur le combat 56503663 rejoué (échoue sans la correction du livre), tests de la règle de visée,\nde la carte arrêtée, de l'ordre de lecture et des poids de l'entrée du tournoi.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6czG7eBi8J8fEhV7Gr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51967089454,
+  "head_commit": "04a166013cf8357f075db4b709d12fa66e6e8ec7"
  }
 ]
