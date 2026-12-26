@@ -178,8 +178,8 @@ test("chest hunt: no chest trap, the book aims at the chest itself", () => {
 
 test("battle royale: no mode rule, each book declares its weights; they turn careful again once wounded", async () => {
 	const { readFileSync, readdirSync } = await import("node:fs")
-	// L'entrée du tournoi d'IA déclare ses propres poids de battle royale (`tests/tournament-team-profiles.test.mjs`).
-	const books = readdirSync(new URL("../src/Main/", import.meta.url)).filter((name) => name.endsWith("_Book.ts") && name !== "Tournoi_Book.ts")
+	// Les deux entrées du tournoi d'IA déclarent leurs propres poids de battle royale (`tests/tournament-team-profiles.test.mjs`).
+	const books = readdirSync(new URL("../src/Main/", import.meta.url)).filter((name) => name.endsWith("_Book.ts") && !name.startsWith("Tournoi"))
 	for (const book of books) {
 		const source = readFileSync(new URL(`../src/Main/${book}`, import.meta.url), "utf8")
 		assert.match(source, /\.when\(SITUATION\.battleRoyale, \{ kill: KILL\.prioritaire, defense: DEFENSE\.leger, survival: SURVIVAL\.temeraire \}\)/, book)

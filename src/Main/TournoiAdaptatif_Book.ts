@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { playBookTurn } from "../Brain/BookTurn.js"
 import type { RoleProfiles } from "../Classes/ImposedProfile.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
@@ -35,8 +35,16 @@ const leekProfile = new LeekProfile({
 	// Hors du tournoi d'IA (inscrite sur un de nos poireaux), les écarts par situation de nos autres IA (`GrosPoivreau_Book.ts`).
 	.when(SITUATION.chasse, { survival: SURVIVAL.vital })
 	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
-	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
-	.when([SITUATION.battleRoyale, SITUATION.blesse], { defense: DEFENSE.normal, survival: SURVIVAL.important, selfHeal: SELF_HEAL.normal })
+	// Battle royale, tournoi d'IA compris : les mêmes poids que A (`Tournoi_Book.ts`, qui dit pourquoi). Le score de la manche est le nombre de
+	// poireaux morts avant le nôtre : survivre et se soigner d'abord, à l'écart, sans avancer ; en finale (4 poireaux adverses ou moins), il
+	// reprend l'attaque et avance. Blessé, il garde ses poids de survie et de soin de battle royale, finale comprise : le moment `blesse` du
+	// frappeur, écrit pour les combats à deux camps, les baisserait.
+	.when(SITUATION.battleRoyale, {
+		attack: ATTACK.secondaire, kill: KILL.normal, defense: DEFENSE.craintif, selfHeal: SELF_HEAL.prioritaire, progress: PROGRESS.aucun,
+		survival: SURVIVAL.vital
+	})
+	.when(SITUATION.finale, { attack: ATTACK.principal, kill: KILL.fort, defense: DEFENSE.prudent, progress: PROGRESS.normal, survival: SURVIVAL.prudent })
+	.when([SITUATION.battleRoyale, SITUATION.blesse], { selfHeal: SELF_HEAL.prioritaire, survival: SURVIVAL.vital })
 
 /**
  * Frappeur au tournoi : profil de base de A, corrigé par moment. En surnombre, il presse l'avantage ; en infériorité ou après la chute d'un allié,
