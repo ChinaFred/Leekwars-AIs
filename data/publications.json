@@ -8577,5 +8577,55 @@
   "actor": "ChinaFred",
   "run_id": 51614653616,
   "head_commit": "1467ca12805420fdcd2b16c45b6b96cd5795687b"
+ },
+ {
+  "id": "4f6a17d",
+  "number": 136,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798285250,
+  "published_at_iso": "2026-12-26T11:40:50Z",
+  "commit": "4f6a17d99ba3a145db66f7067c20b0be77bdbda5",
+  "committed_at": 1798285100,
+  "subject": "fix(equipe): camp passif aussi pour le suiveur sous l'ordre du chef (#222)",
+  "message": "fix(equipe): camp passif aussi pour le suiveur sous l'ordre du chef (#222)\n\nPourquoi : combat d'éleveur 56508759, Poireautecteur apparaît à l'autre bout de la carte et y reste 10 tours sans un PT utile (0 dégât, 0 soin d'allié) ; au tour 7, l'ordre du chef lui demande de soigner Poireaujectile à 20 pas et il recule de 3 cases vers la case la plus sûre. Le camp passif (prix de la perte attendue qui fond après 3 tours secs) était ignoré sous un ordre.\nVersion: Un poireau qui suit les ordres du chef ne reste plus à l'abri loin de ses alliés : après trois tours sans rien faire, il va les rejoindre.\nStratégie: sous un ordre du chef, le facteur du camp passif s'applique comme sans ordre (× 1 jusqu'au 3e tour sec, × 0,5 au 4e, × 0 ensuite, camp à égalité ou en tête) ; avant, × 1 toujours. L'avance en solo n'a jamais d'ordre : inchangée ; un bulbe : inchangé. Rejeu de 56508759 avec les messages d'équipe du journal : avant, choix du combat redonnés aux tours 1 à 9 (dont le recul en 163 au tour 7) ; après, Poireautecteur avance de 5 cases vers ses alliés dès le tour 6. Le banc rejoue désormais les messages d'équipe d'un tour et lit l'éleveur de chaque poireau (rôle de chef reconnu).\nTests: npm run typecheck, npm test ; tests/follower-camp-passive-fight-56508759.test.mjs (nouveau, échoue sans le correctif).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6fK2XftomQ4RCiWsaF\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51942268992,
+  "head_commit": "4f6a17d99ba3a145db66f7067c20b0be77bdbda5"
+ },
+ {
+  "id": "4f6a17d",
+  "number": 136,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798285290,
+  "published_at_iso": "2026-12-26T11:41:30Z",
+  "commit": "4f6a17d99ba3a145db66f7067c20b0be77bdbda5",
+  "committed_at": 1798285100,
+  "subject": "fix(equipe): camp passif aussi pour le suiveur sous l'ordre du chef (#222)",
+  "message": "fix(equipe): camp passif aussi pour le suiveur sous l'ordre du chef (#222)\n\nPourquoi : combat d'éleveur 56508759, Poireautecteur apparaît à l'autre bout de la carte et y reste 10 tours sans un PT utile (0 dégât, 0 soin d'allié) ; au tour 7, l'ordre du chef lui demande de soigner Poireaujectile à 20 pas et il recule de 3 cases vers la case la plus sûre. Le camp passif (prix de la perte attendue qui fond après 3 tours secs) était ignoré sous un ordre.\nVersion: Un poireau qui suit les ordres du chef ne reste plus à l'abri loin de ses alliés : après trois tours sans rien faire, il va les rejoindre.\nStratégie: sous un ordre du chef, le facteur du camp passif s'applique comme sans ordre (× 1 jusqu'au 3e tour sec, × 0,5 au 4e, × 0 ensuite, camp à égalité ou en tête) ; avant, × 1 toujours. L'avance en solo n'a jamais d'ordre : inchangée ; un bulbe : inchangé. Rejeu de 56508759 avec les messages d'équipe du journal : avant, choix du combat redonnés aux tours 1 à 9 (dont le recul en 163 au tour 7) ; après, Poireautecteur avance de 5 cases vers ses alliés dès le tour 6. Le banc rejoue désormais les messages d'équipe d'un tour et lit l'éleveur de chaque poireau (rôle de chef reconnu).\nTests: npm run typecheck, npm test ; tests/follower-camp-passive-fight-56508759.test.mjs (nouveau, échoue sans le correctif).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6fK2XftomQ4RCiWsaF\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51942268992,
+  "head_commit": "4f6a17d99ba3a145db66f7067c20b0be77bdbda5"
  }
 ]
