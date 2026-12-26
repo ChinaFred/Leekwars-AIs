@@ -27,7 +27,8 @@ const KEPT_DECISIONS = [...KEPT, "[Book] unchosen"]
  * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`), `uncapped` (avec `costs` : budget
  * sans fin, aucune coupure), `decisions` (vrai : chaque
  * tour porte aussi `actions` et `spent` de `world.play`, et la mémoire de fin de tour est refaite sur le combat réel, option `realEnd`,
- * quand le build a `recordMyTurnEnd`).
+ * quand le build a `recordMyTurnEnd`), `messages` (indice de l'action 7 d'un tour du poireau → messages d'équipe reçus à ce tour, `{ author,
+ * type, params }` relus des lignes `[Team] message from` du journal réel : `fight.json` ne les a pas ; sans eux, aucun message).
  * Rend `{ turns }` : pour chaque tour du poireau, `start`, `round`, `causes` (état incertain), `error`, `calls` (actions appelées),
  * `diverged` (premier appel qui quitte le combat réel, ou null) et `lines` (lignes de journal gardées) ; ou `{ unplayable }`.
  * Avec `costs`, chaque tour porte aussi `ops` (`snapshot` du compteur en fin de tour et à la ligne `[Threat]`, fonctions sans coût) ; avec une
@@ -112,6 +113,9 @@ export async function replayLeek(job) {
 			first = false
 			meter.active = true
 		}
+		// Messages d'équipe du tour réel (`job.messages`), rendus par `Network.getMessages` au tour du poireau ; aucun ailleurs.
+		const inbox = now.entity === job.leek ? job.messages?.[now.start] ?? [] : []
+		globalThis.Network.getMessages = () => inbox.map((message) => ({ author: { id: message.author }, type: message.type, params: message.params }))
 		const played = world.play(now.entity, () => {
 			try { ai() }
 			catch (thrown) { error = String(thrown?.stack ?? thrown).split("\n").slice(0, 3).join(" | ") }
