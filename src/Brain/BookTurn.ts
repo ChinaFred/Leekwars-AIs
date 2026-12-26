@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 84
+// file version: 85
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -203,7 +203,7 @@ export function playBookTurn(entryProfile: LeekProfile, bulbProfile: LeekProfile
 				// (à vie à peu près égale, celui de l'égalité passive, compté plus tard).
 				// Ennemis inertes (`EnemyIdle.ts`) : ce prix fond encore (× 0,5 au 3e tour inerte, 0 au 4e), avec ou sans allié.
 				// Camp passif (`campPassiveScale`) : en équipe, en guerre et en combat d'éleveur (`playsTeamRules`), avec un poireau allié vivant, à camps égaux ou en
-				// tête, ce prix fond après 3 tours secs ; en combat d'éleveur avec allié, rien ne change.
+				// tête, ce prix fond après 3 tours secs, sous l'ordre du chef aussi.
 				...leadOption(allies.some((ally) => ally.life > 0)
 					? !playsTeamRules(me) ? 1 : campPassiveScale([me, ...allies.filter((ally) => !isTurret(ally))], livingTargets(hitMe).living, stagnation.dryTurns)
 					: leadScale(me, livingTargets(hitMe).living, stagnation.riskFactor, evenPassiveFactor(stagnation.passiveTurns)), idle.factor),

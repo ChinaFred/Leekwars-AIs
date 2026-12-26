@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { ReachableCells } from "../Context/ReachableCells.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
@@ -60,8 +60,8 @@ export interface BookOptions {
 	 */
 	readonly allies?: readonly Entity[]
 	/**
-	 * Avance (`BookLead.leadScale`, lue par le tour sans poireau allié vivant) : facteur, entre 0 et 1, du prix d'un PV de ma perte attendue
-	 * (`objectiveOf`). Ignoré au tour d'un bulbe et sous un ordre. Absent : 1.
+	 * Avance (`BookLead.leadScale`, lue par le tour sans poireau allié vivant) ou camp passif (`BookLead.campPassiveScale`, avec un allié) :
+	 * facteur, entre 0 et 1, du prix d'un PV de ma perte attendue (`objectiveOf`). Ignoré au tour d'un bulbe ; joué aussi sous un ordre. Absent : 1.
 	 */
 	readonly lead?: number
 	/**

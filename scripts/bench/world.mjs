@@ -166,6 +166,8 @@ export function installWorld(replay, onLog, meter = null) {
 		get isStatic() { const type = record(this.id).type; return type === 2 || type === 3 }
 		// Camp (`EntityClass.getSide`) : l'équipe du combat archivée (`leeks[].team`, celle de l'invocateur pour une invocation).
 		get side() { return record(this.id).team }
+		// Éleveur (`getFarmerID`) : celui de `leeks[].farmer` archivé ; absent : null, comme le moteur pour un combat anonyme.
+		get farmerID() { return record(this.id).farmer ?? null }
 		distance(target) { return distance(this.cell, cellOf(target)) }
 	}
 	bill(Entity.prototype, {
@@ -175,7 +177,7 @@ export function installWorld(replay, onLog, meter = null) {
 		frequency: "getFrequency", cores: "getCores", ram: "getRAM", cell: "getCell", weapon: "getWeapon", weapons: "getWeapons",
 		chips: "getChips", effects: "getEffects", launchedEffects: "getLaunchedEffects", summoned: "isSummon", summoner: "getSummoner",
 		alive: "isAlive", dead: "isDead", birthTurn: "getBirthTurn", turnOrder: "getEntityTurnOrder", isStatic: "isStatic", side: "getSide",
-		distance: (target) => ["getCell", "getCellDistance", ...cellCost(target)]
+		farmerID: "getFarmerID", distance: (target) => ["getCell", "getCellDistance", ...cellCost(target)]
 	}, true)
 	class Leek extends Entity {}
 	class Bulb extends Entity {}

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-26 — Suiveur sous l'ordre du chef : le camp passif s'applique (un soigneur loin des siens les rejoint après 3 tours sans rien faire au lieu de rester à l'abri).
 - 2026-12-23 — Tournoi d'IA hors équipe : notre poireau le plus fragile se garde, les autres le protègent ; au rejeu, aides d'allié des frappeurs 4 → 38.
 - 2026-12-23 — Opioleek attaque au lieu de se cacher : défense légère, survie téméraire ; au rejeu de 12 combats, tours avec dégâts 33 → 38 sur 97, dégâts prévus +16 %.
 - 2026-12-22 — Combat d'éleveur : la carte de danger ne compte que les ennemis qui me visent (règle d'équipe) ; boucliers des soutiens −20 à −26 % au rejeu, dégâts +1 à +12 %.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : boost d'un allié = ses dégâts prévus (sinon contact × 0,33) sur sa durée, × survie d'un bulbe lanceur ; bulbe invoqué plafonné aux PV ennemis restants (hors soin).
 - 2026-11-30 — Bulbes : plafond de carte relatif au compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe qui exécute le plan du chef ne calcule ni zone ni carte ; décisions inchangées.
 - 2026-11-30 — Équipe : le soutien d'allié prévu par le chef n'est plus le seul permis au livre d'un bulbe ; il soigne ou booste qui le score désigne, sur les PV réels.
-- 2026-11-30 — Équipe : chef élu parmi nos poireaux, chacun cherche son plan sur l'état réel ; sans bulbe pas de réserve (95 %) ; livre : marge de 100 000 opérations.
