@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, damageReturnType, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -90,8 +90,16 @@ export interface SupportItem extends CareBase {
 	readonly cost: number
 	/** Soin rendu au lancer (`heal`, `rawHeal`) : rien à rendre à PV pleins. */
 	readonly heals: boolean
-	/** Soin sur la durée ou vie max (`ticks`, `vitality`, `nova`) : vaut aussi à PV pleins (`BeamVariants.supportSubsets`). */
+	/**
+	 * Soin sur la durée ou vie max (`ticks`, `vitality`, `nova`) : vaut aussi à PV pleins (`BeamVariants.supportSubsets`), sauf un soin sur la durée
+	 * seul (ni vie max ni vie max ôtée), proposé seulement si quelqu'un de mon équipe est blessé.
+	 */
 	readonly lasting: boolean
+	/**
+	 * Soin rendu au lancer d'une puce utilisable une fois par combat (recharge -1, Régénération) : proposé seulement à une blessure sérieuse
+	 * (`seriouslyHurt`), pour ne pas la perdre sur quelques PV manquants. Absent : non.
+	 */
+	readonly once?: true
 	/** Bouclier ou renvoi de dégâts (`CareBase.turns` > 0) : posé en `ShieldBuff` pour sa durée, permis par `allowShielding`. */
 	readonly shields: boolean
 	/**
@@ -282,6 +290,18 @@ export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean
 }
 
 /**
+ * Blessure sérieuse : part de la vie max qui doit manquer pour lancer un soin utilisable une fois par combat (Régénération), sur moi ou sur
+ * un allié. En dessous, elle est gardée pour plus tard.
+ */
+export const SERIOUS_WOUND = 0.4
+
+/** La puce ne sert qu'une fois par combat (recharge -1). */
+export const oncePerFight = (chip: Chip): boolean => chip.cooldown < 0
+
+/** `missing` PV manquants sur `maxLife` font-ils une blessure sérieuse (`SERIOUS_WOUND`) ? */
+export const seriouslyHurt = (missing: number, maxLife: number): boolean => missing > 0 && missing >= SERIOUS_WOUND * maxLife
+
+/**
  * Puce de soutien (seulement des soins, des gains de vie max, des boucliers, des renvois de dégâts, `ItemCare.isCareType`, et des antidotes, fiche 201) lancée sur moi,
  * sur ma case (`castsOnSelf`), ou sur une case voisine dont la zone me couvre (soutien visé, `BeamAimedCare.careAimOf` : Perfusion, portée 2-6,
  * cercle 2, lue × 0,6) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) et son antidote (`SupportItem.cleanses`) ; null
@@ -302,7 +322,7 @@ function supportOf(chip: Chip, bits: number): SupportItem | null {
 	if (care === NO_CARE && !cleanses && !(purges > 0)) return null
 	return {
 		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
-		shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses, ...(purges > 0 ? { purges } : {}), ...(aim === null ? {} : { aim })
+		...(oncePerFight(chip) && (care.heal > 0 || care.rawHeal > 0) ? { once: true as const } : {}), shields: care.turns > 0, ...relaunchOf(chip, bits), cleanses, ...(purges > 0 ? { purges } : {}), ...(aim === null ? {} : { aim })
 	}
 }
 
