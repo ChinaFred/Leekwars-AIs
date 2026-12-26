@@ -13,7 +13,7 @@ Les règles, les seuils et le vocabulaire (tour joué, tour simulé, étape, dan
 1. **Ennemis.** Un ennemi vu pour la première fois est identifié : nom, niveau, PV max, armes et puces. À chaque tour, la mémoire (`EnemyMemory.ts`) note ce qu'il vient de montrer : les items utilisés, son déplacement, et les PV qu'il m'a pris. Le détail est dans « Mémoire de l'adversaire ».
 2. **Coffres.** Les coffres vivants sont suivis à part. Voir « Coffres ».
 3. **Cases atteignables.** Les miennes avec mes PM du tour ; celles de chaque allié et de chaque ennemi avec les PM de son prochain tour.
-4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. En équipe et en guerre, un ennemi ne compte sur une case que s'il m'y viserait : j'y suis l'une de ses deux cibles les plus proches, ou le plus fragile de nos poireaux à sa portée. Le soigneur du tournoi d'IA compte tous les ennemis. Voir « Carte de danger ».
+4. **Carte de danger.** Pour chaque case que je peux atteindre, les dégâts que les ennemis pourraient m'y infliger à leur prochain tour. En équipe et en guerre, un ennemi n'y compte que si j'y suis l'une de ses deux cibles les plus proches, ou le plus fragile des nôtres à sa portée ; en battle royale, l'un de ses deux poireaux les plus proches. Le soigneur du tournoi d'IA compte tous les ennemis.
 5. **Tours passifs.** L'IA compte les tours de suite où je n'ai infligé aucun dégât.
 6. **Historique.** L'IA ouvre la ligne `[History]` du tour, qui notera chaque action réellement faite.
 
@@ -42,7 +42,7 @@ Si les cases atteignables ou la carte de danger sont absentes, le livre ne joue 
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>[, healed <h>]); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | PV perdus pendant la phase adverse. Pour chaque ennemi : le danger qu'il représentait (`announced`), la part de la perte qui lui revient (`share`) et sa fraction apprise (`fraction`). |
 | `[Team] aid share #<id>: guard <g> (…), damage <d> (…), tp <t> (…)` | memory | Part des aides reçues qui m'ont vraiment servi (« Part servie »). |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | Nombre de cases atteignables par entité. Un `+` après le nombre : la liste est tronquée. |
-| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. `[Threat] aimed at me: k/n` : en équipe, en guerre et en combat d'éleveur, seuls k ennemis sur n me visent et comptent ; `per cell` : sur une case à ma portée. `cores cap: k/n` : un ennemi compté par cœur. |
+| `[Threat] N/M cells, danger max, min, safest, ...` | threat | Résumé de la carte de danger. `TRUNCATED` : carte incomplète. `[Threat] unavailable` : pas de carte. `[Threat] aimed at me: k/n` : en équipe, en guerre, en combat d'éleveur et en battle royale, seuls k ennemis sur n me visent et comptent ; `per cell` : sur une case à ma portée. `cores cap: k/n` : un ennemi compté par cœur. |
 | `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | Coût de l'observation en opérations. |
 
 ## 2. Recherche du plan par le faisceau
@@ -63,7 +63,7 @@ Le faisceau est une recherche qui, à chaque tour imaginé, ne garde que les 5 m
 Pour chaque tour (le tour joué, puis les deux tours simulés), et à partir de chaque suite gardée, le faisceau fait cinq choses.
 
 1. **Lister les candidats.** Un candidat est un trio : une case que je peux atteindre, un ennemi, une variante de boost (aucun boost, force, PT, agilité, PM…). Le combo de tirs est lu dans la table.
-   S'y ajoutent les candidats sans tir, les aides à un allié, la suite sur une seconde cible et, au tour joué, le saut, l'Inversion et la réduction d'effets (« Candidats et combos »).
+   S'y ajoutent les candidats sans tir, les aides à un allié, la suite sur une seconde cible et, au tour joué, le saut, l'Inversion et la réduction d'effets (« Candidats et combos »). Une cible que son poison tue déjà avant son tour n'ouvre pas de suite.
 2. **Évaluer chaque candidat** (`stepOf`). L'IA calcule ses dégâts utiles, la chance de tuer, le danger de la case finale (sans la part des ennemis tués), ce que mes boucliers en retirent, et s'il s'agit d'un tour mortel.
 3. **Noter.** Le score est la somme des termes, chacun multiplié par son poids (« Score et poids »).
 4. **Compléter les meilleurs** (raffinement). Les candidats sont regroupés par ensemble d'actions : même cible, même combo, même boost. Pour les 12 meilleurs groupes, l'IA cherche la meilleure case de repli après le tir, le meilleur soin ou bouclier, et la meilleure invocation. Au tour joué, elle essaie aussi d'ajouter au combo chaque puce ou arme d'entrave sans dégât, gardée si l'étape y gagne.
@@ -134,7 +134,7 @@ Contexte `planning`, sauf mention.
   Une zone de tir compte aussi les cases d'où une arme ou une puce de zone touche l'ennemi par sa zone, tant que les zones de tir de la recherche ont coûté moins de 3 % du maximum d'opérations (`WALK_SPLASH_SHARE`) ; au-delà, seulement les tirs directs.
 - **`[Book] route: turn 2 via <cases> dmg <d>; …`.** La route de mon prochain tour, publiée pour que mes bulbes ne la bouchent pas.
 - **`[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <e>`.** Compare le danger que le livre prévoyait au tour précédent avec le danger réel de ce tour. Aucune décision ne la lit ; elle sert à juger la qualité des tours simulés.
-- **`[Book] cut threat map: <lues>/<zone> cells read; …`.** La carte de danger était incomplète et le livre a joué quand même.
+- **`[Book] cut threat map: <lues>/<zone> cells read; …`.** La carte de danger était incomplète et le livre a joué quand même. `N of them at the sum of their aimers' strongest parts` : N cases non lues valent la somme des plus fortes parts lues des ennemis qui les visent. Dans la coupure de la carte, `sans_tireur=N` : N cases lues sans calcul, aucun ennemi ne m'y vise.
 
 Coût en opérations (contexte `operations`) :
 

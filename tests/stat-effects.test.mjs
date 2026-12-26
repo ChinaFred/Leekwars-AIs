@@ -228,3 +228,24 @@ test("a shackle on me is not an active boost: protein can still be cast under a 
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, mover: stayStill, everyCandidate: true })
 	assert.ok(run.trace.candidates.some((step) => step.boosts.some((boost) => boost.stat === "strength")), "a protein variant exists")
 })
+
+// Les mêmes bornes sont redemandées sans cesse (battle royale à 10 poireaux identiques : 290 000 appels par tour pour 92 couples de bornes) :
+// l'espérance est gardée par couple, et la mémoire repart de zéro au-delà de `ROUND_MEMO_MAX` couples.
+test("expectedRound: a kept value is the computed one, before and after the memory is emptied", async () => {
+	const { ROUND_MEMO_MAX } = await import("../dist/Classes/Context/StatEffects.js")
+	const direct = (low, high) => {
+		let total = 0
+		for (let n = Math.round(low); n <= Math.round(high); n++) {
+			const from = Math.max(low, n - 0.5)
+			const to = Math.min(high, n + 0.5)
+			if (to > from) total += n * (to - from)
+		}
+		return total / (high - low)
+	}
+	const first = expectedRound(12.3, 47.9)
+	assert.equal(first, direct(12.3, 47.9))
+	assert.equal(expectedRound(12.3, 47.9), first, "asked again: the kept value")
+	for (let i = 0; i <= ROUND_MEMO_MAX; i++) assert.equal(expectedRound(i + 0.25, i + 3.75), direct(i + 0.25, i + 3.75))
+	assert.equal(expectedRound(12.3, 47.9), first, "after the memory was emptied")
+	assert.equal(expectedRound(7, 7), 7)
+})

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { playBookTurn } from "../Brain/BookTurn.js"
 import type { RoleProfiles } from "../Classes/ImposedProfile.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
@@ -36,8 +36,15 @@ const leekProfile = new LeekProfile({
 	// Hors du tournoi d'IA (inscrite sur un de nos poireaux), les écarts par situation de nos autres IA (`GrosPoivreau_Book.ts`).
 	.when(SITUATION.chasse, { survival: SURVIVAL.vital })
 	.when(SITUATION.equipe, { survival: SURVIVAL.temeraire })
-	.when(SITUATION.battleRoyale, { kill: KILL.prioritaire, defense: DEFENSE.leger, survival: SURVIVAL.temeraire })
-	.when([SITUATION.battleRoyale, SITUATION.blesse], { defense: DEFENSE.normal, survival: SURVIVAL.important, selfHeal: SELF_HEAL.normal })
+	// Battle royale, tournoi d'IA compris (`SituationProfile.situationsOf`). Le score de la manche est le nombre de poireaux morts avant le
+	// nôtre : survivre et se soigner d'abord, à l'écart, sans avancer ; l'attaque passe en second. Manche du 26 décembre 2026 (100 combats de la
+	// nuit 1) : avec le profil du frappeur, 666 dégâts par tour contre 506 pour le top 10, et mort dans les deux premiers 37 fois sur 100
+	// (top 10 : 6). En finale (4 poireaux adverses ou moins), il reprend l'attaque et avance.
+	.when(SITUATION.battleRoyale, {
+		attack: ATTACK.secondaire, kill: KILL.normal, defense: DEFENSE.craintif, selfHeal: SELF_HEAL.prioritaire, progress: PROGRESS.aucun,
+		survival: SURVIVAL.vital
+	})
+	.when(SITUATION.finale, { attack: ATTACK.principal, kill: KILL.fort, defense: DEFENSE.prudent, progress: PROGRESS.normal, survival: SURVIVAL.prudent })
 
 /** Soigneur : soigne ses alliés en priorité, se soigne, et frappe avec les PT qui restent. */
 const soigneur = leekProfile.withWeights({ attack: ATTACK.principal, allyHeal: ALLY_HEAL.prioritaire, selfHeal: SELF_HEAL.normal })

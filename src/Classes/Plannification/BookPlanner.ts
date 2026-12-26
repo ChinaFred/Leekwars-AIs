@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 134
+// file version: 135
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -172,7 +172,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		const cell = entry.cell
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
-	if (unread.length > 0) { const cut = readCutMap(known, unread); log(() => cutMapLine(cut), LOG_CONTEXT.PLANNING) }
+	if (unread.length > 0) { const cut = readCutMap(known, unread, (cell) => threat.aimersAt(cell)); log(() => cutMapLine(cut), LOG_CONTEXT.PLANNING) }
 	// Effets de chaque ennemi lus une fois (`getEffects`, 25 opérations) : son poison posé et ses boucliers des tours simulés (fiche 118 :
 	// `shieldReadingOf`, relancés par lui ou par un autre ennemi vivant).
 	const foeIds = new Set(living.map((enemy) => enemy.id))

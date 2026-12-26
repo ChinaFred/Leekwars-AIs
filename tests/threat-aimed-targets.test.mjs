@@ -94,3 +94,27 @@ test("the frailest: an enemy aims at me anywhere in its reach when I have the le
 	const farWeaker = [at(2, 10, 0, { life: 1200 }), at(3, 12, 0, { life: 1100 }), at(4, 40, 0, { life: 100 })]
 	assert.equal(aimLimits(frail, [enemy], [frail, ...farWeaker]).get(100).limit, 12, "a frailer ally out of its reach does not count")
 })
+
+// Manche Battle royale du tournoi d'IA (26 décembre 2026, 123 combats à 10 poireaux, 15 000 coups) : la victime d'un coup est l'un des 2 poireaux
+// les plus proches du tireur 85 fois sur 100. La carte comptait les 9 adversaires sur chaque case et atteignait son plafond 96 fois sur 100.
+test("battle royale: an enemy aims at me on a cell only where I would be one of its two nearest leeks, whatever my life", async () => {
+	const { meleeAimLimits, aimsAt } = await import("../dist/Classes/Context/ThreatTargets.js")
+	const a = at(100, 10, 0)
+	const b = at(101, 12, 0)
+	const c = at(102, 20, 0)
+	const limits = meleeAimLimits([a, b, c])
+	assert.deepEqual([limits.get(100), limits.get(101), limits.get(102)],
+		[{ x: 10, y: 0, limit: 10 }, { x: 12, y: 0, limit: 8 }, { x: 20, y: 0, limit: 10 }], "distance to the second nearest of the OTHER leeks")
+	assert.equal(aimsAt(limits, 101, 4, 0), true, "8 cells from b: a tie with its second nearest counts for me")
+	assert.equal(aimsAt(limits, 101, 3, 0), false, "9 cells from b: two leeks are nearer")
+	// Le plus fragile à sa portée ne compte pas en battle royale : aucune vie n'est lue (avant : un coup reçu faisait de moi la cible de tous).
+	const hurt = meleeAimLimits([a, b, c].map((enemy) => ({ ...enemy, life: 5000 })))
+	assert.deepEqual([...hurt.values()], [...limits.values()])
+	// Un mort et une invocation ne sont pas des cibles ; une invocation ne vise pas son invocateur ; moins de 2 autres cibles : il me vise partout.
+	assert.equal(meleeAimLimits([a, b, at(102, 20, 0, { life: 0 })]).has(100), false, "a dead leek is no target: one target left, no entry")
+	const bulb = at(103, 11, 0, { summoned: true, summoner: { id: 100 } })
+	const withBulb = meleeAimLimits([a, b, c, bulb])
+	assert.deepEqual(withBulb.get(100), { x: 10, y: 0, limit: 10 }, "a bulb is no target")
+	assert.deepEqual(withBulb.get(103), { x: 11, y: 0, limit: 9 }, "the bulb: b at 1, c at 9, its summoner left out")
+	assert.equal(aimsAt(meleeAimLimits([a, b]), 100, 30, 0), true)
+})

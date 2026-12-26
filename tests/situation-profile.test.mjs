@@ -205,6 +205,19 @@ test("moments : allié tombé et retard dans la course aux dégâts, relus à ch
 	try { assert.deepEqual(situationsOf(leek(1, { life: 520 })), ["eleveur"]) } finally { undo() }
 })
 
+// Manche Battle royale du tournoi d'IA (26 décembre 2026) : seul mode du tournoi où chacun joue seul contre tous ; l'entrée du tournoi y déclare
+// ses poids comme nos autres IA. Avant, le poireau imposé y gardait son profil de frappeur de duel et mourait dans les deux premiers 37 fois sur 100.
+test("tournoi d'IA : la battle royale garde ses situations battleRoyale et finale", () => {
+	let undo = fight(3, foes(9), [], 4)
+	try { assert.deepEqual(situationsOf(me), ["battleRoyale"]) } finally { undo() }
+	undo = fight(3, foes(4), [], 4)
+	try {
+		assert.deepEqual(situationsOf(me), ["battleRoyale", "finale"])
+		const book = new LeekProfile({ kill: KILL.fort }).when(SITUATION.battleRoyale, { kill: KILL.normal }).when(SITUATION.finale, { kill: KILL.prioritaire })
+		assert.equal(situationProfile(book, me).weights.kill, KILL.prioritaire)
+	} finally { undo() }
+})
+
 test("tournoi d'IA : les moments seuls, et seule une entrée qui les déclare change de jeu", () => {
 	const undo = fight(2, foes(4), [leek(2), leek(3, { life: 0 }), leek(4)], 4)
 	try {

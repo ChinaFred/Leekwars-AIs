@@ -2,7 +2,7 @@
 // cases et plus ; le livre coupé par la réserve n'avait lu que des cases sans tir). Les cases d'où le plus d'items portent d'abord.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { firingFirst } from "../dist/Classes/Plannification/BeamExpand.js"
+import { firingFirst, shelterSecond } from "../dist/Classes/Plannification/BeamReadOrder.js"
 
 const zoneOf = (xs) => ({ cells: xs.map((x) => ({ cell: { x, y: 0 } })) })
 
@@ -19,4 +19,18 @@ test("a dead enemy opens no cell; with every cell in reach the zone order is kep
 	const usable = (distance) => (distance <= 3 ? 1 : 0)
 	assert.deepEqual(firingFirst(zoneOf([0, 1, 2]), [{ cell: { x: 2, y: 0 }, life: 0 }, { cell: { x: 9, y: 0 }, life: 10 }], usable), [0, 1, 2])
 	assert.deepEqual(firingFirst(zoneOf([5, 6, 7]), [{ cell: { x: 6, y: 0 }, life: 10 }], usable), [0, 1, 2])
+})
+
+// Manche Battle royale du tournoi d'IA (26 décembre 2026, 10 poireaux) : la lecture coupée par la réserve ne gardait que 4 cases sur 142, toutes
+// de tir, et le livre ne pouvait pas s'écarter. La case la moins dangereuse est lue en deuxième : la première reste une case de tir.
+test("the least dangerous cell is read second, the firing cells keep their order around it", () => {
+	// Ordre de tir 3, 4, 5, 6, 0, 1, 2, 7 ; dangers par indice de case : les cases 2 et 7 sont les plus sûres, la 2 vient d'abord dans l'ordre.
+	assert.deepEqual(shelterSecond([3, 4, 5, 6, 0, 1, 2, 7], [50, 40, 30, 90, 80, 70, 60, 30]), [3, 2, 4, 5, 6, 0, 1, 7])
+})
+
+test("nothing moves when the zone has no danger, or when the safest cell is already read first or second", () => {
+	assert.deepEqual(shelterSecond([2, 0, 1], [0, 0, 0]), [2, 0, 1], "no danger anywhere: the firing order")
+	assert.deepEqual(shelterSecond([2, 0, 1], [50, 60, 10]), [2, 0, 1], "the first cell is the safest")
+	assert.deepEqual(shelterSecond([2, 0, 1], [10, 60, 50]), [2, 0, 1], "the second cell is the safest")
+	assert.deepEqual(shelterSecond([], []), [])
 })

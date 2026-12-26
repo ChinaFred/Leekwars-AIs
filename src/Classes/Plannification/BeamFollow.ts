@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -157,7 +157,8 @@ export function followReaders(
 	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
 	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a` et son arme en main : lecture prudente
 	 * sans ses items, puis lecture large sans ses seuls items épuisés, gardée si elle est légale et meilleure (`followCombo`). Mémoïsée
-	 * par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
+	 * par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a`, si rien ne le touche, ou si `a` meurt sans
+	 * aucun lancer (poison déjà posé).
 	 */
 	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
 		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
@@ -171,6 +172,9 @@ export function followReaders(
 		// Aucun item prêt ne touche `b` d'ici : pas de suite, sans chercher le combo qui achève `a`.
 		if ((book.usableAt(distance, los, shape) & (mask | splash)) === 0) return null
 		const finisher = finisherOf(read, pv, a, aDistance, aLos, aShape, aSplash)
+		// `a` meurt déjà du poison posé, sans aucun lancer (combo vide) : pas de suite. Un plan sans lancer n'a pas de cible (`Plan.target`) et sa
+		// suite faisait échouer tout le livre ; `b` est lu avec tous les PT par ses propres candidats.
+		if (finisher.combo.items.length === 0) return null
 		// Arme qui repousse dans le combo qui achève `a` (`CombatBook.repelBits`) : `b` peut avoir été repoussé (zone laser), pas de suite.
 		if ((finisher.used & book.repelBits) !== 0) return null
 		const slot = (splash * alive.length + b) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape

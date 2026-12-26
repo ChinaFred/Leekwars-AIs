@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 62
+// file version: 63
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -62,7 +62,8 @@ export function cutAtFirstNewCell(zone: ReachableCells, known: ThreatMap | null)
  * Coût borné : au plus `maxPairs` (défaut `MAX_THREAT_PAIRS`) paires (S, X) ; un ennemi sans item offensif
  * utilisable (aucune arme équipée avec dégâts, aucune puce prête avec dégâts, coût > PT) n'est pas parcouru.
  * S'arrête (`truncated`) au plafond d'opérations, contrôlé avant chaque case et avant chaque ennemi d'une case (fiche 203), ou au plafond de
- * paires : la case en cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM, les corps
+ * paires : la case en cours est abandonnée, les suivantes sont absentes, sauf celles où aucun ennemi ne me vise (`options.aims`), lues sans
+ * paire. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM, les corps
  * `options.bodies` qu'il peut tuer avant de tirer) : sa part est la meilleure (`optionsThreat`). Avec des corps (`options.bodies`), ce que
  * leurs coups sur ma case ôtent à ces entités amies se lit à la demande (`ThreatMap.collateralAt`, fiche 215), hors du danger.
  */
@@ -159,7 +160,24 @@ export function buildThreatMap(
 	}
 
 	if (truncated) {
-		logSearchCut(label, cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${byKey.size}/${myReachable.size}`)
+		const evaluated = byKey.size
+		// Carte coupée : les cases où aucun ennemi préparé ne me vise (`aims`) valent ce que la carte complète leur donnerait, sans aucune paire.
+		// Elles sont lues quand même : en battle royale ce sont les cases loin de tous, que la lecture par coût croissant n'atteint pas.
+		if (aims !== undefined) {
+			unaimed:
+			for (const candidate of myReachable.entries()) {
+				const tx = candidate.cell.x
+				const ty = candidate.cell.y
+				const key = keyAt(tx, ty)
+				if (byKey.has(key)) continue
+				for (let index = 0; index < prepared.length; index++) {
+					if (aims(preparedIds![index]!, tx, ty)) continue unaimed
+				}
+				byKey.set(key, { cell: candidate.cell, mpCost: candidate.cost, danger: options.extraDanger ? options.extraDanger(candidate.cell) : 0, breakdown: [] })
+			}
+		}
+		logSearchCut(label, cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${evaluated}/${myReachable.size}` +
+			(byKey.size > evaluated ? ` sans_tireur=${byKey.size - evaluated}` : ""))
 	}
 	// Capacité par distance de chaque ennemi (`reachOf`), bâtie à la première demande du livre ; la carte ne la lit pas.
 	const reaches = new Map<number, EnemyReach | null>()
@@ -258,6 +276,10 @@ export function buildThreatMap(
 		}
 		fewerParts.set(key, found)
 		return found
+	}, aims === undefined ? undefined : (cell) => {
+		const tx = cell.x
+		const ty = cell.y
+		return preparedIds!.filter((id) => aims(id, tx, ty))
 	})
 }
 

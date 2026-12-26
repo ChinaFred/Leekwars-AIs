@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -15,9 +15,10 @@ import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
 import { isAllySummon, isKin } from "../Team/TeamRoles.js"
 import { colossusAllies } from "../Classes/ColossusMode.js"
+import { isBattleRoyale } from "../Classes/Context/FightMode.js"
 import { isAiTournament } from "../Classes/ImposedProfile.js"
 import { isTeamFight, playsTeamRules } from "../Classes/SituationProfile.js"
-import { AIM_EXTRA_REACH, AIMED_RANK, aimingAt, aimingWithin, aimLimits, aimsAt, enemiesForBudget, nearestCounted, OPERATIONS_PER_CORE } from "../Classes/Context/ThreatTargets.js"
+import { AIM_EXTRA_REACH, AIMED_RANK, aimingWithin, aimLimits, aimsAt, enemiesForBudget, meleeAimLimits, nearestCounted, OPERATIONS_PER_CORE } from "../Classes/Context/ThreatTargets.js"
 
 const FILE = "src/Brain/TurnObservation.ts"
 
@@ -237,10 +238,11 @@ function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void 
 		// (`aimingWithin`). Tournoi d'IA : comme en chasse au colosse, les alliés d'un autre éleveur y restent des obstacles en place (corps : les
 		// nôtres seuls).
 		const teamRules = playsTeamRules(me)
-		const perCell = teamRules
-		const limits = perCell ? aimLimits(me, foes, team) : null
-		const aimed = !teamRules ? foes : !perCell ? aimingAt(me, foes, team)
-			: limits === null ? foes : aimingWithin(me, foes, limits, Math.max(0, me.mp) + AIM_EXTRA_REACH)
+		// Battle royale : la même règle, où les cibles d'un ennemi sont tous les autres poireaux (`meleeAimLimits`).
+		const melee = !teamRules && isBattleRoyale()
+		const perCell = teamRules || melee
+		const limits = teamRules ? aimLimits(me, foes, team) : melee ? meleeAimLimits(foes) : null
+		const aimed = limits === null ? foes : aimingWithin(me, foes, limits, Math.max(0, me.mp) + AIM_EXTRA_REACH)
 		// Ennemis comptés en proportion des cœurs (`ENEMIES_PER_CORE`) : un par million d'opérations du tour, les plus proches d'abord. Le soigneur
 		// du tournoi d'IA garde la carte entière, comme pour la règle « qui me vise ».
 		const budget = typeof System !== "undefined" && Number.isFinite(System.maxOperations) ? System.maxOperations : me.cores * OPERATIONS_PER_CORE
@@ -249,7 +251,7 @@ function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void 
 		if (scored.length < aimed.length) log(() => `[Threat] cores cap: ${scored.length}/${aimed.length} enemies (${Math.round(budget / OPERATIONS_PER_CORE)} cores)`, LOG_CONTEXT.THREAT)
 		const aims = limits === null ? undefined : (id: number, x: number, y: number): boolean => aimsAt(limits, id, x, y)
 		if (aimed.length < foes.length) log(() => `[Threat] aimed at me: ${aimed.length}/${foes.length} enemies (rank ${AIMED_RANK}${perCell ? ", per cell" : ""})`, LOG_CONTEXT.THREAT)
-		const update = enemyMemory.updateThreatMap(me, foes, Fight.turn, aliveChests(), team, perCell && isAiTournament() ? team.filter(isKin) : colossusAllies(me, team, isKin), scored, aims)
+		const update = enemyMemory.updateThreatMap(me, foes, Fight.turn, aliveChests(), team, teamRules && isAiTournament() ? team.filter(isKin) : colossusAllies(me, team, isKin), scored, aims)
 		if (update === null) {
 			log("[Threat] unavailable", LOG_CONTEXT.THREAT)
 			return

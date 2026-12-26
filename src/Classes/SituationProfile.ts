@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { huntsColossus, isColossusFight } from "./ColossusMode.js"
 import { isBattleRoyale, isCaptureFlag, isChestHunt, isFreeForAll, MELEE_DUEL } from "./Context/FightMode.js"
@@ -20,7 +20,7 @@ import type { PlanWeights } from "./Plannification/BookObjective.js"
  * - `colosse` (7) : chasseur du colosse seulement (`ColossusMode.huntsColossus`) ; quand je suis le colosse, aucune situation ;
  * - `battleRoyale` (3), `chasse` (6) ;
  * - `finale` : battle royale où il reste au plus `MELEE_DUEL` poireaux adverses vivants ; ses écarts s'ajoutent à ceux de `battleRoyale`.
- * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation de type ; seuls les moments ci-dessous y valent.
+ * Tournoi d'IA (poireaux imposés, `ImposedProfile.ts`) : aucune situation de type, sauf `battleRoyale` et `finale` ; les moments ci-dessous y valent.
  *
  * MOMENTS du combat (décision de l'éleveur du 15 décembre 2026 : les poids peuvent évoluer en cours de bataille, quel que soit le mode), relus
  * à chaque tour et ajoutés après le type du combat, type inconnu compris :
@@ -203,12 +203,14 @@ export function playsTeamRules(me: Entity): boolean {
 
 /**
  * Situations de `me` ce tour : type du combat puis moments, de la plus générale à la plus précise (les écarts de la dernière l'emportent). En
- * tournoi d'IA, les moments seuls : le type y est imposé, et seule une entrée qui déclare des écarts pour un moment change de jeu.
+ * tournoi d'IA, les moments seuls : le type y est imposé, et seule une entrée qui déclare des écarts pour un moment change de jeu. Exception :
+ * la manche Battle royale y garde ses situations `battleRoyale` et `finale`. C'est le seul mode du tournoi où chacun joue seul contre tous, et
+ * le classement y compte le rang de mort : un profil réglé pour les combats à deux camps y fait mourir tôt (manche du 26 décembre 2026).
  */
 export function situationsOf(me: Entity): Situation[] {
 	if (typeof Fight === "undefined") return []
-	if (isAiTournament()) return moments(me)
 	const type = Fight.type
+	if (isAiTournament()) return isBattleRoyale() && typeof type === "number" ? [...modeSituations(me, type), ...moments(me)] : moments(me)
 	if (typeof type !== "number") return []
 	return [...modeSituations(me, type), ...moments(me)]
 }

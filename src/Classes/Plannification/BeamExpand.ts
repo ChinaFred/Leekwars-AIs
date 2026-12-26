@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
@@ -21,6 +21,7 @@ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { expandBasis, expandReaders } from "./BeamExpandReads.js"
+import { firingFirst, shelterSecond } from "./BeamReadOrder.js"
 import { aimedCastFrom } from "./BeamAimedBoost.js"
 import { bindCombosOf } from "./BeamBind.js"
 import { swapSteps } from "./BookSwap.js"
@@ -32,32 +33,6 @@ const NO_PREPARED: readonly PreparedVariant[] = []
 
 const NO_OPTIONS: readonly number[] = []
 const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
-
-/**
- * Ordre de lecture des cases du tour joué (demande de l'éleveur du 20 décembre 2026) : d'abord les cases d'où le plus d'items du livre portent
- * sur une cible vivante (`usable` : items utilisables à cette distance et dans cette forme, ligne de vue supposée ; le plus grand nombre sur
- * les cibles), puis à égalité l'ordre de la zone (coût croissant) ; les cases d'où rien ne porte en dernier. Une lecture complète note les
- * mêmes candidats ; seule une lecture coupée par la réserve (`BookBudget.readRoom`) change : elle garde des tirs. Au colosse du 20 décembre
- * (GrosPoivreau, 18 PM, 235 cases, ennemis à 12 cases et plus), les 109 premières cases de la zone n'en avaient aucun et le livre jouait un
- * boost et un bulbe là où le plan B tirait deux grenades. Indices de `zone.cells`.
- */
-export function firingFirst(zone: Pick<Zone, "cells">, alive: readonly Pick<SimEnemy, "cell" | "life">[], usable: (distance: number, shape: number) => number): number[] {
-	const counts = zone.cells.map((entry) => {
-		const cell = entry.cell
-		let best = 0
-		for (const enemy of alive) {
-			if (enemy.life <= 0) continue
-			const dx = cell.x - enemy.cell.x
-			const dy = cell.y - enemy.cell.y
-			let bits = usable(Math.abs(dx) + Math.abs(dy), shapeOf(dx, dy))
-			let count = 0
-			while (bits !== 0) { bits &= bits - 1; count++ }
-			if (count > best) best = count
-		}
-		return best
-	})
-	return counts.map((_count, index) => index).sort((a, b) => counts[b]! - counts[a]! || a - b)
-}
 
 export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep?: number, flee?: { lost: number }): boolean {
 	const { catalog, budget } = env
@@ -239,20 +214,21 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const meter = env.meter
 	let mark = budget.ops()
 	// Tour joué, noté ou construit (même ordre, même choix à égalité) : les cases d'où je peux tirer d'abord (`firingFirst`), pour qu'une lecture
-	// coupée par la réserve garde des tirs.
+	// coupée par la réserve garde des tirs, et la case la plus sûre en deuxième, pour qu'elle garde aussi un abri.
 	const order = k === 0 ? firingFirst(zone, alive, (distance, shape) => book.usableAt(distance, true, shape) & mask) : null
+	// La case la moins dangereuse en deuxième (`shelterSecond`) : le danger de chaque case est lu ici, une fois, et repris par la boucle.
+	if (order !== null) {
+		for (let at = 0; at < zone.cells.length; at++) dangers[at] = stateDanger(env, facts, zone.cells[at]!.cell, k)
+		shelterSecond(order, dangers)
+	}
 	try {
 		for (let at = 0; at < zone.cells.length; at++) {
 			const cellIdx = order === null ? at : order[at]!
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
 			// Réserve du raffinement (tour joué, `BookBudget.READ_RESERVE`) : la lecture s'arrête ici, les cases non lues gardent leur danger
-			// (relu par le repli) et ce qui est lu est raffiné comme un niveau complet.
+			// (lu avec l'ordre de lecture, relu par le repli) et ce qui est lu est raffiné comme un niveau complet.
 			if (played && at > 0 && !budget.readRoom()) {
-				for (let rest = at; rest < zone.cells.length; rest++) {
-					const idx = order === null ? rest : order[rest]!
-					dangers[idx] = stateDanger(env, facts, zone.cells[idx]!.cell, k)
-				}
 				logSearchCut("livre", "read reserve", `cases=${at}/${zone.cells.length}`)
 				break
 			}
@@ -275,7 +251,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (lists !== null) { aimCell = cell; aimCellIdx = cellIdx; variantsAt = lists(aimGainOf) }
 			}
 			const progress = progressOf(walk, cell)
-			const danger = stateDanger(env, facts, cell, k)
+			const danger = order === null ? stateDanger(env, facts, cell, k) : dangers[cellIdx]!
 			dangers[cellIdx] = danger
 			// Vue de la case : pour chaque candidat construit ; notation sans étape, au premier construit. Collatéral (tour joué) au premier besoin.
 			let view = prune ? null : viewOf(cell, danger, nearest, progress)
