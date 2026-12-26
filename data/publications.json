@@ -8677,5 +8677,55 @@
   "actor": "ChinaFred",
   "run_id": 51946733263,
   "head_commit": "5b92590391fb03dc9762fe5c0e1d8f9445215fd7"
+ },
+ {
+  "id": "7a6d5ae",
+  "number": 138,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798288984,
+  "published_at_iso": "2026-12-26T12:43:04Z",
+  "commit": "7a6d5ae4be88eaa36a4999193be1463dc78c14ee",
+  "committed_at": 1798288827,
+  "subject": "feat(soins): ne soigner que si quelqu'un est blessé, garder la Régénération (#224)",
+  "message": "feat(soins): ne soigner que si quelqu'un est blessé, garder la Régénération (#224)\n\nVersion: Le poireau ne lance plus la Régénération pour quelques PV manquants et ne lance plus de soin sur la durée quand personne de l'équipe n'est blessé.\nStratégie: Régénération (une fois par combat) proposée seulement quand il manque au moins 40 % de la vie max, sur soi ou sur un allié (avant : dès 1 PV manquant). Soin sur la durée seul (Vaccin, Sérum) à PV pleins seulement si un poireau allié est blessé (avant : toujours). Le Soin simple ne change pas.\nTests: npm run typecheck, npm test (heal-only-when-hurt.test.mjs, 3 tests de régression ; empreinte de support-subsets-cost relevée).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ao37wm1Cc1gFztbm8\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51949106502,
+  "head_commit": "7a6d5ae4be88eaa36a4999193be1463dc78c14ee"
+ },
+ {
+  "id": "7a6d5ae",
+  "number": 138,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798289024,
+  "published_at_iso": "2026-12-26T12:43:44Z",
+  "commit": "7a6d5ae4be88eaa36a4999193be1463dc78c14ee",
+  "committed_at": 1798288827,
+  "subject": "feat(soins): ne soigner que si quelqu'un est blessé, garder la Régénération (#224)",
+  "message": "feat(soins): ne soigner que si quelqu'un est blessé, garder la Régénération (#224)\n\nVersion: Le poireau ne lance plus la Régénération pour quelques PV manquants et ne lance plus de soin sur la durée quand personne de l'équipe n'est blessé.\nStratégie: Régénération (une fois par combat) proposée seulement quand il manque au moins 40 % de la vie max, sur soi ou sur un allié (avant : dès 1 PV manquant). Soin sur la durée seul (Vaccin, Sérum) à PV pleins seulement si un poireau allié est blessé (avant : toujours). Le Soin simple ne change pas.\nTests: npm run typecheck, npm test (heal-only-when-hurt.test.mjs, 3 tests de régression ; empreinte de support-subsets-cost relevée).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6ao37wm1Cc1gFztbm8\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51949106502,
+  "head_commit": "7a6d5ae4be88eaa36a4999193be1463dc78c14ee"
  }
 ]
