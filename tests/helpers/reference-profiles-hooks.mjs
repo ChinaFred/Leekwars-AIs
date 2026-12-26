@@ -5,12 +5,13 @@ const COMBATTANT = {
 }
 const SOIGNEUR = { ...COMBATTANT, selfHeal: "SELF_HEAL.prioritaire", allyHeal: "ALLY_HEAL.prioritaire" }
 const BOOSTER = { ...COMBATTANT, attack: "ATTACK.appoint", allyHeal: "ALLY_HEAL.prioritaire", allyBoost: "ALLY_BOOST.prioritaire" }
+const TOURNOI = { ...COMBATTANT, allyHeal: "ALLY_HEAL.indifferent", allyBoost: "ALLY_BOOST.indifferent" }
 const TOURELLE = { ...SOIGNEUR, allyBoost: "ALLY_BOOST.prioritaire", progress: "PROGRESS.aucun" }
 
 export const REFERENCE_PROFILES = {
 	Tourelle_Kassbi: TOURELLE, Tourelle_Kassbinette: TOURELLE,
 	Kassbi_Book: COMBATTANT, GrosPoivreau_Book: COMBATTANT, Poireaujectile_Book: COMBATTANT, Opioleek_Book: COMBATTANT, Poireaudige_Book: COMBATTANT,
-	Tournoi_Book: { ...COMBATTANT, allyHeal: "ALLY_HEAL.indifferent", allyBoost: "ALLY_BOOST.indifferent" },
+	Tournoi_Book: TOURNOI, TournoiAdaptatif_Book: TOURNOI,
 	Poireautecteur_Book: SOIGNEUR, Alcoleek_Book: SOIGNEUR, Psykedeleek_Book: BOOSTER
 }
 
