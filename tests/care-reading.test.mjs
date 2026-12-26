@@ -87,9 +87,9 @@ test("vaccine (HEAL, 3 turns): nothing at the cast, then one tick at the start o
 	assert.deepEqual(names(second), [], "recharge 4 : pas relancé")
 })
 
-test("vaccine at full life: lasting heal, still offered (it heals what the next turns take)", () => {
+test("vaccine at full life, nobody hurt: not offered (heal over time only when someone of my team is hurt)", () => {
 	const run1 = run(world({ chips: [chipOf("vaccine")], stats: { wisdom: 30 } }), 1)
-	assert.ok(run1.trace.candidates.some((step) => names(step).includes("vaccine")), "offered at 300/300")
+	assert.ok(!run1.trace.candidates.some((step) => names(step).includes("vaccine")), "not offered at 300/300")
 })
 
 test("wall: relative shield x (1 + resistance / 100), as EffectRelativeShield; the absolute one unchanged", () => {

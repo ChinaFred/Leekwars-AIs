@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 133
+// file version: 134
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -438,6 +438,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
 	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, foes,
 		options.leaderId == null ? undefined : { id: options.leaderId, factor: profile.leaderGuardFactor })
+	// Un poireau allié blessé au tour réel : un soin sur la durée seul (Vaccin, Sérum) reste proposé à mes PV pleins.
+	const teamHurt = allies.some((ally) => ally.missing > 0)
 	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141), les bulbes de mon camp mes protections (fiche 146) : cibles des
 	// soutiens du tour 1 avec les poireaux alliés.
 	const bulbTargets = bulbAidTargets(me, catalog, objective, foes, rootBulbs)
@@ -526,7 +528,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(nurses.size === 0 ? {} : { nurses }), ...(steals === null ? {} : { steals }),
 		...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
 		...(shacklers ? { shacklers: true } : {}),
-		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
+		supportAllowed: (state) => ({
+			heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing,
+			team: profile.allowHealing && teamHurt
+		}),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
 		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		...(collateral === null ? {} : { collateral }), ...(team.length === 0 ? {} : { team }), teamPartOf,

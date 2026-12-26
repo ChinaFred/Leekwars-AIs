@@ -239,7 +239,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// 595, 128, 1 843, 98. Soin de zone d'allié jamais proposé avec un ennemi dans sa zone (13 décembre 2026, `withoutEnemyHeals`) : 597, 128, 1 840, 98.
 	// Duel : une étape sans dégâts garde son danger entier (`duelRiskOf`), relevé à la fusion des deux : 598, 128, 1 839, 98.
 	// Arme de zone tirée sur une case voisine de la cible (16 décembre 2026, `withSplashItems` : armes comprises) : 601, 129, 1 837, 98.
-	assert.deepEqual(totals, { supported: 601, summoned: 129, aided: 1837, killing: 98 })
+	// Régénération seulement à une blessure sérieuse, soin sur la durée seul à PV pleins seulement si un allié est blessé (26 décembre 2026) :
+	// 607, 127, 1 776, 98.
+	assert.deepEqual(totals, { supported: 607, summoned: 127, aided: 1776, killing: 98 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -348,6 +350,7 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// Cases du tour joué lues celles d'où le plus d'items portent d'abord (20 décembre 2026, `BeamExpand.firingFirst`) : empreinte relevée de
 	// nouveau, monde par monde contre la version d'avant : seul l'ordre d'apparition des groupes change, dans 3 mondes sur 80 ; meilleur
 	// enchaînement, faisceau, candidats, comptes et travail inchangés.
-	assert.equal(work, 593102)
-	assert.equal(hash.digest("hex").slice(0, 16), "045bc844831203fc")
+	// Régénération et soin sur la durée seulement quand quelqu'un est blessé (26 décembre 2026) : 593 102 → 596 363, empreinte relevée de nouveau.
+	assert.equal(work, 596363)
+	assert.equal(hash.digest("hex").slice(0, 16), "7816f88c41eeb088")
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -161,9 +161,10 @@ export interface BeamEnv {
 	readonly shacklers?: true
 	/**
 	 * Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). `life` : soin sur la
-	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`.
+	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`. `team` : un allié poireau est blessé au tour
+	 * réel ; un soin sur la durée seul n'est proposé à PV pleins que dans ce cas. Absent : non.
 	 */
-	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
+	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean; team?: boolean }
 	/**
 	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger, lus au tour réel (aux tours simulés, fiche 318 : seulement par mes aides et
 	 * la durée, `SimState.aidTargets`) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
