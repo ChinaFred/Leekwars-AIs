@@ -8777,5 +8777,55 @@
   "actor": "ChinaFred",
   "run_id": 51967089454,
   "head_commit": "04a166013cf8357f075db4b709d12fa66e6e8ec7"
+ },
+ {
+  "id": "5003597",
+  "number": 139,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1798299582,
+  "published_at_iso": "2026-12-26T15:39:42Z",
+  "commit": "5003597684e2fdd8756be76c0dfb3b53b6ea50e5",
+  "committed_at": 1798299429,
+  "subject": "fix(battle-royale): mêmes poids pour l'IA B du tournoi d'IA (#226)",
+  "message": "fix(battle-royale): mêmes poids pour l'IA B du tournoi d'IA (#226)\n\nPourquoi : le compte Kassbi joue l'IA B de l'essai A/B (`TournoiAdaptatif_Book.ts`). Depuis que la manche Battle royale du tournoi d'IA lit les\npoids de battle royale, B y jouait ceux du potager (achever d'abord, défense légère, survie téméraire), à l'opposé de ce que la manche récompense.\nVersion: Battle royale du tournoi : l'IA B joue les mêmes poids de survie que l'IA A, et les garde quand elle est blessée.\nStratégie: en battle royale, l'IA B joue attaque 0,7, mise à mort 0,5, défense 2, soin de soi 2, progression 0, survie 4 (au lieu de mise à mort\n1,5, défense 0,5, survie 0,5) ; à 4 adversaires ou moins : attaque 1, mise à mort 1, défense 1,5, progression 1,25, survie 2 ; blessée, elle\ngarde soin de soi 2 et survie 4. Rejeu des 111 combats de la nuit 1 avec B : mêmes choix que A à 8 à 10 vivants (soins pour 100 tours 140,\ntirs d'arme 46, danger de la case choisie 1 006, aucun tour sans plan, aucune erreur).\nTests: npm run typecheck, npm test ; nouveau test des poids de B en battle royale, en finale et blessée.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6czG7eBi8J8fEhV7Gr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51969270326,
+  "head_commit": "5003597684e2fdd8756be76c0dfb3b53b6ea50e5"
+ },
+ {
+  "id": "5003597",
+  "number": 139,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1798299621,
+  "published_at_iso": "2026-12-26T15:40:21Z",
+  "commit": "5003597684e2fdd8756be76c0dfb3b53b6ea50e5",
+  "committed_at": 1798299429,
+  "subject": "fix(battle-royale): mêmes poids pour l'IA B du tournoi d'IA (#226)",
+  "message": "fix(battle-royale): mêmes poids pour l'IA B du tournoi d'IA (#226)\n\nPourquoi : le compte Kassbi joue l'IA B de l'essai A/B (`TournoiAdaptatif_Book.ts`). Depuis que la manche Battle royale du tournoi d'IA lit les\npoids de battle royale, B y jouait ceux du potager (achever d'abord, défense légère, survie téméraire), à l'opposé de ce que la manche récompense.\nVersion: Battle royale du tournoi : l'IA B joue les mêmes poids de survie que l'IA A, et les garde quand elle est blessée.\nStratégie: en battle royale, l'IA B joue attaque 0,7, mise à mort 0,5, défense 2, soin de soi 2, progression 0, survie 4 (au lieu de mise à mort\n1,5, défense 0,5, survie 0,5) ; à 4 adversaires ou moins : attaque 1, mise à mort 1, défense 1,5, progression 1,25, survie 2 ; blessée, elle\ngarde soin de soi 2 et survie 4. Rejeu des 111 combats de la nuit 1 avec B : mêmes choix que A à 8 à 10 vivants (soins pour 100 tours 140,\ntirs d'arme 46, danger de la case choisie 1 006, aucun tour sans plan, aucune erreur).\nTests: npm run typecheck, npm test ; nouveau test des poids de B en battle royale, en finale et blessée.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6czG7eBi8J8fEhV7Gr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 51969270326,
+  "head_commit": "5003597684e2fdd8756be76c0dfb3b53b6ea50e5"
  }
 ]
