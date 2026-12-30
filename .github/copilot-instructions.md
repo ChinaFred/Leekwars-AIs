@@ -29,7 +29,7 @@ Choisis le plus petit circuit qui couvre la demande.
   `NODE_USE_ENV_PROXY=1` en session cloud), lus par les bancs et le résumé.
 - `npm run fights:summary` : régénère `data/resume.md` ; `-- --fight <id> --turns` déroule un combat tour par tour,
   `--grep <regex>` filtre ses logs.
-- `npm run agents:sync` après toute modification de `CLAUDE.md` ou de `.claude/agents/`.
+- `npm run agents:sync` après toute modification de `CLAUDE.md` ou de `.claude/agents/`. Avant tout conseil d'objet : `npm run conseil -- --poireau <nom> --objet <nom> [--retire <nom>]` (refuse un objet inobtenable, sans place, et compare).
 
 ## Règles du code
 
