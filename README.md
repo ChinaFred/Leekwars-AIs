@@ -60,6 +60,7 @@ node scripts/bench/rejeu-tour.mjs --fight <id> --turns 3,7 --ref <sha|tag> # dé
 npm run fights:copy -- --since <date> # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
 npm run fights:summary # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
 npm run compat # réécrit data/compatibilite.json en sondant dist/ (scripts/compat/) ; -- --check : à jour ?
+npm run conseil -- --poireau <id|nom> --objet <nom> [--retire <nom>] # contrôle un conseil d'équipement (état relu, obtenable, place, comparaison)
 python scripts/bench/temps/chrono.py --help # temps réel d'une IA en combat de test (délai de génération), TS ou LeekScript
 ```
 
