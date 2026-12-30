@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { LaserKind } from "../Context/LaserLine.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -164,19 +164,25 @@ function bestCell(
 	others: readonly Cell[], spread: boolean
 ): { index: number; cell: Cell } | null {
 	const direct = book.items[group.of]!
-	const offsets = areaOffsets((direct.ref as ShotItem).area)
-	// Arme : `selfRadius` vaut 0 (sa portée minimale tient le lanceur hors de la zone en tir direct), pas sur une case voisine.
-	const touchesMe = (direct.selfRadius ?? 0) > 0 || (direct.isWeapon && selfHitRadius(direct.ref as Chip) > 0)
-	// Coordonnées lues une fois par appel (fiche 147), celles des autres ennemis à la première case qui les compte.
+	// Une case visée du niveau ℓ est à une distance de ma case comprise entre d − ℓ et d + ℓ (d : distance à l'ennemi) : un niveau dont toutes
+	// les cases sont hors de la portée de la puce n'est pas parcouru, aucune n'y conviendrait.
 	const ex = enemy.x
 	const ey = enemy.y
 	const sx = shot.x
 	const sy = shot.y
+	const apart = Math.abs(ex - sx) + Math.abs(ey - sy)
+	const inReach = (level: number): boolean => apart - level <= direct.maxRange && apart + level >= direct.minRange
+	if (!levels.some((index) => inReach(book.items[index]!.splash!.distance))) return null
+	const offsets = areaOffsets((direct.ref as ShotItem).area)
+	// Arme : `selfRadius` vaut 0 (sa portée minimale tient le lanceur hors de la zone en tir direct), pas sur une case voisine.
+	const touchesMe = (direct.selfRadius ?? 0) > 0 || (direct.isWeapon && selfHitRadius(direct.ref as Chip) > 0)
+	// Coordonnées lues une fois par appel (fiche 147), celles des autres ennemis à la première case qui les compte.
 	let othersXY: readonly number[] | null = null
 	let best: { index: number; cell: Cell } | null = null
 	let bestValue = 0
 	for (const index of levels) {
 		const level = book.items[index]!.splash!.distance
+		if (!inReach(level)) continue
 		const factor = spread ? areaFactor(level) : 0
 		for (const [dx, dy] of ringOf(offsets, level)) {
 			world.tick(1)
@@ -234,16 +240,24 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
 		for (const other of others) key += `:${other.id}`
 		return key
 	}
+	// Distances à l'ennemi d'où une case visée de chaque groupe peut être à portée (`bestCell` : entre d − ℓ et d + ℓ de ma case).
+	const spans = book.splashGroups.map((group) => {
+		const direct = book.items[group.of]!
+		const levels = group.levels.map((index) => book.items[index]!.splash!.distance)
+		return { near: direct.minRange - Math.max(...levels), far: direct.maxRange + Math.max(...levels) }
+	})
+	const reachable = (g: number, distance: number): boolean => distance >= spans[g]!.near && distance <= spans[g]!.far
 	return {
 		bits(shot, enemy, distance, los, shape) {
-			if (!book.splashGroups.some((group) => triggered(book, group.of, distance, los, shape))) return 0
+			if (!book.splashGroups.some((group, g) => reachable(g, distance) && triggered(book, group.of, distance, los, shape))) return 0
 			const key = shot.id * 4096 + enemy.id
 			let set = memo.get(key)
 			if (set === undefined) {
 				let bits = 0
 				const found = new Map<number, Cell>()
-				for (const group of book.splashGroups) {
-					if (!triggered(book, group.of, distance, los, shape)) continue
+				for (let g = 0; g < book.splashGroups.length; g++) {
+					const group = book.splashGroups[g]!
+					if (!reachable(g, distance) || !triggered(book, group.of, distance, los, shape)) continue
 					const aim = bestCell(book, world, reads, group, shot, enemy, group.levels, NO_CELLS, false)
 					if (aim !== null) { bits |= 1 << aim.index; found.set(aim.index, aim.cell) }
 				}
