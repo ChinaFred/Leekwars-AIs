@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-30 — Visée des armes de zone moins chère : un niveau de zone hors de portée n'est plus parcouru (−8 % d'opérations par tour en éleveur et en équipe, mêmes choix).
 - 2026-12-26 — Battle royale du tournoi d'IA : le poireau se met à l'abri, se soigne, laisse les autres s'entretuer, puis attaque en finale ; le livre joue à chaque tour.
 - 2026-12-26 — Suiveur sous l'ordre du chef : le camp passif s'applique (un soigneur loin des siens les rejoint après 3 tours sans rien faire au lieu de rester à l'abri).
 - 2026-12-23 — Tournoi d'IA hors équipe : notre poireau le plus fragile se garde, les autres le protègent ; au rejeu, aides d'allié des frappeurs 4 → 38.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
 - 2026-11-30 — Livre : cycle de la protéine d'un bulbe ≥ sa durée (recharge négative ou inconnue : une par horizon) ; Équipe : tour du chef clos (PV, historique, paroles) avant ses ordres.
 - 2026-11-30 — Livre : boost d'un allié = ses dégâts prévus (sinon contact × 0,33) sur sa durée, × survie d'un bulbe lanceur ; bulbe invoqué plafonné aux PV ennemis restants (hors soin).
-- 2026-11-30 — Bulbes : plafond de carte relatif au compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe qui exécute le plan du chef ne calcule ni zone ni carte ; décisions inchangées.

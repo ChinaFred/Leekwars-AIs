@@ -351,6 +351,8 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// nouveau, monde par monde contre la version d'avant : seul l'ordre d'apparition des groupes change, dans 3 mondes sur 80 ; meilleur
 	// enchaînement, faisceau, candidats, comptes et travail inchangés.
 	// Régénération et soin sur la durée seulement quand quelqu'un est blessé (26 décembre 2026) : 593 102 → 596 363, empreinte relevée de nouveau.
-	assert.equal(work, 596363)
-	assert.equal(hash.digest("hex").slice(0, 16), "7816f88c41eeb088")
+	// Visée de zone : un niveau dont aucune case visée n'est à portée n'est pas parcouru (`BookAim.bestCell`) : 596 363 → 579 259 ; empreinte
+	// sans le travail identique dans les 80 mondes (bbf052f4aca23fb5).
+	assert.equal(work, 579259)
+	assert.equal(hash.digest("hex").slice(0, 16), "053b89ce0be8121f")
 })
