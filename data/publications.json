@@ -8877,5 +8877,55 @@
   "actor": "ChinaFred",
   "run_id": 52767451509,
   "head_commit": "b98c6b659b8b28894c54b73dc7107ed11ee3294a"
+ },
+ {
+  "id": "4c0b95c",
+  "number": 141,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798640402,
+  "published_at_iso": "2026-12-30T14:20:02Z",
+  "commit": "4c0b95ca34d4ab39152fd366c72c4aa857b54263",
+  "committed_at": 1798640002,
+  "subject": "perf(livre): un niveau de zone hors de portée n'est pas parcouru (#228)",
+  "message": "perf(livre): un niveau de zone hors de portée n'est pas parcouru (#228)\n\n\nPourquoi : en éleveur et en équipe, la recherche de la case visée par une arme ou une puce de zone pesait 15 % du tour joué ; la plupart des appels portaient sur des ennemis trop loin pour qu'aucune case de la zone soit à portée.\nVersion: La visée des armes de zone coûte moins cher, sans changer aucun choix.\nStratégie: aucun changement de comportement ; une case visée du niveau ℓ est entre d − ℓ et d + ℓ de ma case, un niveau entièrement hors de portée n'est plus parcouru ; coût modélisé −8 % par tour sans plafond (34 combats d'éleveur et d'équipe, 1 175 tours, choix identiques), accord avec le calcul complet sous plafond 76,2 → 77,0 %.\nTests: npm run typecheck, npm test (support-subsets-cost : travail 596 363 → 579 259, empreinte sans le travail identique), rejeu sans plafond de 34 combats (1 175 tours identiques).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52768188780,
+  "head_commit": "401ea06af6bc71c0085c398286345f6ff6ddbfb3"
+ },
+ {
+  "id": "4c0b95c",
+  "number": 141,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798640441,
+  "published_at_iso": "2026-12-30T14:20:41Z",
+  "commit": "4c0b95ca34d4ab39152fd366c72c4aa857b54263",
+  "committed_at": 1798640002,
+  "subject": "perf(livre): un niveau de zone hors de portée n'est pas parcouru (#228)",
+  "message": "perf(livre): un niveau de zone hors de portée n'est pas parcouru (#228)\n\n\nPourquoi : en éleveur et en équipe, la recherche de la case visée par une arme ou une puce de zone pesait 15 % du tour joué ; la plupart des appels portaient sur des ennemis trop loin pour qu'aucune case de la zone soit à portée.\nVersion: La visée des armes de zone coûte moins cher, sans changer aucun choix.\nStratégie: aucun changement de comportement ; une case visée du niveau ℓ est entre d − ℓ et d + ℓ de ma case, un niveau entièrement hors de portée n'est plus parcouru ; coût modélisé −8 % par tour sans plafond (34 combats d'éleveur et d'équipe, 1 175 tours, choix identiques), accord avec le calcul complet sous plafond 76,2 → 77,0 %.\nTests: npm run typecheck, npm test (support-subsets-cost : travail 596 363 → 579 259, empreinte sans le travail identique), rejeu sans plafond de 34 combats (1 175 tours identiques).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6buV6GNh4XHWc3tyym",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52768188780,
+  "head_commit": "401ea06af6bc71c0085c398286345f6ff6ddbfb3"
  }
 ]
