@@ -8827,5 +8827,55 @@
   "actor": "ChinaFred",
   "run_id": 51969270326,
   "head_commit": "5003597684e2fdd8756be76c0dfb3b53b6ea50e5"
+ },
+ {
+  "id": "b98c6b6",
+  "number": 140,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798640177,
+  "published_at_iso": "2026-12-30T14:16:17Z",
+  "commit": "b98c6b659b8b28894c54b73dc7107ed11ee3294a",
+  "committed_at": 1798639990,
+  "subject": "fix(livre): ressortir d'une poche fermée par les obstacles (#227)",
+  "message": "fix(livre): ressortir d'une poche fermée par les obstacles (#227)\n\nVersion: Un poireau enfermé dans un coin par les obstacles en ressort par un saut au lieu d'y attendre.\nStratégie: depuis une case sans route à pied vers une zone utile, une case qui en a une compte un pas de progrès (avant : 0 partout, rester gagnait à égalité). Combat 56813828 : GrosPoivreau ressort au tour 9 au lieu du tour 23.\nTests: tests/pocket-escape-progress.test.mjs ; route publiée du combat 55699324 au tour 12 mise à jour ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cAPXmfdCTcQa7rawe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52767451509,
+  "head_commit": "b98c6b659b8b28894c54b73dc7107ed11ee3294a"
+ },
+ {
+  "id": "b98c6b6",
+  "number": 140,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798640217,
+  "published_at_iso": "2026-12-30T14:16:57Z",
+  "commit": "b98c6b659b8b28894c54b73dc7107ed11ee3294a",
+  "committed_at": 1798639990,
+  "subject": "fix(livre): ressortir d'une poche fermée par les obstacles (#227)",
+  "message": "fix(livre): ressortir d'une poche fermée par les obstacles (#227)\n\nVersion: Un poireau enfermé dans un coin par les obstacles en ressort par un saut au lieu d'y attendre.\nStratégie: depuis une case sans route à pied vers une zone utile, une case qui en a une compte un pas de progrès (avant : 0 partout, rester gagnait à égalité). Combat 56813828 : GrosPoivreau ressort au tour 9 au lieu du tour 23.\nTests: tests/pocket-escape-progress.test.mjs ; route publiée du combat 55699324 au tour 12 mise à jour ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cAPXmfdCTcQa7rawe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52767451509,
+  "head_commit": "b98c6b659b8b28894c54b73dc7107ed11ee3294a"
  }
 ]
