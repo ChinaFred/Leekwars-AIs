@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 119
+// file version: 120
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -55,6 +55,20 @@ function creditsSupport(step: TurnStep): boolean {
 	const outcome = step.outcome
 	return outcome.heal > 0 || (step.castShield ?? 0) > 0 || (outcome.allyHeal ?? 0) > 0 || (outcome.allyBoost ?? 0) > 0 ||
 		(outcome.allyGuard ?? 0) > 0 || (step.summon !== null && step.summon.value.total > 0)
+}
+
+/**
+ * Boost de PT qui ne sert pas : l'étape dépense au plus les PT de l'état (`tpUsed` compte le boost, le combo, la suite, les soutiens et
+ * l'invocation), donc les PT gagnés ce tour restent inutilisés ; un boost de PT d'un seul tour, sur moi (Adrénaline), ne fait alors que perdre sa recharge (combat 56819656, tour 2 : Adrénaline
+ * lancée seule, 21 PT gardés). La même étape sans ce boost existe dans le puits ; celle-ci en est retirée, en place (si toutes le sont, rien).
+ */
+export function dropUnusedTpBoosts(sink: TurnStep[], tp: number): void {
+	const unused = (step: TurnStep): boolean => step.tpGain > 0 && step.tpUsed <= tp &&
+		step.boosts.every((boost) => boost.stat !== "tp" || (boost.turns <= 1 && boost.aimed === undefined))
+	if (sink.every(unused)) return
+	let kept = 0
+	for (const step of sink) if (!unused(step)) sink[kept++] = step
+	sink.length = kept
 }
 
 /**
@@ -373,6 +387,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				else {
 					sink = []
 					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
+					dropUnusedTpBoosts(sink, node.state.tp)
 					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
 					if (k === 0) { if (!ending) penalizeFleeNoShot(sink, flee.lost); penalized = true }
 					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, playedGroupOf) : selectTop(sink, width, betterStep, supportGroupOf)
