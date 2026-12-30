@@ -8927,5 +8927,55 @@
   "actor": "ChinaFred",
   "run_id": 52768188780,
   "head_commit": "401ea06af6bc71c0085c398286345f6ff6ddbfb3"
+ },
+ {
+  "id": "1cda58e",
+  "number": 142,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798646632,
+  "published_at_iso": "2026-12-30T16:03:52Z",
+  "commit": "1cda58e980c93327c0bc47ee222d143bd12da773",
+  "committed_at": 1798646500,
+  "subject": "fix(livre): ne plus lancer l'Adrénaline sans dépenser ses PT (#230)",
+  "message": "fix(livre): ne plus lancer l'Adrénaline sans dépenser ses PT (#230)\n\nVersion: L'Adrénaline n'est plus lancée seule hors de portée : elle reste prête pour le tour où ses PT servent.\nStratégie: une étape avec un boost de PT d'un seul tour sur moi qui dépense au plus mes PT d'avant le boost est retirée du faisceau (avant : « Adrénaline seule » à égalité avec « rien », recharge de 7 tours perdue). Combat 56819656 tour 2 : plus d'Adrénaline seule ; au contact (56819660 T1, 56819655 T2, 56819651 T3) le choix ne change pas.\nTests: tests/unused-tp-boost.test.mjs ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cAPXmfdCTcQa7rawe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52786915371,
+  "head_commit": "1cda58e980c93327c0bc47ee222d143bd12da773"
+ },
+ {
+  "id": "1cda58e",
+  "number": 142,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798646672,
+  "published_at_iso": "2026-12-30T16:04:32Z",
+  "commit": "1cda58e980c93327c0bc47ee222d143bd12da773",
+  "committed_at": 1798646500,
+  "subject": "fix(livre): ne plus lancer l'Adrénaline sans dépenser ses PT (#230)",
+  "message": "fix(livre): ne plus lancer l'Adrénaline sans dépenser ses PT (#230)\n\nVersion: L'Adrénaline n'est plus lancée seule hors de portée : elle reste prête pour le tour où ses PT servent.\nStratégie: une étape avec un boost de PT d'un seul tour sur moi qui dépense au plus mes PT d'avant le boost est retirée du faisceau (avant : « Adrénaline seule » à égalité avec « rien », recharge de 7 tours perdue). Combat 56819656 tour 2 : plus d'Adrénaline seule ; au contact (56819660 T1, 56819655 T2, 56819651 T3) le choix ne change pas.\nTests: tests/unused-tp-boost.test.mjs ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cAPXmfdCTcQa7rawe",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 52786915371,
+  "head_commit": "1cda58e980c93327c0bc47ee222d143bd12da773"
  }
 ]
