@@ -143,7 +143,7 @@ Aux tours 2 et 3, le livre doit deviner ce que font les ennemis. Voici ses hypot
 ### Boosts, boucliers, résistance et sagesse
 
 - **Cibles exactes** (`ItemReach.ts`). Un item ne compte, sur une entité, que par ceux de ses effets qui l'atteignent vraiment selon les règles du jeu.
-- **Boosts.** Le livre essaie un boost par caractéristique (force, PT, agilité, PM, résistance, sagesse, magie) comme une variante du tour, sans seuil de PV. Il ne relance pas un boost déjà actif sur la même caractéristique. Le boost de PT est lancé en premier.
+- **Boosts.** Le livre essaie un boost par caractéristique (force, PT, agilité, PM, résistance, sagesse, magie) comme une variante du tour, sans seuil de PV. Il ne relance pas un boost déjà actif sur la même caractéristique. Le boost de PT est lancé en premier, et un boost de PT d'un seul tour (Adrénaline) seulement si le tour dépense plus de PT que je n'en avais sans lui.
 - **Boost qui dure au-delà des tours simulés** (hypothèse). Un boost de force, d'agilité ou de PT encore actif après le troisième tour vaut son gain pour chaque tour restant, au poids 0,4.
 - **Boost de PM** (`plan.mpBoost`). C'est la première action du plan, avant l'approche. Il n'est proposé que si les cases gagnées et leur danger ont pu être lus à l'observation. Il est lancé si le score est plus haut avec lui.
 - **Boost visé** (`BeamAimedBoost.ts` ; Convoitise, Précipitation). Ces puces donnent des PT ou des PM selon le nombre d'entités dans la zone visée. Le livre ne les construit que si le gain multiplié par la durée dépasse le coût.
