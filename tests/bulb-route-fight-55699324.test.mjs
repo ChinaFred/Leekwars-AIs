@@ -22,10 +22,10 @@ const ROUTE_423 = "561>544>526>509>492>474>423"
  * Route du tour 2 que Kassbi publie et ses cases qui la ferment seules, par tour. Dégâts de la route (et perdus par case fermante) : 299,7 par
  * 423, 295,2 par 422 au combat ; depuis la Perfusion jouable (13 décembre 2026), le rejeu diverge de T6 et Kassbi y relance la protéine en T13 :
  * ses dégâts prévus changent (356,9), pas ses cases. Le test lit les dégâts de la ligne `[Book] route` et les retrouve sur chaque case fermante.
- * `listed` : cases fermantes de la ligne, si elles diffèrent : en T12, le faisceau a désormais un tour 2 au même tour 1 qui évite 474 et 423.
+ * `listed` : cases fermantes de la ligne, si elles diffèrent (elles dépendent des autres tours 2 du faisceau au même tour 1).
  */
 const ROUTES = {
-	12: { route: ROUTE_423, closing: [561, 474, 423], listed: [561] },
+	12: { route: ROUTE_423, closing: [561, 474, 423] },
 	13: { route: ROUTE_422, closing: [561, 473, 422] },
 	14: { route: ROUTE_422, closing: [561, 473, 422] },
 	15: { route: ROUTE_423, closing: [561, 474, 423] }

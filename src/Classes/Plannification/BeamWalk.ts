@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -433,20 +433,25 @@ function walkIn(memo: WalkMemo, env: BeamEnv, state: SimState, k: number): Walk 
 	return walk
 }
 
+/** Pas de progrès d'une sortie de poche (`progressOf`) : la case de l'état n'a pas de route vers la zone, la case d'arrivée en a une. */
+export const ESCAPE_STEPS = 1
+
 /**
  * Progrès vers les zones de l'état (`TurnOutcome.progress`, fiche 137) : pour chaque zone où la case de l'état a une route, pas de marche de
  * la case de l'état à la zone moins ceux de `cell` (0 si `cell` n'a pas de route), moyenne pesée par la valeur de chaque zone (`Walk.values`) ;
  * une seule zone, ses pas (négatifs si `cell` s'en éloigne), quelle que soit sa valeur : un pas vers un ensemble de zones vaut un pas, chacune
  * y compte pour sa part de ce qu'elles rapportent. Zones toutes sans valeur : moyenne simple. 0 sans zone ni route (case de l'état ou `cell`
- * dans la zone d'un coffre, ou zone hors d'atteinte sans la traverser).
+ * dans la zone d'un coffre, ou zone hors d'atteinte sans la traverser). Sortie d'une poche : la case de l'état n'a pas de route vers une zone
+ * (enfermée par des obstacles, atteinte par un saut) et `cell` en a une : `ESCAPE_STEPS` pas pour cette zone, pour que sortir vaille mieux
+ * que rester (combat 56813828 : GrosPoivreau saute dans un coin fermé et y reste 17 tours, progrès 0 partout).
  */
 export function progressOf(walk: Walk | null, cell: Cell): number {
 	if (walk === null) return 0
 	const { fields, starts, values } = walk
 	if (values === undefined) {
 		const start = starts[0]!
-		if (start === null) return 0
 		const here = fields[0]!.distanceOf(cell)
+		if (start === null) return here === null ? 0 : ESCAPE_STEPS
 		return here === null ? 0 : start - here
 	}
 	const id = cell.id
@@ -456,9 +461,9 @@ export function progressOf(walk: Walk | null, cell: Cell): number {
 	let routed = 0
 	for (let i = 0; i < fields.length; i++) {
 		const start = starts[i]!
-		if (start === null) continue
 		const here = fields[i]!.distanceAt(id)
-		const steps = here === null ? 0 : start - here
+		if (start === null && here === null) continue
+		const steps = here === null ? 0 : start === null ? ESCAPE_STEPS : start - here
 		const value = values[i]!
 		gained += value * steps
 		total += value
