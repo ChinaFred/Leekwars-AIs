@@ -9077,5 +9077,55 @@
   "actor": "ChinaFred",
   "run_id": 53148509944,
   "head_commit": "b97c3e98cbf4dc887216664412a70cc6e7c0d0b6"
+ },
+ {
+  "id": "24f06ee",
+  "number": 144,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798825653,
+  "published_at_iso": "2027-01-01T17:47:33Z",
+  "commit": "24f06eec53ff5606d54526e8712a9612ccd37b39",
+  "committed_at": 1798825497,
+  "subject": "feat(livre): rester relativement groupés en équipe et en éleveur (#233)",
+  "message": "feat(livre): rester relativement groupés en équipe et en éleveur (#233)\n\nVersion: Les poireaux restent plus groupés en équipe et en éleveur : la marche mène aussi près de l'allié le plus proche de leur niveau ou plus.\nStratégie: En équipe, en guerre et en combat d'éleveur, une zone de groupe (6 cases autour du poireau allié le plus proche de niveau au moins égal, le plus proche tout court pour le plus fort) s'ajoute aux zones de la marche et vaut la moitié de la meilleure autre zone. Rejeu de 30 combats d'équipe : 8 à 15 tours changés sur environ 200 par poireau, dégâts prévus −0,8 %, tours mortels 206 → 205 ; le rejeu repart de la vraie position à chaque tour, l'effet cumulé se juge en combat.\nTests: npm run typecheck, npm test (nouveau test de cohésion dans combat-book-beam).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53175336713,
+  "head_commit": "24f06eec53ff5606d54526e8712a9612ccd37b39"
+ },
+ {
+  "id": "24f06ee",
+  "number": 144,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798825692,
+  "published_at_iso": "2027-01-01T17:48:12Z",
+  "commit": "24f06eec53ff5606d54526e8712a9612ccd37b39",
+  "committed_at": 1798825497,
+  "subject": "feat(livre): rester relativement groupés en équipe et en éleveur (#233)",
+  "message": "feat(livre): rester relativement groupés en équipe et en éleveur (#233)\n\nVersion: Les poireaux restent plus groupés en équipe et en éleveur : la marche mène aussi près de l'allié le plus proche de leur niveau ou plus.\nStratégie: En équipe, en guerre et en combat d'éleveur, une zone de groupe (6 cases autour du poireau allié le plus proche de niveau au moins égal, le plus proche tout court pour le plus fort) s'ajoute aux zones de la marche et vaut la moitié de la meilleure autre zone. Rejeu de 30 combats d'équipe : 8 à 15 tours changés sur environ 200 par poireau, dégâts prévus −0,8 %, tours mortels 206 → 205 ; le rejeu repart de la vraie position à chaque tour, l'effet cumulé se juge en combat.\nTests: npm run typecheck, npm test (nouveau test de cohésion dans combat-book-beam).\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53175336713,
+  "head_commit": "24f06eec53ff5606d54526e8712a9612ccd37b39"
  }
 ]
