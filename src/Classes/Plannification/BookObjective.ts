@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -240,6 +240,15 @@ export const LEEK_DEATH_ISOLATED: DeathCurve = { half: 3.9, slope: 1.58 }
 
 /** Distance (cases, à vol d'oiseau) à partir de laquelle un poireau sans allié plus proche est isolé (`LEEK_DEATH_ISOLATED`). */
 export const ISOLATION_DISTANCE = 10
+
+/**
+ * Cohésion (combat d'équipe, guerre et combat d'éleveur, `BeamEnv.group`) : la marche mène aussi vers les cases à `COHESION_RADIUS` cases au plus du
+ * poireau allié le plus proche de niveau au moins égal au mien (le plus proche de tous si je suis le plus fort). Cette zone vaut
+ * `COHESION_SHARE` de la meilleure des autres zones de la marche : un pas vers le groupe compte pour cette part d'un pas vers le meilleur tir.
+ * Demande de Kassbi (1er janvier 2027) : rester relativement groupés, pour que les petits restent à portée de soutien des gros.
+ */
+export const COHESION_RADIUS = 6
+export const COHESION_SHARE = 0.5
 
 /**
  * Bulbe, même archive (tours de nos bulbes, morts avec leur invocateur exclues) : 270 morts sur 1 866 tours mortels (0,145) ; 0,06 à la

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 136
+// file version: 137
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
@@ -41,7 +41,7 @@ import {
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
 import { BULB_LOSS_FRACTION, ISOLATION_DISTANCE, LEEK_DEATH_ISOLATED, LEEK_DEATH_TEAM, objectiveOf, type DeathCurve } from "./BookObjective.js"
-import { isTeamFight } from "../SituationProfile.js"
+import { isTeamFight, SITUATION, situationsOf } from "../SituationProfile.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf } from "./BookSupportBulbs.js"
@@ -489,8 +489,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Courbe de mort du poireau par case finale en combat d'équipe (`BeamEnv.leekDeathAt`) : isolée sans poireau allié vivant à moins de
 	// `ISOLATION_DISTANCE` cases (ni bulbe ni tourelle), d'équipe sinon ; lue une fois par case.
 	const teamDeath = death === undefined && isTeamFight()
-	const allyCells = teamDeath
-		? Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && !isSummon(ally) && !isTurret(ally)).map((ally) => ally.cell) : []
+	// Poireaux alliés vivants (ni bulbe ni tourelle) en équipe, en guerre et en combat d'éleveur : courbe isolée (équipe et guerre) et cohésion.
+	const grouping = death === undefined && (isTeamFight() || situationsOf(me).includes(SITUATION.eleveur))
+	const allyLeeks = grouping ? Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && !isSummon(ally) && !isTurret(ally)) : []
+	const allyCells = teamDeath ? allyLeeks.map((ally) => ally.cell) : []
+	// Cohésion (`BeamEnv.group`, `COHESION_RADIUS`) : le poireau allié le plus proche de niveau au moins égal au mien, sinon le plus proche.
+	const gap = (ally: Entity): number => Math.abs(ally.cell.x - me.cell.x) + Math.abs(ally.cell.y - me.cell.y)
+	const nearest = (list: readonly Entity[]): Entity | undefined => list.reduce<Entity | undefined>((best, ally) => best === undefined || gap(ally) < gap(best) ? ally : best, undefined)
+	const group = isSummon(me) ? undefined : nearest(allyLeeks.filter((ally) => ally.level >= me.level)) ?? nearest(allyLeeks)
 	const curves = new Map<number, DeathCurve>()
 	const leekDeathAt = (cell: Cell): DeathCurve => {
 		let curve = curves.get(cell.id)
@@ -501,7 +507,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		return curve
 	}
 	const env: BeamEnv = endedEnv({
-		me, catalog, objective, ...(death === undefined ? teamDeath ? { leekDeath: LEEK_DEATH_TEAM, leekDeathAt } : {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
+		me, catalog, objective, ...(death === undefined ? teamDeath ? { leekDeath: LEEK_DEATH_TEAM, leekDeathAt } : {} : { death }), ...(group === undefined ? {} : { group }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),

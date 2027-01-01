@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -41,6 +41,11 @@ export interface BeamEnv {
 	 * allié vivant à moins de `ISOLATION_DISTANCE` cases, `leekDeath` sinon. Absente : `leekDeath` partout.
 	 */
 	readonly leekDeathAt?: (cell: Cell) => DeathCurve
+	/**
+	 * Poireau allié vers qui ma marche mène aussi en combat d'équipe (zone `group` de `walkOf`, `COHESION_RADIUS`, `COHESION_SHARE`) : le plus
+	 * proche de niveau au moins égal au mien, sinon le plus proche. Absent : aucune zone de groupe.
+	 */
+	readonly group?: Entity
 	readonly budget: BookBudget
 	readonly meter: BeamMeter
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
