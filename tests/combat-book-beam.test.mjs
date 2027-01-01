@@ -4436,3 +4436,30 @@ test("played turn: the least dangerous cell of the zone is read second, right af
 	assert.equal(order[1], "3,5", order.join(" "))
 	assert.notEqual(order[0], "3,5")
 })
+
+// Cohésion (demande de Kassbi, 1er janvier 2027) : en équipe et en combat d'éleveur, la marche mène aussi vers les cases à 6 cases au plus du
+// poireau allié le plus proche de niveau au moins égal au mien ; hors de ces combats, pas de zone de groupe.
+test("team and farmer fights: the walk also leads within 6 cells of the nearest ally leek of my level or more (cohesion)", async () => {
+	const { COHESION_RADIUS, COHESION_SHARE } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.equal(COHESION_RADIUS, 6)
+	assert.equal(COHESION_SHARE, 0.5)
+	const progress = (type, friends) => {
+		const w = world({ enemies: [[22, 5, 1000]] })
+		const allies = friends.map(([x, y, level], i) => ({ id: 20 + i, name: `ally${i}`, level, life: 400, maxLife: 400, cell: w.cells.get(`${x},${y}`) }))
+		for (const ally of allies) ally.cell.entity = ally
+		Object.assign(globalThis.Fight, { type, getAllies: () => [w.me, ...allies] })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
+		delete globalThis.Fight.type
+		const at = (x, y) => run.trace.candidates.find((step) => step.finalCell.x === x && step.finalCell.y === y && step.outcome.damage === 0)?.outcome.progress
+		return { toward: at(6, 8), away: at(6, 2) }
+	}
+	const solo = progress(0, [[2, 10, 30]])
+	assert.equal(solo.toward, solo.away, `solo: no group zone ${JSON.stringify(solo)}`)
+	for (const type of [1, 2]) {
+		const team = progress(type, [[2, 10, 30]])
+		assert.ok(team.toward > team.away, `type ${type}: toward the ally is worth more ${JSON.stringify(team)}`)
+	}
+	// Un allié plus faible plus proche ne l'emporte pas sur le plus fort : la zone reste vers le poireau de niveau au moins égal.
+	const weak = progress(2, [[2, 10, 30], [6, 0, 10]])
+	assert.ok(weak.toward > weak.away, `the stronger ally leads ${JSON.stringify(weak)}`)
+})

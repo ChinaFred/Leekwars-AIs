@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
-import type { TurnOutcome } from "./BookObjective.js"
+import { COHESION_RADIUS, COHESION_SHARE, type TurnOutcome } from "./BookObjective.js"
 import { isSummon, isTurret } from "../Context/Targets.js"
 import { aidCareOf, careFloorCredit } from "./BeamAllyAids.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
@@ -68,6 +68,8 @@ interface WalkMemo {
 	readonly healed: Map<AllyHealer, Map<number, HealedZone | null>>
 	/** Zone de l'objectif du tour joué (fiche 308) ; undefined avant le premier besoin. */
 	order: WalkField | null | undefined
+	/** Zone de groupe (`BeamEnv.group`, `groupCells`) ; undefined avant le premier besoin, null sans case. */
+	group: SupportCells | null | undefined
 	/** Meilleur tir sur chaque ennemi au tour réel (`bestShotOn` à l'état de départ), par identifiant ; null avant le premier besoin. */
 	shots: Map<number, number> | null
 	readonly states: WeakMap<SimState, Walk | null>
@@ -318,6 +320,24 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fired: readon
 	return values
 }
 
+/** Cases praticables à `COHESION_RADIUS` cases au plus du poireau allié `ally` (zone de groupe, `BeamEnv.group`), sans la sienne ; null sans case. */
+function groupCells(grid: WalkGrid, ally: Entity): SupportCells | null {
+	const cells: Cell[] = []
+	const ids: number[] = []
+	const { x, y } = ally.cell
+	for (let dx = -COHESION_RADIUS; dx <= COHESION_RADIUS; dx++) {
+		const span = COHESION_RADIUS - Math.abs(dx)
+		for (let dy = -span; dy <= span; dy++) {
+			if (dx === 0 && dy === 0) continue
+			const cell = grid.cellAt(x + dx, y + dy)
+			if (cell === null || !grid.walkable(cell)) continue
+			cells.push(cell)
+			ids.push(cell.id)
+		}
+	}
+	return cells.length === 0 ? null : { cells, ids, key: ids.join(",") }
+}
+
 /**
  * Zones de la marche de l'état (fiche 137) : une zone de tir par ennemi vivant de l'état (`firingCells`, fiche 140 : un repli resté à portée
  * d'une invocation faible paie les pas perdus vers la cible forte), à sa case simulée aux tours simulés, une zone de soutien par allié à aider
@@ -335,7 +355,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 	if (memo === undefined) {
 		walkMemos.set(env, memo = {
 			grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), root: state, fire: new Map(), supports: null, support: new Map(),
-			healed: new Map(), order: undefined, shots: null, states: new WeakMap(), firingSpent: 0
+			healed: new Map(), order: undefined, group: undefined, shots: null, states: new WeakMap(), firingSpent: 0
 		})
 	}
 	const known = memo.states.get(state)
@@ -352,7 +372,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 			for (const ally of Fight.getAllies()) if (ally.id !== env.me.id && ally.life > 0 && !isTurret(ally) && !isSummon(ally)) mobile.add(ally.id)
 			looseMemos.set(env, loose = {
 				grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget, (entity) => mobile.has(entity.id)), root: memo.root, fire: new Map(),
-				supports: null, support: new Map(), healed: new Map(), order: undefined, shots: null, states: new WeakMap(), firingSpent: 0
+				supports: null, support: new Map(), healed: new Map(), order: undefined, group: undefined, shots: null, states: new WeakMap(), firingSpent: 0
 			})
 		}
 		const through = walkIn(loose, env, state, k)
@@ -423,11 +443,23 @@ function walkIn(memo: WalkMemo, env: BeamEnv, state: SimState, k: number): Walk 
 			}
 		}
 	}
+	// Zone de groupe (combat d'équipe, `BeamEnv.group`) : elle vaut `COHESION_SHARE` de la meilleure autre zone ; seule, ses pas.
+	let grouped: WalkField | null = null
+	if (order === undefined && env.group !== undefined) {
+		if (memo.group === undefined) memo.group = groupCells(grid, env.group)
+		grouped = memo.group === null ? null : supportField(memo, memo.group, ids)
+	}
 	let walk: Walk | null = null
-	if (fields.length > 0) {
+	if (fields.length > 0 || grouped !== null) {
+		const others = fields.length
+		if (grouped !== null) { fields.push(grouped); names.push(`group>#${env.group!.id}`) }
 		const starts = fields.map((field) => field.distanceOf(state.cell))
-		walk = fields.length === 1 ? { fields, starts, names }
-			: { fields, starts, names, values: [...zoneValues(env, memo, state, fired, zones), ...received] }
+		if (fields.length === 1) walk = { fields, starts, names }
+		else {
+			const values = others === 1 && grouped !== null ? [1] : [...zoneValues(env, memo, state, fired, zones), ...received]
+			if (grouped !== null) values.push(COHESION_SHARE * Math.max(0, ...values))
+			walk = { fields, starts, names, values }
+		}
 	}
 	memo.states.set(state, walk)
 	return walk
