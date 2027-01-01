@@ -12,6 +12,6 @@ test("every leek book declares the reckless survival weight in team fights", () 
 	assert.equal(SURVIVAL.temeraire, 0.5)
 	for (const leek of LEEKS) {
 		const source = readFileSync(new URL(`../src/Main/${leek}_Book.ts`, import.meta.url), "utf8")
-		assert.match(source, /\.when\(SITUATION\.equipe, \{ survival: SURVIVAL\.temeraire \}\)/, leek)
+		assert.match(source, /\.when\(SITUATION\.equipe, \{ survival: SURVIVAL\.temeraire(, [^}]*)? \}\)/, leek)
 	}
 })
