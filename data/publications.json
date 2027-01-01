@@ -9027,5 +9027,55 @@
   "actor": "ChinaFred",
   "run_id": 53147270015,
   "head_commit": "0437c61e15c7fd4bdbc9340c55e784104134fa79"
+ },
+ {
+  "id": "b97c3e9",
+  "number": 143,
+  "build": 1,
+  "account": "Kassbi",
+  "published_at": 1798812134,
+  "published_at_iso": "2027-01-01T14:02:14Z",
+  "commit": "b97c3e98cbf4dc887216664412a70cc6e7c0d0b6",
+  "committed_at": 1798811946,
+  "subject": "feat(livre): Opioleek soigne et protège ses alliés en équipe (#232)",
+  "message": "feat(livre): Opioleek soigne et protège ses alliés en équipe (#232)\n\nVersion: En équipe, Opioleek soigne, protège et renforce ses alliés avec ses PT libres au lieu de passer son tour.\nStratégie: profil d'Opioleek en situation d'équipe : soin d'allié et boost d'allié « accessoire » (0,5), avant « indifférent » (0) ; seul, en éleveur et dans les autres modes, rien ne change. Rejeu des 30 derniers combats d'équipe : tours avec un soutien d'allié 16 -> 134 sur 198, tours sans puce ni tir 57 -> 11, dégâts prévus 10 716 -> 10 520 (-2 %).\nTests: tests/opioleek-bold-weights.test.mjs (poids d'équipe déclarés), tests/team-survival-level.test.mjs accepte d'autres poids à côté de la survie ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53148509944,
+  "head_commit": "b97c3e98cbf4dc887216664412a70cc6e7c0d0b6"
+ },
+ {
+  "id": "b97c3e9",
+  "number": 143,
+  "build": 1,
+  "account": "Kassbinette",
+  "published_at": 1798812173,
+  "published_at_iso": "2027-01-01T14:02:53Z",
+  "commit": "b97c3e98cbf4dc887216664412a70cc6e7c0d0b6",
+  "committed_at": 1798811946,
+  "subject": "feat(livre): Opioleek soigne et protège ses alliés en équipe (#232)",
+  "message": "feat(livre): Opioleek soigne et protège ses alliés en équipe (#232)\n\nVersion: En équipe, Opioleek soigne, protège et renforce ses alliés avec ses PT libres au lieu de passer son tour.\nStratégie: profil d'Opioleek en situation d'équipe : soin d'allié et boost d'allié « accessoire » (0,5), avant « indifférent » (0) ; seul, en éleveur et dans les autres modes, rien ne change. Rejeu des 30 derniers combats d'équipe : tours avec un soutien d'allié 16 -> 134 sur 198, tours sans puce ni tir 57 -> 11, dégâts prévus 10 716 -> 10 520 (-2 %).\nTests: tests/opioleek-bold-weights.test.mjs (poids d'équipe déclarés), tests/team-survival-level.test.mjs accepte d'autres poids à côté de la survie ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53148509944,
+  "head_commit": "b97c3e98cbf4dc887216664412a70cc6e7c0d0b6"
  }
 ]
