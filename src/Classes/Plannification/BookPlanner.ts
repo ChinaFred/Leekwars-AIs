@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 135
+// file version: 136
 import { teamOf } from "./BeamTeam.js"
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { cellShareOf } from "../Context/LossShare.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
-import { aliveChests } from "../Context/Targets.js"
+import { aliveChests, isSummon, isTurret } from "../Context/Targets.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
 import {
@@ -40,7 +40,7 @@ import {
 	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
-import { BULB_LOSS_FRACTION, LEEK_DEATH_TEAM, objectiveOf } from "./BookObjective.js"
+import { BULB_LOSS_FRACTION, ISOLATION_DISTANCE, LEEK_DEATH_ISOLATED, LEEK_DEATH_TEAM, objectiveOf, type DeathCurve } from "./BookObjective.js"
 import { isTeamFight } from "../SituationProfile.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
@@ -486,8 +486,22 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}
 		return teamParts.get(enemyId) ?? 0
 	}
+	// Courbe de mort du poireau par case finale en combat d'équipe (`BeamEnv.leekDeathAt`) : isolée sans poireau allié vivant à moins de
+	// `ISOLATION_DISTANCE` cases (ni bulbe ni tourelle), d'équipe sinon ; lue une fois par case.
+	const teamDeath = death === undefined && isTeamFight()
+	const allyCells = teamDeath
+		? Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && !isSummon(ally) && !isTurret(ally)).map((ally) => ally.cell) : []
+	const curves = new Map<number, DeathCurve>()
+	const leekDeathAt = (cell: Cell): DeathCurve => {
+		let curve = curves.get(cell.id)
+		if (curve === undefined) {
+			curve = allyCells.some((ally) => Math.abs(ally.x - cell.x) + Math.abs(ally.y - cell.y) < ISOLATION_DISTANCE) ? LEEK_DEATH_TEAM : LEEK_DEATH_ISOLATED
+			curves.set(cell.id, curve)
+		}
+		return curve
+	}
 	const env: BeamEnv = endedEnv({
-		me, catalog, objective, ...(death === undefined ? isTeamFight() ? { leekDeath: LEEK_DEATH_TEAM } : {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
+		me, catalog, objective, ...(death === undefined ? teamDeath ? { leekDeath: LEEK_DEATH_TEAM, leekDeathAt } : {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
