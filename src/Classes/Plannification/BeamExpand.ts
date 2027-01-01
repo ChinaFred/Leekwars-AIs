@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { STANDOFF_NEVER_EXPOSED, duelRiskOf } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
@@ -397,7 +397,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.ordered = read.ordered
 							scratch.spared = read.spared
 							score = env.objective.score(scratch) -
-								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal, cellDue) : 0)
+								(atLethal ? deathAt(env, state, facts.duel, cellExposed, heal, cellDue, cell) : 0)
 							if (returning > 0 && !read.won) score += env.objective.dealt(returnedDamage(env, returning, rankDanger, cellRate))
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							// Perte sûre du poison posé retranchée du score (fiche 204), mondes pesés : `Pending.poisonLoss`.
@@ -427,7 +427,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 									scratch.lossCap = killLoss > life && killLoss > life + heal
 										? riskScale === 1 ? life + heal : (life + heal) * duelRiskOf(riskScale, killFelt, win.damage) : undefined
 									let killedScore = env.objective.score(scratch) -
-										((heal > 0 ? lethalOf(killExposed, heal, killDue) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal, killDue) : 0)
+										((heal > 0 ? lethalOf(killExposed, heal, killDue) : killLethal) ? deathAt(env, state, facts.duel, killExposed, heal, killDue, cell) : 0)
 									if (charged) killedScore -= collateral!
 									if (returning > 0) killedScore += env.objective.dealt(returnedDamage(env, returning, killDanger, killRate))
 									if (sure !== 0) {
@@ -623,7 +623,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.ordered = followRead.ordered
 						followScratch.spared = followRead.spared
 						let score = env.objective.score(followScratch) -
-							(atLethal ? deathAt(env, state, facts.duel, bare, heal, followDue) : 0)
+							(atLethal ? deathAt(env, state, facts.duel, bare, heal, followDue, cell) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)
 						if (returning > 0 && !won) score += env.objective.dealt(returnedDamage(env, returning, rankDanger, followScratch.rate))
 						// Perte sûre du poison posé (fiche 204), sans celui des cibles tuées ; rien au tour gagné.

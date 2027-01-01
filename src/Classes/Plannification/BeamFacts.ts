@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
@@ -447,10 +447,12 @@ export function openingShareOf(env: Pick<BeamEnv, "catalog">, state: SimState, k
 
 /**
  * Chance de mourir sur une case mortelle de rapport `ratio` (borne de l'exposition / mes PV de fin de tour, sans l'acceptation du duel ;
- * infini : mes tirs me tuent), courbe mesurée du poireau ou du bulbe (`BeamEnv.death`, fiche 150, `deathChance`).
+ * infini : mes tirs me tuent), courbe mesurée du poireau ou du bulbe (`BeamEnv.death`, fiche 150, `deathChance`). Avec ma case finale `cell` :
+ * la courbe du poireau à cette case (`BeamEnv.leekDeathAt`, isolé ou non en équipe).
  */
-export function chanceOf(env: BeamEnv, ratio: number): number {
-	return deathChance(ratio, env.death === undefined ? env.leekDeath ?? LEEK_DEATH : BULB_DEATH)
+export function chanceOf(env: BeamEnv, ratio: number, cell?: Cell): number {
+	if (env.death !== undefined) return deathChance(ratio, BULB_DEATH)
+	return deathChance(ratio, cell !== undefined && env.leekDeathAt !== undefined ? env.leekDeathAt(cell) : env.leekDeath ?? LEEK_DEATH)
 }
 
 /**
@@ -520,32 +522,32 @@ export function poisonDueOf(state: SimState, removed: readonly number[], covered
  * `stepReaderOf` (fiches 129 et 150). Limite létale : mes PV de fin de tour moins mes pertes sûres avant mon prochain tour (`self` : mes tirs sur
  * moi ; `poison` : le poison posé sur moi qui tombe au début de mon prochain tour, fiche 196, `poisonDueOf`, rien au tour gagné : le combat
  * s'arrête) × l'acceptation du duel (élargi : mortel aussi à 2 × mes PV ou plus) ; tour gagné : mortel si mes tirs me tuent ; chance sur la
- * borne `bound` / ces PV, sans l'acceptation, sûre si ces pertes me tuent ; coût `deathOf`.
+ * borne `bound` / ces PV, sans l'acceptation, sûre si ces pertes me tuent ; coût `deathOf`. `cell` : ma case finale (courbe, `chanceOf`).
  */
 export function fateIn(
-	env: BeamEnv, duel: DuelState | null, won: boolean, life: number, restored: number, self: number, bound: number, poison = 0
+	env: BeamEnv, duel: DuelState | null, won: boolean, life: number, restored: number, self: number, bound: number, poison = 0, cell?: Cell
 ): Fate {
 	const sure = won ? self : self + poison
 	const limit = (life + restored - sure) * (duel === null ? 1 : duel.accept)
 	const lethal = won ? self > 0 && self >= life + restored
 		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * life)
-	const chance = !lethal ? 0 : chanceOf(env, sure >= life + restored ? Number.POSITIVE_INFINITY : bound / (life + restored - sure))
+	const chance = !lethal ? 0 : chanceOf(env, sure >= life + restored ? Number.POSITIVE_INFINITY : bound / (life + restored - sure), cell)
 	return { limit, lethal, chance, death: lethal ? deathOf(env, bound - limit, chance) : 0 }
 }
 
 /**
  * Coût de mort d'un candidat noté sans étape (`expandTurn`), mortel sur la borne `bound` : mes PV de l'état plus `heal` (vol de vie de la
  * lecture) moins le poison posé sur moi qui tombe avant mon prochain tour (`poison`, fiche 196), comme `stepOf`. En deux mondes, chacun à sa
- * chance (`fateIn`) ; le soin de la lecture n'y est pas replafonné : l'étape le fait.
+ * chance (`fateIn`) ; le soin de la lecture n'y est pas replafonné : l'étape le fait. `cell` : la case finale du candidat (`chanceOf`).
  */
-export function deathAt(env: BeamEnv, state: SimState, duel: DuelState | null, bound: number, heal: number, poison = 0): number {
+export function deathAt(env: BeamEnv, state: SimState, duel: DuelState | null, bound: number, heal: number, poison = 0, cell?: Cell): number {
 	const worlds = state.worlds
 	if (worlds === undefined) {
 		const standing = state.life + heal - poison
-		return deathOf(env, bound - standing * (duel === null ? 1 : duel.accept), chanceOf(env, poison >= state.life + heal ? Number.POSITIVE_INFINITY : bound / standing))
+		return deathOf(env, bound - standing * (duel === null ? 1 : duel.accept), chanceOf(env, poison >= state.life + heal ? Number.POSITIVE_INFINITY : bound / standing, cell))
 	}
-	return worlds.chance * fateIn(env, duel, false, worlds.hit, heal, 0, bound, poison).death +
-		(1 - worlds.chance) * fateIn(env, duel, false, worlds.miss, heal, 0, bound, poison).death
+	return worlds.chance * fateIn(env, duel, false, worlds.hit, heal, 0, bound, poison, cell).death +
+		(1 - worlds.chance) * fateIn(env, duel, false, worlds.miss, heal, 0, bound, poison, cell).death
 }
 
 /**

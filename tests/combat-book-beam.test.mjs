@@ -1337,6 +1337,46 @@ test("far above my HP (x = 10) the death cost stays close to 1 000 + excess, the
 	assert.ok(!run.result.best.steps[0].lethal, "the safe plan is played")
 })
 
+// Combat d'équipe : un poireau seul en pointe meurt plus que la courbe d'équipe ne l'annonce (combats de HQ du 17 décembre 2026 au 1er janvier
+// 2027 : 30 morts pour 19,6 annoncées à 10 cases ou plus de tout allié). Sa case finale sans poireau allié vivant à moins de 10 cases (ni bulbe
+// ni tourelle) prend la courbe isolée (`LEEK_DEATH_ISOLATED`) ; avec un allié près d'elle, la courbe d'équipe ; hors équipe, la courbe solo.
+test("team fight: a lethal final cell with no ally leek within 10 cells takes the isolated death curve, near an ally the team curve", async () => {
+	const { LEEK_DEATH, LEEK_DEATH_ISOLATED, LEEK_DEATH_TEAM, ISOLATION_DISTANCE, deathChance } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.deepEqual(LEEK_DEATH_ISOLATED, { half: 3.9, slope: 1.58 })
+	assert.equal(ISOLATION_DISTANCE, 10)
+	for (const x of [1.02, 1.5, 3, 6]) {
+		assert.ok(deathChance(x, LEEK_DEATH_TEAM) < deathChance(x, LEEK_DEATH_ISOLATED), `isolated above team at ${x}`)
+		assert.ok(deathChance(x, LEEK_DEATH_ISOLATED) < deathChance(x, LEEK_DEATH), `isolated below solo at ${x}`)
+	}
+	const chances = (friends, type = 2) => {
+		const w = world({ life: 500, chips: [rock()], danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6 ? 750 : 0 })
+		w.profile.allowHiding = false
+		const allies = friends.map(([x, y, extra = {}], i) => ({ id: 20 + i, name: `ally${i}`, life: 400, maxLife: 400, cell: w.cells.get(`${x},${y}`), ...extra }))
+		Object.assign(globalThis.Fight, { type, getAllies: () => [w.me, ...allies] })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
+		delete globalThis.Fight.type
+		const lethal = run.trace.candidates.filter((step) => step.lethal)
+		assert.ok(lethal.length > 0, "a lethal cell exists")
+		return lethal.map((step) => ({ step, near: allies.filter((a) => a.life > 0 && !a.summoned)
+			.some((a) => Math.abs(a.cell.x - step.finalCell.x) + Math.abs(a.cell.y - step.finalCell.y) < 10) }))
+	}
+	const x = (step) => step.outcome.exposed / step.limit
+	// Allié vivant à 13 cases ou plus de toutes mes cases, et un allié mort à côté de moi : toutes mes cases mortelles sont isolées.
+	for (const { step, near } of chances([[22, 10], [7, 5, { life: 0 }]])) {
+		assert.equal(near, false, step.key)
+		assert.ok(Math.abs(step.death - deathChance(x(step), LEEK_DEATH_ISOLATED)) < 1e-9, `isolated ${step.key}: ${step.death}`)
+	}
+	// Allié juste derrière moi, et un bulbe ou une tourelle ne comptent pas comme allié.
+	let sawNear = false
+	for (const { step, near } of chances([[6, 6], [9, 5, { summoned: true }]])) {
+		sawNear ||= near
+		assert.ok(Math.abs(step.death - deathChance(x(step), near ? LEEK_DEATH_TEAM : LEEK_DEATH_ISOLATED)) < 1e-9, `${near} ${step.key}: ${step.death}`)
+	}
+	assert.ok(sawNear, "some lethal cell is near the ally")
+	// Hors équipe : la courbe solo, allié ou pas.
+	for (const { step } of chances([[6, 6]], 0)) assert.ok(Math.abs(step.death - deathChance(x(step), LEEK_DEATH)) < 1e-9, `solo ${step.key}`)
+})
+
 // Fiche 150, étalonnage du bulbe : sur ses tours mortels de l'archive (rapport x de 20 quantiles), sa courbe redonne la part des morts mesurée
 // (270 sur 1 866 : 0,145). Courbes du poireau recalées sur les combats du 15 au 18 décembre 2026 (`LEEK_DEATH`, `LEEK_DEATH_TEAM`) : logit de la
 // nouvelle chance = −0,93 + 1,44 × logit de l'ancienne (demi 1,6, pente 1,14) hors équipe, −2,03 + 1,38 × logit en équipe et en guerre.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -227,6 +227,19 @@ export const LEEK_DEATH: DeathCurve = { half: 2.82, slope: 1.64 }
  * partage ses tirs entre six poireaux : une chance sur deux à 5,8 fois mes PV.
  */
 export const LEEK_DEATH_TEAM: DeathCurve = { half: 5.8, slope: 1.58 }
+
+/**
+ * Poireau en combat d'équipe ou en guerre sur une case où aucun poireau allié vivant ne se tient à moins de `ISOLATION_DISTANCE` cases (ni
+ * bulbe ni tourelle ; seul vivant compris) : l'ennemi n'a que moi à frapper, la courbe d'équipe le sous-estime. Mesure sur les combats
+ * d'équipe de HQ du 17 décembre 2026 au 1er janvier 2027 (tours de nos poireaux où l'étape choisie est mortelle, mort lue avant la décision
+ * suivante, distance à l'allié le plus proche en fin de tour) : à 10 cases ou plus, 30 morts pour 19,6 annoncées sur 116 tours (courbe solo :
+ * 40,4) ; en deçà, la courbe d'équipe tient (122 morts pour 113,7). Demi refaite au maximum de vraisemblance à pente gardée : 3,9, apprise sur
+ * la moitié des combats et meilleure sur l'autre moitié dans les deux sens (log-vraisemblance −27,1 contre −28,5, et −39,5 contre −41,6).
+ */
+export const LEEK_DEATH_ISOLATED: DeathCurve = { half: 3.9, slope: 1.58 }
+
+/** Distance (cases, à vol d'oiseau) à partir de laquelle un poireau sans allié plus proche est isolé (`LEEK_DEATH_ISOLATED`). */
+export const ISOLATION_DISTANCE = 10
 
 /**
  * Bulbe, même archive (tours de nos bulbes, morts avec leur invocateur exclues) : 270 morts sur 1 866 tours mortels (0,145) ; 0,06 à la

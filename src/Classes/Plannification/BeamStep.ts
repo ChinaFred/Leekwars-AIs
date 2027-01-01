@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 49
+// file version: 50
 import type { ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import type { AllyAid } from "./BeamAllyAids.js"
@@ -190,9 +190,9 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
  * Ma mort à mon dernier tour du combat (fiche 156) quand je le commence à `life` PV et que mon tour m'en rend `restored` : chance sur la borne
  * `bound` / mes PV de fin de tour (sans l'acceptation du duel ; sûre si mes tirs `self` me tuent), coût `deathOf` sur l'excès.
  */
-function lastDeath(env: BeamEnv, life: number, restored: number, self: number, bound: number): number {
+function lastDeath(env: BeamEnv, life: number, restored: number, self: number, bound: number, cell: Cell): number {
 	const standing = life + restored - self
-	const dying = self >= life + restored ? 1 : chanceOf(env, bound / standing)
+	const dying = self >= life + restored ? 1 : chanceOf(env, bound / standing, cell)
 	return dying > 0 ? deathOf(env, Math.max(0, bound - standing), dying) : 0
 }
 
@@ -529,15 +529,15 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		let missRestored = restored
 		if (worlds === undefined) {
 			// Chance d'y mourir (fiche 150, mesurée) : borne et poison / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
-			;({ limit, lethal, chance, death } = fateIn(env, duel, won, state.life, restored, self, bound, poison))
+			;({ limit, lethal, chance, death } = fateIn(env, duel, won, state.life, restored, self, bound, poison, p.finalCell))
 		} else {
 			// Deux mondes de la phase adverse d'avant (fiche 181, `SimState.worlds`) : la même règle dans chacun (`fateIn`), sur ses PV, mon soin
 			// plafonné à ses PV manquants ; mortel s'il l'est dans un monde (celui où il touche), chance et coût pesés par la chance de chaque monde.
 			const top = maxLifeOf(env, state)
 			hitRestored = Math.min(Math.max(0, top - worlds.hit), want) + vitality
 			missRestored = Math.min(Math.max(0, top - worlds.miss), want) + vitality
-			const hit = fateIn(env, duel, won, worlds.hit, hitRestored, self, bound, poison)
-			const miss = fateIn(env, duel, won, worlds.miss, missRestored, self, bound, poison)
+			const hit = fateIn(env, duel, won, worlds.hit, hitRestored, self, bound, poison, p.finalCell)
+			const miss = fateIn(env, duel, won, worlds.miss, missRestored, self, bound, poison, p.finalCell)
 			limit = hit.limit
 			lethal = hit.lethal || miss.lethal
 			chance = worlds.chance * hit.chance + (1 - worlds.chance) * miss.chance
@@ -582,8 +582,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 		// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
 		// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts ; deux mondes, fiche 181) ; rien d'autre.
 		if (ending) {
-			death = worlds === undefined ? lastDeath(env, state.life, restored, self, bound)
-				: worlds.chance * lastDeath(env, worlds.hit, hitRestored, self, bound) + (1 - worlds.chance) * lastDeath(env, worlds.miss, missRestored, self, bound)
+			death = worlds === undefined ? lastDeath(env, state.life, restored, self, bound, p.finalCell)
+				: worlds.chance * lastDeath(env, worlds.hit, hitRestored, self, bound, p.finalCell) +
+					(1 - worlds.chance) * lastDeath(env, worlds.miss, missRestored, self, bound, p.finalCell)
 			score = endScore(env, facts, p) - death
 			collateral = 0
 		}
@@ -626,9 +627,9 @@ export function stepReaderOf(env: BeamEnv, p: Plan, view?: CellView, groupName?:
 			})
 			let wonScore = value
 			if (self > 0) {
-				wonScore -= (worlds === undefined ? fateIn(env, duel, true, state.life, restored, self, 0).death
-					: worlds.chance * fateIn(env, duel, true, worlds.hit, hitRestored, self, 0).death +
-						(1 - worlds.chance) * fateIn(env, duel, true, worlds.miss, missRestored, self, 0).death) + env.objective.sureLoss(self)
+				wonScore -= (worlds === undefined ? fateIn(env, duel, true, state.life, restored, self, 0, 0, p.finalCell).death
+					: worlds.chance * fateIn(env, duel, true, worlds.hit, hitRestored, self, 0, 0, p.finalCell).death +
+						(1 - worlds.chance) * fateIn(env, duel, true, worlds.miss, missRestored, self, 0, 0, p.finalCell).death) + env.objective.sureLoss(self)
 			}
 			if (friendly !== null) wonScore -= friendly.loss
 			if (variant.release !== undefined) wonScore -= releaseCost(env, variant.release.lost)

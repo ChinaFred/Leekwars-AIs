@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -36,6 +36,11 @@ export interface BeamEnv {
 	readonly death?: LifeValue
 	/** Courbe de mort du poireau (`death` absent) : `LEEK_DEATH_TEAM` en combat d'équipe et en guerre. Absente : `LEEK_DEATH`. */
 	readonly leekDeath?: DeathCurve
+	/**
+	 * Courbe de mort du poireau selon sa case finale (`death` absent), en combat d'équipe et en guerre : `LEEK_DEATH_ISOLATED` sans poireau
+	 * allié vivant à moins de `ISOLATION_DISTANCE` cases, `leekDeath` sinon. Absente : `leekDeath` partout.
+	 */
+	readonly leekDeathAt?: (cell: Cell) => DeathCurve
 	readonly budget: BookBudget
 	readonly meter: BeamMeter
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
