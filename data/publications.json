@@ -8977,5 +8977,55 @@
   "actor": "ChinaFred",
   "run_id": 52786915371,
   "head_commit": "1cda58e980c93327c0bc47ee222d143bd12da773"
+ },
+ {
+  "id": "0437c61",
+  "number": 143,
+  "build": 0,
+  "account": "Kassbi",
+  "published_at": 1798811407,
+  "published_at_iso": "2027-01-01T13:50:07Z",
+  "commit": "0437c61e15c7fd4bdbc9340c55e784104134fa79",
+  "committed_at": 1798811268,
+  "subject": "fix(livre): risque de mort plus sévère seul en pointe en équipe (#231)",
+  "message": "fix(livre): risque de mort plus sévère seul en pointe en équipe (#231)\n\nVersion: En équipe, un poireau seul en pointe, sans allié à moins de 10 cases, compte mieux son risque de mourir et ne se jette plus seul sur deux ennemis plus forts.\nStratégie: une case finale sans poireau allié vivant à moins de 10 cases (bulbes et tourelle exclus) prend la courbe de mort isolée (demi 3,9, pente 1,58) au lieu de la courbe d'équipe (demi 5,8) ; ailleurs et hors équipe, rien ne change. Mesure sur 3 100 combats de HQ du 17 déc. au 1er janv. : seuls à 10 cases ou plus, 30 morts pour 19,6 annoncées sur 116 tours mortels choisis ; en deçà, la courbe d'équipe tient (122 pour 113,7). Demi apprise sur une moitié des combats, meilleure sur l'autre dans les deux sens. Rejeu des 30 derniers combats d'équipe, 6 poireaux : 19 tours changés sur 1 189, Kassbi évite 2 tours mortels (56926217 T4 : recule au lieu de rester à 2 343 de danger pour 1 902 PV, il y était mort).\nTests: tests/combat-book-beam.test.mjs (courbe par case : isolée, près d'un allié, hors équipe) ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53147270015,
+  "head_commit": "0437c61e15c7fd4bdbc9340c55e784104134fa79"
+ },
+ {
+  "id": "0437c61",
+  "number": 143,
+  "build": 0,
+  "account": "Kassbinette",
+  "published_at": 1798811446,
+  "published_at_iso": "2027-01-01T13:50:46Z",
+  "commit": "0437c61e15c7fd4bdbc9340c55e784104134fa79",
+  "committed_at": 1798811268,
+  "subject": "fix(livre): risque de mort plus sévère seul en pointe en équipe (#231)",
+  "message": "fix(livre): risque de mort plus sévère seul en pointe en équipe (#231)\n\nVersion: En équipe, un poireau seul en pointe, sans allié à moins de 10 cases, compte mieux son risque de mourir et ne se jette plus seul sur deux ennemis plus forts.\nStratégie: une case finale sans poireau allié vivant à moins de 10 cases (bulbes et tourelle exclus) prend la courbe de mort isolée (demi 3,9, pente 1,58) au lieu de la courbe d'équipe (demi 5,8) ; ailleurs et hors équipe, rien ne change. Mesure sur 3 100 combats de HQ du 17 déc. au 1er janv. : seuls à 10 cases ou plus, 30 morts pour 19,6 annoncées sur 116 tours mortels choisis ; en deçà, la courbe d'équipe tient (122 pour 113,7). Demi apprise sur une moitié des combats, meilleure sur l'autre dans les deux sens. Rejeu des 30 derniers combats d'équipe, 6 poireaux : 19 tours changés sur 1 189, Kassbi évite 2 tours mortels (56926217 T4 : recule au lieu de rester à 2 343 de danger pour 1 902 PV, il y était mort).\nTests: tests/combat-book-beam.test.mjs (courbe par case : isolée, près d'un allié, hors équipe) ; npm run typecheck et npm test passent.\n\n\nClaude-Session: https://claude.ai/code/session_014ees6cjnUVcNC8x56NgfG4\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  },
+  "origin": "workflow",
+  "actor": "ChinaFred",
+  "run_id": 53147270015,
+  "head_commit": "0437c61e15c7fd4bdbc9340c55e784104134fa79"
  }
 ]
